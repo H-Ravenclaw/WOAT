@@ -1,28 +1,29 @@
-import { useState } from 'react'
-import { Outlet } from 'react-router-dom'
-import { Layout, Menu, Button, Avatar, Dropdown, Space } from 'antd'
+import React from 'react';
+import { Layout, Menu, Button, Avatar, Dropdown } from 'antd';
+import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
+  DashboardOutlined,
+  UserOutlined,
+  SettingOutlined,
+  LogoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
-  DashboardOutlined,
-  ApiOutlined,
-  UserOutlined,
-  LogoutOutlined,
-  SettingOutlined,
-} from '@ant-design/icons'
-import { useAuthStore } from '@/stores/authStore'
-import { useNavigate, useLocation } from 'react-router-dom'
-import styles from './AppLayout.module.scss'
+  AppstoreOutlined,
+} from '@ant-design/icons';
+import { useAuthStore } from '@/stores/authStore';
+import { Breadcrumb } from '@/components/navigation/Breadcrumb';
+import styles from './AppLayout.module.scss';
 
-const { Header, Sider, Content } = Layout
+const { Header, Sider, Content } = Layout;
 
-export function AppLayout() {
-  const [collapsed, setCollapsed] = useState(false)
-  const { user, logout } = useAuthStore()
-  const navigate = useNavigate()
-  const location = useLocation()
+export const AppLayout: React.FC = () => {
+  const [collapsed, setCollapsed] = React.useState(false);
+  const { user, menus, logout } = useAuthStore();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const menuItems = [
+  // 默认菜单项，如果没有从后端获取到菜单则使用
+  const defaultMenuItems = [
     {
       key: '/dashboard',
       icon: <DashboardOutlined />,
@@ -30,15 +31,53 @@ export function AppLayout() {
     },
     {
       key: '/devices',
-      icon: <ApiOutlined />,
+      icon: <AppstoreOutlined />,
       label: '设备管理',
+      children: [
+        {
+          key: '/devices/list',
+          label: '设备列表',
+        },
+      ],
     },
     {
       key: '/users',
       icon: <UserOutlined />,
       label: '用户管理',
+      children: [
+        {
+          key: '/users/list',
+          label: '用户列表',
+        },
+      ],
     },
-  ]
+    {
+      key: '/settings',
+      icon: <SettingOutlined />,
+      label: '系统设置',
+    },
+  ];
+
+  // 将后端菜单转换为 Ant Design 菜单格式
+  const convertMenuItems = (menuList: any[]) => {
+    return menuList.map((menu) => ({
+      key: menu.path,
+      icon: menu.icon ? React.createElement(DashboardOutlined) : <DashboardOutlined />,
+      label: menu.name,
+      children: menu.children ? convertMenuItems(menu.children) : undefined,
+    }));
+  };
+
+  const menuItems = menus.length > 0 ? convertMenuItems(menus) : defaultMenuItems;
+
+  const handleMenuClick = ({ key }: { key: string }) => {
+    navigate(key);
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
 
   const userMenuItems = [
     {
@@ -49,7 +88,7 @@ export function AppLayout() {
     {
       key: 'settings',
       icon: <SettingOutlined />,
-      label: '系统设置',
+      label: '设置',
     },
     {
       type: 'divider' as const,
@@ -58,39 +97,15 @@ export function AppLayout() {
       key: 'logout',
       icon: <LogoutOutlined />,
       label: '退出登录',
-      danger: true,
+      onClick: handleLogout,
     },
-  ]
-
-  const handleMenuClick = ({ key }: { key: string }) => {
-    navigate(key)
-  }
-
-  const handleUserMenuClick = ({ key }: { key: string }) => {
-    switch (key) {
-      case 'logout':
-        logout()
-        navigate('/login')
-        break
-      case 'profile':
-        // TODO: Open profile modal
-        break
-      case 'settings':
-        // TODO: Navigate to settings
-        break
-    }
-  }
+  ];
 
   return (
     <Layout className={styles.layout}>
-      <Sider 
-        trigger={null} 
-        collapsible 
-        collapsed={collapsed}
-        className={styles.sider}
-      >
+      <Sider trigger={null} collapsible collapsed={collapsed} className={styles.sider}>
         <div className={styles.logo}>
-          <h2>{collapsed ? 'IoT' : 'IoT 管理系统'}</h2>
+          <h2>{collapsed ? 'IoT' : 'IoT 管理平台'}</h2>
         </div>
         <Menu
           theme="dark"
@@ -100,40 +115,37 @@ export function AppLayout() {
           onClick={handleMenuClick}
         />
       </Sider>
-      
       <Layout>
         <Header className={styles.header}>
-          <div className={styles.headerLeft}>
-            <Button
-              type="text"
-              icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-              onClick={() => setCollapsed(!collapsed)}
-              className={styles.trigger}
-            />
-          </div>
-          
+          <Button
+            type="text"
+            icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+            onClick={() => setCollapsed(!collapsed)}
+            className={styles.trigger}
+          />
           <div className={styles.headerRight}>
-            <Dropdown
-              menu={{
-                items: userMenuItems,
-                onClick: handleUserMenuClick,
-              }}
-              placement="bottomRight"
-            >
-              <Space className={styles.userInfo}>
-                <Avatar size="small" icon={<UserOutlined />} src={user?.avatar} />
-                <span>{user?.name || user?.username}</span>
-              </Space>
+            <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
+              <div className={styles.userInfo}>
+                <Avatar 
+                  src={user?.avatar} 
+                  icon={<UserOutlined />} 
+                />
+                <span className={styles.username}>
+                  {user?.name || user?.username || '用户'}
+                </span>
+              </div>
             </Dropdown>
           </div>
         </Header>
-        
         <Content className={styles.content}>
-          <div className={styles.contentInner}>
+          <div className={styles.breadcrumbContainer}>
+            <Breadcrumb />
+          </div>
+          <div className={styles.pageContent}>
             <Outlet />
           </div>
         </Content>
       </Layout>
     </Layout>
-  )
-}
+  );
+};

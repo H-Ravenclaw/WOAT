@@ -54,6 +54,7 @@ export interface LoginForm {
   password: string
   remember?: boolean
   captcha?: string
+  code?: string // 验证码参数，匹配原项目接口
 }
 
 // Chart data types

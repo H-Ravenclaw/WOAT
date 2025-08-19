@@ -87,9 +87,23 @@
 }
 
 .contentInner {
-  padding: $spacing-lg;
+  padding: 0;
   min-height: calc(100vh - #{$layout-header-height});
   background: $background-color;
+}
+
+.breadcrumbContainer {
+  padding: 16px 24px;
+  background: $component-background;
+  border-bottom: 1px solid $border-color-split;
+}
+
+.pageContent {
+  margin: $spacing-lg;
+  padding: $spacing-lg;
+  min-height: 280px;
+  background: $component-background;
+  border-radius: $border-radius-base;
 }
 
 // Mobile responsive

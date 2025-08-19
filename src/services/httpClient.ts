@@ -1,6 +1,7 @@
-import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
-import { message } from 'antd'
-import config from '@/config/env'
+import axios, { AxiosInstance, AxiosError, AxiosResponse } from 'axios'
+import { config } from '../config'
+import { ErrorHandler } from '../utils/errorHandler'
+import { APP_CONSTANTS } from '../constants'
 
 // Request/Response interceptor types
 interface ApiResponse<T = any> {
@@ -8,6 +9,24 @@ interface ApiResponse<T = any> {
   message: string
   data: T
   timestamp: number
+}
+
+function handleResponse(data: any) {
+  const { code, message: msg } = data || {};
+  switch (code) {
+    case 401: {
+      // Clear token and redirect to login
+      try {
+        localStorage.removeItem('iot_access_token');
+      } catch (e) {}
+      window.location.replace('/login');
+      return Promise.reject('');
+    }
+    case 404:
+      return Promise.reject(data);
+    default:
+      return data;
+  }
 }
 
 class HttpClient {
@@ -30,13 +49,19 @@ class HttpClient {
     // Request interceptor
     this.instance.interceptors.request.use(
       (config) => {
-        // Add auth token
-        const token = localStorage.getItem(config.auth.tokenKey)
-        if (token) {
-          config.headers.Authorization = `Bearer ${token}`
+        // 不需要 token 的接口列表（登录接口等）
+        const noTokenUrls = ['/core/login']
+        const needsToken = !noTokenUrls.some(url => config.url?.includes(url))
+        
+        // 为需要认证的请求自动添加 access_token 到请求头（匹配原项目实现）
+        if (needsToken) {
+          const token = localStorage.getItem(APP_CONSTANTS.ACCESS_TOKEN)
+          if (token) {
+            config.headers[APP_CONSTANTS.ACCESS_TOKEN] = token
+          }
         }
 
-        // Add timestamp to prevent caching
+        // Add timestamp to prevent caching for GET requests
         if (config.method === 'get') {
           config.params = {
             ...config.params,
@@ -53,104 +78,97 @@ class HttpClient {
 
     // Response interceptor
     this.instance.interceptors.response.use(
-      (response: AxiosResponse<ApiResponse>) => {
-        const { data } = response
-
-        // Handle business logic errors
-        if (data.code !== 200) {
-          const errorMessage = data.message || '请求失败'
-          
-          // Show error message for non-silent requests
-          if (!response.config.headers?.['X-Silent-Error']) {
-            message.error(errorMessage)
-          }
-          
-          return Promise.reject(new Error(errorMessage))
+      (response) => handleResponse(response.data),
+      (error: AxiosError) => {
+        // Use ErrorHandler for consistent error handling
+        const handledError = ErrorHandler.handleApiError(error, {
+          showNotification: false,
+          showMessage: true,
+        })
+        
+        // Handle specific status codes
+        if (error.response?.status === 401) {
+          // Clear token and redirect to login
+          localStorage.removeItem(config.auth.tokenKey)
+          window.location.href = config.auth.loginUrl
+          return Promise.reject(handledError)
         }
 
-        return data
-      },
-      (error) => {
-        // Handle HTTP errors
-        if (error.response) {
-          const { status, data } = error.response
-          
-          switch (status) {
-            case 401:
-              // Unauthorized - redirect to login
-              localStorage.removeItem(config.auth.tokenKey)
-              window.location.href = config.auth.loginUrl
-              break
-              
-            case 403:
-              message.error('权限不足')
-              break
-              
-            case 404:
-              message.error('请求的资源不存在')
-              break
-              
-            case 500:
-              message.error('服务器内部错误')
-              break
-              
-            default:
-              message.error(data?.message || '请求失败')
-          }
-        } else if (error.request) {
-          // Network error
-          message.error('网络连接失败，请检查网络设置')
+        if (response && response.data) {
+          const { status } = response;
+          return handleResponse({ code: status, message: error?.message });
         } else {
-          // Other errors
-          message.error(error.message || '未知错误')
+          let msg = error?.message || '';
+          if (msg === 'Network Error') msg = '网络连接异常';
+          else if (msg.includes('timeout')) msg = '接口请求超时';
+          else if (msg.includes('Request failed with status code')) {
+            const code = msg.slice(-3);
+            msg = `后端接口[${code}]异常`;
+          }
+          
+          console.error(msg || '后端接口异常');
+          return Promise.reject(handledError)
         }
-
-        return Promise.reject(error)
       }
-    )
+    );
   }
 
-  // GET request
-  async get<T = any>(url: string, params?: any, config?: AxiosRequestConfig): Promise<ApiResponse<T>> {
-    return this.instance.get(url, { params, ...config })
+  // HTTP methods
+  get<T = any>(url: string, config?: AxiosRequestConfig): Promise<T> {
+    return this.instance.get(url, config)
   }
 
-  // POST request
-  async post<T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<ApiResponse<T>> {
+  post<T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T> {
     return this.instance.post(url, data, config)
   }
 
-  // PUT request
-  async put<T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<ApiResponse<T>> {
+  put<T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T> {
     return this.instance.put(url, data, config)
   }
 
-  // DELETE request
-  async delete<T = any>(url: string, config?: AxiosRequestConfig): Promise<ApiResponse<T>> {
+  delete<T = any>(url: string, config?: AxiosRequestConfig): Promise<T> {
     return this.instance.delete(url, config)
   }
 
-  // PATCH request
-  async patch<T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<ApiResponse<T>> {
+  patch<T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T> {
     return this.instance.patch(url, data, config)
   }
 
-  // Upload file
-  async upload<T = any>(url: string, file: File, onProgress?: (progress: number) => void): Promise<ApiResponse<T>> {
-    const formData = new FormData()
-    formData.append('file', file)
-
+  // File upload with progress
+  upload<T = any>(
+    url: string,
+    formData: FormData,
+    onUploadProgress?: (progressEvent: any) => void,
+    config?: AxiosRequestConfig
+  ): Promise<T> {
     return this.instance.post(url, formData, {
+      ...config,
       headers: {
         'Content-Type': 'multipart/form-data',
+        ...config?.headers,
       },
-      onUploadProgress: (progressEvent) => {
-        if (onProgress && progressEvent.total) {
-          const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total)
-          onProgress(progress)
-        }
-      },
+      onUploadProgress,
     })
+  }
+
+  // File download
+  download(url: string, filename?: string, config?: AxiosRequestConfig): Promise<void> {
+    return this.instance
+      .get(url, {
+        ...config,
+        responseType: 'blob',
+      })
+      .then((response) => {
+        const blob = new Blob([response])
+        const downloadUrl = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = downloadUrl
+        link.download = filename || 'download'
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(downloadUrl)
+      })
   }
 
   // Silent request (no error message)
@@ -165,7 +183,7 @@ class HttpClient {
 
     switch (method) {
       case 'get':
-        return this.get(url, data, config)
+        return this.get(url, config)
       case 'post':
         return this.post(url, data, config)
       case 'put':

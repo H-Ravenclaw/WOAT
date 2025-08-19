@@ -13,24 +13,24 @@ interface RefreshTokenResponse {
 }
 
 export const authService = {
-  // Login
+  // Login - 匹配原项目接口
   async login(credentials: LoginForm) {
-    return httpClient.post<LoginResponse>('/auth/login', credentials)
+    return httpClient.post<LoginResponse>(`/core/login?code=${credentials.code || ''}`, credentials)
   },
 
   // Logout
   async logout() {
-    return httpClient.post('/auth/logout')
+    return httpClient.post('/core/logout')
   },
 
-  // Refresh token
+  // Refresh token (如果后端支持)
   async refreshToken() {
     return httpClient.post<RefreshTokenResponse>('/auth/refresh')
   },
 
   // Get current user info
   async getCurrentUser() {
-    return httpClient.get<User>('/auth/me')
+    return httpClient.get<User>('/core/admin/detail')
   },
 
   // Update password
@@ -40,6 +40,6 @@ export const authService = {
 
   // Get permissions
   async getPermissions() {
-    return httpClient.get<string[]>('/auth/permissions')
+    return httpClient.get<string[]>('/core/menu/permissions')
   },
 }

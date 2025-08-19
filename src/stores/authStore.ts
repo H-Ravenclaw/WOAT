@@ -1,103 +1,104 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { User, LoginForm } from '@/types'
-import { authService } from '@/services/authService'
-import config from '@/config/env'
+import { UserInfo, MenuInfo, PermissionInfo } from '../types'
+import { APP_CONSTANTS } from '../constants'
+import { systemService, type MenuItem } from '@/services/systemService';
+
+interface User {
+  id: string;
+  username: string;
+  email: string;
+  role: string;
+  name?: string;
+  avatar?: string;
+  permissions?: string[];
+}
 
 interface AuthState {
-  user: User | null
-  token: string | null
-  isAuthenticated: boolean
-  isLoading: boolean
-  error: string | null
+  user: User | null;
+  token: string | null;
+  isAuthenticated: boolean;
+  initialized: boolean;
+  loading: boolean;
+  menus: MenuItem[];
+  permissions: string[];
+  login: (user: User, token: string) => void;
+  setToken: (token: string) => void;
+  logout: () => void;
+  setUser: (user: User | null) => void;
+  setInitialized: (initialized: boolean) => void;
+  setLoading: (loading: boolean) => void;
+  initSystem: () => Promise<void>;
+  setMenus: (menus: MenuItem[]) => void;
+  setPermissions: (permissions: string[]) => void;
 }
 
-interface AuthActions {
-  login: (credentials: LoginForm) => Promise<void>
-  logout: () => void
-  refreshToken: () => Promise<void>
-  clearError: () => void
-  setLoading: (loading: boolean) => void
-}
-
-type AuthStore = AuthState & AuthActions
-
-export const useAuthStore = create<AuthStore>()(
+export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
       // State
       user: null,
-      token: null,
+      token: typeof localStorage !== 'undefined' ? localStorage.getItem(APP_CONSTANTS.ACCESS_TOKEN) : null,
       isAuthenticated: false,
-      isLoading: false,
-      error: null,
+      initialized: false,
+      loading: false,
+      menus: [],
+      permissions: [],
 
       // Actions
-      login: async (credentials: LoginForm) => {
-        try {
-          set({ isLoading: true, error: null })
-          
-          const response = await authService.login(credentials)
-          const { user, token } = response.data
-          
-          // Store token in localStorage
-          localStorage.setItem(config.auth.tokenKey, token)
-          
-          set({
-            user,
-            token,
-            isAuthenticated: true,
-            isLoading: false,
-            error: null,
-          })
-        } catch (error: any) {
-          set({
-            error: error.message || '登录失败',
-            isLoading: false,
-            isAuthenticated: false,
-          })
-          throw error
-        }
+      login: (user: User, token: string) => {
+        localStorage.setItem(APP_CONSTANTS.ACCESS_TOKEN, token);
+        set({
+          user,
+          token,
+          isAuthenticated: true,
+          initialized: true,
+        });
       },
-
+      
+      setToken: (token: string) => {
+        localStorage.setItem(APP_CONSTANTS.ACCESS_TOKEN, token);
+        set({
+          token,
+          isAuthenticated: true,
+        });
+      },
+      
       logout: () => {
-        // Clear token from localStorage
-        localStorage.removeItem(config.auth.tokenKey)
-        
-        // Reset state
+        localStorage.removeItem(APP_CONSTANTS.ACCESS_TOKEN);
         set({
           user: null,
           token: null,
           isAuthenticated: false,
-          error: null,
-        })
-        
-        // Call logout API
-        authService.logout().catch(console.error)
+          initialized: false,
+          menus: [],
+          permissions: [],
+        });
       },
-
-      refreshToken: async () => {
+      
+      setUser: (user: User | null) => set({ user }),
+      setInitialized: (initialized: boolean) => set({ initialized }),
+      setLoading: (loading: boolean) => set({ loading }),
+      setMenus: (menus: MenuItem[]) => set({ menus }),
+      setPermissions: (permissions: string[]) => set({ permissions }),
+      
+      initSystem: async () => {
         try {
-          const response = await authService.refreshToken()
-          const { user, token } = response.data
-          
-          localStorage.setItem(config.auth.tokenKey, token)
-          
+          set({ loading: true });
+          const { user, menus, permissions } = await systemService.initSystem();
           set({
             user,
-            token,
-            isAuthenticated: true,
-          })
+            menus,
+            permissions,
+            initialized: true,
+            loading: false,
+          });
         } catch (error) {
-          // If refresh fails, logout user
-          get().logout()
-          throw error
+          console.error('System initialization failed:', error);
+          set({ loading: false });
+          throw error;
         }
       },
-
-      clearError: () => set({ error: null }),
-      
-      setLoading: (loading: boolean) => set({ isLoading: loading }),
     }),
     {
       name: 'auth-storage',
@@ -105,7 +106,10 @@ export const useAuthStore = create<AuthStore>()(
         user: state.user,
         token: state.token,
         isAuthenticated: state.isAuthenticated,
+        initialized: state.initialized,
+        menus: state.menus,
+        permissions: state.permissions,
       }),
     }
   )
-)
+);
