@@ -1,0 +1,33 @@
+// Color functions
+@function tint($color, $percentage) {
+  @return mix(white, $color, $percentage);
+}
+
+@function shade($color, $percentage) {
+  @return mix(black, $color, $percentage);
+}
+
+// Spacing functions
+@function spacing($multiplier) {
+  @return $spacing-md * $multiplier;
+}
+
+// Convert px to rem
+@function rem($pixels, $context: $font-size-base) {
+  @return #{$pixels / $context}rem;
+}
+
+// Z-index function
+@function z($layer) {
+  $z-indexes: (
+    'dropdown': $z-index-dropdown,
+    'sticky': $z-index-sticky,
+    'fixed': $z-index-fixed,
+    'modal-backdrop': $z-index-modal-backdrop,
+    'modal': $z-index-modal,
+    'popover': $z-index-popover,
+    'tooltip': $z-index-tooltip,
+  );
+  
+  @return map-get($z-indexes, $layer);
+}

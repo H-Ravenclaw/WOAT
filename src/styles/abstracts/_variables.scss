@@ -1,0 +1,56 @@
+// Colors
+$primary-color: #1890ff;
+$success-color: #52c41a;
+$warning-color: #faad14;
+$error-color: #f5222d;
+$info-color: #13c2c2;
+
+$text-color: #262626;
+$text-color-secondary: #8c8c8c;
+$text-color-disabled: #bfbfbf;
+
+$background-color: #f0f2f5;
+$background-color-light: #fafafa;
+$component-background: #ffffff;
+
+$border-color: #d9d9d9;
+$border-color-split: #f0f0f0;
+
+// Typography
+$font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+$font-size-base: 14px;
+$font-size-lg: 16px;
+$font-size-sm: 12px;
+
+$line-height-base: 1.5715;
+
+// Spacing
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+$spacing-xxl: 48px;
+
+// Layout
+$layout-header-height: 64px;
+$layout-sidebar-width: 256px;
+$layout-sidebar-collapsed-width: 80px;
+
+// Border radius
+$border-radius-base: 6px;
+$border-radius-sm: 4px;
+$border-radius-lg: 8px;
+
+// Shadows
+$box-shadow-base: 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+$box-shadow-card: 0 1px 2px -2px rgba(0, 0, 0, 0.16), 0 3px 6px 0 rgba(0, 0, 0, 0.12), 0 5px 12px 4px rgba(0, 0, 0, 0.09);
+
+// Z-index
+$z-index-dropdown: 1050;
+$z-index-sticky: 1020;
+$z-index-fixed: 1030;
+$z-index-modal-backdrop: 1040;
+$z-index-modal: 1050;
+$z-index-popover: 1060;
+$z-index-tooltip: 1070;

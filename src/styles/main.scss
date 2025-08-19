@@ -1,0 +1,26 @@
+// Import abstracts first
+@import 'abstracts/variables';
+@import 'abstracts/mixins';
+@import 'abstracts/functions';
+
+// Base styles
+@import 'base/reset';
+@import 'base/typography';
+
+// Component styles
+@import 'components/buttons';
+@import 'components/forms';
+@import 'components/tables';
+
+// Layout styles
+@import 'layout/header';
+@import 'layout/sidebar';
+@import 'layout/main';
+
+// Utilities
+@import 'utilities/spacing';
+@import 'utilities/display';
+@import 'utilities/colors';
+
+// Ant Design customizations
+@import 'vendor/antd-overrides';
