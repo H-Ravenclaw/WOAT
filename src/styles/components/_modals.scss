@@ -1,0 +1,63 @@
+/* Modal component styles */
+.modal {
+  &__overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    z-index: z-index('modal');
+    @include flex-center;
+  }
+  
+  &__content {
+    background: $white;
+    border-radius: $border-radius-lg;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow: auto;
+  }
+  
+  &__header {
+    padding: $spacing-lg;
+    border-bottom: 1px solid $border-color-split;
+    @include flex-between;
+    align-items: center;
+    
+    h3 {
+      margin: 0;
+      font-size: $font-size-lg;
+      font-weight: 600;
+      color: $text-color;
+    }
+  }
+  
+  &__body {
+    padding: $spacing-lg;
+  }
+  
+  &__footer {
+    padding: $spacing-lg;
+    border-top: 1px solid $border-color-split;
+    text-align: right;
+    
+    .btn + .btn {
+      margin-left: $spacing-sm;
+    }
+  }
+  
+  &__close {
+    background: none;
+    border: none;
+    font-size: $font-size-lg;
+    color: $text-color-secondary;
+    cursor: pointer;
+    padding: $spacing-xs;
+    
+    &:hover {
+      color: $text-color;
+    }
+  }
+}

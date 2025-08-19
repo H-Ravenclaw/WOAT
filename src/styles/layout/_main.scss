@@ -1,0 +1,48 @@
+/* Main content layout styles */
+.main {
+  margin-left: $sidebar-width;
+  min-height: 100vh;
+  background-color: $background-color;
+  transition: margin-left 0.3s ease;
+  
+  &--collapsed {
+    margin-left: $sidebar-collapsed-width;
+  }
+  
+  &__content {
+    padding: $spacing-lg;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  
+  &__header {
+    margin-bottom: $spacing-lg;
+    
+    h1 {
+      margin: 0 0 $spacing-sm 0;
+      color: $text-color;
+      font-size: $font-size-xxl;
+      font-weight: 600;
+    }
+    
+    .breadcrumb {
+      color: $text-color-secondary;
+      font-size: $font-size-sm;
+    }
+  }
+}
+
+// Mobile responsive
+@include mobile {
+  .main {
+    margin-left: 0;
+    
+    &--collapsed {
+      margin-left: 0;
+    }
+    
+    &__content {
+      padding: $spacing-md;
+    }
+  }
+}

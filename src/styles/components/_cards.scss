@@ -1,0 +1,37 @@
+/* Card component styles */
+.card {
+  @include card-base;
+  
+  &--bordered {
+    border: 1px solid $border-color;
+  }
+  
+  &--hoverable {
+    transition: box-shadow 0.3s ease;
+    
+    &:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+  }
+  
+  &--compact {
+    padding: $spacing-sm;
+  }
+  
+  &__header {
+    padding: $spacing-md $spacing-lg;
+    border-bottom: 1px solid $border-color-split;
+    font-weight: 600;
+    color: $text-color;
+  }
+  
+  &__body {
+    padding: $spacing-lg;
+  }
+  
+  &__footer {
+    padding: $spacing-md $spacing-lg;
+    border-top: 1px solid $border-color-split;
+    background-color: $background-color-light;
+  }
+}
