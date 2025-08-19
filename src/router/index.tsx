@@ -10,7 +10,7 @@ const Login = lazy(() => import('@/features/auth/pages/LoginPage'))
 const Dashboard = lazy(() => import('@/features/dashboard/pages/DashboardPage'))
 const DeviceList = lazy(() => import('@/features/devices/pages/DeviceListPage'))
 const UserList = lazy(() => import('@/features/users/pages/UserListPage'))
-const NotFound = lazy(() => import('@/components/ui/NotFoundPage'))
+const NotFound = lazy(() => import('@/pages/NotFoundPage'))
 
 // Loading component
 const PageLoading = () => (

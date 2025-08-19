@@ -1,3 +1,6 @@
+@import '@/styles/abstracts/variables';
+@import '@/styles/abstracts/mixins';
+
 .deviceList {
   .header {
     @include flex-between;

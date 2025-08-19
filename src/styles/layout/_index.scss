@@ -1,5 +1,4 @@
-// Layout styles
-@import 'header';
-@import 'sidebar';
-@import 'main';
-@import 'footer';
+@use 'header';
+@use 'sidebar';
+@use 'main';
+@use 'footer';

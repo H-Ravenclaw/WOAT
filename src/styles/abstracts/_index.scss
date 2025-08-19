@@ -1,4 +1,3 @@
-// Abstracts
-@import 'variables';
-@import 'mixins';
-@import 'functions';
+@use 'variables' as *;
+@use 'mixins' as *;
+@use 'functions' as *;

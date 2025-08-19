@@ -46,7 +46,7 @@ const RAW_RUNTIME_STATE =
     ],\
     [\
       "@ant-design/icons",\
-      "virtual:8e648510fe0864a8d0b0667bc47ebd149169c9d314da9dcf5e9fe8c63d82d1c7818c1e80d83dfe801506453d2bb3ca5cc295c9086fb58f40ce726cda17d8cd57#npm:5.6.1"\
+      "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:6.0.0"\
     ],\
     [\
       "@ant-design/icons-svg",\
@@ -447,6 +447,10 @@ const RAW_RUNTIME_STATE =
     [\
       "@rc-component/trigger",\
       "virtual:8e648510fe0864a8d0b0667bc47ebd149169c9d314da9dcf5e9fe8c63d82d1c7818c1e80d83dfe801506453d2bb3ca5cc295c9086fb58f40ce726cda17d8cd57#npm:2.3.0"\
+    ],\
+    [\
+      "@rc-component/util",\
+      "virtual:5c9c4d86156a93dc01fc450acf075cfda076f337f134256dac51950f57006d33e5e4854b0c8121cc862d864fd3ea2de667de24859ae0b2a69a8f989e50c79ee8#npm:1.2.2"\
     ],\
     [\
       "@remix-run/router",\
@@ -1449,6 +1453,10 @@ const RAW_RUNTIME_STATE =
       "npm:2.0.3"\
     ],\
     [\
+      "is-mobile",\
+      "npm:5.0.0"\
+    ],\
+    [\
       "is-negative-zero",\
       "npm:2.0.3"\
     ],\
@@ -2356,7 +2364,7 @@ const RAW_RUNTIME_STATE =
     ],\
     [\
       "supports-color",\
-      "npm:7.2.0"\
+      "npm:10.2.0"\
     ],\
     [\
       "supports-preserve-symlinks-flag",\
@@ -2420,7 +2428,7 @@ const RAW_RUNTIME_STATE =
     ],\
     [\
       "tslib",\
-      "npm:2.3.0"\
+      "npm:2.8.1"\
     ],\
     [\
       "type-check",\
@@ -2607,6 +2615,7 @@ const RAW_RUNTIME_STATE =
       [null, {\
         "packageLocation": "./",\
         "packageDependencies": [\
+          ["@ant-design/icons", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:6.0.0"],\
           ["@tanstack/react-query", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:5.85.3"],\
           ["@testing-library/dom", "npm:9.3.4"],\
           ["@testing-library/jest-dom", "npm:6.7.0"],\
@@ -2640,6 +2649,8 @@ const RAW_RUNTIME_STATE =
           ["react-hook-form", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:7.62.0"],\
           ["react-router-dom", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:6.30.1"],\
           ["sass", "npm:1.90.0"],\
+          ["supports-color", "npm:10.2.0"],\
+          ["tslib", "npm:2.8.1"],\
           ["typescript", "patch:typescript@npm%3A5.9.2#optional!builtin<compat/typescript>::version=5.9.2&hash=e012d7"],\
           ["vite", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:5.4.19"],\
           ["vitest", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:1.6.1"],\
@@ -2674,6 +2685,14 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@ant-design/colors", "npm:7.2.1"],\
           ["@ant-design/fast-color", "npm:2.0.6"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
+      ["npm:8.0.0", {\
+        "packageLocation": "../../../../.yarn/berry/cache/@ant-design-colors-npm-8.0.0-90f5aa3a24-10.zip/node_modules/@ant-design/colors/",\
+        "packageDependencies": [\
+          ["@ant-design/colors", "npm:8.0.0"],\
+          ["@ant-design/fast-color", "npm:3.0.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -2748,6 +2767,13 @@ const RAW_RUNTIME_STATE =
           ["@babel/runtime", "npm:7.28.3"]\
         ],\
         "linkType": "HARD"\
+      }],\
+      ["npm:3.0.0", {\
+        "packageLocation": "../../../../.yarn/berry/cache/@ant-design-fast-color-npm-3.0.0-7b005c4f9b-10.zip/node_modules/@ant-design/fast-color/",\
+        "packageDependencies": [\
+          ["@ant-design/fast-color", "npm:3.0.0"]\
+        ],\
+        "linkType": "HARD"\
       }]\
     ]],\
     ["@ant-design/icons", [\
@@ -2755,6 +2781,13 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "../../../../.yarn/berry/cache/@ant-design-icons-npm-5.6.1-ab0659cb78-10.zip/node_modules/@ant-design/icons/",\
         "packageDependencies": [\
           ["@ant-design/icons", "npm:5.6.1"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["npm:6.0.0", {\
+        "packageLocation": "../../../../.yarn/berry/cache/@ant-design-icons-npm-6.0.0-27a2751804-10.zip/node_modules/@ant-design/icons/",\
+        "packageDependencies": [\
+          ["@ant-design/icons", "npm:6.0.0"]\
         ],\
         "linkType": "SOFT"\
       }],\
@@ -2769,6 +2802,27 @@ const RAW_RUNTIME_STATE =
           ["@types/react-dom", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:18.3.7"],\
           ["classnames", "npm:2.5.1"],\
           ["rc-util", "virtual:8e648510fe0864a8d0b0667bc47ebd149169c9d314da9dcf5e9fe8c63d82d1c7818c1e80d83dfe801506453d2bb3ca5cc295c9086fb58f40ce726cda17d8cd57#npm:5.44.4"],\
+          ["react", "npm:18.3.1"],\
+          ["react-dom", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:18.3.1"]\
+        ],\
+        "packagePeers": [\
+          "@types/react-dom",\
+          "@types/react",\
+          "react-dom",\
+          "react"\
+        ],\
+        "linkType": "HARD"\
+      }],\
+      ["virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:6.0.0", {\
+        "packageLocation": "./.yarn/__virtual__/@ant-design-icons-virtual-5c9c4d8615/5/.yarn/berry/cache/@ant-design-icons-npm-6.0.0-27a2751804-10.zip/node_modules/@ant-design/icons/",\
+        "packageDependencies": [\
+          ["@ant-design/icons", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:6.0.0"],\
+          ["@ant-design/colors", "npm:8.0.0"],\
+          ["@ant-design/icons-svg", "npm:4.4.2"],\
+          ["@rc-component/util", "virtual:5c9c4d86156a93dc01fc450acf075cfda076f337f134256dac51950f57006d33e5e4854b0c8121cc862d864fd3ea2de667de24859ae0b2a69a8f989e50c79ee8#npm:1.2.2"],\
+          ["@types/react", "npm:18.3.23"],\
+          ["@types/react-dom", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:18.3.7"],\
+          ["classnames", "npm:2.5.1"],\
           ["react", "npm:18.3.1"],\
           ["react-dom", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:18.3.1"]\
         ],\
@@ -4058,6 +4112,34 @@ const RAW_RUNTIME_STATE =
           ["rc-util", "virtual:8e648510fe0864a8d0b0667bc47ebd149169c9d314da9dcf5e9fe8c63d82d1c7818c1e80d83dfe801506453d2bb3ca5cc295c9086fb58f40ce726cda17d8cd57#npm:5.44.4"],\
           ["react", "npm:18.3.1"],\
           ["react-dom", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:18.3.1"]\
+        ],\
+        "packagePeers": [\
+          "@types/react-dom",\
+          "@types/react",\
+          "react-dom",\
+          "react"\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@rc-component/util", [\
+      ["npm:1.2.2", {\
+        "packageLocation": "../../../../.yarn/berry/cache/@rc-component-util-npm-1.2.2-92771933c8-10.zip/node_modules/@rc-component/util/",\
+        "packageDependencies": [\
+          ["@rc-component/util", "npm:1.2.2"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:5c9c4d86156a93dc01fc450acf075cfda076f337f134256dac51950f57006d33e5e4854b0c8121cc862d864fd3ea2de667de24859ae0b2a69a8f989e50c79ee8#npm:1.2.2", {\
+        "packageLocation": "./.yarn/__virtual__/@rc-component-util-virtual-0959beb833/5/.yarn/berry/cache/@rc-component-util-npm-1.2.2-92771933c8-10.zip/node_modules/@rc-component/util/",\
+        "packageDependencies": [\
+          ["@rc-component/util", "virtual:5c9c4d86156a93dc01fc450acf075cfda076f337f134256dac51950f57006d33e5e4854b0c8121cc862d864fd3ea2de667de24859ae0b2a69a8f989e50c79ee8#npm:1.2.2"],\
+          ["@types/react", "npm:18.3.23"],\
+          ["@types/react-dom", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:18.3.7"],\
+          ["is-mobile", "npm:5.0.0"],\
+          ["react", "npm:18.3.1"],\
+          ["react-dom", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:18.3.1"],\
+          ["react-is", "npm:18.3.1"]\
         ],\
         "packagePeers": [\
           "@types/react-dom",\
@@ -7158,6 +7240,7 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./",\
         "packageDependencies": [\
           ["iot-front-react", "workspace:."],\
+          ["@ant-design/icons", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:6.0.0"],\
           ["@tanstack/react-query", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:5.85.3"],\
           ["@testing-library/dom", "npm:9.3.4"],\
           ["@testing-library/jest-dom", "npm:6.7.0"],\
@@ -7191,6 +7274,8 @@ const RAW_RUNTIME_STATE =
           ["react-hook-form", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:7.62.0"],\
           ["react-router-dom", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:6.30.1"],\
           ["sass", "npm:1.90.0"],\
+          ["supports-color", "npm:10.2.0"],\
+          ["tslib", "npm:2.8.1"],\
           ["typescript", "patch:typescript@npm%3A5.9.2#optional!builtin<compat/typescript>::version=5.9.2&hash=e012d7"],\
           ["vite", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:5.4.19"],\
           ["vitest", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:1.6.1"],\
@@ -7379,6 +7464,15 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "../../../../.yarn/berry/cache/is-map-npm-2.0.3-9e061e76e3-10.zip/node_modules/is-map/",\
         "packageDependencies": [\
           ["is-map", "npm:2.0.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["is-mobile", [\
+      ["npm:5.0.0", {\
+        "packageLocation": "../../../../.yarn/berry/cache/is-mobile-npm-5.0.0-10836a2717-10.zip/node_modules/is-mobile/",\
+        "packageDependencies": [\
+          ["is-mobile", "npm:5.0.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -10681,6 +10775,13 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["supports-color", [\
+      ["npm:10.2.0", {\
+        "packageLocation": "../../../../.yarn/berry/cache/supports-color-npm-10.2.0-e074ccac54-10.zip/node_modules/supports-color/",\
+        "packageDependencies": [\
+          ["supports-color", "npm:10.2.0"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
       ["npm:7.2.0", {\
         "packageLocation": "../../../../.yarn/berry/cache/supports-color-npm-7.2.0-606bfcf7da-10.zip/node_modules/supports-color/",\
         "packageDependencies": [\

@@ -1,3 +1,6 @@
+@import '@/styles/abstracts/variables';
+@import '@/styles/abstracts/mixins';
+
 .dashboard {
   h1 {
     margin-bottom: $spacing-lg;

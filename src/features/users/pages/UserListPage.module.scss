@@ -1,3 +1,6 @@
+@import '@/styles/abstracts/variables';
+@import '@/styles/abstracts/mixins';
+
 .userList {
   .header {
     @include flex-between;

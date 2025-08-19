@@ -23,6 +23,12 @@
   white-space: nowrap;
 }
 
+@mixin text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @mixin text-line-clamp($lines: 2) {
   display: -webkit-box;
   -webkit-line-clamp: $lines;
@@ -31,6 +37,32 @@
 }
 
 // Button mixins
+@mixin button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-sm $spacing-md;
+  border: 1px solid transparent;
+  border-radius: $border-radius-base;
+  font-size: $font-size-base;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.3s ease;
+  
+  &:focus {
+    outline: none;
+  }
+  
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
 @mixin button-variant($color, $background, $border) {
   color: $color;
   background-color: $background;
@@ -58,10 +90,18 @@
 }
 
 // Card mixins
-@mixin card {
-  background: $component-background;
+@mixin card-base {
+  background: $white;
   border-radius: $border-radius-base;
-  box-shadow: $box-shadow-card;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: $spacing-lg;
+  border: 1px solid $border-color;
+}
+
+@mixin card {
+  background: $white;
+  border-radius: $border-radius-base;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   padding: $spacing-lg;
 }
 
