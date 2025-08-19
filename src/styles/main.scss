@@ -1,26 +1,20 @@
-// Import abstracts first
+// Import order is important for proper cascading
+// 1. Abstracts (variables, mixins, functions)
 @import 'abstracts/variables';
 @import 'abstracts/mixins';
 @import 'abstracts/functions';
 
-// Base styles
-@import 'base/reset';
-@import 'base/typography';
+// 2. Base styles (reset, typography)
+@import 'base/index';
 
-// Component styles
-@import 'components/buttons';
-@import 'components/forms';
-@import 'components/tables';
+// 3. Components
+@import 'components/index';
 
-// Layout styles
-@import 'layout/header';
-@import 'layout/sidebar';
-@import 'layout/main';
+// 4. Layout
+@import 'layout/index';
 
-// Utilities
-@import 'utilities/spacing';
-@import 'utilities/display';
-@import 'utilities/colors';
+// 5. Utilities (should come last)
+@import 'utilities/index';
 
-// Ant Design customizations
+// 6. Ant Design theme overrides
 @import 'vendor/antd-overrides';

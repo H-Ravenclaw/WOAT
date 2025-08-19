@@ -722,7 +722,7 @@ const RAW_RUNTIME_STATE =
     ],\
     [\
       "aria-query",\
-      "npm:5.3.2"\
+      "npm:5.1.3"\
     ],\
     [\
       "array-buffer-byte-length",\
@@ -990,7 +990,7 @@ const RAW_RUNTIME_STATE =
     ],\
     [\
       "dom-accessibility-api",\
-      "npm:0.6.3"\
+      "npm:0.5.16"\
     ],\
     [\
       "dunder-proto",\
@@ -2608,6 +2608,7 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./",\
         "packageDependencies": [\
           ["@tanstack/react-query", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:5.85.3"],\
+          ["@testing-library/dom", "npm:9.3.4"],\
           ["@testing-library/jest-dom", "npm:6.7.0"],\
           ["@testing-library/react", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:14.3.1"],\
           ["@testing-library/user-event", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:14.6.1"],\
@@ -4378,7 +4379,7 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/__virtual__/@testing-library-user-event-virtual-e04a9844b2/5/.yarn/berry/cache/@testing-library-user-event-npm-14.6.1-5da7e1d4e2-10.zip/node_modules/@testing-library/user-event/",\
         "packageDependencies": [\
           ["@testing-library/user-event", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:14.6.1"],\
-          ["@testing-library/dom", null],\
+          ["@testing-library/dom", "npm:9.3.4"],\
           ["@types/testing-library__dom", null]\
         ],\
         "packagePeers": [\
@@ -7158,6 +7159,7 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["iot-front-react", "workspace:."],\
           ["@tanstack/react-query", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:5.85.3"],\
+          ["@testing-library/dom", "npm:9.3.4"],\
           ["@testing-library/jest-dom", "npm:6.7.0"],\
           ["@testing-library/react", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:14.3.1"],\
           ["@testing-library/user-event", "virtual:d362ff8da7a9a7bd69623887129174c3bab49bb5af4c2cff0ef7b3130eabe5f95ac5cf91f1ecff7e64481a48a04e1970de62d0f1cbfd5c650ab3b2eab5c86d8c#npm:14.6.1"],\
