@@ -1,3 +1,5 @@
+@use '../abstracts' as *;
+
 /* Main content layout styles */
 .main {
   margin-left: $sidebar-width;

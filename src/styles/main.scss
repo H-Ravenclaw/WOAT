@@ -1,32 +1,27 @@
-// Import abstracts first
-@import 'abstracts/variables';
-@import 'abstracts/mixins';
-@import 'abstracts/functions';
-
 // Base styles
-@import 'base/reset';
-@import 'base/typography';
+@use 'base/reset';
+@use 'base/typography';
 
 // Components
-@import 'components/buttons';
-@import 'components/cards';
-@import 'components/forms';
-@import 'components/tables';
-@import 'components/modals';
-@import 'components/loading';
+@use 'components/buttons';
+@use 'components/cards';
+@use 'components/forms';
+@use 'components/tables';
+@use 'components/modals';
+@use 'components/loading';
 
 // Layout
-@import 'layout/header';
-@import 'layout/sidebar';
-@import 'layout/main';
-@import 'layout/footer';
+@use 'layout/header';
+@use 'layout/sidebar';
+@use 'layout/main';
+@use 'layout/footer';
 
 // Utilities
-@import 'utilities/spacing';
-@import 'utilities/text';
-@import 'utilities/display';
-@import 'utilities/flex';
-@import 'utilities/colors';
+@use 'utilities/spacing';
+@use 'utilities/text';
+@use 'utilities/display';
+@use 'utilities/flex';
+@use 'utilities/colors';
 
 // Ant Design overrides
-@import 'vendor/antd-overrides';
+@use 'vendor/antd-overrides';

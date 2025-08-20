@@ -1,10 +1,14 @@
+@use 'sass:color';
+@use 'sass:map';
+@use 'variables' as *;
+
 // Color functions
 @function tint($color, $percentage) {
-  @return mix(white, $color, $percentage);
+  @return color.mix(white, $color, $percentage);
 }
 
 @function shade($color, $percentage) {
-  @return mix(black, $color, $percentage);
+  @return color.mix(black, $color, $percentage);
 }
 
 // Spacing functions
@@ -33,5 +37,5 @@ $z-indexes: (
 
 // Z-index function
 @function z-index($key) {
-  @return map-get($z-indexes, $key);
+  @return map.get($z-indexes, $key);
 }

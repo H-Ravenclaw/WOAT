@@ -1,5 +1,4 @@
-@import '@/styles/abstracts/variables';
-@import '@/styles/abstracts/mixins';
+@use '@/styles/abstracts' as *;
 
 .dashboard {
   h1 {

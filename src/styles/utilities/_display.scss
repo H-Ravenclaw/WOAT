@@ -1,3 +1,5 @@
+@use '../abstracts' as *;
+
 /* Display utilities */
 .d-none { display: none !important; }
 .d-inline { display: inline !important; }

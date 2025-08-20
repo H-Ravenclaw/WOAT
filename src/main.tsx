@@ -8,6 +8,7 @@ import 'dayjs/locale/zh-cn'
 
 import App from './App'
 import '@/styles/main.scss'
+import { LinkViewProvider } from '@/contexts/LinkViewContext'
 
 // Configure dayjs
 dayjs.locale('zh-cn')
@@ -23,20 +24,39 @@ const queryClient = new QueryClient({
   },
 })
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <ConfigProvider
-        locale={zhCN}
-        theme={{
-          token: {
-            colorPrimary: '#1890ff',
-            borderRadius: 6,
-          },
-        }}
-      >
-        <App />
-      </ConfigProvider>
-    </QueryClientProvider>
-  </React.StrictMode>
-)
+async function enableMswIfNeeded() {
+  // Use string comparison to avoid truthy pitfalls
+  if (import.meta.env.VITE_ENABLE_MSW === 'true') {
+    const { worker } = await import('./mocks/browser')
+    await worker.start({
+      onUnhandledRequest: 'bypass',
+      serviceWorker: { url: '/mockServiceWorker.js' },
+    })
+  }
+}
+
+async function bootstrap() {
+  await enableMswIfNeeded()
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <ConfigProvider
+          locale={zhCN}
+          theme={{
+            token: {
+              colorPrimary: '#1890ff',
+              borderRadius: 6,
+            },
+          }}
+        >
+          <LinkViewProvider>
+            <App />
+          </LinkViewProvider>
+        </ConfigProvider>
+      </QueryClientProvider>
+    </React.StrictMode>
+  )
+}
+
+bootstrap()
+

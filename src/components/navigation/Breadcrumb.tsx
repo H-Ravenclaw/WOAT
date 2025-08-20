@@ -32,7 +32,8 @@ export const Breadcrumb: React.FC = () => {
   pathSnippets.forEach((snippet) => {
     currentPath += `/${snippet}`;
     const title = routeMap[currentPath];
-    if (title) {
+    // 避免重复添加首页(/dashboard)
+    if (title && currentPath !== '/dashboard') {
       breadcrumbItems.push({
         title,
         path: currentPath,

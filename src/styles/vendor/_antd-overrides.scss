@@ -1,3 +1,5 @@
+@use '../abstracts' as *;
+
 /* Ant Design theme overrides */
 :root {
   --ant-primary-color: #{$primary-color};

@@ -1,3 +1,5 @@
+@use '../abstracts' as *;
+
 /* Sidebar layout styles */
 .sidebar {
   width: $sidebar-width;

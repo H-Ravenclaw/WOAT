@@ -10,7 +10,8 @@ const Login = lazy(() => import('@/features/auth/pages/LoginPage'))
 const Dashboard = lazy(() => import('@/features/dashboard/pages/DashboardPage'))
 const DeviceList = lazy(() => import('@/features/devices/pages/DeviceListPage'))
 const UserList = lazy(() => import('@/features/users/pages/UserListPage'))
-const NotFound = lazy(() => import('@/pages/NotFoundPage'))
+const NotFound = lazy(() => import('@/features/common/pages/NotFoundPage'))
+const LinkedExamplePage = lazy(() => import('@/features/example/pages/LinkedExamplePage'))
 
 // Loading component
 const PageLoading = () => (
@@ -32,11 +33,12 @@ export function AppRouter() {
         <Route path="/login" element={<Login />} />
         
         {/* Protected routes */}
-        <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
-          <Route index element={<Navigate to="/dashboard" replace />} />
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="devices" element={<DeviceList />} />
-          <Route path="users" element={<UserList />} />
+        <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/devices" element={<DeviceList />} />
+          <Route path="/users" element={<UserList />} />
+          <Route path="/example/linked" element={<LinkedExamplePage />} />
         </Route>
         
         {/* 404 page */}
@@ -45,3 +47,4 @@ export function AppRouter() {
     </Suspense>
   )
 }
+

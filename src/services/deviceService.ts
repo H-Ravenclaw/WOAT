@@ -1,5 +1,5 @@
-import { Device, PaginatedResponse } from '@/types'
-import httpClient from './httpClient'
+import { Device, PaginatedResponse } from '@/core/types'
+import httpClient from '@/core/http'
 
 interface DeviceListParams {
   page?: number
@@ -24,7 +24,7 @@ interface UpdateDeviceData extends Partial<CreateDeviceData> {
 export const deviceService = {
   // Get device list with pagination and filters
   async getDevices(params: DeviceListParams = {}) {
-    return httpClient.get<PaginatedResponse<Device>>('/devices', params)
+    return httpClient.get<PaginatedResponse<Device>>('/devices', { params })
   },
 
   // Get device by ID
@@ -71,9 +71,8 @@ export const deviceService = {
           start: timeRange.start.toISOString(),
           end: timeRange.end.toISOString(),
         }
-      : {}
-    
-    return httpClient.get(`/devices/${deviceId}/data`, params)
+      : undefined
+    return httpClient.get(`/devices/${deviceId}/data`, params ? { params } : undefined)
   },
 
   // Send command to device

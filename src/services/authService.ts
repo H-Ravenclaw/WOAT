@@ -1,5 +1,5 @@
-import { LoginForm, User } from '@/types'
-import httpClient from './httpClient'
+import { LoginForm, User } from '@/core/types'
+import httpClient from '@/core/http'
 
 interface LoginResponse {
   user: User

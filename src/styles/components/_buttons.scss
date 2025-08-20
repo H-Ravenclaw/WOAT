@@ -1,3 +1,5 @@
+@use '../abstracts' as *;
+
 /* Button component styles */
 .btn {
   @include button-base;

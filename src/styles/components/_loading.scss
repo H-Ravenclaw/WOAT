@@ -1,3 +1,5 @@
+@use '../abstracts' as *;
+
 /* Loading component styles */
 .loading {
   @include flex-center;

@@ -1,4 +1,4 @@
-import { httpClient } from './httpClient';
+import httpClient from '@/core/http';
 
 export interface MenuItem {
   id: string;

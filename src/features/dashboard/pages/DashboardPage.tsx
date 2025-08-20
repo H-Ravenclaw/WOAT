@@ -1,4 +1,4 @@
-import { Row, Col, Card, Statistic, Table, Tag } from 'antd'
+import { Row, Col, Card, Statistic, Table, Tag, Button } from 'antd'
 import { 
   ApiOutlined, 
   CheckCircleOutlined, 
@@ -8,8 +8,8 @@ import {
 import { useQuery } from '@tanstack/react-query'
 import { deviceService } from '@/services/deviceService'
 import { DeviceChart } from '@/components/charts/DeviceChart'
-import { Device } from '@/types'
 import styles from './DashboardPage.module.scss'
+import { RequirePermission } from '@/components/common/RequirePermission'
 
 export default function DashboardPage() {
   // Fetch device statistics
@@ -98,7 +98,7 @@ export default function DashboardPage() {
           <Card>
             <Statistic
               title="设备总数"
-              value={stats?.data?.total || 0}
+              value={stats?.total || 0}
               prefix={<ApiOutlined />}
               valueStyle={{ color: '#1890ff' }}
             />
@@ -108,7 +108,7 @@ export default function DashboardPage() {
           <Card>
             <Statistic
               title="在线设备"
-              value={stats?.data?.online || 0}
+              value={stats?.online || 0}
               prefix={<CheckCircleOutlined />}
               valueStyle={{ color: '#52c41a' }}
             />
@@ -118,7 +118,7 @@ export default function DashboardPage() {
           <Card>
             <Statistic
               title="离线设备"
-              value={stats?.data?.offline || 0}
+              value={stats?.offline || 0}
               prefix={<ExclamationCircleOutlined />}
               valueStyle={{ color: '#faad14' }}
             />
@@ -128,7 +128,7 @@ export default function DashboardPage() {
           <Card>
             <Statistic
               title="故障设备"
-              value={stats?.data?.error || 0}
+              value={stats?.error || 0}
               prefix={<CloseCircleOutlined />}
               valueStyle={{ color: '#f5222d' }}
             />
@@ -140,7 +140,7 @@ export default function DashboardPage() {
         {/* Device Status Chart */}
         <Col xs={24} lg={12}>
           <Card title="设备状态分布" className={styles.chartCard}>
-            <DeviceChart data={stats?.data} />
+            <DeviceChart data={stats || undefined} />
           </Card>
         </Col>
 
@@ -149,11 +149,27 @@ export default function DashboardPage() {
           <Card title="最近设备" className={styles.tableCard}>
             <Table
               columns={columns}
-              dataSource={devicesData?.data?.items || []}
+              dataSource={devicesData?.items || []}
               pagination={false}
               size="small"
               rowKey="id"
             />
+          </Card>
+        </Col>
+      </Row>
+
+      {/* Permission demo */}
+      <Row gutter={[16, 16]} className={styles.contentRow}>
+        <Col xs={24}>
+          <Card title="权限示例" extra={<span style={{ color: '#999' }}>仅做演示，可删除</span>}>
+            <div style={{ display: 'flex', gap: 12 }}>
+              <RequirePermission anyOf={["dashboard:export"]} fallback={<Button disabled>导出（无权限）</Button>}>
+                <Button type="primary">导出（有权限）</Button>
+              </RequirePermission>
+              <RequirePermission allOf={["device:view", "device:edit"]} fallback={<Tag>缺少 device:view 或 device:edit</Tag>}>
+                <Tag color="green">满足 device:view 和 device:edit</Tag>
+              </RequirePermission>
+            </div>
           </Card>
         </Col>
       </Row>

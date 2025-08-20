@@ -1,3 +1,5 @@
+@use '../abstracts' as *;
+
 /* Card component styles */
 .card {
   @include card-base;

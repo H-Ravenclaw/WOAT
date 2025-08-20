@@ -5,6 +5,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { authService } from '@/services/authService';
+import { APP_CONSTANTS } from '@/config';
 import styles from './LoginPage.module.scss';
 
 const { Title, Text } = Typography;
@@ -19,7 +20,7 @@ const LoginPage: React.FC = () => {
   const { login, setToken } = useAuthStore();
   const [loginMode, setLoginMode] = useState<'form' | 'token'>('token');
   const [tokenInput, setTokenInput] = useState(
-    localStorage.getItem('iot_access_token') || ''
+    localStorage.getItem(APP_CONSTANTS.ACCESS_TOKEN) || ''
   );
 
   const loginMutation = useMutation({

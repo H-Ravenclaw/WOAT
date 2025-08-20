@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { UserInfo, MenuInfo, PermissionInfo } from '../types'
-import { APP_CONSTANTS } from '../constants'
+// import { UserInfo, MenuInfo, PermissionInfo } from '../types'
+import { APP_CONSTANTS } from '@/config'
 import { systemService, type MenuItem } from '@/services/systemService';
 
 interface User {
