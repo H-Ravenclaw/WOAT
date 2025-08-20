@@ -15,29 +15,37 @@ A modern IoT device management platform built with React 18, TypeScript, and Vit
 ## 📁 Project Structure
 
 ```
-src/
-├── components/          # Reusable UI components
-│   ├── charts/         # Chart components (ECharts)
-│   ├── layout/         # Layout components (Header, Sidebar, etc.)
-│   └── ui/             # Basic UI components
-├── features/           # Feature-based modules
-│   ├── auth/           # Authentication pages and components
-│   ├── dashboard/      # Dashboard pages and components
-│   ├── devices/        # Device management
-│   └── users/          # User management
-├── hooks/              # Custom React hooks
-├── pages/              # Route-level pages
-├── router/             # React Router configuration
-├── services/           # API services and HTTP client
-├── stores/             # Zustand stores
-├── styles/             # SCSS styles with modular architecture
-│   ├── abstracts/      # Variables, mixins, functions
-│   ├── base/           # Reset, typography
-│   ├── components/     # Component styles
-│   ├── layout/         # Layout styles
-│   └── utilities/      # Utility classes
-├── types/              # TypeScript type definitions
-└── config/             # Configuration files
+apps/
+├── admin/                      # Admin application (React + Vite)
+│   ├── public/
+│   ├── src/
+│   │   ├── features/           # Feature modules (auth, devices, users, ...)
+│   │   ├── components/
+│   │   ├── services/           # API services using shared http client
+│   │   ├── stores/
+│   │   ├── styles/             # App styles (uses shared abstracts)
+│   │   │   ├── base/
+│   │   │   ├── components/
+│   │   │   ├── layout/
+│   │   │   └── utilities/
+│   │   └── router/
+│   └── vite.config.ts
+├── portal/                     # Portal application (React + Vite)
+│   ├── public/
+│   ├── src/
+│   └── vite.config.ts
+
+packages/
+└── shared/                     # Shared code and styles for apps
+    ├── src/
+    │   ├── config/
+    │   ├── http/
+    │   └── styles/
+    │       └── abstracts/      # Centralized variables, mixins, functions
+    └── package.json
+
+public/
+└── mockServiceWorker.js        # MSW worker (root)
 ```
 
 ## 🛠️ Tech Stack
@@ -103,19 +111,34 @@ src/
 
 5. **Start development server**
    ```bash
-   yarn dev
+   # Admin only
+   yarn dev:admin
+
+   # Portal only
+   yarn dev:portal
+
+   # Run both in parallel
+   yarn dev:all
    ```
 
-The application will be available at `http://localhost:5173`
+Default dev URLs:
+
+- Admin: `http://localhost:5173`
+- Portal: `http://localhost:5174` (or the next free port)
 
 ## 📜 Available Scripts
 
-- `yarn dev` - Start development server
-- `yarn build` - Build for production
-- `yarn preview` - Preview production build
-- `yarn lint` - Run ESLint
+- `yarn dev:admin` - Start admin dev server
+- `yarn dev:portal` - Start portal dev server
+- `yarn dev:all` - Start both admin and portal dev servers in parallel
+- `yarn build:admin` - Build admin for production
+- `yarn build:portal` - Build portal for production
+- `yarn build` - Build admin then portal
+- `yarn preview:admin` - Preview admin production build
+- `yarn preview:portal` - Preview portal production build
+- `yarn lint` - Run ESLint across the repo
 - `yarn lint:fix` - Fix ESLint issues
-- `yarn type-check` - Run TypeScript type checking
+- `yarn type-check` - TypeScript project references build
 
 ## 🔧 Configuration
 
@@ -181,17 +204,95 @@ For optimal development experience with Yarn Berry:
 ### SCSS Structure
 ```
 styles/
-├── abstracts/          # Variables, mixins, functions
 ├── base/               # Reset, typography, base elements
 ├── components/         # Component-specific styles
 ├── layout/             # Layout-specific styles
 └── utilities/          # Utility classes
+
+# Shared design tokens live in:
+packages/shared/src/styles/abstracts/  # variables, mixins, functions
 ```
 
 ### CSS Modules
 - Scoped class names prevent style conflicts
 - Co-located with components for better maintainability
 - SCSS preprocessing for variables and mixins
+
+### SCSS Shared Abstracts Usage (Monorepo)
+
+【中文简版要点总结】
+
+- 所有变量/混入/函数统一放在 `packages/shared/src/styles/abstracts/`，通过别名 `@shared` 引用。
+- Vite 的 `additionalData` 仅对入口样式生效（如 `*.module.scss`、`main.scss`），对通过 Sass `@use` 引入的子模块不生效。
+- 凡是被 `@use` 引入的 SCSS 部分文件，必须在文件顶部添加：
+
+  ```scss
+  @use '@shared/styles/abstracts' as *;
+  ```
+
+- CSS Modules 通常无需显式导入；若出现变量/混入未定义报错，再在该文件顶部补上同样的 `@use` 即可。
+- 禁止在各 app 保留本地 `abstracts/` 副本，避免冲突与重复维护。
+
+This monorepo centralizes SCSS variables, mixins, and functions under the shared package at `packages/shared/src/styles/abstracts/` and exposes it via the alias `@shared`.
+
+Key rules:
+
+- ️Use the shared abstracts everywhere. Do not keep app-local duplicates.
+- Vite's `css.preprocessorOptions.scss.additionalData` injects code only into top-level entry styles (e.g., CSS Modules imported by components, or the main entry like `main.scss`).
+- SCSS partials imported via Sass `@use` do not inherit `additionalData`. Each such partial must explicitly import the shared abstracts.
+
+How to import:
+
+- In any SCSS partial that is brought in via `@use` from another SCSS file:
+
+  ```scss
+  @use '@shared/styles/abstracts' as *;
+  ```
+
+- In CSS Modules (e.g., `*.module.scss`) or other top-level styles directly imported by JavaScript/TypeScript, the Vite injection usually suffices. If you still see "Undefined variable/mixin" errors, add the same `@use` line at the top of that file.
+
+Alias reference:
+
+- The alias `@shared` maps to `packages/shared/src` via each app's Vite config (e.g., `apps/admin/vite.config.ts`). The shared abstracts entry is `@shared/styles/abstracts`.
+
+Rationale:
+
+- Avoid duplicate module conflicts and ensure consistency of design tokens across apps. Explicit `@use` on partials aligns with the Sass module system and prevents undefined variable/mixin errors during builds.
+
+Examples:
+
+- A layout partial imported by `styles/main.scss` using Sass `@use`:
+
+  ```scss
+  // apps/admin/src/styles/layout/_header.scss
+  @use '@shared/styles/abstracts' as *;
+  .header { height: $header-height; }
+  ```
+
+- A feature CSS Module imported directly by a component (in most cases no extra import is needed due to Vite injection):
+
+  ```scss
+  // apps/admin/src/features/devices/pages/DeviceListPage.module.scss
+  .deviceList { margin-bottom: $spacing-lg; }
+  // If variables are reported undefined in rare cases, add:
+  // @use '@shared/styles/abstracts' as *;
+  ```
+
+Maintenance notes:
+
+- Admin app: local `apps/admin/src/styles/abstracts/` has been removed; all partials imported via `@use` explicitly import the shared abstracts.
+- Portal app: currently no `.scss` partials under `apps/portal/src/` that require changes.
+
+### Mock Service Worker (MSW)
+
+- Worker file: `public/mockServiceWorker.js` (root)
+- Enable in development via env flag:
+
+  ```bash
+  VITE_ENABLE_MSW=true
+  ```
+
+- Each app can conditionally start MSW based on its environment configuration.
 
 ## 🔐 Authentication
 

@@ -1,0 +1,52 @@
+@use '@shared/styles/abstracts' as *;
+
+/* Footer layout styles */
+.footer {
+  background: $white;
+  border-top: 1px solid $border-color;
+  padding: $spacing-lg 0;
+  margin-top: auto;
+  
+  &__content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 $spacing-lg;
+    text-align: center;
+  }
+  
+  &__text {
+    color: $text-color-secondary;
+    font-size: $font-size-sm;
+    margin: 0;
+  }
+  
+  &__links {
+    margin-top: $spacing-md;
+    @include flex-center;
+    gap: $spacing-lg;
+    
+    a {
+      color: $text-color-secondary;
+      text-decoration: none;
+      font-size: $font-size-sm;
+      
+      &:hover {
+        color: $primary-color;
+      }
+    }
+  }
+}
+
+// Mobile responsive
+@include mobile {
+  .footer {
+    &__content {
+      padding: 0 $spacing-md;
+    }
+    
+    &__links {
+      flex-direction: column;
+      gap: $spacing-sm;
+    }
+  }
+}

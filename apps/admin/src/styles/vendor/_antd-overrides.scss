@@ -1,0 +1,97 @@
+@use '@shared/styles/abstracts' as *;
+
+/* Ant Design theme overrides */
+:root {
+  --ant-primary-color: #{$primary-color};
+  --ant-success-color: #{$success-color};
+  --ant-warning-color: #{$warning-color};
+  --ant-error-color: #{$error-color};
+  --ant-info-color: #{$info-color};
+  --ant-text-color: #{$text-color};
+  --ant-text-color-secondary: #{$text-color-secondary};
+  --ant-background-color: #{$background-color};
+  --ant-border-color: #{$border-color};
+  --ant-border-radius: #{$border-radius-base};
+}
+
+// Override Ant Design component styles
+.ant-layout {
+  background: $background-color;
+}
+
+.ant-layout-sider {
+  background: $white !important;
+  border-right: 1px solid $border-color;
+}
+
+.ant-layout-header {
+  background: $white !important;
+  border-bottom: 1px solid $border-color;
+  padding: 0 $spacing-lg;
+}
+
+.ant-menu {
+  background: transparent !important;
+  border: none !important;
+  
+  &-item {
+    &:hover {
+      background-color: $background-color-light !important;
+    }
+    
+    &-selected {
+      background-color: tint($primary-color, 90%) !important;
+      color: $primary-color !important;
+      
+      &::after {
+        border-right: 3px solid $primary-color;
+      }
+    }
+  }
+}
+
+.ant-card {
+  border-radius: $border-radius-lg;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.ant-table {
+  .ant-table-thead > tr > th {
+    background: $background-color-light;
+    font-weight: 600;
+  }
+  
+  .ant-table-tbody > tr:hover > td {
+    background: $background-color-light;
+  }
+}
+
+.ant-btn {
+  border-radius: $border-radius-base;
+  font-weight: 500;
+  
+  &-primary {
+    background: $primary-color;
+    border-color: $primary-color;
+    
+    &:hover {
+      background: shade($primary-color, 10%);
+      border-color: shade($primary-color, 10%);
+    }
+  }
+}
+
+.ant-form {
+  .ant-form-item-label > label {
+    font-weight: 600;
+  }
+}
+
+.ant-input {
+  border-radius: $border-radius-base;
+  
+  &:focus {
+    border-color: $primary-color;
+    box-shadow: 0 0 0 2px rgba($primary-color, 0.2);
+  }
+}
