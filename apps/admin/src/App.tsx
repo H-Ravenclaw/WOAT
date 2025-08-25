@@ -1,7 +1,7 @@
 import { BrowserRouter } from 'react-router-dom'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { AppRouter } from '@/router'
-import { RouteListener } from '@/router/RouteListener'
+import { RouteListener } from '@shared'
 
 function App() {
   return (

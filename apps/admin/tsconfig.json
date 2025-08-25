@@ -32,6 +32,7 @@
       "@/utils/*": ["src/utils/*"],
       "@/config/*": ["src/config/*"],
       "@/styles/*": ["src/styles/*"],
+      "@shared": ["../../packages/shared/src"],
       "@shared/*": ["../../packages/shared/src/*"]
     }
   },

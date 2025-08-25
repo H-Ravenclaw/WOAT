@@ -1,13 +1,21 @@
 import React from 'react'
-import { Routes, Route, Link } from 'react-router-dom'
-import Home from './pages/Home'
-import NotFound from './pages/NotFound'
+import { BrowserRouter } from 'react-router-dom'
+import { AppRouter } from '@/router'
+import { RouteListener } from '@shared'
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    <ErrorBoundary>
+      <BrowserRouter
+        future={{
+          v7_startTransition: true,
+          v7_relativeSplatPath: true,
+        }}
+      >
+        <RouteListener />
+        <AppRouter />
+      </BrowserRouter>
+    </ErrorBoundary>
   )
 }

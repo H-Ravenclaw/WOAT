@@ -4,7 +4,12 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
-      "@shared/*": ["../../packages/shared/src/*"]
+      "@shared": ["../../packages/shared/src"],
+      "@shared/*": ["../../packages/shared/src/*"],
+      "@r3f": ["src/ArcaneKit"],
+      "@r3f/*": ["src/ArcaneKit/*"],
+      "@scenes": ["src/ArcaneKit/scenes"],
+      "@scenes/*": ["src/ArcaneKit/scenes/*"]
     },
     "types": ["vite/client"]
   },

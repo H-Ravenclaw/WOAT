@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { Suspense, lazy } from 'react'
-import { Spin } from 'antd'
+import { PageLoading } from '@shared'
 
 import { ProtectedRoute } from './ProtectedRoute'
 import { AppLayout } from '@/components/layout/AppLayout'
@@ -13,17 +13,7 @@ const UserList = lazy(() => import('@/features/users/pages/UserListPage'))
 const NotFound = lazy(() => import('@/features/common/pages/NotFoundPage'))
 const LinkedExamplePage = lazy(() => import('@/features/example/pages/LinkedExamplePage'))
 
-// Loading component
-const PageLoading = () => (
-  <div style={{ 
-    display: 'flex', 
-    justifyContent: 'center', 
-    alignItems: 'center', 
-    height: '200px' 
-  }}>
-    <Spin size="large" />
-  </div>
-)
+// Loading component (shared)
 
 export function AppRouter() {
   return (
