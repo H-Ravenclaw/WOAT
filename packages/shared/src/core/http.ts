@@ -45,11 +45,13 @@ function handleResponse(data: any) {
   const { code } = data || {};
   switch (code) {
     case 401: {
-      // Clear token and redirect to login
+      // Clear token and redirect to login with redirect param
       try {
         localStorage.removeItem(APP_CONSTANTS.ACCESS_TOKEN);
       } catch (e) {}
-      window.location.replace('/login');
+      const redirect = encodeURIComponent(window.location.pathname + window.location.search)
+      const base = config.auth.loginUrl || '/login'
+      window.location.replace(`${base}?redirect=${redirect}`);
       return Promise.reject('');
     }
     case 404:
@@ -109,9 +111,11 @@ class HttpClient {
       (error: AxiosError) => {
         // Handle specific status codes
         if (error.response?.status === 401) {
-          // Clear token and redirect to login
+          // Clear token and redirect to login with redirect param
           localStorage.removeItem(APP_CONSTANTS.ACCESS_TOKEN)
-          window.location.href = config.auth.loginUrl
+          const redirect = encodeURIComponent(window.location.pathname + window.location.search)
+          const base = config.auth.loginUrl || '/login'
+          window.location.href = `${base}?redirect=${redirect}`
           return Promise.reject(error)
         }
 

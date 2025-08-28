@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import httpClient, { cancelGroup } from '../core/http'
+import { cancelGroup } from '../core/http'
 
 // 最小监听器：在路由切换时取消上一页面的分组请求
 export function RouteListener() {

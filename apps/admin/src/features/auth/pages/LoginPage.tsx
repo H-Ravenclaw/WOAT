@@ -4,7 +4,7 @@ import { UserOutlined, LockOutlined, KeyOutlined } from '@ant-design/icons';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
-import { authService } from '@/services/authService';
+import { login as sharedLogin } from '@shared';
 import { APP_CONSTANTS } from '@shared/config';
 import styles from './LoginPage.module.scss';
 
@@ -24,7 +24,7 @@ const LoginPage: React.FC = () => {
   );
 
   const loginMutation = useMutation({
-    mutationFn: authService.login,
+    mutationFn: (values: LoginForm) => sharedLogin(values),
     onSuccess: (data: any) => {
       login(data.user, data.token);
       message.success('登录成功');

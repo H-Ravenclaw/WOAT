@@ -9,6 +9,7 @@ import 'dayjs/locale/zh-cn'
 import App from './App'
 import '@/styles/main.scss'
 import { LinkViewProvider } from '@shared/contexts/LinkViewContext'
+import { bootstrapAuthApp, enableMswIfNeeded } from '@shared'
 
 // Configure dayjs
 dayjs.locale('zh-cn')
@@ -24,19 +25,17 @@ const queryClient = new QueryClient({
   },
 })
 
-async function enableMswIfNeeded() {
-  // Use string comparison to avoid truthy pitfalls
-  if (import.meta.env.VITE_ENABLE_MSW === 'true') {
-    const { worker } = await import('./mocks/browser')
-    await worker.start({
-      onUnhandledRequest: 'bypass',
-      serviceWorker: { url: '/mockServiceWorker.js' },
-    })
-  }
+async function startMswIfNeeded() {
+  await enableMswIfNeeded(() => import('./mocks/browser'))
 }
 
+// Use shared storage sync helper
+
 async function bootstrap() {
-  await enableMswIfNeeded()
+  await startMswIfNeeded()
+  // Pre-render auth guard (admin uses portal login); no validate-on-boot here
+  const ok = await bootstrapAuthApp({ validateOnBoot: false })
+  if (!ok) return
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <QueryClientProvider client={queryClient}>

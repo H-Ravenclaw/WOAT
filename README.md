@@ -1,4 +1,4 @@
-# IoT Management System
+# IoT Management System (WOAT)
 
 A modern IoT device management platform built with React 18, TypeScript, and Vite.
 
@@ -8,7 +8,7 @@ A modern IoT device management platform built with React 18, TypeScript, and Vit
 - **State Management**: Zustand for client state, TanStack Query for server state
 - **UI Components**: Ant Design 5 with custom styling
 - **Charts & Visualization**: Apache ECharts for data visualization
-- **Authentication**: JWT-based authentication with refresh tokens
+- **Authentication**: Unified shared auth (token in localStorage, Axios interceptors, login/me/logout helpers)
 - **Package Management**: Yarn Berry with Plug'n'Play for zero-install experience
 - **Code Quality**: ESLint + Prettier + TypeScript strict mode
 
@@ -16,33 +16,27 @@ A modern IoT device management platform built with React 18, TypeScript, and Vit
 
 ```
 apps/
-├── admin/                      # Admin application (React + Vite)
-│   ├── public/
-│   ├── src/
-│   │   ├── features/           # Feature modules (auth, devices, users, ...)
-│   │   ├── components/
-│   │   ├── services/           # API services using shared http client
-│   │   ├── stores/
-│   │   ├── styles/             # App styles (uses shared abstracts)
-│   │   │   ├── base/
-│   │   │   ├── components/
-│   │   │   ├── layout/
-│   │   │   └── utilities/
-│   │   └── router/
-│   └── vite.config.ts
-├── portal/                     # Portal application (React + Vite)
-│   ├── public/
-│   ├── src/
-│   └── vite.config.ts
+├── admin/                      # Admin app (React + Vite)
+│   └── src/
+│       ├── components/
+│       ├── features/
+│       ├── router/
+│       ├── services/           # Admin domain services (menus/permissions)
+│       └── stores/             # Admin auth store extends shared base
+└── portal/                     # Portal app (React + Vite)
+    └── src/
+        └── stores/             # Portal auth store uses shared base
 
 packages/
-└── shared/                     # Shared code and styles for apps
-    ├── src/
-    │   ├── config/
-    │   ├── http/
-    │   └── styles/
-    │       └── abstracts/      # Centralized variables, mixins, functions
-    └── package.json
+└── shared/                     # Shared code for all apps
+    └── src/
+        ├── config/             # Centralized config & endpoints
+        ├── core/               # http, auth utils, bootstrap
+        ├── router/             # ProtectedRoute, listeners
+        ├── services/           # Shared services (auth)
+        ├── stores/             # Shared store base (auth)
+        └── styles/
+            └── abstracts/      # SCSS tokens (variables, mixins, functions)
 
 public/
 └── mockServiceWorker.js        # MSW worker (root)
@@ -90,7 +84,7 @@ public/
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd iot-front-react
+   cd WOAT
    ```
 
 2. **Enable Corepack (if not already enabled)**
@@ -105,8 +99,8 @@ public/
 
 4. **Set up environment variables**
    ```bash
-   cp .env.example .env.development
-   # Edit .env.development with your configuration
+   # Recommended: use env/.env.development and env/.env.production
+   # Edit these files with your configuration
    ```
 
 5. **Start development server**
@@ -172,28 +166,24 @@ yarn workspace @woat/portal add leva
 
 ## 🔧 Configuration
 
-### Environment Variables
+### Environment Variables (key ones)
 
-Create `.env.development` and `.env.production` files based on `.env.example`:
+Use `env/.env.development` and `env/.env.production`.
 
 ```bash
-# API Configuration
-VITE_API_BASE_URL=http://localhost:3000/api
-VITE_API_TIMEOUT=10000
+# Auth endpoints (default to demo backend paths)
+VITE_AUTH_LOGIN_API=/core/login
+VITE_AUTH_ME_API=/core/admin/detail
+VITE_AUTH_LOGOUT_API=/core/logout
 
-# Authentication
-VITE_AUTH_TOKEN_KEY=iot_token
-VITE_AUTH_REFRESH_TOKEN_KEY=iot_refresh_token
+# Login route base (frontend route to redirect unauthenticated users)
+VITE_LOGIN_URL=/login
 
-# Application
-VITE_APP_NAME=IoT Management System
-VITE_APP_VERSION=1.0.0
-VITE_APP_DESCRIPTION=Modern IoT device management platform
+# Token storage key (localStorage)
+VITE_TOKEN_KEY=access_token
 
-# Development flags
-VITE_DEV_TOOLS=true
-VITE_DEBUG_MODE=true
-VITE_MOCK_API=false
+# MSW (mocks) in dev
+VITE_ENABLE_MSW=false
 ```
 
 ### Yarn Berry Configuration
@@ -324,12 +314,20 @@ Maintenance notes:
 
 - Each app can conditionally start MSW based on its environment configuration.
 
-## 🔐 Authentication
+## 🔐 Authentication (Unified)
 
-- JWT-based authentication with access and refresh tokens
-- Automatic token refresh on API calls
-- Protected routes with authentication guards
-- Persistent login state with localStorage
+- **Shared HTTP client**: `@shared/core/http` (Axios) attaches token except for login; handles 401 by clearing token and redirecting to login with redirect param.
+- **Shared services**: `@shared/services/auth`
+  - `login(payload)` appends optional `?code=` (captcha) to align with demo API
+  - `fetchMe()` fetches current user info from `VITE_AUTH_ME_API` (default `/core/admin/detail`)
+- **Shared helpers**: from `@shared`
+  - `logoutAndRedirect()` clears token and redirects to `VITE_LOGIN_URL` with `redirect` back
+  - `bootstrapAuthApp()`/`validateAndInitOnBoot()`/`ProtectedRoute` for guarding and boot UX
+- **Shared store base**: `@shared/stores/createAuthStoreBase`
+  - `createAuthBaseSlice<TUser>(set)` provides `user/token/isAuthenticated/initialized/loading` + actions
+  - `bindAuthTokenSync(useStore)` keeps tabs/apps in sync via `storage` event
+
+Admin app extends the base with `menus`/`permissions` and an `initSystem()` that fetches user + menus + permissions. Portal uses the base as-is.
 
 ## 📊 Data Visualization
 

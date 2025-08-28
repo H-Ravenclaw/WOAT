@@ -13,6 +13,12 @@ export const config = {
   auth: {
     loginUrl: env.VITE_LOGIN_URL || '/login',
     tokenKey: env.VITE_TOKEN_KEY || 'access_token',
+    endpoints: {
+      login: env.VITE_AUTH_LOGIN_API || '/core/login',
+      // Demo backend uses '/core/admin/detail' for current user info
+      me: env.VITE_AUTH_ME_API || '/core/admin/detail',
+      logout: env.VITE_AUTH_LOGOUT_API || '/core/logout',
+    },
   },
   dev: {
     isDev: env.DEV,

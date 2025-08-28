@@ -4,7 +4,10 @@ import path from 'node:path'
 import glsl from 'vite-plugin-glsl'
 
 export default defineConfig({
-  publicDir: "assets/",
+  // Load env from the monorepo root env directory (shared with admin)
+  envDir: path.resolve(__dirname, '../../env'),
+  // Serve static files (including MSW worker) from the monorepo root public directory
+  publicDir: path.resolve(__dirname, '../../public'),
   plugins: [react(), glsl()],
   resolve: {
     alias: {
@@ -16,6 +19,8 @@ export default defineConfig({
     }
   },
   build: {
+    outDir: path.resolve(__dirname, '../../dashboard'),
+    emptyOutDir: true,
     rollupOptions: {
       output: {
         manualChunks: {

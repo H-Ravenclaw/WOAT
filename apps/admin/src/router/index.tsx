@@ -2,7 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import { Suspense, lazy } from 'react'
 import { PageLoading } from '@shared'
 
-import { ProtectedRoute } from './ProtectedRoute'
+import { ProtectedRoute } from '@shared'
 import { AppLayout } from '@/components/layout/AppLayout'
 
 // Lazy load pages

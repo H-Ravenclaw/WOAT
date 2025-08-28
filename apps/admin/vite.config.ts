@@ -4,12 +4,14 @@ import { resolve } from 'path'
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
-  // 从 env 目录加载环境变量
-  const env = loadEnv(mode, resolve(__dirname, 'env'), '')
+  // 从仓库根级 env 目录加载环境变量（统一 admin 与 portal）
+  const env = loadEnv(mode, resolve(__dirname, '../../env'), '')
   
   return {
-    // 使 import.meta.env 从自定义 env 目录加载
-    envDir: resolve(__dirname, 'env'),
+    // 使 import.meta.env 从仓库根级 env 目录加载
+    envDir: resolve(__dirname, '../../env'),
+    // 从仓库根级 public 目录提供静态资源（共享 MSW worker）
+    publicDir: resolve(__dirname, '../../public'),
     plugins: [react()],
     resolve: {
       alias: {
@@ -50,6 +52,8 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
+      outDir: resolve(__dirname, '../../dist'),
+      emptyOutDir: true,
       target: 'es2022',
       rollupOptions: {
         output: {
@@ -64,3 +68,4 @@ export default defineConfig(({ mode }) => {
     },
   }
 })
+

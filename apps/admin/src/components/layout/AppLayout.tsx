@@ -1,6 +1,8 @@
 import React from 'react';
 import { Layout, Menu, Button, Avatar, Dropdown, type MenuProps } from 'antd';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { logoutAndRedirect } from '@shared';
+import { systemService } from '@/services/systemService';
 import {
   DashboardOutlined,
   UserOutlined,
@@ -75,9 +77,10 @@ export const AppLayout: React.FC = () => {
     navigate(key);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try { await systemService.logout(); } catch {}
     logout();
-    navigate('/login');
+    logoutAndRedirect();
   };
 
   const userMenuItems = [
