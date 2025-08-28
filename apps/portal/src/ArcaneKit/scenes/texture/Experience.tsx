@@ -3,9 +3,7 @@ import * as THREE from 'three'
 import { useFrame, useLoader } from '@react-three/fiber'
 import { Lights } from '@r3f/core/Lights'
 import { Controls } from '@r3f/core/Controls'
-import { Pane } from 'tweakpane'
-import { mountDraggablePane } from '@r3f/ui/pane'
-import logger from "@shared/core/logger"
+import { useControls } from 'leva'
 import vertex from './shaders/basic.vert'
 import fragment from './shaders/texture.frag'
 
@@ -15,7 +13,6 @@ export default function Experience() {
   texture.wrapT = THREE.RepeatWrapping;
   // const texture = useLoader(THREE.TextureLoader, "/textures/Wood090A_4K-JPG/Wood090A_4K-JPG_Color.jpg")
   const materialRef = useRef<THREE.ShaderMaterial>(null)
-  const paneRef = useRef<Pane | null>(null)
   const planeRef = useRef<THREE.Mesh>(null)
 
   const uniforms = useMemo(() => ({
@@ -30,13 +27,23 @@ export default function Experience() {
   useFrame((state) => {
     if (materialRef.current) {
       materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime()
-      // logger.info("uniforms", materialRef.current.uniforms)
     }
   })
 
+  const { frequency, amplitude, speed, color } = useControls('Texture', {
+    frequency: { value: uniforms.uFreq.value as number, min: 0, max: 40, step: 0.1 },
+    amplitude: { value: uniforms.uAmp.value as number, min: 0, max: 1.5, step: 0.01 },
+    speed: { value: uniforms.uSpeed.value as number, min: 0, max: 5, step: 0.01 },
+    color: { value: `#${(uniforms.uColor.value as THREE.Color).getHexString()}` },
+  })
+
+  useEffect(() => { uniforms.uFreq.value = frequency }, [frequency, uniforms])
+  useEffect(() => { uniforms.uAmp.value = amplitude }, [amplitude, uniforms])
+  useEffect(() => { uniforms.uSpeed.value = speed }, [speed, uniforms])
+  useEffect(() => { (uniforms.uColor.value as THREE.Color).set(color) }, [color, uniforms])
+
   useEffect(() => {
     if (planeRef.current) {
-      logger.info(planeRef.current.geometry)
 
       const colors = [
         new THREE.Color(0xff0000),
@@ -45,7 +52,6 @@ export default function Experience() {
         new THREE.Color(0xffffff),
       ]
       const arr = colors.map(item => item.toArray()).flat()
-      logger.info("flat", arr)
 
       planeRef.current.geometry.setAttribute("colors", new THREE.Float32BufferAttribute(arr, 3))
     }
@@ -70,3 +76,4 @@ export default function Experience() {
     </>
   )
 }
+

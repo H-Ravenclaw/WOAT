@@ -3,6 +3,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { AppRouter } from '@/router'
 import { RouteListener } from '@shared'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
+import { Leva } from 'leva'
 
 export default function App() {
   return (
@@ -15,6 +16,8 @@ export default function App() {
       >
         <RouteListener />
         <AppRouter />
+        {/* Mount a single Leva panel globally */}
+        <Leva collapsed />
       </BrowserRouter>
     </ErrorBoundary>
   )

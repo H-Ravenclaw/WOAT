@@ -15,11 +15,11 @@
     "@react-three/drei": "^9.111.3",
     "@react-three/fiber": "^8.16.0",
     "gsap": "^3.12.5",
+    "leva": "^0.10.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^6.22.3",
-    "three": "^0.168.0",
-    "tweakpane": "^4.0.4"
+    "three": "^0.168.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.2.0",

@@ -6,7 +6,9 @@ import { PageLoading } from '@shared'
 const Home = lazy(() => import('@/pages/Home'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
 const WaveScenePage = lazy(() => import('@/pages/WaveScenePage'))
-const DarnGridPage = lazy(() => import('@/pages/DarnGridPage'))
+const VisualizingFunctions = lazy(() => import('@/pages/visualizingFunctions'))
+const Lighting = lazy(() => import('@/pages/Lighting'))
+const SDF = lazy(() => import('@/pages/SDF'))
 
 export function AppRouter() {
   return (
@@ -14,7 +16,9 @@ export function AppRouter() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/wave" element={<WaveScenePage />} />
-        <Route path="/darngrid" element={<DarnGridPage />} />
+        <Route path="/visualizingfunctions" element={<VisualizingFunctions />} />
+        <Route path="/lighting" element={<Lighting />} />
+        <Route path="/sdf" element={<SDF />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>

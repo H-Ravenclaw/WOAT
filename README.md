@@ -140,6 +140,36 @@ Default dev URLs:
 - `yarn lint:fix` - Fix ESLint issues
 - `yarn type-check` - TypeScript project references build
 
+## 📦 Yarn Workspace Commands (Portal)
+
+Run workspace-scoped commands for the Portal app (`@woat/portal`):
+
+```bash
+# Type-check the Portal app only
+yarn workspace @woat/portal type-check
+
+# Start the Portal dev server
+yarn workspace @woat/portal dev
+
+# Install dependencies for the Portal app
+# (Add a package to the Portal workspace)
+yarn workspace @woat/portal add <package>@<version>
+
+# Remove a package from the Portal workspace
+yarn workspace @woat/portal remove <package>
+
+# After adding/removing, ensure the lockfile is up to date (usually automatic):
+yarn install
+```
+
+Examples for the current setup:
+
+```bash
+# Replace Tweakpane with Leva in the Portal app
+yarn workspace @woat/portal remove tweakpane
+yarn workspace @woat/portal add leva
+```
+
 ## 🔧 Configuration
 
 ### Environment Variables

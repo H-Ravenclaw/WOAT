@@ -1,17 +1,13 @@
-import { Pane } from 'tweakpane'
-
 export type MountPaneOptions = {
   top?: number
   right?: number
   zIndex?: number
   handleText?: string
-  setup?: (pane: Pane) => void
 }
 
+// Deprecated stub: kept for backward compatibility. Does not create any control pane.
 export function mountDraggablePane(options: MountPaneOptions = {}) {
-  const { top = 16, right = 30, zIndex = 9999, handleText = 'drag', setup } = options
-
-  // Wrapper with drag handle
+  const { top = 16, right = 30, zIndex = 9999, handleText = 'drag' } = options
   const wrapper = document.createElement('div')
   wrapper.style.position = 'fixed'
   wrapper.style.top = `${top}px`
@@ -32,12 +28,9 @@ export function mountDraggablePane(options: MountPaneOptions = {}) {
   handle.style.userSelect = 'none'
   handle.textContent = handleText
 
-  const container = document.createElement('div')
   wrapper.appendChild(handle)
-  wrapper.appendChild(container)
   document.body.appendChild(wrapper)
 
-  // Drag logic
   let dragging = false
   let startX = 0, startY = 0
   let startRight = right, startTop = top
@@ -53,28 +46,21 @@ export function mountDraggablePane(options: MountPaneOptions = {}) {
     if (!dragging) return
     const dx = e.clientX - startX
     const dy = e.clientY - startY
-    // When anchored to the right, moving mouse right should decrease the CSS 'right' distance
     wrapper.style.right = `${startRight - dx}px`
     wrapper.style.top = `${startTop + dy}px`
   }
-  const onMouseUp = () => {
-    dragging = false
-  }
+  const onMouseUp = () => { dragging = false }
   handle.addEventListener('mousedown', onMouseDown)
   window.addEventListener('mousemove', onMouseMove)
   window.addEventListener('mouseup', onMouseUp)
 
-  // Create pane
-  const pane = new Pane({ container })
-  if (setup) setup(pane)
-
   const dispose = () => {
-    pane.dispose()
     handle.removeEventListener('mousedown', onMouseDown)
     window.removeEventListener('mousemove', onMouseMove)
     window.removeEventListener('mouseup', onMouseUp)
     if (wrapper.parentNode) wrapper.parentNode.removeChild(wrapper)
   }
 
-  return { pane, dispose }
+  // No pane returned to avoid dependency on tweakpane
+  return { pane: null as unknown as never, dispose }
 }
