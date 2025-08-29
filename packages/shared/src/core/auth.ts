@@ -1,36 +1,16 @@
-import { APP_CONSTANTS } from '../config'
-
+// Cookie 会话模式下，这些方法全部为兼容性无操作或返回 null
 export function getToken(): string | null {
-  try {
-    return typeof localStorage !== 'undefined'
-      ? localStorage.getItem(APP_CONSTANTS.ACCESS_TOKEN)
-      : null
-  } catch {
-    return null
-  }
+  return null
 }
 
-export function setToken(token: string) {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(APP_CONSTANTS.ACCESS_TOKEN, token)
-    }
-  } catch {}
+export function setToken(_token: string) {
+  // no-op
 }
 
 export function clearToken() {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem(APP_CONSTANTS.ACCESS_TOKEN)
-    }
-  } catch {}
+  // no-op
 }
 
-export function onTokenChange(handler: (newToken: string | null, oldToken: string | null) => void) {
-  try {
-    window.addEventListener('storage', (e) => {
-      if (e.key !== APP_CONSTANTS.ACCESS_TOKEN) return
-      handler(e.newValue, e.oldValue)
-    })
-  } catch {}
+export function onTokenChange(_handler: (newToken: string | null, oldToken: string | null) => void) {
+  // no-op
 }

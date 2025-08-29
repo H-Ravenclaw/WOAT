@@ -1,21 +1,21 @@
 import { useEffect } from 'react';
 import { useAuthStore } from '@/stores/authStore';
-import { logoutAndRedirect } from '@shared'
+import { logout as apiLogout } from '@shared'
 
 export const useAppInit = () => {
-  const { token, initialized, loading, initSystem } = useAuthStore();
+  const { initialized, loading, initSystem } = useAuthStore();
 
   useEffect(() => {
-    // 如果有 token 但未初始化，则进行系统初始化
-    if (token && !initialized && !loading) {
+    // Cookie 会话：无需 token gate。未初始化则进行系统初始化。
+    if (!initialized && !loading) {
       initSystem().catch((error) => {
         console.error('App initialization failed:', error);
-        // 如果初始化失败，可能是 token 过期，清除认证状态并统一跳转登录
+        // 初始化失败（未登录或会话失效）：清状态并跳转登录
         useAuthStore.getState().logout();
-        logoutAndRedirect();
+        apiLogout();
       });
     }
-  }, [token, initialized, loading, initSystem]);
+  }, [initialized, loading, initSystem]);
 
   return {
     isInitialized: initialized,

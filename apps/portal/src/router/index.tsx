@@ -10,7 +10,7 @@ const WaveScenePage = lazy(() => import('@/pages/WaveScenePage'))
 const VisualizingFunctions = lazy(() => import('@/pages/visualizingFunctions'))
 const Lighting = lazy(() => import('@/pages/Lighting'))
 const SDF = lazy(() => import('@/pages/SDF'))
-const Login = lazy(() => import('@/pages/Login'))
+const Login = lazy(() => import('@/pages/login'))
 
 export function AppRouter() {
   return (
@@ -24,7 +24,7 @@ export function AppRouter() {
         <Route path="/wave" element={<ProtectedRoute><WaveScenePage /></ProtectedRoute>} />
         <Route path="/visualizingfunctions" element={<ProtectedRoute><VisualizingFunctions /></ProtectedRoute>} />
         <Route path="/lighting" element={<ProtectedRoute><Lighting /></ProtectedRoute>} />
-        <Route path="/sdf" element={<ProtectedRoute><SDF /></ProtectedRoute>} />
+        <Route path="/sdf" element={<SDF />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>

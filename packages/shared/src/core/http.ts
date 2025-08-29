@@ -1,5 +1,5 @@
 import axios, { AxiosInstance, AxiosError, AxiosRequestConfig } from 'axios'
-import { config, APP_CONSTANTS } from '../config'
+import { config } from '../config'
 import { logger } from './logger'
 
 // ---- Request group cancel management ----
@@ -36,7 +36,7 @@ export function cancelGroup(groupKey?: string) {
   const set = pendingMap.get(groupKey)
   if (!set) return
   set.forEach((c) => {
-    try { c.abort() } catch {}
+    try { c.abort() } catch (_e) { /* ignore abort errors */ }
   })
   pendingMap.delete(groupKey)
 }
@@ -45,13 +45,12 @@ function handleResponse(data: any) {
   const { code } = data || {};
   switch (code) {
     case 401: {
-      // Clear token and redirect to login with redirect param
-      try {
-        localStorage.removeItem(APP_CONSTANTS.ACCESS_TOKEN);
-      } catch (e) {}
-      const redirect = encodeURIComponent(window.location.pathname + window.location.search)
       const base = config.auth.loginUrl || '/login'
-      window.location.replace(`${base}?redirect=${redirect}`);
+      // If we are already on a login page, do NOT navigate again to avoid loops
+      if (/\/login(\b|\/|$)/.test(window.location.pathname)) {
+        return Promise.reject('')
+      }
+      window.location.replace(base);
       return Promise.reject('');
     }
     case 404:
@@ -59,6 +58,14 @@ function handleResponse(data: any) {
     default:
       return data;
   }
+}
+
+function getCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null
+  // Escape cookie name safely for regex: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions#escaping
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const match = document.cookie.match(new RegExp('(?:^|; )' + escaped + '=([^;]*)'))
+  return match ? decodeURIComponent(match[1]) : null
 }
 
 class HttpClient {
@@ -73,6 +80,7 @@ class HttpClient {
         'Content-Type': 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
       },
+      withCredentials: true, // send and receive cookies for session-based auth
     })
 
     this.setupInterceptors()
@@ -82,13 +90,18 @@ class HttpClient {
     // Request interceptor
     this.instance.interceptors.request.use(
       (config) => {
-        // 自动附加 token（除登录接口）
-        const noTokenUrls = ['/core/login']
-        const needsToken = !noTokenUrls.some(url => config.url?.includes(url || ''))
-        if (needsToken) {
-          const token = localStorage.getItem(APP_CONSTANTS.ACCESS_TOKEN)
-          if (token) (config.headers as any)[APP_CONSTANTS.ACCESS_TOKEN] = token
-        }
+        // CSRF: Double Submit Cookie - read XSRF-TOKEN cookie and send X-XSRF-TOKEN header
+        try {
+          const method = (config.method || 'get').toUpperCase()
+          const unsafe = method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS'
+          if (unsafe) {
+            const xsrf = getCookie('XSRF-TOKEN')
+            if (xsrf) {
+              if (!config.headers) config.headers = {} as any
+              ;(config.headers as any)['X-XSRF-TOKEN'] = xsrf
+            }
+          }
+        } catch (_e) { /* ignore csrf header injection errors */ }
         // 导出接口不超时（对齐 react-app 行为）
         if (config.url === '/iot/collectData/export') (config as any).timeout = 0
 
@@ -102,20 +115,16 @@ class HttpClient {
     // Response interceptor
     this.instance.interceptors.response.use(
       (response) => {
-        const cfg: any = response.config || {}
-        if (cfg && cfg[APP_CONSTANTS.CANCEL_RESP_RESOLVER]) {
-          return response
-        }
         return handleResponse(response.data)
       },
       (error: AxiosError) => {
         // Handle specific status codes
         if (error.response?.status === 401) {
-          // Clear token and redirect to login with redirect param
-          localStorage.removeItem(APP_CONSTANTS.ACCESS_TOKEN)
-          const redirect = encodeURIComponent(window.location.pathname + window.location.search)
           const base = config.auth.loginUrl || '/login'
-          window.location.href = `${base}?redirect=${redirect}`
+          if (/\/login(\b|\/|$)/.test(window.location.pathname)) {
+            return Promise.reject(error)
+          }
+          window.location.replace(base)
           return Promise.reject(error)
         }
 
@@ -147,7 +156,8 @@ class HttpClient {
     if (controller) (finalCfg as any).signal = controller.signal
     const p = this.instance.get(url, finalCfg)
     if (controller && groupKey) {
-      ;(p as any).finally?.(() => removePending(groupKey, controller))
+      const fn = (p as any).finally
+      if (typeof fn === 'function') fn.call(p, () => removePending(groupKey, controller))
     }
     return p as any
   }
@@ -159,7 +169,8 @@ class HttpClient {
     if (controller) (finalCfg as any).signal = controller.signal
     const p = this.instance.post(url, data, finalCfg)
     if (controller && groupKey) {
-      ;(p as any).finally?.(() => removePending(groupKey, controller))
+      const fn = (p as any).finally
+      if (typeof fn === 'function') fn.call(p, () => removePending(groupKey, controller))
     }
     return p as any
   }
@@ -171,7 +182,8 @@ class HttpClient {
     if (controller) (finalCfg as any).signal = controller.signal
     const p = this.instance.put(url, data, finalCfg)
     if (controller && groupKey) {
-      ;(p as any).finally?.(() => removePending(groupKey, controller))
+      const fn = (p as any).finally
+      if (typeof fn === 'function') fn.call(p, () => removePending(groupKey, controller))
     }
     return p as any
   }
@@ -183,7 +195,8 @@ class HttpClient {
     if (controller) (finalCfg as any).signal = controller.signal
     const p = this.instance.delete(url, finalCfg)
     if (controller && groupKey) {
-      ;(p as any).finally?.(() => removePending(groupKey, controller))
+      const fn = (p as any).finally
+      if (typeof fn === 'function') fn.call(p, () => removePending(groupKey, controller))
     }
     return p as any
   }
@@ -195,7 +208,8 @@ class HttpClient {
     if (controller) (finalCfg as any).signal = controller.signal
     const p = this.instance.patch(url, data, finalCfg)
     if (controller && groupKey) {
-      ;(p as any).finally?.(() => removePending(groupKey, controller))
+      const fn = (p as any).finally
+      if (typeof fn === 'function') fn.call(p, () => removePending(groupKey, controller))
     }
     return p as any
   }

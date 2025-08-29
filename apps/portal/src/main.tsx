@@ -1,7 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
-import { fetchMe } from '@shared'
 import { useAuthStore } from './stores/authStore'
 import { bootstrapAuthApp } from '@shared'
 import { enableMswIfNeeded } from '@shared'
@@ -18,7 +17,7 @@ async function bootstrap() {
   const st = useAuthStore.getState()
   const ok = await bootstrapAuthApp({
     validateOnBoot: shouldValidate,
-    fetchMe,
+    publicRoutes: ['/login', '/sdf'],
     setUser: st.setUser,
     setInitialized: st.setInitialized,
   })

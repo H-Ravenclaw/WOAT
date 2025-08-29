@@ -1,0 +1,343 @@
+@import url("https://fonts.googleapis.com/css?family=Poppins: 200, 300, 400, 500, 600, 700, 800, 900&display=swap");
+@property --a
+{
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.title
+{
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: 20px;
+  text-shadow: 3px 3px #252aff;
+  color: #e1e1e1;
+  font-family: Georgia, 'Times New Roman', Times, serif;
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.login_ui
+{
+  & > div
+  {
+    z-index: 9;
+  }
+  .login_page
+  {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: all;
+
+    .box
+    {
+      position: relative;
+      width: 400px;
+      height: 550px;
+      background: repeating-conic-gradient(from var(--a), #1282f870 0%, #145fd000 5%, #00000000 10%, #00000000 40%, #0371db87 50%);
+      filter: drop-shadow(0 15px 50px #000);
+      border-radius: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      animation: rotating 40s linear infinite;
+      transition: 0.5s;
+    }
+    .box::before
+    {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: repeating-conic-gradient(from var(--a), #87b987 0%, #87b987 5%, transparent 5%, transparent 40%, #87b987 50%);
+      filter: drop-shadow(0 15px 50px #000);
+      border-radius: 20px;
+      animation: rotating 40s linear infinite;
+      animation-delay: -1s;
+      mask:
+      linear-gradient(black) border-box,
+      linear-gradient(black) padding-box;
+      mask-composite: subtract;
+
+    }
+    .box::after
+    {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      /* background-color: hsl(220.03deg 100% 75% / 80%); */
+      /* background: repeating-conic-gradient(from var(--a), #87b987 0%, #87b987 15%, transparent 55%, transparent 40%, #87b987 50%); */
+      border-radius: 15px;
+      /* border: 8px solid #25252b; */
+      opacity: 0.4;
+    }
+    .box:hover
+    {
+      width: 400px;
+      height: 550px;
+
+      .loginBox
+      {
+        transform: translateY(0px);
+      }
+    }
+
+    .login
+    {
+      position: absolute;
+      inset: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      /* border: 10px solid transparent; */
+      border-radius: 10px;
+      color: #ffffff;
+      /*
+      background-color: rgba(0, 0, 0, 0.2);
+      background:
+        linear-gradient(rgb(67, 161, 223), transparent) padding-box,
+        radial-gradient(circle at 50% 50%, #1676c3, transparent) border-box;
+      */
+      /*
+      background-image: 
+        radial-gradient(circle at 50% 100%, #1676c3, transparent),
+        linear-gradient(rgb(67, 161, 223), transparent);
+      background-origin: padding-box, border-box;
+      background-clip: padding-box, border-box;
+      */
+      /* background-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 1), transparent); */
+      /* background-image: radial-gradient(circle at 50% 100%, #1676c3, transparent); */
+      /* background-image: radial-gradient(circle at center bottom, #1676c3, transparent); */
+      box-shadow: inset 0 10px 20px rgba(0, 0, 0, 0.5);
+      /* border-bottom: 2px solid rgba(255, 255, 255, 0.5); */
+      transition: 0.5s;
+      z-index: 1000;
+      overflow: hidden;
+
+      .loginBox
+      {
+        position: relative;
+        display: flex;
+        flex: 1;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        gap: 20px;
+        width: 100%;
+        /* background: hsl(from black h s l / 0.5); */
+        /* background-image: radial-gradient(black, #0c598a); */
+        /* background: linear-gradient(hsl(236.11deg 100% 66.76% / 32%), hsl(207deg 44.39% 32.07% / 0%)); */
+        background: linear-gradient(hsl(237.6deg 100% 50% / 7%), hsl(207deg 44.39% 32.07% / 0%));
+        /* backdrop-filter: blur(4px); */
+        /* transform: translateY(126px); */
+        padding-top: 10px;
+        transition: 0.5s;
+
+        .loginContent
+        {
+          width: 260px;
+          display: flex;
+          flex: 0.8;
+          /* justify-content: space-between; */
+          align-items: center;
+          flex-direction: column;
+
+          h2
+          {
+            font-size: 18px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.4em;
+
+            span
+            {
+              font-size: 1.6em;
+              transform: translateX(4px);
+            }
+
+            i
+            {
+              color: aquamarine;
+              text-shadow: 0 0 5px aquamarine, 0 0 25px aquamarine;
+            }
+          }
+
+          .form
+          {
+            border-radius: 20px;
+            background: #041634;
+            /* background-image: radial-gradient(#052c45, #011724); */
+            margin-top: 62px;
+
+            input
+            {
+              width: 100%;
+              padding: 10px 20px;
+              outline: none;
+              border: none;
+              font-size: 1em;
+              color: #fff;
+              background-image: radial-gradient(black, #0c598a);
+              border: 2px solid #fff;
+              border-radius: 30px;
+            }
+            input::placeholder
+            {
+              color: #999;
+            }
+            input:nth-child(2)
+            {
+              margin-top: 52px;
+            }
+            input:nth-child(3)
+            {
+              margin-top: 30px;
+            }
+
+          }
+          .warning
+          {
+            width: 100%;
+            height: 55px;
+            font-size: 16px;
+            font-family: fantasy;
+            font-weight: bold;
+            letter-spacing: 2px;
+            /* border: 1px dashed #ff563c; */
+            border-radius: 6px;
+            color: #f9da00;
+            padding: 10px;
+            margin-top: 10px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-start;
+
+            .warningContent
+            {
+              width: 100%;
+              display: flex;
+              align-items: flex-end;
+              justify-content: flex-start;
+
+              svg
+              {
+                width: 30px;
+                height: 30px;
+                fill: #f9da00;
+              }
+              p
+              {
+                transform: translateY(3px);
+                margin-left: 10px;
+              }
+            }
+          }
+
+          button
+          {
+            width: 100%;
+            letter-spacing: 20px;
+            text-indent: 20px;
+            text-align: center;
+            padding: 10px 20px;
+            background-color: #45f3ff;
+            border: none;
+            outline: none;
+            font-weight: 500;
+            color: #111;
+            cursor: pointer;
+            transition: 0.5s;
+            border-radius: 30px;
+            margin-top: 40px;
+          }
+          button:hover
+          {
+            box-shadow: 0 0 10px #45f3ff, 0 0 60px #45f3ff;
+          }
+        }
+      }
+      .loginBox::before
+      {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 3px solid transparent;
+        border-radius: inherit;
+        /* background: linear-gradient(hsl(199.19deg 100% 57.35% / 0%), rgb(3 37 65)); */
+        /* background: linear-gradient(hsl(236.11deg 100% 66.76% / 32%), hsl(207deg 44.39% 32.07% / 0%)); */
+        /* mask:
+          linear-gradient(hsl(0 0% 0% / 0.5)) border-box,
+          linear-gradient(hsl(0 0% 0% / 0.5)) border-box;
+        mask-composite: subtract; */
+        z-index: -1;
+      }
+    }
+
+    .box:hover .login
+    {
+      inset: 6px;
+    }
+  }
+
+}
+
+.owner
+{
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 8px;
+  text-shadow: 3px 3px #080dcc;
+  color: #e1e1e1;
+  font-family: Georgia, 'Times New Roman', Times, serif;
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.icp
+{
+  font-family: serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px #3b3d7e;
+  color: #b9cbed;
+  position: absolute;
+  bottom: 48px;
+  right: 2%;
+  // transform: translateX(-50%);
+}
+.copyright
+{
+  font-family: serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px #3b3d7e;
+  color: #b9cbed;
+  position: absolute;
+  bottom: 20px;
+  right: 2%;
+}
+
+@keyframes rotating
+{
+  0%
+  {
+    --a: 0deg;
+  }
+  100%
+  {
+    --a: 360deg;
+  }
+}

@@ -55,10 +55,10 @@ $spacing-xxl: 48px;
 
 // Layout
 $header-height: 64px;
-$sidebar-width: 256px;
+$sidebar-width: 240px;
 $sidebar-collapsed-width: 80px;
 $layout-header-height: 64px;
-$layout-sidebar-width: 256px;
+$layout-sidebar-width: 240px;
 $layout-sidebar-collapsed-width: 80px;
 
 // Border radius
@@ -78,3 +78,10 @@ $z-index-modal-backdrop: 1040;
 $z-index-modal: 1050;
 $z-index-popover: 1060;
 $z-index-tooltip: 1070;
+
+// Motion
+$motion-duration-fast: .16s;
+$motion-duration-base: .2s;
+$motion-duration-slow: .3s;
+$motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1); // decel (material-like)
+$motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);

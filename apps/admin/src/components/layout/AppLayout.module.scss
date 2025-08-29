@@ -9,13 +9,213 @@
   top: 0;
   bottom: 0;
   z-index: z('fixed');
+  // Light theme sider background
+  background: $component-background;
+  border-right: 1px solid $border-color-split;
+  // width driven by variables
+  width: $layout-sidebar-width !important;
+  min-width: $layout-sidebar-width !important;
+  max-width: $layout-sidebar-width !important;
+  flex: 0 0 $layout-sidebar-width !important;
+  @include transition(width, $motion-duration-base, $motion-ease-out);
+
+  // Collapsed state width overrides
+  &:global(.ant-layout-sider-collapsed) {
+    width: $layout-sidebar-collapsed-width !important;
+    min-width: $layout-sidebar-collapsed-width !important;
+    max-width: $layout-sidebar-collapsed-width !important;
+    flex: 0 0 $layout-sidebar-collapsed-width !important;
+  }
+
+  // Light menu base
+  :global(.ant-menu.ant-menu-light) {
+    background: transparent;
+    border-inline-end: none !important;
+    padding-inline: $spacing-md; // provide horizontal breathing space at container level
+  }
+
+  // Item shape & spacing
+  :global(.ant-menu.ant-menu-light .ant-menu-item),
+  :global(.ant-menu.ant-menu-light .ant-menu-submenu-title) {
+    height: 40px;
+    line-height: 40px;
+    padding-inline: $spacing-md !important;
+    margin-inline: 0; // avoid pushing outside the fixed sider width
+    margin-block: 10px;
+    border-radius: $border-radius-base;
+    box-sizing: border-box;
+    width: 100%; // fill available width within padded menu container
+    @include transition(background-color, $motion-duration-fast, $motion-ease-in-out);
+  }
+
+  // Hover
+  :global(.ant-menu.ant-menu-light .ant-menu-item:hover),
+  :global(.ant-menu.ant-menu-light .ant-menu-submenu-title:hover) {
+    background: $background-color-light !important;
+  }
+
+  // Keyboard focus visibility
+  :global(.ant-menu.ant-menu-light .ant-menu-item:focus-visible),
+  :global(.ant-menu.ant-menu-light .ant-menu-submenu-title:focus-visible) {
+    outline: 2px solid rgba($primary-color, 0.35);
+    outline-offset: 2px;
+    border-radius: calc(#{$border-radius-base} + 2px);
+  }
+
+  // Selected with subtle left accent bar
+  :global(.ant-menu.ant-menu-light .ant-menu-item-selected) {
+    position: relative;
+    background: rgba($primary-color, 0.12) !important;
+    color: $primary-color !important;
+    font-weight: 600;
+    border-radius: $border-radius-base;
+    @include transition(background-color, $motion-duration-fast, $motion-ease-in-out);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04) inset, 0 0 0 1px rgba($primary-color, 0.08);
+  }
+  // left accent bar
+  :global(.ant-menu.ant-menu-light .ant-menu-item-selected)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: $primary-color;
+    border-radius: 2px;
+  }
+
+  // Icons and arrows follow text color
+  :global(.ant-menu.ant-menu-light .ant-menu-item .ant-menu-item-icon),
+  :global(.ant-menu.ant-menu-light .ant-menu-submenu-title .ant-menu-item-icon) {
+    color: inherit;
+    font-size: 15px;
+  }
+  :global(.ant-menu.ant-menu-light .ant-menu-submenu-arrow) {
+    color: $text-color-secondary !important;
+  }
+
+  // Group title
+  :global(.ant-menu.ant-menu-light .ant-menu-item-group-title) {
+    color: $text-color-secondary;
+    padding: 8px $spacing-md 4px;
+    font-size: $font-size-sm;
+    margin-top: $spacing-xs;
+  }
+
+  // Submenu inner list spacing/indent
+  :global(.ant-menu.ant-menu-light .ant-menu-sub.ant-menu-inline) {
+    margin: 2px 0 6px; // remove horizontal margin to prevent overflow
+    padding: 4px 0;
+    border-left: 1px dashed $border-color-split;
+  }
+  :global(.ant-menu.ant-menu-light .ant-menu-sub.ant-menu-inline .ant-menu-item) {
+    position: relative;
+    padding-inline-start: calc(#{$spacing-md} + 20px) !important;
+    height: 36px;
+    line-height: 36px;
+    margin-block: 8px;
+    @include transition(background-color, $motion-duration-fast, $motion-ease-in-out);
+  }
+  // bullet marker for submenu items
+  :global(.ant-menu.ant-menu-light .ant-menu-sub.ant-menu-inline .ant-menu-item)::before {
+    content: '';
+    position: absolute;
+    left: calc(#{$spacing-sm} + 8px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: $border-color-split;
+  }
+  :global(.ant-menu.ant-menu-light .ant-menu-sub.ant-menu-inline .ant-menu-item:hover)::before {
+    background: rgba($primary-color, 0.6);
+  }
+  :global(.ant-menu.ant-menu-light .ant-menu-sub.ant-menu-inline .ant-menu-item.ant-menu-item-selected)::before {
+    background: $primary-color;
+  }
+
+  // Collapsed mode polish
+  :global(.ant-layout-sider-collapsed .ant-menu.ant-menu-light .ant-menu-item),
+  :global(.ant-layout-sider-collapsed .ant-menu.ant-menu-light .ant-menu-submenu-title) {
+    padding-inline: 0 !important;
+    margin-inline: $spacing-xs;
+    display: flex;
+    justify-content: center;
+  }
+  :global(.ant-layout-sider-collapsed .ant-menu.ant-menu-light .ant-menu-item-selected) {
+    background: rgba($primary-color, 0.14) !important;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px rgba($primary-color, 0.10);
+  }
+  :global(.ant-layout-sider-collapsed .ant-menu.ant-menu-light .ant-menu-item-selected)::before,
+  :global(.ant-layout-sider-collapsed .ant-menu.ant-menu-light .ant-menu-sub.ant-menu-inline .ant-menu-item)::before {
+    display: none;
+  }
+
+  // Optional compact density modifier: apply on sider as `.sider.compact`
+  &.compact {
+    :global(.ant-menu.ant-menu-light .ant-menu-item),
+    :global(.ant-menu.ant-menu-light .ant-menu-submenu-title) {
+      height: 32px;
+      line-height: 32px;
+    }
+    :global(.ant-menu.ant-menu-light .ant-menu-sub.ant-menu-inline .ant-menu-item) {
+      height: 30px;
+      line-height: 30px;
+    }
+  }
+
+  // Submenu selected/open title styling
+  :global(.ant-menu.ant-menu-light .ant-menu-submenu-selected > .ant-menu-submenu-title),
+  :global(.ant-menu.ant-menu-light .ant-menu-submenu-open > .ant-menu-submenu-title) {
+    color: $primary-color !important;
+    background: rgba($primary-color, 0.06) !important;
+    border-radius: $border-radius-base;
+  }
+  :global(.ant-menu.ant-menu-light .ant-menu-submenu-selected > .ant-menu-submenu-title)::before,
+  :global(.ant-menu.ant-menu-light .ant-menu-submenu-open > .ant-menu-submenu-title)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: $primary-color;
+    border-radius: 2px;
+  }
+
+
+  // Active state feedback
+  :global(.ant-menu.ant-menu-light .ant-menu-item:active),
+  :global(.ant-menu.ant-menu-light .ant-menu-submenu-title:active) {
+    background: rgba($primary-color, 0.08) !important;
+  }
+
+  // Links inherit color and remove default decorations
+  :global(.ant-menu.ant-menu-light .ant-menu-item a) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  // Scrollbar polish
+  :global(.ant-layout-sider .ant-layout-sider-children)::-webkit-scrollbar {
+    width: 8px;
+  }
+  :global(.ant-layout-sider .ant-layout-sider-children)::-webkit-scrollbar-thumb {
+    background-color: rgba(0,0,0,0.15);
+    border-radius: 8px;
+  }
+  :global(.ant-layout-sider .ant-layout-sider-children)::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
 .logo {
   height: $layout-header-height;
   @include flex-center;
-  color: white;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: $text-color;
+  border-bottom: 1px solid $border-color-split;
   
   h2 {
     margin: 0;
@@ -34,7 +234,7 @@
   background: $component-background;
   border-bottom: 1px solid $border-color-split;
   padding: 0 $spacing-lg;
-  @include transition(left);
+  @include transition(left, $motion-duration-base, $motion-ease-out);
   
   .layout :global(.ant-layout-sider-collapsed) + .ant-layout & {
     left: $layout-sidebar-collapsed-width;
@@ -75,7 +275,7 @@
 .content {
   margin-left: $layout-sidebar-width;
   margin-top: $layout-header-height;
-  @include transition(margin-left);
+  @include transition(margin-left, $motion-duration-base, $motion-ease-out);
   
   .layout :global(.ant-layout-sider-collapsed) + .ant-layout & {
     margin-left: $layout-sidebar-collapsed-width;

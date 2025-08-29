@@ -52,7 +52,7 @@ export default function CanvasRoot({
         : { ...defaultPerspective, ...(camera as object ?? {}) }
       )
   return (
-    <div style={{ width: "80vw", height: "80vh", borderRadius: 12, overflow: 'hidden', ...containerStyle }}>
+    <div style={{ width: "100%", height: "100%", borderRadius: 12, overflow: 'hidden', ...containerStyle }}>
       <Canvas
         style={{ background: 'transparent', ...style }}
         gl={{ alpha: true, premultipliedAlpha: true, ...(gl ?? {}) }}

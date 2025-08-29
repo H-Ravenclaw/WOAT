@@ -2,7 +2,6 @@ import React from 'react'
 import CanvasRoot from '@r3f/core/CanvasRoot'
 import WaveScene from '@scenes/wave/Experience'
 import TextureScene from '@scenes/texture/Experience'
-import styles from "./WaveScenePage.module.scss"
 
 export default function WaveScenePage() {
   return (

@@ -45,7 +45,7 @@ export default defineConfig(({ mode }) => {
       host: true,
       proxy: {
         '/api': {
-          target: env.VITE_API_BASE_URL || 'http://192.168.0.88:8168/api',
+          target: env.VITE_API_PROXY_TARGET || 'http://192.168.0.88:8168/api',
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/api/, ''),
         },

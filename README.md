@@ -8,7 +8,7 @@ A modern IoT device management platform built with React 18, TypeScript, and Vit
 - **State Management**: Zustand for client state, TanStack Query for server state
 - **UI Components**: Ant Design 5 with custom styling
 - **Charts & Visualization**: Apache ECharts for data visualization
-- **Authentication**: Unified shared auth (token in localStorage, Axios interceptors, login/me/logout helpers)
+- **Authentication**: Cookie-based shared auth (HttpOnly cookies, Axios withCredentials, CSRF protection)
 - **Package Management**: Yarn Berry with Plug'n'Play for zero-install experience
 - **Code Quality**: ESLint + Prettier + TypeScript strict mode
 
@@ -171,16 +171,13 @@ yarn workspace @woat/portal add leva
 Use `env/.env.development` and `env/.env.production`.
 
 ```bash
-# Auth endpoints (default to demo backend paths)
+# Auth endpoints (default to backend paths)
 VITE_AUTH_LOGIN_API=/core/login
 VITE_AUTH_ME_API=/core/admin/detail
 VITE_AUTH_LOGOUT_API=/core/logout
 
-# Login route base (frontend route to redirect unauthenticated users)
+# Login route base (frontend login page URL)
 VITE_LOGIN_URL=/login
-
-# Token storage key (localStorage)
-VITE_TOKEN_KEY=access_token
 
 # MSW (mocks) in dev
 VITE_ENABLE_MSW=false
@@ -215,7 +212,7 @@ For optimal development experience with Yarn Berry:
 - **Local component state** - React useState for UI-only state
 
 ### API Layer
-- **Axios instance** - Configured with interceptors for auth and error handling
+- **Axios instance** - withCredentials enabled; CSRF header for unsafe methods; unified 401 handling
 - **Service layer** - Organized API calls by domain (auth, devices, users)
 - **Type-safe responses** - All API responses typed with TypeScript
 
@@ -314,20 +311,87 @@ Maintenance notes:
 
 - Each app can conditionally start MSW based on its environment configuration.
 
-## 🔐 Authentication (Unified)
+## 🔐 Authentication (Unified, Cookie-Based)
 
-- **Shared HTTP client**: `@shared/core/http` (Axios) attaches token except for login; handles 401 by clearing token and redirecting to login with redirect param.
+- **Session model**: HttpOnly cookies set by backend on `/core/login`; no tokens in localStorage or URL.
+- **HTTP client**: `@shared/core/http`
+  - `withCredentials: true` so cookies are sent automatically
+  - CSRF protection via `X-XSRF-TOKEN` header (reads `XSRF-TOKEN` cookie)
+  - 401 handling: redirect to `config.auth.loginUrl` (no token clearing needed)
 - **Shared services**: `@shared/services/auth`
-  - `login(payload)` appends optional `?code=` (captcha) to align with demo API
-  - `fetchMe()` fetches current user info from `VITE_AUTH_ME_API` (default `/core/admin/detail`)
-- **Shared helpers**: from `@shared`
-  - `logoutAndRedirect()` clears token and redirects to `VITE_LOGIN_URL` with `redirect` back
-  - `bootstrapAuthApp()`/`validateAndInitOnBoot()`/`ProtectedRoute` for guarding and boot UX
-- **Shared store base**: `@shared/stores/createAuthStoreBase`
-  - `createAuthBaseSlice<TUser>(set)` provides `user/token/isAuthenticated/initialized/loading` + actions
-  - `bindAuthTokenSync(useStore)` keeps tabs/apps in sync via `storage` event
+  - `login(payload)` - server sets cookies; returns user info (token field optional and ignored)
+  - `fetchMe()` - fetch current user (`VITE_AUTH_ME_API`, default `/core/admin/detail`)
+  - `logout()` - POST `/core/logout`, then redirect to login
+- **Bootstrap & guards**: from `@shared`
+  - `bootstrapAuthApp()` / `validateAndInitOnBoot()` / `ProtectedRoute`
+  - Pre-render guard is a no-op in cookie mode; apps call `fetchMe()` on boot to set user
+  - **Shared store base**: `@shared/stores/createAuthStoreBase`
+    - 以 `user` 是否存在判断 `isAuthenticated`
+    - token 相关 API 为兼容性 no-op；`bindAuthTokenSync` 为 no-op
 
-Admin app extends the base with `menus`/`permissions` and an `initSystem()` that fetches user + menus + permissions. Portal uses the base as-is.
+Admin 扩展了菜单/权限，并通过 `initSystem()` 拉取用户 + 菜单 + 权限；Portal 复用基础能力。
+
+### Backend Setup (Cookie/CORS/CSRF)
+
+- **Cookies**
+  - Set `HttpOnly`, `Secure` (HTTPS), `SameSite=Lax` (or `None` if cross-site + requires `Secure`).
+  - If Admin/Portal are on subdomains, set cookie `Domain=.example.com` to share across subdomains.
+- **CORS** (if frontend and API are on different origins)
+  - `Access-Control-Allow-Origin: https://<frontend-origin>` (do not use `*` with credentials)
+  - `Access-Control-Allow-Credentials: true`
+  - Allow headers e.g. `Access-Control-Allow-Headers: X-Requested-With, Content-Type, X-XSRF-TOKEN`
+  - Allow methods: `GET, POST, PUT, PATCH, DELETE, OPTIONS`
+- **CSRF** (double-submit cookie)
+  - Server sets a non-HttpOnly cookie `XSRF-TOKEN`.
+  - Frontend sends header `X-XSRF-TOKEN` (axios is configured to read the cookie and attach this header).
+
+### Usage Snippets
+
+Add a logout button (Admin/Portal) using shared service:
+
+```tsx
+// any React component
+import { logout } from '@shared/services/auth'
+
+export function LogoutButton() {
+  return <button onClick={() => logout()}>Logout</button>
+}
+```
+
+Bootstrap on app start and guard routes:
+
+```tsx
+// main.tsx (simplified)
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { bootstrapAuthApp } from '@shared/core/authBootstrap'
+import { ProtectedRoute } from '@shared/router/ProtectedRoute'
+import { fetchMe } from '@shared/services/auth'
+
+async function start() {
+  await bootstrapAuthApp(async () => {
+    // validate session via cookie
+    await fetchMe()
+  })
+}
+
+start()
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/"
+          element={<ProtectedRoute isAuthenticated={/* from store */} element={<AppLayout />} />}
+        />
+      </Routes>
+    </BrowserRouter>
+  </React.StrictMode>
+)
+```
 
 ## 📊 Data Visualization
 

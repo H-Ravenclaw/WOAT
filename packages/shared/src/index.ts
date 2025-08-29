@@ -4,9 +4,16 @@ export * from './core/logger'
 export * from './contexts/LinkViewContext'
 export * from './config'
 export { default as httpClient, cancelGroup } from './core/http'
-export * from './core/auth'
 export { ProtectedRoute } from './router/ProtectedRoute'
-export { bindAuthStorageSyncToLogin, preRenderAuthGuardToLogin, validateAndInitOnBoot, buildLoginUrlWithRedirect, logoutAndRedirect, bootstrapAuthApp } from './core/authBootstrap'
+export {
+  bindAuthStorageSyncToLogin,
+  preRenderAuthGuardToLogin,
+  validateAndInitOnBoot,
+  buildLoginUrl as buildLoginUrlWithRedirect, // backward-compat alias
+  buildLoginUrl,
+  logoutAndRedirect,
+  bootstrapAuthApp,
+} from './core/authBootstrap'
 export { useRouteHttp } from './hooks/useRouteHttp'
 export { RouteListener } from './router/RouteListener'
 export { PageLoading } from './components/PageLoading'

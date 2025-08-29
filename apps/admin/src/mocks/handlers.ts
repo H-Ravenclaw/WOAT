@@ -136,8 +136,7 @@ export const handlers = [
   }),
   http.get('/iot/plc/view', async () => json({ id: 'plc_1', name: 'PLC Device', status: 'online' })),
   http.post('/iot/plc/saveOrUpdate', async ({ request }: { request: Request }) => {
-    // @ts-ignore
-    const body = await request.json().catch(() => ({}))
+    const body: any = await request.json().catch(() => ({} as any))
     return json({ success: true, id: (body && (body.id || 'plc_new')) || 'plc_new' })
   }),
   http.get('/iot/plc/edit', async ({ request }: { request: Request }) => {
@@ -166,8 +165,7 @@ export const handlers = [
     return json({ id, name: '默认点位分组' })
   }),
   http.post('/iot/pointGroup/saveOrUpdate', async ({ request }: { request: Request }) => {
-    // @ts-ignore
-    const body = await request.json().catch(() => ({}))
+    const body: any = await request.json().catch(() => ({} as any))
     return json({ success: true, id: (body && (body.id || 'pg_new')) || 'pg_new' })
   }),
   http.delete('/iot/pointGroup/del', async ({ request }: { request: Request }) => {

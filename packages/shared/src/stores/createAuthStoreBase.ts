@@ -1,4 +1,4 @@
-import { getToken as sharedGetToken, setToken as sharedSetToken, clearToken as sharedClearToken, onTokenChange } from '../core/auth'
+// Cookie-session mode: no local token management
 
 export interface AuthBaseState<TUser = any> {
   user: TUser | null
@@ -9,8 +9,8 @@ export interface AuthBaseState<TUser = any> {
 }
 
 export interface AuthBaseActions<TUser = any> {
-  login: (user: TUser, token: string) => void
-  setToken: (token: string) => void
+  login: (user: TUser, token?: string) => void
+  setToken: (token: string) => void // deprecated in cookie-session; no-op
   logout: () => void
   setUser: (user: TUser | null) => void
   setInitialized: (initialized: boolean) => void
@@ -23,24 +23,23 @@ export function createAuthBaseSlice<TUser = any>(set: any): AuthBaseSlice<TUser>
   return {
     // state
     user: null,
-    token: sharedGetToken(),
-    isAuthenticated: !!sharedGetToken(),
+    token: null,
+    isAuthenticated: false,
     initialized: false,
     loading: false,
 
     // actions
-    login: (user: TUser, token: string) => {
-      sharedSetToken(token)
-      set({ user, token, isAuthenticated: true, initialized: true })
+    login: (user: TUser, token?: string) => {
+      // token is ignored in cookie-session mode
+      set({ user, token: token || null, isAuthenticated: true, initialized: true })
     },
 
     setToken: (token: string) => {
-      sharedSetToken(token)
-      set({ token, isAuthenticated: true })
+      // deprecated in cookie-session mode; keep state in sync if some legacy call occurs
+      set({ token, isAuthenticated: !!token })
     },
 
     logout: () => {
-      sharedClearToken()
       set({ user: null, token: null, isAuthenticated: false, initialized: false })
     },
 
@@ -51,16 +50,6 @@ export function createAuthBaseSlice<TUser = any>(set: any): AuthBaseSlice<TUser>
 }
 
 // Bind cross-tab token sync to a specific zustand store hook
-export function bindAuthTokenSync(useStore: any) {
-  try {
-    onTokenChange((newToken) => {
-      const { setState, getState } = useStore as any
-      if (newToken) {
-        setState({ token: newToken, isAuthenticated: true })
-        if (!getState().initialized) setState({ initialized: true })
-      } else {
-        setState({ token: null, isAuthenticated: false, user: null, initialized: false })
-      }
-    })
-  } catch {}
+export function bindAuthTokenSync(_useStore: any) {
+  // no-op in cookie-session mode
 }

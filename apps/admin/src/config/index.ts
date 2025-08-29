@@ -20,7 +20,6 @@ export const config = {
   // 认证配置
   auth: {
     loginUrl: env.VITE_LOGIN_URL || '/login',
-    tokenKey: env.VITE_TOKEN_KEY || 'access_token',
   },
 
   // 开发配置
@@ -32,15 +31,10 @@ export const config = {
 
 // ===== 应用常量 =====
 export const APP_CONSTANTS = {
-  // Token 相关
-  ACCESS_TOKEN: 'access_token',
-  REFRESH_TOKEN: 'refresh_token',
-  
   // API 参数名
   PAGE_SIZE: 'size',
   PAGE_CURRENT: 'current',
   DEFAULT_PID: 'pid',
-  CANCEL_RESP_RESOLVER: 'cancelRespResolver',
   
   // HTTP 状态码
   HTTP_STATUS: {

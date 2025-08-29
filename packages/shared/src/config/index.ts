@@ -11,12 +11,22 @@ export const config = {
     version: env.VITE_APP_VERSION || '1.0.0',
   },
   auth: {
-    loginUrl: env.VITE_LOGIN_URL || '/login',
-    tokenKey: env.VITE_TOKEN_KEY || 'access_token',
+    loginUrl: (() => {
+      // Prefer explicit portal login URL in dev
+      if (env.DEV) {
+        if (env.VITE_PORTAL_URL_DEV) return env.VITE_PORTAL_URL_DEV
+        // Fallback to same host with :5174/login
+        try {
+          const { protocol, hostname } = window.location as any
+          return `${protocol}//${hostname}:5174/login`
+        } catch {
+          // SSR or not in browser
+        }
+      }
+      return env.VITE_LOGIN_URL || '/login'
+    })(),
     endpoints: {
       login: env.VITE_AUTH_LOGIN_API || '/core/login',
-      // Demo backend uses '/core/admin/detail' for current user info
-      me: env.VITE_AUTH_ME_API || '/core/admin/detail',
       logout: env.VITE_AUTH_LOGOUT_API || '/core/logout',
     },
   },
@@ -27,12 +37,9 @@ export const config = {
 } as const
 
 export const APP_CONSTANTS = {
-  ACCESS_TOKEN: 'access_token',
-  REFRESH_TOKEN: 'refresh_token',
   PAGE_SIZE: 'size',
   PAGE_CURRENT: 'current',
   DEFAULT_PID: 'pid',
-  CANCEL_RESP_RESOLVER: 'cancelRespResolver',
   HTTP_STATUS: {
     SUCCESS: 200,
     UNAUTHORIZED: 401,

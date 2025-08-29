@@ -6,22 +6,49 @@ import {
   CloseCircleOutlined 
 } from '@ant-design/icons'
 import { useQuery } from '@tanstack/react-query'
-import { deviceService } from '@/services/deviceService'
+import { iotService } from '@/services/iotService'
 import { DeviceChart } from '@/components/charts/DeviceChart'
 import styles from './DashboardPage.module.scss'
 import { RequirePermission } from '@/components/common/RequirePermission'
 
 export default function DashboardPage() {
-  // Fetch device statistics
+  // Fetch device statistics (demo-real API)
   const { data: stats } = useQuery({
-    queryKey: ['deviceStats'],
-    queryFn: () => deviceService.getDeviceStats(),
+    queryKey: ['deviceStats:numCount'],
+    queryFn: () => iotService.index.getNumCount(),
+    select: (res: any) => {
+      // demo接口返回字段: deviceNum, onlineNum, ...
+      const d = (res as any) || {}
+      const total = d.deviceNum ?? 0
+      const online = d.onlineNum ?? 0
+      const offline = Math.max(0, total - online)
+      return {
+        total,
+        online,
+        offline,
+        error: d.errorNum ?? 0,
+        maintenance: d.maintenanceNum ?? 0,
+      }
+    },
   })
 
-  // Fetch recent devices
+  // Fetch recent devices (demo-real API)
   const { data: devicesData } = useQuery({
-    queryKey: ['devices', { page: 1, pageSize: 5 }],
-    queryFn: () => deviceService.getDevices({ page: 1, pageSize: 5 }),
+    queryKey: ['iot:device:listByTenant', { limit: 5 }],
+    queryFn: () => iotService.device.getListByTenantId(),
+    select: (res: any) => {
+      const arr = Array.isArray(res) ? res : (res?.items || [])
+      // Map to table-friendly shape; tolerate missing fields
+      const items = arr.slice(0, 5).map((it: any, idx: number) => ({
+        id: it.id ?? it.deviceId ?? String(idx),
+        name: it.name ?? it.deviceName ?? '-',
+        type: it.type ?? it.deviceType ?? '-',
+        status: it.status ?? (it.online ? 'online' : 'offline'),
+        location: it.location ?? '-',
+        lastHeartbeat: it.lastHeartbeat ?? it.heartbeatTime ?? it.updateTime ?? '',
+      }))
+      return { items }
+    },
   })
 
   const getStatusColor = (status: string) => {
