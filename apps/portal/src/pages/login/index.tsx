@@ -39,7 +39,9 @@ export default function Login() {
   }, [])
 
   useEffect(() => {
-    if (isAuthenticated) {
+    // Only redirect if we're on the login page AND authenticated
+    // Don't redirect if user is navigating to other portal pages
+    if (isAuthenticated && window.location.pathname === '/login') {
       // Already logged in, go to target (cookie-session: no token hash)
       try {
         const url = new URL(adminHome, window.location.href)
@@ -60,22 +62,6 @@ export default function Login() {
       window.location.replace(url.toString())
     }} />
     <Experience />
-      
-      {/*
-      <h2 style={{ marginBottom: 16 }}>Login</h2>
-      <form onSubmit={onSubmit}>
-        <div style={{ marginBottom: 12 }}>
-          <label>Username</label>
-          <input value={username} onChange={(e) => setUsername(e.target.value)} style={{ width: '100%' }} />
-        </div>
-        <div style={{ marginBottom: 12 }}>
-          <label>Password</label>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: '100%" }} />
-        </div>
-        <button disabled={loading} style={{ width: '100%', padding: 8 }}>{loading ? 'Signing in...' : 'Sign in'}</button>
-      </form>
-      <p style={{ color: '#667085', marginTop: 8, fontSize: 12 }}>You will be redirected to: {redirect}</p>
-      */}
     </>
   )
 }

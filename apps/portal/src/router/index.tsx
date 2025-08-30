@@ -1,7 +1,9 @@
-import React, { Suspense, lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
-import { ProtectedRoute } from '@shared'
+import { Suspense, lazy } from 'react'
 import { PageLoading } from '@shared'
+import { ProtectedRoute } from '@shared'
+import { useAuthStore } from '@/stores/authStore'
+import { AppLayout } from '@/components/layout/AppLayout'
 
 // Lazy load pages for better code-splitting
 const Home = lazy(() => import('@/pages/Home'))
@@ -13,18 +15,25 @@ const SDF = lazy(() => import('@/pages/SDF'))
 const Login = lazy(() => import('@/pages/login'))
 
 export function AppRouter() {
+  const isAuthed = useAuthStore((s) => !!s.user)
+  const isReady = useAuthStore((s) => s.initialized)
+  
   return (
-    <Suspense fallback={<PageLoading />}> {/* 预留懒加载一致性 */}
+    <Suspense fallback={<PageLoading />}>
       <Routes>
         {/* Public routes */}
         <Route path="/login" element={<Login />} />
-
+        
         {/* Protected routes */}
-        <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
-        <Route path="/wave" element={<ProtectedRoute><WaveScenePage /></ProtectedRoute>} />
-        <Route path="/visualizingfunctions" element={<ProtectedRoute><VisualizingFunctions /></ProtectedRoute>} />
-        <Route path="/lighting" element={<ProtectedRoute><Lighting /></ProtectedRoute>} />
+        <Route element={<ProtectedRoute isAuthenticated={isAuthed} isReady={isReady} pending={<PageLoading />}><AppLayout /></ProtectedRoute>}>
+          <Route path="/" element={<Home />} />
+          <Route path="/wave" element={<WaveScenePage />} />
+          <Route path="/visualizingfunctions" element={<VisualizingFunctions />} />
+          <Route path="/lighting" element={<Lighting />} />
+        </Route>
         <Route path="/sdf" element={<SDF />} />
+        
+        {/* 404 page */}
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>

@@ -250,7 +250,7 @@ export const AppLayout: React.FC = () => {
   ];
 
   return (
-    <Layout className={styles.layout}>
+    <Layout className={`${styles.layout} ${collapsed ? styles.collapsed : ''}`}>
       <Sider
         trigger={null}
         collapsible
@@ -273,12 +273,17 @@ export const AppLayout: React.FC = () => {
       </Sider>
       <Layout>
         <Header className={styles.header}>
-          <Button
-            type="text"
-            icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-            onClick={() => setCollapsed(!collapsed)}
-            className={styles.trigger}
-          />
+          <div className={styles.headerLeft}>
+            <Button
+              type="text"
+              icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+              onClick={() => setCollapsed(!collapsed)}
+              className={styles.trigger}
+            />
+            <div className={styles.breadcrumbContainer}>
+              <Breadcrumb />
+            </div>
+          </div>
           <div className={styles.headerRight}>
             <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
               <div className={styles.userInfo}>
@@ -294,10 +299,7 @@ export const AppLayout: React.FC = () => {
           </div>
         </Header>
         <Content className={styles.content}>
-          <div className={styles.breadcrumbContainer}>
-            <Breadcrumb />
-          </div>
-          <div className={styles.pageContent}>
+          <div id="content-root" className={styles.pageContent}>
             <Outlet />
           </div>
         </Content>

@@ -2,6 +2,9 @@
   height: 100vh;
 }
 
+// marker class to toggle collapsed layout via CSS Modules (define a harmless CSS var to avoid empty ruleset lint)
+.collapsed { --layout-collapsed: 1; }
+
 .sider {
   position: fixed;
   height: 100vh;
@@ -239,6 +242,10 @@
   .layout :global(.ant-layout-sider-collapsed) + .ant-layout & {
     left: $layout-sidebar-collapsed-width;
   }
+  // When root has `.collapsed` class
+  .layout.collapsed & {
+    left: $layout-sidebar-collapsed-width;
+  }
 }
 
 .headerLeft {
@@ -280,6 +287,10 @@
   .layout :global(.ant-layout-sider-collapsed) + .ant-layout & {
     margin-left: $layout-sidebar-collapsed-width;
   }
+  // When root has `.collapsed` class
+  .layout.collapsed & {
+    margin-left: $layout-sidebar-collapsed-width;
+  }
 }
 
 .contentInner {
@@ -289,17 +300,28 @@
 }
 
 .breadcrumbContainer {
-  padding: 16px 24px;
-  background: $component-background;
-  border-bottom: 1px solid $border-color-split;
+  padding: 0; // inline in header
+  background: transparent;
+  border: none;
+  margin-left: $spacing-sm; // small gap after trigger
+  display: flex;
+  align-items: center;
+
+  // make breadcrumb text truncate gracefully if space is tight
+  max-width: 50vw;
+  overflow: hidden;
+  :global(.ant-breadcrumb) {
+    white-space: nowrap;
+  }
 }
 
 .pageContent {
-  margin: $spacing-lg;
-  padding: $spacing-lg;
+  margin: $spacing-xs;
+  padding: 0;
   min-height: 280px;
   background: $component-background;
   border-radius: $border-radius-base;
+  position: relative; // allow portaled drawers to align to content edges
 }
 
 // Mobile responsive

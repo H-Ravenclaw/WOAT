@@ -41,6 +41,9 @@ void main () {
   circle = vec2(pow(circle.x, 2.0), pow(circle.y, 2.0));
   color = mix(color, vec3(0.5), circle.x);
   color = mix(color, vec3(0.5), circle.y);
+
+  float d = length(abs(vUv - 0.5));
+  color = vec3(d);
   // color = vec3(circle, 0.0);
   gl_FragColor = vec4(color, 1.0);
 }

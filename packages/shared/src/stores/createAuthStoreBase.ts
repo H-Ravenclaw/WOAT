@@ -1,11 +1,25 @@
 // Cookie-session mode: no local token management
 
+export interface MenuItem {
+  id: string
+  name: string
+  path: string
+  icon?: string
+  children?: MenuItem[]
+  parentId?: string
+  sort: number
+  type: 'menu' | 'button'
+  permission?: string
+}
+
 export interface AuthBaseState<TUser = any> {
   user: TUser | null
   token: string | null
   isAuthenticated: boolean
   initialized: boolean
   loading: boolean
+  menus: MenuItem[]
+  permissions: string[]
 }
 
 export interface AuthBaseActions<TUser = any> {
@@ -15,6 +29,8 @@ export interface AuthBaseActions<TUser = any> {
   setUser: (user: TUser | null) => void
   setInitialized: (initialized: boolean) => void
   setLoading: (loading: boolean) => void
+  setMenus: (menus: MenuItem[]) => void
+  setPermissions: (permissions: string[]) => void
 }
 
 export type AuthBaseSlice<TUser = any> = AuthBaseState<TUser> & AuthBaseActions<TUser>
@@ -27,6 +43,8 @@ export function createAuthBaseSlice<TUser = any>(set: any): AuthBaseSlice<TUser>
     isAuthenticated: false,
     initialized: false,
     loading: false,
+    menus: [],
+    permissions: [],
 
     // actions
     login: (user: TUser, token?: string) => {
@@ -40,12 +58,14 @@ export function createAuthBaseSlice<TUser = any>(set: any): AuthBaseSlice<TUser>
     },
 
     logout: () => {
-      set({ user: null, token: null, isAuthenticated: false, initialized: false })
+      set({ user: null, token: null, isAuthenticated: false, initialized: false, menus: [], permissions: [] })
     },
 
-    setUser: (user: TUser | null) => set({ user }),
+    setUser: (user: TUser | null) => set({ user, isAuthenticated: !!user }),
     setInitialized: (initialized: boolean) => set({ initialized }),
     setLoading: (loading: boolean) => set({ loading }),
+    setMenus: (menus: MenuItem[]) => set({ menus }),
+    setPermissions: (permissions: string[]) => set({ permissions }),
   }
 }
 

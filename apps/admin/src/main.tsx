@@ -34,9 +34,10 @@ async function startMswIfNeeded() {
 async function bootstrap() {
   await startMswIfNeeded()
   // Cookie-session mode: skip token gate and validate user via /core/admin/detail on boot
+  const shouldValidate = (import.meta as any).env?.VITE_AUTH_VALIDATE_ON_BOOT === 'true'
   const ok = await bootstrapAuthApp({
     sessionMode: 'cookie',
-    validateOnBoot: true,
+    validateOnBoot: shouldValidate,
     fetchMe: async () => systemService.getUserInfo(),
     setUser: (u: any) => useAuthStore.getState().setUser(u),
     setInitialized: (b: boolean) => useAuthStore.getState().setInitialized(b),
@@ -67,6 +68,7 @@ async function bootstrap() {
               borderRadius: 6,
             },
           }}
+          button={{ autoInsertSpace: false }}
         >
           <LinkViewProvider>
             <App />

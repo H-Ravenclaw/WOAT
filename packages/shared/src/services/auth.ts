@@ -21,6 +21,10 @@ export function login<TUser = any>(payload: LoginPayload) {
   return httpClient.post<LoginResponse<TUser>>(url, payload)
 }
 
+export function fetchMe<TUser = any>() {
+  return httpClient.get<TUser>(config.auth.endpoints.me)
+}
+
 export async function logout(loginBase?: string) {
   try {
     await httpClient.post(config.auth.endpoints.logout, {})

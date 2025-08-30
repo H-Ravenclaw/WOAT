@@ -28,6 +28,7 @@ export const config = {
     endpoints: {
       login: env.VITE_AUTH_LOGIN_API || '/core/login',
       logout: env.VITE_AUTH_LOGOUT_API || '/core/logout',
+      me: env.VITE_AUTH_ME_API || '/core/admin/detail',
     },
   },
   dev: {

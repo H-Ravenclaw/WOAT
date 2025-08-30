@@ -7,16 +7,37 @@ export interface BaseEntity {
 
 // User types
 export interface User extends BaseEntity {
-  username: string
-  email: string
+  // Backend-aligned fields
+  account: string
   name: string
+  email?: string
+  phone?: string
+  orgId?: string
+  postId?: string
+  roleId?: string
+  companyName?: string
+  tenantId?: string
+  status: string | number // e.g. 'enable' | 'disable' | 0 | 1
+  gender?: number // 1: 男, 2: 女
+  description?: string // 用户简介
+  // Display helpers (from list response)
+  orgName?: string
+  postName?: string
+  roleName?: string
+  tenantName?: string
+  company?: { id?: string; name?: string }
+  post?: { id?: string; name?: string }
+  org?: { id?: string; name?: string }
+  // Legacy/demo compatibility fields (optional)
+  username?: string
   avatar?: string
-  role: UserRole
-  status: UserStatus
+  role?: UserRole
+  userStatus?: UserStatus
 }
 
-export type UserRole = 'admin' | 'manager' | 'operator' | 'viewer'
-export type UserStatus = 'active' | 'inactive' | 'suspended'
+// Expand to cover both demo/admin UI usage and backward compatibility
+export type UserRole = 'admin' | 'manager' | 'user' | 'operator' | 'viewer'
+export type UserStatus = 'active' | 'inactive' | 'banned' | 'suspended'
 
 // Device types
 export interface Device extends BaseEntity {
@@ -71,15 +92,25 @@ export interface LoginForm {
 
 // User request payloads
 export interface CreateUserRequest {
-  username: string
-  email: string
+  account: string
   name: string
-  role: UserRole
-  status: UserStatus
-  password: string
+  email?: string
+  phone?: string
+  orgId?: string
+  postId?: string
+  roleId?: string
+  roleIds?: string[] // 支持多选角色
+  tenantId?: string
+  companyName?: string
+  status: string | number // 'enable' | 'disable' | 0 | 1
+  gender?: number // 1: 男, 2: 女
+  description?: string // 用户简介
+  password?: string // 若后端要求新增必填，可在表单层控制必填
 }
 
-export interface UpdateUserRequest extends Partial<CreateUserRequest> {}
+export interface UpdateUserRequest extends Partial<CreateUserRequest> {
+  id: string
+}
 
 // Chart data types
 export interface ChartDataPoint {

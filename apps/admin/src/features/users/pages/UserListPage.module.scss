@@ -1,4 +1,6 @@
 .userList {
+  position: relative;
+  overflow: visible;
   .header {
     @include flex-between;
     align-items: center;
@@ -11,10 +13,63 @@
   }
   
   .filters {
-    margin-bottom: $spacing-lg;
-    padding: $spacing-md;
-    background: $background-color-light;
+    margin-bottom: $spacing-sm;
     border-radius: $border-radius-base;
+
+    .filterBar {
+      border-radius: 12px;
+      background: #fcfcff;
+      padding: $spacing-lg;
+      box-shadow: 0px 0px 4px 2px #dddddd;
+      :global(.ant-space) {
+        flex-wrap: wrap;
+      }
+    }
+
+    .actionBar {
+      padding-left: $spacing-md;
+      margin-top: $spacing-md;
+      display: flex;
+      align-items: center;
+      :global(.ant-space) {
+        flex-wrap: wrap;
+      }
+    }
+
+    .resetBtn {
+      :global(.ant-btn-icon) {
+        margin-right: 6px; // 默认间距基础上增加
+      }
+    }
+
+    .filterLabel {
+      display: inline-block;
+      margin-left: $spacing-sm;
+      color: $text-color-secondary;
+    }
+  }
+
+  .contentHost {
+    position: relative;
+    // allow the page to scroll; previously hidden caused pagination to be inaccessible
+    overflow: visible;
+    -webkit-overflow-scrolling: touch;
+    height: calc(100vh - $layout-header-height);
+    padding-bottom: $spacing-lg; // ensure pagination has breathing room at bottom
+
+    table
+    {
+      border: 1px solid #ddd;
+    }
+  }
+}
+
+
+// When Ant Design Drawer/Modal is open, body gets `ant-scrolling-effect`.
+// Lock the underlying list scroll to avoid seeing the table while dragging.
+:global(body.ant-scrolling-effect) {
+  .contentHost {
+    overflow: hidden;
   }
 }
 

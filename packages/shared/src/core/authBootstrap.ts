@@ -45,7 +45,13 @@ export async function validateAndInitOnBoot<TUser = any>(
     setInitialized(true)
     return true
   } catch {
-    const { pathname, search } = window.location
+    // Don't redirect if we're already on a login page to avoid loops
+    const { pathname } = window.location
+    if (/\/login(\b|\/|$)/.test(pathname)) {
+      setInitialized(true)
+      return true
+    }
+    const { search } = window.location
     const url = buildLoginUrl(pathname, search, loginBase)
     window.location.replace(url)
     return false

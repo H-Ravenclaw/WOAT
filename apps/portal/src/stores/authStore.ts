@@ -21,10 +21,11 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'portal-auth-storage',
-      // Only persist user and initialized flag; token/isAuthenticated derive from localStorage
       partialize: (state) => ({
         user: state.user,
         initialized: state.initialized,
+        menus: state.menus,
+        permissions: state.permissions,
       }),
     }
   )

@@ -7,6 +7,7 @@ export default function SDF() {
     <div style={{ padding: 24 }}>
       <h2>SDF</h2>
       <p style={{ color: '#667085', marginBottom: 16 }}>Signed Distance Function</p>
+      <div style={{ width: "58vw", height: "84vh" }}>
       <CanvasRoot
         containerStyle={{ background: '#f5f7fa' }}
         clear={{ color: '#000000', alpha: 0 }}
@@ -15,6 +16,7 @@ export default function SDF() {
       >
         <Experience />
       </CanvasRoot>
+      </div>
     </div>
   )
 }
