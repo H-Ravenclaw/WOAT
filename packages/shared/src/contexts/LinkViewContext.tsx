@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useMemo, useRef, useContext } from 'react'
+import React, { createContext, useCallback, useMemo, useRef, useContext, useState } from 'react'
 
 // 轻量事件总线
 function createEmitter() {
@@ -38,7 +38,7 @@ export type LinkViewSelection<Row = any> = {
 export type LinkViewContextValue = {
   // 状态
   getSearch: <T extends Record<string, any> = Record<string, any>>() => T
-  setSearch: (partial: Record<string, any>) => void
+  setSearch: (partial: Record<string, any>, options?: { replace?: boolean }) => void
   getSelection: <Row = any>() => LinkViewSelection<Row>
   setSelection: <Row = any>(selection?: LinkViewSelection<Row>) => void
   // 事件
@@ -55,16 +55,21 @@ export const LinkViewContext = createContext<LinkViewContextValue | null>(null)
 
 export function LinkViewProvider({ children, initialSearch = {} as Record<string, any> }: { children: React.ReactNode; initialSearch?: Record<string, any> }) {
   const emitterRef = useRef(createEmitter())
-  const searchRef = useRef<Record<string, any>>(initialSearch)
+  const [search, setSearchState] = useState<Record<string, any>>(initialSearch)
   const selectionRef = useRef<LinkViewSelection>({ keys: [], rows: [] })
 
-  const setSearch = useCallback((partial: Record<string, any>) => {
-    searchRef.current = { ...searchRef.current, ...partial }
+  const setSearch = useCallback((partial: Record<string, any>, options?: { replace?: boolean }) => {
+    setSearchState((prev) => {
+      const next = options?.replace ? { ...partial } : { ...prev, ...partial }
+      // 通知订阅者筛选变化
+      emitterRef.current.emit('search-change', next)
+      return next
+    })
   }, [])
 
   const getSearch = useCallback(<T extends Record<string, any> = Record<string, any>>(): T => {
-    return searchRef.current as T
-  }, [])
+    return search as T
+  }, [search])
 
   const setSelection = useCallback(<Row = any>(selection?: LinkViewSelection<Row>) => {
     selectionRef.current = (selection as LinkViewSelection<Row>) || { keys: [], rows: [] }

@@ -1,5 +1,7 @@
 // Shared package public API
 export * from './utils'
+export * from './form'
+export * from './table'
 export * from './core/logger'
 export * from './contexts/LinkViewContext'
 export * from './config'

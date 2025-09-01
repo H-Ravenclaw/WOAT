@@ -16,7 +16,14 @@ float remap (float v, float inMin, float inMax, float outMin, float outMax) {
   return mix(outMin, outMax, t); 
 }
 
-float drawnGrid (float interval, float width) {
+vec3 BackgroundColor () {
+  float distanceFromCenter = length(abs(vUv - 0.5));
+  float vignette = 1.0 - distanceFromCenter;
+  vignette = smoothstep(0.0, 0.7, vignette);
+  vignette = remap(vignette, 0.0, 1.0, 0.3, 1.0);
+  return vec3(vignette);
+}
+float drawGrid_Wasted (float interval, float width) {
   vec2 center = vUv - 0.5;
   vec2 cell = fract(center * interval);
   vec2 distanceToCellCenter = abs(cell - 0.5);
@@ -26,24 +33,38 @@ float drawnGrid (float interval, float width) {
   color = vec3(grid);
   return smoothstep(0.0, width, grid);
 }
+vec3 drawGrid (vec3 color, vec3 lineColor, float cellSpacing, float lineWidth) {
+  vec2 center = vUv - 0.5;
+  vec2 cells = abs(fract(center * uResolution / cellSpacing) - 0.5);
+  float distanceToEdge = (0.5 - max(cells.x, cells.y)) * cellSpacing;
+  float lines = smoothstep(0.0, lineWidth, distanceToEdge);
+  return mix(lineColor, color, lines);
+}
+
+float sdfCircle (vec2 p, float r) {
+  return length(p) - r;
+}
+float sdfLine (vec2 p, vec2 a, vec2 b) {
+  vec2 pa = p - a;
+  vec2 ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h);
+}
 
 void main () {
-  vec3 color = vec3(0.0);
-  // Light background base
+  vec2 pixelCoords = (vUv - 0.5) * uResolution;
 
-  vec3 sublineColor = vec3(0.6, 0.6, 0.6);
-  float subgrid = drawnGrid(80.0, 0.1);
-  float grid = drawnGrid(10.0, 0.02);
-  color = mix(sublineColor, white, subgrid);
-  color = mix(vec3(0.0), color, grid);
+  vec3 color = BackgroundColor();
 
-  vec2 circle = abs(vUv - 0.5);
-  circle = vec2(pow(circle.x, 2.0), pow(circle.y, 2.0));
-  color = mix(color, vec3(0.5), circle.x);
-  color = mix(color, vec3(0.5), circle.y);
+  color = drawGrid(color, vec3(0.5), 10.0, 1.0);
+  color = drawGrid(color, vec3(0.0), 100.0, 2.0);
 
-  float d = length(abs(vUv - 0.5));
-  color = vec3(d);
-  // color = vec3(circle, 0.0);
+  float s = sdfCircle(pixelCoords, 200.0);
+  color = mix(vec3(0.2, 0.5, 0.9), color, step(0.0, s));
+
+  float l = sdfLine(pixelCoords, vec2(100.0, 20.0), vec2(200.0, 40.0));
+  color = mix(vec3(0.9, 0.5, 0.2), color, step(5.0, l));
+  // color = vec3(l);
+
   gl_FragColor = vec4(color, 1.0);
 }

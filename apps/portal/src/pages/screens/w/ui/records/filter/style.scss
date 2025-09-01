@@ -1,0 +1,17 @@
+.filter
+{
+  button
+  {
+    letter-spacing: 2px;
+    border-radius: 6px;
+    color: #f1f1f1;
+    background-color: #2f95ea;
+    padding: 6px 20px;
+    margin-left: 14px;
+    transition: all 0.3s ease;
+  }
+  button:hover
+  {
+    background-color: #359ef6;
+  }
+}

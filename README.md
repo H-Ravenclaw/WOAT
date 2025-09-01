@@ -31,12 +31,23 @@ packages/
 └── shared/                     # Shared code for all apps
     └── src/
         ├── config/             # Centralized config & endpoints
+        ├── contexts/           # React contexts (LinkViewContext)
         ├── core/               # http, auth utils, bootstrap
+        ├── form/               # Reusable form components & configs
+        │   ├── FormModal.tsx   # Unified form modal (with Context integration)
+        │   ├── DynamicFormField.tsx # Dynamic form fields
+        │   ├── fieldConfigs.ts # Field configurations
+        │   ├── validationRules.ts # Validation rules
+        │   └── types.ts        # Form type definitions
         ├── router/             # ProtectedRoute, listeners
         ├── services/           # Shared services (auth)
         ├── stores/             # Shared store base (auth)
-        └── styles/
-            └── abstracts/      # SCSS tokens (variables, mixins, functions)
+        ├── styles/
+        │   └── abstracts/      # SCSS tokens (variables, mixins, functions)
+        └── table/              # Reusable table components
+            ├── DataTable.tsx   # Unified data table (with Context integration)
+            ├── FilterBar.tsx   # Filter bar component
+            └── types.ts        # Table type definitions
 
 public/
 └── mockServiceWorker.js        # MSW worker (root)
@@ -202,9 +213,72 @@ For optimal development experience with Yarn Berry:
 
 ### Component Architecture
 - **Feature-based organization** - Components grouped by business domain
+- **Reusable component library** - Shared form and table components in `@shared`
+- **Context integration** - LinkViewContext for unified state management and event communication
 - **Composition over inheritance** - Prefer composition patterns
 - **CSS Modules** - Scoped styling with SCSS preprocessing
 - **TypeScript interfaces** - Strict typing for props and data
+
+### Shared Component Library
+
+The project includes a comprehensive set of reusable components:
+
+#### Form Components (`@shared/form`)
+- **FormModal** - Unified form modal with Context integration for automatic refresh and event handling
+- **DynamicFormField** - Dynamic form field rendering based on configuration
+- **Field Configurations** - Pre-built field configs for common use cases (user forms, etc.)
+- **Validation Rules** - Centralized validation rule library
+
+#### Table Components (`@shared/table`)
+- **DataTable** - Unified data table with Context integration, filtering, pagination, and selection
+- **FilterBar** - Configurable filter bar with multiple input types
+- **Column Management** - Dynamic column visibility and configuration
+
+#### Context System (`@shared/contexts`)
+- **LinkViewContext** - Event bus and state management for component communication
+  - Search state synchronization
+  - Selection state management
+  - Event-driven actions (reload, modal open/close)
+  - Automatic data refresh coordination
+
+#### Usage Example
+
+```tsx
+import { FormModal, DataTable, LinkViewProvider } from '@shared'
+
+// Wrap your page with LinkViewProvider
+function UserManagementPage() {
+  return (
+    <LinkViewProvider initialSearch={{ page: 1, pageSize: 10 }}>
+      <UserListContent />
+    </LinkViewProvider>
+  )
+}
+
+// Use integrated components with automatic Context integration
+function UserListContent() {
+  return (
+    <>
+      <DataTable
+        tableConfig={tableConfig}
+        filterConfig={filterConfig}
+        data={users}
+        reloadTag="users"
+        enableSelection={true}
+        onFilterChange={handleFilterChange}
+      />
+      
+      <FormModal
+        visible={modalVisible}
+        fields={userFieldConfigs}
+        reloadTag="users"
+        onCreate={userService.createUser}
+        onUpdate={userService.updateUser}
+      />
+    </>
+  )
+}
+```
 
 ### State Management
 - **Zustand stores** - Simple, scalable state management

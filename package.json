@@ -1,6 +1,6 @@
 {
   "name": "woat",
-  "description": "Workshop of All Trades",
+  "description": "Workshop of All Trades Yarn Berry monorepo",
   "version": "1.0.0",
   "private": true,
   "type": "module",

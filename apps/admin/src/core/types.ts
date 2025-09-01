@@ -20,6 +20,7 @@ export interface User extends BaseEntity {
   status: string | number // e.g. 'enable' | 'disable' | 0 | 1
   gender?: number // 1: 男, 2: 女
   description?: string // 用户简介
+  lastLoginTime?: string | Date // 最后登陆时间
   // Display helpers (from list response)
   orgName?: string
   postName?: string
