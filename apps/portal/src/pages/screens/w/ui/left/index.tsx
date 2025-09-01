@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-// import { GSDevTools } from "gsap/GSDevTools";
+import dayjs from "dayjs";
+import iotScreenService, { 
+  DeviceAttr, 
+  RecordEntry, 
+  RequestRecordsParams 
+} from "@/services/iotScreenService";
 import SVGDeviceStatus from "./svg/deviceStatus";
 import SVGLinker from "./svg/linker";
 import TemperatureChart from "../../charts/temperatureChart";
-import dayjs from "dayjs";
-import { httpClient } from "@shared/core/http";
 import "./style.scss";
 
-interface DeviceAttr {
-  field: string;
-  [key: string]: string;
-}
 interface LeftProps {
   productName?: string;
   deviceName?: string;
@@ -22,17 +21,10 @@ interface LeftProps {
   realtimeMap: Record<string, DeviceAttr>;
 }
 
-import {
-  RecordEntry,
-  RecordsResponse,
-  RequestRecordsParams,
-  RequestSingleCurveData,
-} from "./types";
-
-const requestSingleCurveData: RequestSingleCurveData = async (
+const requestSingleCurveData = async (
   deviceUid: string,
   keyPoint: string
-) => {
+): Promise<Array<RecordEntry>> => {
   try {
     const startTime = dayjs().startOf("day").valueOf();
     const endTime = dayjs().endOf("day").valueOf();
@@ -47,7 +39,7 @@ const requestSingleCurveData: RequestSingleCurveData = async (
         order: "desc",
         keyPoint,
       };
-      const recordsInfo = await getRecordsInfo(params);
+      const recordsInfo = await iotScreenService.getCollectDataPageList(params);
       return recordsInfo.records;
     }
     return [];
@@ -56,22 +48,6 @@ const requestSingleCurveData: RequestSingleCurveData = async (
     throw error;
   }
 };
-
-const getRecordsInfo = (
-  params: RequestRecordsParams
-): Promise<RecordsResponse> =>
-  new Promise((resolve, reject) => {
-    httpClient
-      .get<RecordsResponse>("/iot/collectData/pageList", { params })
-      .then((res) => {
-        if (res) {
-          resolve(res);
-        } else {
-          reject(new Error("No device data found"));
-        }
-      })
-      .catch(reject);
-  });
 
 export default function Left({
   productName,
@@ -82,7 +58,6 @@ export default function Left({
   showRecords,
 }: LeftProps) {
   const [records, setRecords] = useState<Array<RecordEntry>>([]);
-
   const boxRef = useRef<HTMLDivElement>(null);
   const Interval = 10 * 60 * 1000;
 
@@ -106,6 +81,7 @@ export default function Left({
       });
     }
   }, [status]);
+
   useEffect(() => {
     initChartData();
 
@@ -117,10 +93,12 @@ export default function Left({
       clearInterval(timer);
     };
   }, [deviceUid, keyPoint]);
+
   const initChartData = async () => {
     if (!(deviceUid && keyPoint)) return;
     await updateRecords(deviceUid, keyPoint);
   };
+
   const updateRecords = async (deviceUid: string, keyPoint: string) => {
     const records = await requestSingleCurveData(deviceUid, keyPoint);
     setRecords(records);
@@ -156,8 +134,9 @@ export default function Left({
               )}
               <button onClick={showRecords}>历史数据</button>
             </div>
-            {/* <SVGLinker /> */}
-            <SVGDeviceStatus />
+            <div className="deviceInfoContainer">
+              <SVGDeviceStatus />
+            </div>
             <SVGLinker />
             <div className="lineChart">
               <TemperatureChart records={records} />

@@ -1,7 +1,7 @@
 import { FC } from "react";
 import { DatePicker, Space } from "antd";
 import dayjs from "dayjs";
-import { httpClient } from "@shared/core/http";
+import iotScreenService from "@/services/iotScreenService";
 import "./style.scss";
 
 const { RangePicker } = DatePicker;
@@ -39,34 +39,36 @@ const Filter: FC<PickerProps> = ({
   };
 
   const download = async () => {
-    const params = {
-      startTimestamp: startTime,
-      endTimestamp: endTime,
-      uid,
-      current,
-      size,
-      order,
-      keyPoint,
-    };
-    const res = await httpClient.get("/iot/collectData/export", {
-      params,
-      // Tell axios to treat it as a binary response
-      responseType: "blob" as any,
-    } as any);
-    downloadFile(res.data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "A04900.xlsx");
+    if (!uid || !keyPoint) return;
+    
+    try {
+      const params = {
+        startTimestamp: startTime,
+        endTimestamp: endTime,
+        uid,
+        order,
+        keyPoint,
+      };
+      
+      const blob = await iotScreenService.exportCollectData(params);
+      downloadFile(blob, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "A04900.xlsx");
+    } catch (error) {
+      console.error("Export failed:", error);
+    }
   };
+
   function downloadFile(bin: BlobPart, fileType: string, fileName: string) {
     const blob = new Blob([bin], { type: fileType });
 
     const downloadElement = document.createElement("a");
-    const href = window.URL.createObjectURL(blob); //创建下载的链接
+    const href = window.URL.createObjectURL(blob);
     downloadElement.href = href;
-    downloadElement.download = fileName; //下载后文件名
+    downloadElement.download = fileName;
 
     document.body.appendChild(downloadElement);
-    downloadElement.click(); //点击下载
-    document.body.removeChild(downloadElement); //下载完成移除元素
-    window.URL.revokeObjectURL(href); //释放掉blob对象
+    downloadElement.click();
+    document.body.removeChild(downloadElement);
+    window.URL.revokeObjectURL(href);
   }
 
   return (

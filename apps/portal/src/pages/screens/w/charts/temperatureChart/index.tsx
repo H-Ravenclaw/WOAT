@@ -99,7 +99,9 @@ export default function TemperatureChart({
       <div className="temperatureCurveTitle">温湿度趋势</div>
       <div className="container">
         <ChartFrame />
-        <div ref={chartRef} style={{ width: "100%", height: 220 }} />
+        <div className="chartContainer">
+          <div ref={chartRef} style={{ width: "100%", height: 220 }} />
+        </div>
         <Partition />
       </div>
     </div>

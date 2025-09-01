@@ -18,6 +18,8 @@ $color-third-400: #da3f0b;
   align-items: center;
   justify-content: center;
 
+  button { border: none; }
+
   .recordsContent
   {
     width: 94%;
@@ -48,7 +50,7 @@ $color-third-400: #da3f0b;
 
         span:first-child
         {
-          font-family: fangsong;
+          font-family: "FangSong", "仿宋", "STFangsong", serif;
           font-size: 28px;
           color: #0b3d7d;
           text-shadow: 1px 3px #5bb8ff;
@@ -163,6 +165,7 @@ $color-third-400: #da3f0b;
         {
           border-radius: 8px;
           padding: 0px 10px;
+          margin-left: 10px;
           cursor: pointer;
           display: flex;
 

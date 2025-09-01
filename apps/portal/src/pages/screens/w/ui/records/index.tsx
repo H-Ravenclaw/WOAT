@@ -1,8 +1,12 @@
 import { useState, useEffect } from "react";
+import dayjs from "dayjs";
+import iotScreenService, { 
+  RecordEntry, 
+  RecordsResponse, 
+  RequestRecordsParams 
+} from "@/services/iotScreenService";
 import Filter from "./filter";
 import SVGClose from "./svg/close";
-import dayjs from "dayjs";
-import { httpClient } from "@shared/core/http";
 import "./style.scss";
 
 interface RecordsProps {
@@ -11,53 +15,11 @@ interface RecordsProps {
   keyPoint?: string;
   close: () => void;
 }
-interface RecordItem {
-  address: string;
-  fieldName: string;
-  value: string;
-}
-interface RecordEntry {
-  collectTime: string;
-  record: Array<RecordItem>;
-}
-interface RecordsResponse {
-  records: Array<RecordEntry>;
-  current: number;
-  size: number;
-  total: number;
-  pages: number;
-}
-interface RequestRecordsParams {
-  startTimestamp: string;
-  endTimestamp: string;
-  uid: string;
-  current: number;
-  size: number;
-  order: string;
-  keyPoint: string;
-}
-
-const getRecordsInfo = (
-  params: RequestRecordsParams
-): Promise<RecordsResponse> =>
-  new Promise((resolve, reject) => {
-    httpClient
-      .get<RecordsResponse>("/iot/collectData/pageList", { params })
-      .then((res) => {
-        if (res) {
-          resolve(res);
-        } else {
-          reject(new Error("No device data found"));
-        }
-      })
-      .catch(reject);
-  });
 
 // 渲染表头
 const TableHeader = ({ records }: { records: Array<RecordEntry> }) => {
   if (!records || records.length === 0) return null;
 
-  // 使用第一条记录的字段作为表头
   const firstRecord = records[0];
   return (
     <>
@@ -109,7 +71,7 @@ export default function Records({
       setLoading(true);
 
       if (deviceUid && keyPoint) {
-        const params = {
+        const params: RequestRecordsParams = {
           startTimestamp: startTime,
           endTimestamp: endTime,
           uid: deviceUid,
@@ -118,7 +80,9 @@ export default function Records({
           order: "desc",
           keyPoint,
         };
-        const recordsInfo = await getRecordsInfo(params);
+        
+        const recordsInfo = await iotScreenService.getCollectDataPageList(params);
+        
         // 避免一次性渲染/保存过多数据导致卡顿，只保留前 N 条
         const MAX_ROWS = 200;
         setRecords((recordsInfo.records || []).slice(0, MAX_ROWS));
@@ -133,6 +97,7 @@ export default function Records({
       setLoading(false);
     }
   };
+
   const closeRecords = () => {
     close();
   };
@@ -140,6 +105,7 @@ export default function Records({
   if (loading) {
     // return <div>加载中...</div>;
   }
+
   function changePage(event: React.ChangeEvent<HTMLInputElement>) {
     setCurrent(Number(event.target.value));
   }
