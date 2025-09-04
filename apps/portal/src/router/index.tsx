@@ -12,8 +12,11 @@ const WaveScenePage = lazy(() => import('@/pages/WaveScenePage'))
 const VisualizingFunctions = lazy(() => import('@/pages/visualizingFunctions'))
 const Lighting = lazy(() => import('@/pages/Lighting'))
 const SDF = lazy(() => import('@/pages/SDF'))
+const CloudyDay = lazy(() => import('@/pages/CloudyDay'))
+const Noise = lazy(() => import('@/pages/Noise'))
 const Login = lazy(() => import('@/pages/login'))
 const Screen = lazy(() => import('@/pages/screens/w'))
+const Photovoltaic2D = lazy(() => import('@/pages/screens/Photovoltaic2D'))
 
 export function AppRouter() {
   const isAuthed = useAuthStore((s) => !!s.user)
@@ -32,8 +35,11 @@ export function AppRouter() {
           <Route path="/visualizingfunctions" element={<VisualizingFunctions />} />
           <Route path="/lighting" element={<Lighting />} />
           <Route path="/screen" element={<Screen />} />
+          <Route path="/photovoltaic2d" element={<Photovoltaic2D />} />
         </Route>
         <Route path="/sdf" element={<SDF />} />
+        <Route path="/noise" element={<Noise />} />
+        <Route path="/cloudyday" element={<CloudyDay />} />
         
         {/* 404 page */}
         <Route path="*" element={<NotFound />} />

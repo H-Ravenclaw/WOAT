@@ -1,6 +1,5 @@
-// Base styles
-@use 'base/reset';
-@use 'base/typography';
+// Base styles (from shared)
+@import '@shared/styles/base';
 
 // Components
 @use 'components/buttons';
@@ -15,13 +14,6 @@
 @use 'layout/sidebar';
 @use 'layout/main';
 @use 'layout/footer';
-
-// Utilities
-@use 'utilities/spacing';
-@use 'utilities/text';
-@use 'utilities/display';
-@use 'utilities/flex';
-@use 'utilities/colors';
 
 // Ant Design overrides
 @use 'vendor/antd-overrides';

@@ -8,10 +8,6 @@ import vertex from './shaders/basic.vert'
 import fragment from './shaders/basic.frag'
 
 export default function Experience() {
-  const texture = useLoader(THREE.TextureLoader, "/textures/test.jpg")
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  // const texture = useLoader(THREE.TextureLoader, "/textures/Wood090A_4K-JPG/Wood090A_4K-JPG_Color.jpg")
   const materialRef = useRef<THREE.ShaderMaterial>(null)
   const planeRef = useRef<THREE.Mesh>(null)
 
@@ -21,7 +17,6 @@ export default function Experience() {
     uFreq: { value: 10.0 },
     uAmp: { value: 0.5 },
     uSpeed: { value: 1.5 },
-    uTexture: { value: texture },
     uFunction: { value: 0 as number },
     uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
   }), [])

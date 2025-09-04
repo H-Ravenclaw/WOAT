@@ -5,6 +5,7 @@ import { useAuthStore } from './stores/authStore'
 import { bootstrapAuthApp } from '@shared'
 import { fetchMe } from '@shared'
 import { enableMswIfNeeded } from '@shared'
+import './styles/global.scss'
 
 async function startMswIfNeeded() {
   await enableMswIfNeeded(() => import('./mocks/browser'))

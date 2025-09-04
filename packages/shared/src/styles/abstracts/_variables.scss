@@ -42,10 +42,12 @@ $font-size-base: 14px;
 $font-size-lg: 16px;
 $font-size-xl: 20px;
 $font-size-xxl: 24px;
+$font-size-xxxl: 30px;
 
 $line-height-base: 1.5715;
 
 // Spacing
+$spacing-ss: 2px;
 $spacing-xs: 4px;
 $spacing-sm: 8px;
 $spacing-md: 16px;
@@ -85,3 +87,10 @@ $motion-duration-base: .2s;
 $motion-duration-slow: .3s;
 $motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1); // decel (material-like)
 $motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+// Rem conversion utilities
+$rem-base: 16 !default;
+
+@function px2rem($px) {
+  @return ($px / $rem-base) * 1rem;
+}

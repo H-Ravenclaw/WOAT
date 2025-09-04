@@ -1,0 +1,23 @@
+.ui
+{
+  background-color: #060C1D;
+
+  .sectionMiddle
+  {
+    display: flex;
+    justify-content: space-between;
+
+    .sectionMiddleLeft
+    {
+      flex-grow: 1.3;
+    }
+    .sectionMiddleCenter
+    {
+      flex-grow: 1.4;
+    }
+    .sectionMiddleRight
+    {
+      flex-grow: 1.3;
+    }
+  }
+}

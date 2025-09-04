@@ -8,20 +8,10 @@ import vertex from './shaders/basic.vert'
 import fragment from './shaders/basic.frag'
 
 export default function Experience() {
-  const texture = useLoader(THREE.TextureLoader, "/textures/test.jpg")
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  // const texture = useLoader(THREE.TextureLoader, "/textures/Wood090A_4K-JPG/Wood090A_4K-JPG_Color.jpg")
   const materialRef = useRef<THREE.ShaderMaterial>(null)
-  const planeRef = useRef<THREE.Mesh>(null)
 
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
-    uColor: { value: new THREE.Color('#48a6ff') },
-    uFreq: { value: 10.0 },
-    uAmp: { value: 0.5 },
-    uSpeed: { value: 1.5 },
-    uTexture: { value: texture },
     uFunction: { value: 0 as number },
     uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
   }), [])
@@ -45,20 +35,6 @@ export default function Experience() {
 
   useEffect(() => { uniforms.uFunction.value = fn as number }, [fn, uniforms])
   useEffect(() => {
-    if (planeRef.current) {
-
-      const colors = [
-        new THREE.Color(0xff0000),
-        new THREE.Color(0x00ff00),
-        new THREE.Color(0x0000ff),
-        new THREE.Color(0xffffff),
-      ]
-      const arr = colors.map(item => item.toArray()).flat()
-
-      planeRef.current.geometry.setAttribute("colors", new THREE.Float32BufferAttribute(arr, 3))
-    }
-  }, [ planeRef ])
-  useEffect(() => {
     window.addEventListener("resize", () => {
       uniforms.uResolution.value = new THREE.Vector2(window.innerWidth, window.innerHeight)
     })
@@ -67,7 +43,7 @@ export default function Experience() {
   return (
     <>
       <Lights />
-      <mesh rotation={[0, 0, 0]} position={[0.5, 0.5, 0]} ref={ planeRef }>
+      <mesh rotation={[0, 0, 0]} position={[0.5, 0.5, 0]}>
         <planeGeometry args={[1, 1]} />
         <shaderMaterial
           key={`${vertex}-${fragment}`}
