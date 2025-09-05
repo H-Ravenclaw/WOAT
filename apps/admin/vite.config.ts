@@ -60,7 +60,7 @@ export default defineConfig(({ mode }) => {
           manualChunks: {
             vendor: ['react', 'react-dom'],
             antd: ['antd'],
-            charts: ['echarts', 'echarts-for-react'],
+            charts: ['echarts'],
             router: ['react-router-dom'],
           },
         },
@@ -68,4 +68,3 @@ export default defineConfig(({ mode }) => {
     },
   }
 })
-

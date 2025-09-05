@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useAuthStore } from '@/stores/authStore'
 import Experience from '@/ArcaneKit/scenes/Login'
-import UI from "@/ArcaneKit/ui/Login/"
+import UI from "./ui"
 
 export default function Login() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)

@@ -25,7 +25,7 @@
     &__logo {
       font-size: $font-size-xl;
       font-weight: 700;
-      color: $primary-color;
+      color: $color-primary;
       text-decoration: none;
     }
   }
@@ -49,9 +49,9 @@
       }
       
       &--active {
-        background-color: tint($primary-color, 90%);
-        color: $primary-color;
-        border-right: 3px solid $primary-color;
+        background-color: tint($color-primary, 90%);
+        color: $color-primary;
+        border-right: 3px solid $color-primary;
       }
       
       &__icon {
@@ -82,7 +82,7 @@
     
     &:hover {
       color: $text-color;
-      border-color: $primary-color;
+      border-color: $color-primary;
     }
   }
 }

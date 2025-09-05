@@ -5,18 +5,18 @@
   @include button-base;
   
   &--primary {
-    background-color: $primary-color;
-    border-color: $primary-color;
+    background-color: $color-primary;
+    border-color: $color-primary;
     color: $white;
     
     &:hover {
-      background-color: shade($primary-color, 10%);
-      border-color: shade($primary-color, 10%);
+      background-color: shade($color-primary, 10%);
+      border-color: shade($color-primary, 10%);
     }
     
     &:active {
-      background-color: shade($primary-color, 20%);
-      border-color: shade($primary-color, 20%);
+      background-color: shade($color-primary, 20%);
+      border-color: shade($color-primary, 20%);
     }
   }
   
@@ -26,19 +26,19 @@
     color: $text-color;
     
     &:hover {
-      border-color: $primary-color;
-      color: $primary-color;
+      border-color: $color-primary;
+      color: $color-primary;
     }
   }
   
   &--danger {
-    background-color: $error-color;
-    border-color: $error-color;
+    background-color: $color-error;
+    border-color: $color-error;
     color: $white;
     
     &:hover {
-      background-color: shade($error-color, 10%);
-      border-color: shade($error-color, 10%);
+      background-color: shade($color-error, 10%);
+      border-color: shade($color-error, 10%);
     }
   }
   

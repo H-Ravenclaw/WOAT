@@ -44,10 +44,10 @@
   }
   
   .forgot {
-    color: $primary-color;
+    color: $color-primary;
     
     &:hover {
-      color: shade($primary-color, 20%);
+      color: shade($color-primary, 20%);
     }
   }
 }

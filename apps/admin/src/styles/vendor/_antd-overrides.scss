@@ -2,11 +2,11 @@
 
 /* Ant Design theme overrides */
 :root {
-  --ant-primary-color: #{$primary-color};
-  --ant-success-color: #{$success-color};
-  --ant-warning-color: #{$warning-color};
-  --ant-error-color: #{$error-color};
-  --ant-info-color: #{$info-color};
+  --ant-color-primary: #{$color-primary};
+  --ant-color-success: #{$color-success};
+  --ant-color-warning: #{$color-warning};
+  --ant-color-error: #{$color-error};
+  --ant-color-info: #{$color-info};
   --ant-text-color: #{$text-color};
   --ant-text-color-secondary: #{$text-color-secondary};
   --ant-background-color: #{$background-color};
@@ -41,11 +41,11 @@
     }
     
     &-selected {
-      background-color: tint($primary-color, 90%) !important;
-      color: $primary-color !important;
+      background-color: tint($color-primary, 90%) !important;
+      color: $color-primary !important;
       
       &::after {
-        border-right: 3px solid $primary-color;
+        border-right: 3px solid $color-primary;
       }
     }
   }
@@ -74,12 +74,12 @@
   font-weight: 500;
   
   &-primary {
-    background: $primary-color;
-    border-color: $primary-color;
+    background: $color-primary;
+    border-color: $color-primary;
     
     &:hover {
-      background: shade($primary-color, 10%);
-      border-color: shade($primary-color, 10%);
+      background: shade($color-primary, 10%);
+      border-color: shade($color-primary, 10%);
     }
   }
 }
@@ -94,7 +94,7 @@
   border-radius: $border-radius-base;
   
   &:focus {
-    border-color: $primary-color;
-    box-shadow: 0 0 0 2px rgba($primary-color, 0.2);
+    border-color: $color-primary;
+    box-shadow: 0 0 0 2px rgba($color-primary, 0.2);
   }
 }

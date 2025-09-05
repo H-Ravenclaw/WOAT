@@ -55,7 +55,7 @@ export default {
 .iv-primary {
   --divider-color: #d9d9d9;
   --primary-radius: 8px;
-  --primary-color: v-bind('themeConfig.colorPrimary');
+  --color-primary: v-bind('themeConfig.colorPrimary');
   --primary-background-color: v-bind('themeConfig.colorBackgroundPrimary');
 }
 

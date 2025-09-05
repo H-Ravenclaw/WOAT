@@ -23,16 +23,16 @@
     
     &:focus {
       outline: none;
-      border-color: $primary-color;
-      box-shadow: 0 0 0 2px rgba($primary-color, 0.2);
+      border-color: $color-primary;
+      box-shadow: 0 0 0 2px rgba($color-primary, 0.2);
     }
     
     &--error {
-      border-color: $error-color;
+      border-color: $color-error;
       
       &:focus {
-        border-color: $error-color;
-        box-shadow: 0 0 0 2px rgba($error-color, 0.2);
+        border-color: $color-error;
+        box-shadow: 0 0 0 2px rgba($color-error, 0.2);
       }
     }
     
@@ -46,7 +46,7 @@
   &__error {
     margin-top: $spacing-xs;
     font-size: $font-size-sm;
-    color: $error-color;
+    color: $color-error;
   }
   
   &__help {

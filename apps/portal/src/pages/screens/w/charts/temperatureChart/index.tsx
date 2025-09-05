@@ -1,15 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import * as echarts from "echarts/core";
-import { LineChart } from "echarts/charts";
-import { GridComponent, TooltipComponent, LegendComponent } from "echarts/components";
-import { CanvasRenderer } from "echarts/renderers";
+import { useEffect, useState } from "react";
+import { LineChart } from "@shared/charts";
 import ChartFrame from "../svg/chartFrame";
 import Partition from "../../charts/svg/partition";
 import "./style.scss";
 
 import { RecordEntry, ChartData, GetChartData } from "../types";
-
-echarts.use([LineChart, GridComponent, TooltipComponent, LegendComponent, CanvasRenderer]);
 
 const getTemperature: GetChartData = async (records: Array<RecordEntry>) => {
   const labels: Array<string> = [];
@@ -30,8 +25,6 @@ export default function TemperatureChart({
   records: Array<RecordEntry>;
 }) {
   const [temperatureRecords, setTemperatureRecords] = useState<ChartData>();
-  const chartRef = useRef<HTMLDivElement | null>(null);
-  const echartsRef = useRef<echarts.EChartsType | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -44,55 +37,34 @@ export default function TemperatureChart({
     };
   }, [records]);
 
-  useEffect(() => {
-    if (!chartRef.current) return;
-    if (!echartsRef.current) {
-      echartsRef.current = echarts.init(chartRef.current);
+  // 转换数据格式为统一图表系统格式
+  const chartData = temperatureRecords ? [
+    {
+      name: "温度",
+      data: temperatureRecords.labels.map((label, index) => ({
+        name: label,
+        value: Number(temperatureRecords.temperatureData[index])
+      }))
+    },
+    {
+      name: "湿度", 
+      data: temperatureRecords.labels.map((label, index) => ({
+        name: label,
+        value: Number(temperatureRecords.humidityData[index])
+      }))
     }
-    if (!temperatureRecords) return;
-    const option = {
-      grid: { left: 32, right: 20, top: 24, bottom: 28 },
-      tooltip: { trigger: "axis" },
-      legend: { data: ["温度", "湿度"], textStyle: { color: "#9ecbff" } },
-      xAxis: {
-        type: "category",
-        boundaryGap: false,
-        data: temperatureRecords.labels,
-        axisLabel: { color: "#9ecbff" },
-        axisLine: { lineStyle: { color: "#3a6fb1" } },
-      },
-      yAxis: {
-        type: "value",
-        axisLabel: { color: "#9ecbff" },
-        splitLine: { lineStyle: { color: "#2a4f7a" } },
-      },
-      series: [
-        {
-          name: "温度",
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          data: temperatureRecords.temperatureData,
-          lineStyle: { color: "#3287ff" },
-        },
-        {
-          name: "湿度",
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          data: temperatureRecords.humidityData,
-          lineStyle: { color: "#58D9F9" },
-        },
-      ],
-    } as any;
-    echartsRef.current.setOption(option);
+  ] : [];
 
-    const onResize = () => echartsRef.current?.resize();
-    window.addEventListener("resize", onResize);
-    return () => {
-      window.removeEventListener("resize", onResize);
-    };
-  }, [temperatureRecords]);
+  // 自定义主题配置
+  const customTheme = {
+    primaryColor: "#3287ff",
+    secondaryColor: "#58D9F9", 
+    backgroundColor: "transparent",
+    textColor: "#9ecbff",
+    gridColor: "#2a4f7a",
+    axisColor: "#3a6fb1",
+    tooltipBg: "rgba(0, 0, 0, 0.8)"
+  };
 
   return (
     <div className="temperatureChart">
@@ -100,7 +72,21 @@ export default function TemperatureChart({
       <div className="container">
         <ChartFrame />
         <div className="chartContainer">
-          <div ref={chartRef} style={{ width: "100%", height: 220 }} />
+          <LineChart
+            data={chartData}
+            theme={customTheme}
+            config={{
+              smooth: true,
+              showSymbol: false,
+              grid: { left: 32, right: 20, top: 24, bottom: 28 },
+              tooltip: { trigger: "axis" },
+              legend: { 
+                data: ["温度", "湿度"], 
+                textStyle: { color: "#9ecbff" } 
+              }
+            }}
+            style={{ width: "100%", height: 220 }}
+          />
         </div>
         <Partition />
       </div>

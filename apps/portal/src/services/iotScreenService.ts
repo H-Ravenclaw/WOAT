@@ -63,13 +63,12 @@ class IotScreenService {
 
     const res = await httpClient.get<{ records: Array<ApiRecordItem> }>('/iot/device/view')
     
-    const data = res?.data ?? res
-    if (data && data.records && data.records.length > 0) {
-      const index = data.records.findIndex(
+    if (res && res.records && res.records.length > 0) {
+      const index = res.records.findIndex(
         (item: ApiRecordItem) => item.deviceType === 'Child'
       )
       if (index !== -1) {
-        const { productName, name, uid, id, status } = data.records[index]
+        const { productName, name, uid, id, status } = res.records[index]
         return { productName, name, uid, id, status }
       }
     }
@@ -84,10 +83,9 @@ class IotScreenService {
       params: { deviceId }
     })
 
-    const data = res?.data ?? res
-    if (data && data.attrs && data.attrs.length > 0) {
+    if (res && res.attrs && res.attrs.length > 0) {
       const realtimeMap: Record<string, DeviceAttr> = {}
-      data.attrs.forEach((item: DeviceAttr) => {
+      res.attrs.forEach((item: DeviceAttr) => {
         realtimeMap[item.field] = item
       })
       return realtimeMap
@@ -103,9 +101,8 @@ class IotScreenService {
       params: { uid }
     })
 
-    const data = res?.data ?? res
-    if (data) {
-      return data
+    if (res) {
+      return res
     }
     throw new Error('No key point data found')
   }
@@ -118,9 +115,8 @@ class IotScreenService {
       params
     })
 
-    const data = res?.data ?? res
-    if (data) {
-      return data
+    if (res) {
+      return res
     }
     throw new Error('No records data found')
   }

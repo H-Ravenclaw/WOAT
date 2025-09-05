@@ -1,6 +1,3 @@
-// Base styles (from shared)
-@import '@shared/styles/base';
-
 // Components
 @use 'components/buttons';
 @use 'components/cards';
@@ -17,3 +14,6 @@
 
 // Ant Design overrides
 @use 'vendor/antd-overrides';
+
+// Base styles (from shared) - @import must come after @use
+@import '@shared/styles/base';

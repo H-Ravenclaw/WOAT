@@ -40,7 +40,7 @@ export default function Experience() {
     <>
       <Lights />
       <mesh rotation={[-1.5, 0, 0]} position={[0, 0, 0]} ref={ planeRef }>
-        <planeGeometry args={[10, 10]} />
+        <planeGeometry args={[100, 100]} />
         <shaderMaterial
           key={`${vertex}-${fragment}`}
           ref={materialRef}

@@ -200,7 +200,7 @@ export default {
   font-size: 19px;
 }
 .ant-tabs-tab-active .u-tba-dot {
-  background: var(--primary-color);
+  background: var(--color-primary);
 }
 .ant-tabs-tab-active .u-tba-title {
   color: #3e3e3e;

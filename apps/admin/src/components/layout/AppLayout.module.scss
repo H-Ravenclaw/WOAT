@@ -60,7 +60,7 @@
   // Keyboard focus visibility
   :global(.ant-menu.ant-menu-light .ant-menu-item:focus-visible),
   :global(.ant-menu.ant-menu-light .ant-menu-submenu-title:focus-visible) {
-    outline: 2px solid rgba($primary-color, 0.35);
+    outline: 2px solid rgba($color-primary, 0.35);
     outline-offset: 2px;
     border-radius: calc(#{$border-radius-base} + 2px);
   }
@@ -68,12 +68,12 @@
   // Selected with subtle left accent bar
   :global(.ant-menu.ant-menu-light .ant-menu-item-selected) {
     position: relative;
-    background: rgba($primary-color, 0.12) !important;
-    color: $primary-color !important;
+    background: rgba($color-primary, 0.12) !important;
+    color: $color-primary !important;
     font-weight: 600;
     border-radius: $border-radius-base;
     @include transition(background-color, $motion-duration-fast, $motion-ease-in-out);
-    box-shadow: 0 1px 0 rgba(0,0,0,0.04) inset, 0 0 0 1px rgba($primary-color, 0.08);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04) inset, 0 0 0 1px rgba($color-primary, 0.08);
   }
   // left accent bar
   :global(.ant-menu.ant-menu-light .ant-menu-item-selected)::before {
@@ -83,7 +83,7 @@
     top: 6px;
     bottom: 6px;
     width: 2px;
-    background: $primary-color;
+    background: $color-primary;
     border-radius: 2px;
   }
 
@@ -132,10 +132,10 @@
     background: $border-color-split;
   }
   :global(.ant-menu.ant-menu-light .ant-menu-sub.ant-menu-inline .ant-menu-item:hover)::before {
-    background: rgba($primary-color, 0.6);
+    background: rgba($color-primary, 0.6);
   }
   :global(.ant-menu.ant-menu-light .ant-menu-sub.ant-menu-inline .ant-menu-item.ant-menu-item-selected)::before {
-    background: $primary-color;
+    background: $color-primary;
   }
 
   // Collapsed mode polish
@@ -147,9 +147,9 @@
     justify-content: center;
   }
   :global(.ant-layout-sider-collapsed .ant-menu.ant-menu-light .ant-menu-item-selected) {
-    background: rgba($primary-color, 0.14) !important;
+    background: rgba($color-primary, 0.14) !important;
     border-radius: 8px;
-    box-shadow: 0 0 0 1px rgba($primary-color, 0.10);
+    box-shadow: 0 0 0 1px rgba($color-primary, 0.10);
   }
   :global(.ant-layout-sider-collapsed .ant-menu.ant-menu-light .ant-menu-item-selected)::before,
   :global(.ant-layout-sider-collapsed .ant-menu.ant-menu-light .ant-menu-sub.ant-menu-inline .ant-menu-item)::before {
@@ -172,8 +172,8 @@
   // Submenu selected/open title styling
   :global(.ant-menu.ant-menu-light .ant-menu-submenu-selected > .ant-menu-submenu-title),
   :global(.ant-menu.ant-menu-light .ant-menu-submenu-open > .ant-menu-submenu-title) {
-    color: $primary-color !important;
-    background: rgba($primary-color, 0.06) !important;
+    color: $color-primary !important;
+    background: rgba($color-primary, 0.06) !important;
     border-radius: $border-radius-base;
   }
   :global(.ant-menu.ant-menu-light .ant-menu-submenu-selected > .ant-menu-submenu-title)::before,
@@ -184,7 +184,7 @@
     top: 6px;
     bottom: 6px;
     width: 2px;
-    background: $primary-color;
+    background: $color-primary;
     border-radius: 2px;
   }
 
@@ -192,7 +192,7 @@
   // Active state feedback
   :global(.ant-menu.ant-menu-light .ant-menu-item:active),
   :global(.ant-menu.ant-menu-light .ant-menu-submenu-title:active) {
-    background: rgba($primary-color, 0.08) !important;
+    background: rgba($color-primary, 0.08) !important;
   }
 
   // Links inherit color and remove default decorations
@@ -260,7 +260,7 @@
   @include transition(color);
   
   &:hover {
-    color: $primary-color;
+    color: $color-primary;
   }
 }
 
