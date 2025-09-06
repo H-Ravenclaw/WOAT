@@ -6,21 +6,65 @@
 
 - 🎨 **主题系统** - 内置多套主题，支持自定义主题
 - ⚡ **预设配置** - 开箱即用的图表配置，避免重复代码
-- 🔧 **配置工厂** - 灵活的配置生成器，支持链式调用
+- 🔧 **配置工厂** - 灵活的配置生成器，支持多种图表类型
 - 📱 **响应式** - 自动适配容器大小变化
 - 🛡️ **类型安全** - 完整的 TypeScript 类型支持
 - 🎯 **易于使用** - 简洁的 API 设计
+- 🔌 **IoT 集成** - 专门的 IoT 数据图表组件
+
+## 架构设计
+
+```
+shared/src/charts/
+├── components/
+│   ├── categories/          # 基础图表组件
+│   │   ├── BaseChart.tsx    # 基础图表组件
+│   │   ├── LineChart.tsx    # 折线图组件
+│   │   ├── PieChart.tsx     # 饼图组件
+│   │   ├── GaugeChart.tsx   # 仪表盘组件
+│   │   └── index.ts         # 基础组件导出
+│   ├── IotChart.tsx         # IoT 业务图表组件
+│   └── index.ts             # 组件统一导出
+├── hooks/                   # 图表相关 hooks
+├── types.ts                 # 类型定义
+├── themes.ts                # 主题系统
+├── presets.ts               # 预设配置
+├── configFactory.ts         # 配置工厂
+└── index.ts                 # 模块统一导出
+```
 
 ## 安装
 
 ```bash
 # 已集成在 @shared 包中
-import { LineChart, GaugeChart, getPreset } from '@shared/charts'
+import { LineChart, GaugeChart, IotChart, getPreset } from '@shared/charts'
 ```
 
 ## 快速开始
 
-### 方式一：预设配置（推荐）
+### 方式一：IoT 图表组件（推荐）
+
+IoT 图表组件专为物联网数据可视化设计，支持多种图表类型：
+
+```tsx
+import { IotChart } from '@shared/charts'
+
+function MyIotChart() {
+  return (
+    <IotChart
+      uid="device123"
+      field="temperature"
+      chartType="line"
+      config={{
+        title: "温度趋势",
+        unit: "°C"
+      }}
+    />
+  )
+}
+```
+
+### 方式二：预设配置
 
 使用预设配置，一行代码搞定复杂图表：
 
@@ -39,7 +83,7 @@ function MyChart() {
 }
 ```
 
-### 方式二：直接配置
+### 方式三：直接配置
 
 ```tsx
 import { LineChart } from '@shared/charts'
@@ -64,6 +108,59 @@ function MyChart() {
 
 ## 组件
 
+### IotChart IoT 图表组件
+
+专为 IoT 数据可视化设计的业务组件，支持 6 种图表类型：
+
+```tsx
+interface IotChartProps {
+  uid: string                  // 设备 ID
+  field: string                // 数据字段
+  chartType?: ChartType        // 图表类型
+  config?: {
+    title?: string             // 图表标题
+    unit?: string              // 数据单位
+    preset?: string            // 预设配置名称
+  }
+}
+
+type ChartType = 'line' | 'area' | 'bar' | 'pie' | 'rose' | 'graph' | 'mixed'
+```
+
+**支持的图表类型：**
+- `line` - 折线图（默认）
+- `area` - 面积图
+- `bar` - 水平条形图
+- `pie` - 饼图
+- `rose` - 南丁格尔玫瑰图
+- `graph` - 网络关系图
+- `mixed` - 混合图表（上下双折线图）
+
+**使用示例：**
+
+```tsx
+// 温度折线图
+<IotChart uid="sensor001" field="temperature" chartType="line" />
+
+// 湿度面积图
+<IotChart uid="sensor001" field="humidity" chartType="area" />
+
+// 功率条形图
+<IotChart uid="device001" field="power" chartType="bar" />
+
+// 能耗饼图
+<IotChart uid="device001" field="energy" chartType="pie" />
+
+// 效率玫瑰图
+<IotChart uid="device001" field="efficiency" chartType="rose" />
+
+// 设备关系图
+<IotChart uid="network001" field="connections" chartType="graph" />
+
+// 混合对比图
+<IotChart uid="device001" field="comparison" chartType="mixed" />
+```
+
 ### LineChart 折线图
 
 ```tsx
@@ -80,6 +177,19 @@ interface LineChartProps {
 }
 ```
 
+### PieChart 饼图
+
+```tsx
+interface PieChartProps {
+  data: SeriesData[]           // 图表数据
+  theme?: ThemeName            // 主题名称
+  width?: string               // 宽度
+  height?: string              // 高度
+  roseType?: 'radius' | 'area' // 玫瑰图类型
+  config?: PieChartConfig      // 自定义配置
+}
+```
+
 ### GaugeChart 仪表盘
 
 ```tsx
@@ -92,6 +202,20 @@ interface GaugeChartProps {
   width?: string               // 宽度
   height?: string              // 高度
   config?: GaugeChartConfig    // 自定义配置
+}
+```
+
+### BaseChart 基础图表
+
+所有图表组件的基础组件，提供统一的 ECharts 封装：
+
+```tsx
+interface BaseChartProps {
+  option: EChartsOption        // ECharts 配置
+  theme?: ThemeName            // 主题名称
+  width?: string               // 宽度
+  height?: string              // 高度
+  onChartReady?: (chart: ECharts) => void  // 图表就绪回调
 }
 ```
 
@@ -142,6 +266,7 @@ export const CHART_PRESETS = {
 ```tsx
 // 通过 theme 属性
 <LineChart theme="dark" data={data} />
+<IotChart uid="device001" field="temperature" theme="photovoltaic" />
 
 // 通过预设配置
 const config = getPreset('photovoltaicTrend') // 已包含主题
@@ -180,8 +305,12 @@ const config = chartConfigFactory.createLineChart({
 ### 支持的工厂方法
 
 - `createLineChart(config, data)` - 创建折线图配置
-- `createBarChart(config, data)` - 创建柱状图配置
+- `createAreaChart(config, data)` - 创建面积图配置
+- `createBarChart(config, data)` - 创建条形图配置
 - `createPieChart(config, data)` - 创建饼图配置
+- `createRoseChart(config, data)` - 创建玫瑰图配置
+- `createGraphChart(config, data)` - 创建关系图配置
+- `createMixedChart(config, data)` - 创建混合图配置
 - `createGaugeChart(config, value)` - 创建仪表盘配置
 
 ## 数据格式

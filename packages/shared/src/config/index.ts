@@ -15,13 +15,8 @@ export const config = {
       // Prefer explicit portal login URL in dev
       if (env.DEV) {
         if (env.VITE_PORTAL_URL_DEV) return env.VITE_PORTAL_URL_DEV
-        // Fallback to same host with :5174/login
-        try {
-          const { protocol, hostname } = window.location as any
-          return `${protocol}//${hostname}:5174/login`
-        } catch {
-          // SSR or not in browser
-        }
+        // 如果没有配置开发环境 Portal URL，抛出错误
+        throw new Error('VITE_PORTAL_URL_DEV environment variable is required in development mode')
       }
       return env.VITE_LOGIN_URL || '/login'
     })(),

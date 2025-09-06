@@ -7,6 +7,7 @@ export interface DeviceData {
   uid: string
   id: string
   status: string
+  attrs?: DeviceAttr[] // 添加可选的 attrs 属性
 }
 
 export interface DeviceAttr {
@@ -18,19 +19,25 @@ export interface DeviceAttr {
 }
 
 export interface StatisticsData {
-
+  unit: string
+  fieldName: string
+  address: string
+  field: string
+  time: string
+  deviceName: string
+  averValue: number
 }
 
 export interface RequestStatisticsParams {
-  startTimestamp: string
-  endTimestamp: string
+  beginTime: string
+  endTime: string
   uid: string
   field: string
   order: string
 }
 
 export interface StatisticsResponse {
-
+  data: StatisticsData[]
 }
 
 export interface RecordItem {
@@ -137,16 +144,20 @@ class IotService {
   }
 
   /** 获取 24 小时趋势数据 */
-  async statistics(params: RequestStatisticsParams): Promise<StatisticsResponse> {
-    const res = await httpClient.get<RecordsResponse>('/iot/collectData/statistics', {
+  async statistics(params: RequestStatisticsParams): Promise<StatisticsData[]> {
+    const res = await httpClient.get<StatisticsResponse>('/iot/collectData/statistics', {
       params,
     })
-
-    console.log("statistics", res);
-    if (res) {
+    
+    if (res && res.data && Array.isArray(res.data)) {
+      return res.data
+    }
+    
+    if (Array.isArray(res)) {
       return res
     }
-    throw new Error('No records data found')
+    
+    throw new Error('No statistics data found')
   }
 
   /** 获取采集数据分页列表 */

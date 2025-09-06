@@ -1,6 +1,6 @@
 import React from 'react'
 import { BaseChart, BaseChartProps } from './BaseChart'
-import { ChartType, LineChartConfig } from '../types'
+import { ChartType, LineChartConfig } from '../../types'
 
 export interface LineChartProps extends Omit<BaseChartProps, 'type' | 'config'> {
   config?: LineChartConfig

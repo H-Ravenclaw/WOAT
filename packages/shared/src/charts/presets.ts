@@ -1,6 +1,6 @@
 // 图表预设配置
-import { LineChartProps } from './components/LineChart'
-import { GaugeChartProps } from './components/GaugeChart'
+import { LineChartProps } from './components/categories/LineChart'
+import { GaugeChartProps } from './components/categories/GaugeChart'
 
 // 折线图预设配置
 export const CHART_PRESETS = {
@@ -20,6 +20,26 @@ export const CHART_PRESETS = {
         right: 30,
         top: 45,
         bottom: 40
+      }
+    }
+  } as Partial<LineChartProps>,
+
+  // 温湿度预设
+  temperatureHumidity: {
+    theme: "dark" as const,
+    width: "100%",
+    height: "200px",
+    smooth: true,
+    showSymbol: false,
+    config: {
+      grid: {
+        left: 40,
+        right: 40,
+        top: 30,
+        bottom: 30
+      },
+      tooltip: {
+        trigger: 'axis'
       }
     }
   } as Partial<LineChartProps>,

@@ -43,11 +43,11 @@ export const handlers = [
     const url = new URL(request.url)
     const deviceId = url.searchParams.get('deviceId') || 'dev-1'
     const attrs = [
-      { field: 'ys1', name: '温度', unit: '°C', value: (22 + Math.random() * 4).toFixed(1) },
-      { field: 'ys2', name: '湿度', unit: '%', value: (40 + Math.random() * 10).toFixed(1) },
+      { field: 'jk022', name: '电压', unit: 'V', value: (220 + Math.random() * 20).toFixed(1) },
+      { field: 'jk023', name: '湿度', unit: '%', value: (40 + Math.random() * 10).toFixed(1) },
+      { field: 'jk024', name: '电流', unit: 'A', value: (10 + Math.random() * 5).toFixed(1) },
+      { field: 'jk025', name: '温度', unit: '°C', value: (22 + Math.random() * 4).toFixed(1) },
       { field: 'pm25', name: 'PM2.5', unit: 'μg/m³', value: (10 + Math.random() * 20).toFixed(0) },
-      { field: 'wind', name: '风速', unit: 'm/s', value: (1 + Math.random() * 4).toFixed(1) },
-      { field: 'wd', name: '风向', unit: '°', value: (Math.random() * 360).toFixed(0) },
     ]
     return json({ 
       code: 200, 

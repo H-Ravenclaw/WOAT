@@ -1,9 +1,9 @@
 import { useState, useCallback, useEffect } from 'react'
-import { iotService, StatisticsData, RequestStatisticsParams, StatisticsResponse } from '../services/iot'
+import { iotService, StatisticsData, RequestStatisticsParams } from '../services/iot'
 
 interface UseIotStatisticsOptions {
-  startTimestamp?: string
-  endTimestamp?: string
+  beginTime?: string
+  endTime?: string
   uid?: string
   field?: string
   order?: string
@@ -12,17 +12,17 @@ interface UseIotStatisticsOptions {
 }
 
 interface UseIotStatisticsReturn {
-  statistics: StatisticsData | null
+  statistics: StatisticsData[] | null
   loading: boolean
   error: Error | null
-  initializeStatistics: (params: RequestStatisticsParams) => Promise<StatisticsResponse>
+  initializeStatistics: (params: RequestStatisticsParams) => Promise<StatisticsData[]>
   refetch: () => Promise<void>
 }
 
 export function useIotStatistics(options: UseIotStatisticsOptions = {}): UseIotStatisticsReturn {
   const { 
-    startTimestamp, 
-    endTimestamp, 
+    beginTime, 
+    endTime, 
     uid, 
     field, 
     order, 
@@ -30,19 +30,21 @@ export function useIotStatistics(options: UseIotStatisticsOptions = {}): UseIotS
     onError 
   } = options
 
-  const [statistics, setStatisticsData] = useState<StatisticsData | null>(null)
+  const [statistics, setStatisticsData] = useState<StatisticsData[] | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<Error | null>(null)
 
-  const initializeStatistics = useCallback(async (params: RequestStatisticsParams): Promise<StatisticsResponse> => {
+  const initializeStatistics = useCallback(async (params: RequestStatisticsParams): Promise<StatisticsData[]> => {
     try {
       setLoading(true)
       setError(null)
       
-      const response = await iotService.statistics(params)
-      console.log("use-iot", response)
-      setStatisticsData({ ...response })
+      if (!params.beginTime || !params.endTime || !params.uid || !params.field || !params.order) {
+        throw new Error('Invalid request parameters')
+      }
 
+      const response = await iotService.statistics(params)
+      setStatisticsData(response)
       return response
     } catch (err) {
       const error = err instanceof Error ? err : new Error('Failed to fetch statistics')
@@ -52,32 +54,33 @@ export function useIotStatistics(options: UseIotStatisticsOptions = {}): UseIotS
     } finally {
       setLoading(false)
     }
-  }, []) // 移除 onError 依赖
+  }, [])
 
   const refetch = useCallback(async () => {
-    if (startTimestamp && endTimestamp && uid && field && order) {
+    if (beginTime && endTime && uid && field && order) {
       await initializeStatistics({
-        startTimestamp,
-        endTimestamp,
+        beginTime,
+        endTime,
         uid,
         field,
         order
       })
     }
-  }, [startTimestamp, endTimestamp, uid, field, order, initializeStatistics])
+  }, [beginTime, endTime, uid, field, order, initializeStatistics])
 
-  // 自动获取数据 - 移除 initializeStatistics 依赖
   useEffect(() => {
-    if (autoFetch && startTimestamp && endTimestamp && uid && field && order) {
+    if (autoFetch && beginTime && endTime && uid && field && order) {
       initializeStatistics({
-        startTimestamp,
-        endTimestamp,
+        beginTime,
+        endTime,
         uid,
         field,
         order
+      }).catch(error => {
+        console.error("API 调用失败:", error)
       })
     }
-  }, [autoFetch, startTimestamp, endTimestamp, uid, field, order]) // 移除 initializeStatistics 依赖
+  }, [autoFetch, beginTime, endTime, uid, field, order, initializeStatistics])
 
   return {
     statistics,

@@ -7,7 +7,8 @@ A modern IoT device management platform built with React 18, TypeScript, and Vit
 - **Modern Tech Stack**: React 18 + TypeScript + Vite + SCSS + CSS Modules
 - **State Management**: Zustand for client state, TanStack Query for server state
 - **UI Components**: Ant Design 5 with custom styling
-- **Charts & Visualization**: Apache ECharts for data visualization
+- **Charts & Visualization**: Apache ECharts with unified chart system supporting 6+ chart types
+- **IoT Data Integration**: Real-time data visualization with WebSocket support
 - **Authentication**: Cookie-based shared auth (HttpOnly cookies, Axios withCredentials, CSRF protection)
 - **Package Management**: Yarn Berry with Plug'n'Play for zero-install experience
 - **Code Quality**: ESLint + Prettier + TypeScript strict mode
@@ -30,6 +31,15 @@ apps/
 packages/
 └── shared/                     # Shared code for all apps
     └── src/
+        ├── charts/             # Unified chart system
+        │   ├── components/
+        │   │   ├── categories/ # Base chart components (BaseChart, LineChart, etc.)
+        │   │   └── IotChart.tsx # IoT business chart component
+        │   ├── hooks/          # Chart-related hooks
+        │   ├── types.ts        # Chart type definitions
+        │   ├── themes.ts       # Chart theme system
+        │   ├── presets.ts      # Chart preset configurations
+        │   └── configFactory.ts # Chart configuration factory
         ├── config/             # Centralized config & endpoints
         ├── contexts/           # React contexts (LinkViewContext)
         ├── core/               # http, auth utils, bootstrap
@@ -39,8 +49,9 @@ packages/
         │   ├── fieldConfigs.ts # Field configurations
         │   ├── validationRules.ts # Validation rules
         │   └── types.ts        # Form type definitions
+        ├── hooks/              # Shared hooks (IoT data, statistics, realtime)
         ├── router/             # ProtectedRoute, listeners
-        ├── services/           # Shared services (auth)
+        ├── services/           # Shared services (auth, IoT)
         ├── stores/             # Shared store base (auth)
         ├── styles/
         │   └── abstracts/      # SCSS tokens (variables, mixins, functions)
@@ -73,6 +84,8 @@ public/
 ### Charts & Data Visualization
 - **Apache ECharts 5.4+** - Charting library
 - **echarts-for-react** - React wrapper for ECharts
+- **Unified Chart System** - Centralized chart components with theme support
+- **IoT Integration** - Specialized components for IoT data visualization
 
 ### HTTP & API
 - **Axios** - HTTP client
@@ -469,10 +482,68 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 
 ## 📊 Data Visualization
 
-- Apache ECharts for rich, interactive charts
-- Responsive chart components
-- Real-time data updates
-- Custom chart themes matching the design system
+### Chart System Architecture
+
+```
+@shared/charts - Unified chart system
+├── Base Components (categories/)
+│   ├── BaseChart - Core ECharts wrapper
+│   ├── LineChart - Line/area chart component
+│   ├── PieChart - Pie/rose chart component
+│   └── GaugeChart - Gauge/meter component
+├── Business Components
+│   └── IotChart - IoT data visualization component
+├── Configuration System
+│   ├── configFactory - Chart config generators
+│   ├── themes - Chart theme definitions
+│   └── presets - Pre-configured chart setups
+└── Integration Hooks
+    ├── useIotStatistics - Statistical data fetching
+    ├── useIotRealtime - Real-time data streaming
+    └── useIotDeviceManager - Device management
+```
+
+### Supported Chart Types
+
+- **Line Charts** - Time series data, trends
+- **Area Charts** - Filled line charts for cumulative data
+- **Bar Charts** - Horizontal bar comparisons
+- **Pie Charts** - Categorical data distribution
+- **Rose Charts** - Nightingale rose diagrams
+- **Graph Charts** - Network relationship visualization
+- **Mixed Charts** - Dual-axis comparative displays
+- **Gauge Charts** - Real-time metrics and KPIs
+
+### IoT Data Integration
+
+```tsx
+import { IotChart } from '@shared/charts'
+
+// Real-time temperature monitoring
+<IotChart 
+  uid="sensor001" 
+  field="temperature" 
+  chartType="line"
+  config={{ title: "Temperature Trend", unit: "°C" }}
+/>
+
+// Power consumption pie chart
+<IotChart 
+  uid="device001" 
+  field="power" 
+  chartType="pie"
+  config={{ title: "Power Distribution" }}
+/>
+```
+
+### Features
+
+- **Real-time Updates** - WebSocket integration for live data
+- **Theme System** - Multiple built-in themes (default, dark, photovoltaic)
+- **Responsive Design** - Auto-resize with container changes
+- **Type Safety** - Full TypeScript support
+- **Preset Configurations** - Quick setup for common scenarios
+- **Custom Styling** - Flexible theming and configuration options
 
 ## 🚀 Deployment
 

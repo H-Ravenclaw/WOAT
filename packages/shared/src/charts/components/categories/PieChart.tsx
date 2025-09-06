@@ -1,7 +1,7 @@
 import React from 'react'
 import { BaseChart } from './BaseChart'
-import { SeriesData, PieChartConfig, ChartType } from '../types'
-import { ThemeName } from '../themes'
+import { SeriesData, PieChartConfig, ChartType } from '../../types'
+import { ThemeName } from '../../themes'
 
 export interface PieChartProps {
   data: SeriesData[]

@@ -12,6 +12,9 @@ import { getTheme, ThemeName } from './themes'
 
 export class EChartsConfigFactory implements ChartConfigFactory {
   private getBaseConfig(config: any, theme: ChartTheme): Partial<echarts.EChartsCoreOption> {
+    // 统一保留小数位（默认 1 位）用于 tooltip 等
+    const decimalPlaces = (config as any)?.decimalPlaces ?? 1
+
     return {
       backgroundColor: theme.backgroundColor,
       animation: config.animation !== false,
@@ -26,6 +29,19 @@ export class EChartsConfigFactory implements ChartConfigFactory {
         trigger: 'axis',
         backgroundColor: theme.tooltipBg,
         textStyle: { color: theme.textColor },
+        // 若外部未提供 formatter，则使用统一的小数位格式化
+        formatter: config?.tooltip?.formatter ?? ((params: any) => {
+          const dp = decimalPlaces
+          const list = Array.isArray(params) ? params : [params]
+          const axisLabel = list[0]?.axisValueLabel ?? list[0]?.axisValue ?? ''
+          const lines = list.map((p: any) => {
+            const raw = Array.isArray(p.value) ? Number(p.value[1]) : Number(p.value)
+            const vStr = Number.isFinite(raw) ? raw.toFixed(dp) : String(p.value)
+            const seriesName = p.seriesName ?? p.name ?? ''
+            return `${p.marker || ''}${seriesName}: ${vStr}`
+          }).join('<br/>')
+          return axisLabel ? `${axisLabel}<br/>${lines}` : lines
+        }),
         ...config.tooltip
       },
       legend: {
@@ -44,6 +60,146 @@ export class EChartsConfigFactory implements ChartConfigFactory {
     // 动态生成图例数据
     const legendData = data.map(series => series.name).filter(name => name && name.trim() !== '')
 
+    // 统一的小时格式化：将标签解析为小时，显示为 “HH时”
+    const hourFormatter = (val: any) => {
+      try {
+        if (typeof val === 'number') {
+          // 可能是小时或时间戳
+          if (val >= 0 && val <= 23) return `${val}时`
+          const d = new Date(val)
+          if (!isNaN(d.getTime())) return `${d.getHours()}时`
+        }
+        const s = String(val)
+        // 优先匹配形如 HH 或 HH:MM
+        const m = s.match(/\b(\d{1,2})(?::\d{2})?\b/)
+        if (m) {
+          const h = Math.max(0, Math.min(23, Number(m[1])))
+          if (!isNaN(h)) return `${h}时`
+        }
+        // 尝试按日期解析
+        const d2 = new Date(s)
+        if (!isNaN(d2.getTime())) return `${d2.getHours()}时`
+      } catch {}
+      return String(val)
+    }
+
+    // 处理混合图表（上下两个独立坐标系）
+    if ((config as any).series && Array.isArray((config as any).series)) {
+      // 允许 IotChart 传入的样式/轴配置生效（并与主题统一）
+      const passedXAxis = Array.isArray((config as any).xAxis) ? (config as any).xAxis : []
+      const passedYAxis = Array.isArray((config as any).yAxis) ? (config as any).yAxis : []
+
+      const mergedXAxis = [0,1].map((idx) => {
+        const px: any = passedXAxis[idx] || {}
+        return {
+          ...px, // 先铺开传入配置，后面用统一样式覆盖关键键，避免被再次覆盖
+          type: 'category',
+          gridIndex: idx,
+          data: data[0]?.data.map(item => item.name) || [],
+          axisLabel: {
+            color: theme.textColor,
+            formatter: px.axisLabel?.formatter ?? ((config as any).axisLabelFormatter || hourFormatter),
+            ...(px.axisLabel || {})
+          },
+          axisLine: {
+            lineStyle: { color: theme.axisColor },
+            ...(px.axisLine || {})
+          }
+        }
+      })
+
+      const mergedYAxis = [0,1].map((idx) => {
+        const py: any = passedYAxis[idx] || {}
+        return {
+          ...py,
+          type: 'value',
+          gridIndex: idx,
+          name: (config as any).yAxisName,
+          nameLocation: 'end',
+          nameGap: 10,
+          nameTextStyle: { color: theme.secondaryColor },
+          axisLabel: {
+            color: theme.textColor,
+            ...(py.axisLabel || {})
+          },
+          splitLine: {
+            lineStyle: { color: theme.gridColor },
+            ...(py.splitLine || {})
+          }
+        }
+      })
+
+      const seriesStyle = Array.isArray((config as any).series) ? (config as any).series : []
+
+      return {
+        ...baseConfig,
+        color: (config as any).color || (baseConfig as any).color,
+        grid: Array.isArray((config as any).grid) ? (config as any).grid as any : [
+          { left: 30, right: 30, top: 45, height: '35%' },
+          { left: 30, right: 30, top: '55%', height: '35%' }
+        ],
+        legend: { ...(baseConfig as any).legend, ...((config as any).legend || {}), data: legendData.length ? legendData : undefined },
+        xAxis: mergedXAxis as any,
+        yAxis: mergedYAxis as any,
+        dataZoom: (config as any).dataZoom,
+        series: [0,1].map((idx) => ({
+          name: data[idx]?.name,
+          type: 'line',
+          xAxisIndex: idx,
+          yAxisIndex: idx,
+          data: (data[idx]?.data || []).map(item => Number(item.value)),
+          smooth: (seriesStyle[idx]?.smooth ?? true) as boolean,
+          symbol: (seriesStyle[idx]?.symbol ?? 'circle') as any,
+          symbolSize: (seriesStyle[idx]?.symbolSize ?? 4) as number,
+          lineStyle: seriesStyle[idx]?.lineStyle,
+          areaStyle: seriesStyle[idx]?.areaStyle,
+          emphasis: seriesStyle[idx]?.emphasis
+        }))
+      }
+    }
+
+    // 处理关系图数据
+    if (config.layout === 'force') {
+      const nodes = data[0]?.data.slice(0, 20).map((item, index) => ({
+        id: index,
+        name: item.name,
+        value: Number(item.value),
+        x: Math.random() * 400,
+        y: Math.random() * 300
+      })) || []
+
+      const links = nodes.slice(0, -1).map((node, index) => ({
+        source: index,
+        target: index + 1
+      }))
+
+      return {
+        ...baseConfig,
+        tooltip: { trigger: 'item' },
+        series: [{
+          type: 'graph',
+          layout: 'force',
+          data: nodes,
+          links: links,
+          roam: true,
+          force: config.force || {
+            repulsion: 100,
+            gravity: 0.1,
+            edgeLength: 30
+          },
+          label: {
+            show: true,
+            position: 'right',
+            formatter: '{b}'
+          },
+          lineStyle: {
+            color: 'source',
+            curveness: 0.3
+          }
+        }]
+      }
+    }
+
     return {
       ...baseConfig,
       legend: {
@@ -54,11 +210,18 @@ export class EChartsConfigFactory implements ChartConfigFactory {
         type: 'category',
         boundaryGap: false,
         data: data[0]?.data.map(item => item.name) || [],
-        axisLabel: { color: theme.textColor },
+        axisLabel: { 
+          color: theme.textColor,
+          formatter: (config as any).axisLabelFormatter || hourFormatter
+        },
         axisLine: { lineStyle: { color: theme.axisColor } }
       },
       yAxis: {
         type: 'value',
+        name: (config as any).yAxisName,
+        nameLocation: 'end',
+        nameGap: 10,
+        nameTextStyle: { color: theme.secondaryColor },
         axisLabel: { color: theme.textColor },
         splitLine: { lineStyle: { color: theme.gridColor } }
       },
@@ -82,16 +245,55 @@ export class EChartsConfigFactory implements ChartConfigFactory {
     const theme = typeof config.theme === 'string' ? getTheme(config.theme as ThemeName) : (config.theme || getTheme())
     const baseConfig = this.getBaseConfig(config, theme)
 
+    const isHorizontal = (config as any).orientation === 'horizontal'
+    const decimalPlaces = (config as any).decimalPlaces ?? 1
+
     return {
       ...baseConfig,
-      xAxis: {
+      grid: { ...(baseConfig as any).grid, right: 40 },
+      xAxis: isHorizontal ? {
+        type: 'value',
+        axisLabel: { color: theme.textColor },
+        splitLine: { lineStyle: { color: theme.gridColor } },
+        axisLine: { lineStyle: { color: theme.axisColor } }
+      } : {
+        type: 'category',
+        data: data[0]?.data.map(item => item.name) || [],
+        axisLabel: { 
+          color: theme.textColor,
+          formatter: (config as any).axisLabelFormatter || ((val: any) => {
+            try {
+              if (typeof val === 'number') {
+                if (val >= 0 && val <= 23) return `${val}时`
+                const d = new Date(val)
+                if (!isNaN(d.getTime())) return `${d.getHours()}时`
+              }
+              const s = String(val)
+              const m = s.match(/\b(\d{1,2})(?::\d{2})?\b/)
+              if (m) {
+                const h = Math.max(0, Math.min(23, Number(m[1])))
+                if (!isNaN(h)) return `${h}时`
+              }
+              const d2 = new Date(s)
+              if (!isNaN(d2.getTime())) return `${d2.getHours()}时`
+            } catch {}
+            return String(val)
+          })
+        },
+        axisLine: { lineStyle: { color: theme.axisColor } }
+      },
+      yAxis: isHorizontal ? {
         type: 'category',
         data: data[0]?.data.map(item => item.name) || [],
         axisLabel: { color: theme.textColor },
-        axisLine: { lineStyle: { color: theme.axisColor } }
-      },
-      yAxis: {
+        axisLine: { lineStyle: { color: theme.axisColor } },
+        splitLine: { show: false }
+      } : {
         type: 'value',
+        name: (config as any).yAxisName,
+        nameLocation: 'end',
+        nameGap: 10,
+        nameTextStyle: { color: theme.secondaryColor },
         axisLabel: { color: theme.textColor },
         splitLine: { lineStyle: { color: theme.gridColor } }
       },
@@ -100,13 +302,25 @@ export class EChartsConfigFactory implements ChartConfigFactory {
         name: series.name,
         type: 'bar',
         data: series.data.map(item => Number(item.value)),
+        realtimeSort: (config as any).realtimeSort === true,
+        label: (config as any).showValueLabel ? { 
+          show: true, 
+          position: isHorizontal ? 'right' : 'top', 
+          color: theme.textColor, 
+          formatter: (params: any) => {
+            const v = Array.isArray(params.value) ? Number(params.value[1]) : Number(params.value)
+            return isFinite(v) ? v.toFixed(decimalPlaces) : String(params.value)
+          }
+        } : undefined,
         itemStyle: { 
           color: index === 0 ? theme.primaryColor : theme.secondaryColor 
         },
-        barWidth: config.barWidth,
+        barWidth: (config as any).barWidth ?? config.barWidth,
         barGap: config.barGap,
         stack: config.stack
-      }))
+      })),
+      animationDurationUpdate: (config as any).animationDurationUpdate ?? 800,
+      animationEasingUpdate: (config as any).animationEasingUpdate ?? 'linear'
     }
   }
 
@@ -126,12 +340,20 @@ export class EChartsConfigFactory implements ChartConfigFactory {
           value: Number(item.value)
         })) || [],
         itemStyle: {
-          borderRadius: 4,
+          borderRadius: config.roseType ? 8 : 4,
           borderColor: theme.backgroundColor,
           borderWidth: 2
         },
         label: {
-          color: theme.textColor
+          color: theme.textColor,
+          formatter: config.roseType ? '{b}: {c}' : '{b}: {c} ({d}%)'
+        },
+        emphasis: {
+          itemStyle: {
+            shadowBlur: 10,
+            shadowOffsetX: 0,
+            shadowColor: 'rgba(0, 0, 0, 0.5)'
+          }
         }
       }]
     }

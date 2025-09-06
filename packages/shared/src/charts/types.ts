@@ -43,6 +43,12 @@ export interface LineChartConfig extends BaseChartConfig {
   showSymbol?: boolean
   areaStyle?: boolean
   stack?: string
+  layout?: string
+  force?: {
+    repulsion?: number
+    gravity?: number
+    edgeLength?: number
+  }
 }
 
 // 仪表盘配置

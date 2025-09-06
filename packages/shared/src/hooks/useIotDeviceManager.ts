@@ -57,17 +57,25 @@ export function useIotDeviceManager(
       
       // 1. 获取设备信息
       const device = await iotService.getDeviceInfo()
-      setDeviceData({ ...device, status: isConnected ? 'online' : 'offline' })
       
       // 2. 获取面板详情
       const panelDetail = await iotService.getPanelDetail(device.id)
       setPanelData(panelDetail)
 
-      // 3. 获取关键点
+      // 3. 合并设备信息和面板详情，确保 attrs 包含在 deviceData 中
+      // panelDetail 是 Record<string, DeviceAttr>，需要转换为数组
+      const attrsArray = Object.values(panelDetail)
+      setDeviceData({ 
+        ...device, 
+        attrs: attrsArray, // 转换为数组格式
+        status: isConnected ? 'online' : 'offline' 
+      })
+
+      // 4. 获取关键点
       const keyPointData = await iotService.getModelKeyPoint(device.uid)
       setKeyPoint(keyPointData)
       
-      // 4. 自动连接 WebSocket（如果启用）
+      // 5. 自动连接 WebSocket（如果启用）
       if (autoConnect && device.uid) {
         connect(device.uid, panelDetail)
       }

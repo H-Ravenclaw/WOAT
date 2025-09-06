@@ -1,6 +1,6 @@
 import React from 'react'
 import { BaseChart, BaseChartProps } from './BaseChart'
-import { ChartType, GaugeChartConfig, SeriesData } from '../types'
+import { ChartType, GaugeChartConfig, SeriesData } from '../../types'
 
 export interface GaugeChartProps extends Omit<BaseChartProps, 'type' | 'config' | 'data'> {
   value: number

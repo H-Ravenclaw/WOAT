@@ -16,13 +16,17 @@ export * from './components'
 // 预设配置系统
 export * from './presets'
 
+// IoT 图表配置类型
+export type { IotChartConfig } from './components/IotChart'
+
 // ECharts 核心模块注册
 import * as echarts from 'echarts/core'
 import { 
   LineChart, 
   BarChart, 
   PieChart, 
-  GaugeChart 
+  GaugeChart,
+  GraphChart
 } from 'echarts/charts'
 import { 
   TitleComponent, 
@@ -38,6 +42,7 @@ echarts.use([
   BarChart,
   PieChart,
   GaugeChart,
+  GraphChart,
   TitleComponent,
   TooltipComponent,
   GridComponent,
