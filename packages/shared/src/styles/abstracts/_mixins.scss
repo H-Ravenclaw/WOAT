@@ -40,10 +40,11 @@
 
 // Button mixins
 @mixin button-base {
+  letter-spacing: 1px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: $spacing-sm $spacing-md;
+  padding: $spacing-xs $spacing-md;
   border: 1px solid transparent;
   border-radius: $border-radius-base;
   font-size: $font-size-base;

@@ -16,10 +16,10 @@ export class EChartsConfigFactory implements ChartConfigFactory {
       backgroundColor: theme.backgroundColor,
       animation: config.animation !== false,
       grid: {
-        left: 32,
-        right: 20,
-        top: 24,
-        bottom: 28,
+        left: 30,
+        right: 30,
+        top: 45,
+        bottom: 40,
         ...config.grid
       },
       tooltip: {
@@ -29,6 +29,7 @@ export class EChartsConfigFactory implements ChartConfigFactory {
         ...config.tooltip
       },
       legend: {
+        top: 10,
         textStyle: { color: theme.textColor },
         ...config.legend
       }
@@ -40,8 +41,15 @@ export class EChartsConfigFactory implements ChartConfigFactory {
     const theme = typeof config.theme === 'string' ? getTheme(config.theme as ThemeName) : (config.theme || getTheme())
     const baseConfig = this.getBaseConfig(config, theme)
 
+    // 动态生成图例数据
+    const legendData = data.map(series => series.name).filter(name => name && name.trim() !== '')
+
     return {
       ...baseConfig,
+      legend: {
+        ...(baseConfig.legend || {}),
+        data: legendData.length > 0 ? legendData : undefined
+      },
       xAxis: {
         type: 'category',
         boundaryGap: false,

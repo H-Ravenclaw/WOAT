@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import dayjs from "dayjs";
-import iotScreenService, { 
+import { iotService as iotScreenService, 
   RecordEntry, 
   RecordsResponse, 
   RequestRecordsParams 
-} from "@/services/iotScreenService";
+} from "@shared/services/iot";
 import Filter from "./filter";
 import SVGClose from "./svg/close";
 import "./style.scss";

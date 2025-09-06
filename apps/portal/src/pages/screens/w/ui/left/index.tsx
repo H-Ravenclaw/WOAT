@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import dayjs from "dayjs";
-import iotScreenService, { 
+import { iotService as iotScreenService, 
   DeviceAttr, 
   RecordEntry, 
   RequestRecordsParams 
-} from "@/services/iotScreenService";
+} from "@shared/services/iot";
 import SVGDeviceStatus from "./svg/deviceStatus";
 import SVGLinker from "./svg/linker";
 import TemperatureChart from "../../charts/temperatureChart";

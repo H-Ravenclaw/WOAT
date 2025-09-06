@@ -13,13 +13,12 @@ export const CHART_PRESETS = {
     showSymbol: true,
     config: {
       legend: {
-        data: ['发电功率', '转换效率'],
         bottom: 0
       },
       grid: {
-        left: 40,
-        right: 40,
-        top: 20,
+        left: 30,
+        right: 30,
+        top: 45,
         bottom: 40
       }
     }

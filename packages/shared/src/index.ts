@@ -22,3 +22,8 @@ export { PageLoading } from './components/PageLoading'
 export { enableMswIfNeeded } from './dev/msw'
 export * from './services/auth'
 export * from './stores/createAuthStoreBase'
+// IoT APIs
+export * from './services/iot'
+export { useIotRealtime } from './hooks/useIotRealtime'
+export { useIotDeviceManager } from './hooks/useIotDeviceManager'
+export { useIotRecords } from './hooks/useIotRecords'

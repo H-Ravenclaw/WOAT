@@ -1,7 +1,7 @@
 import { FC } from "react";
 import { DatePicker, Space } from "antd";
 import dayjs from "dayjs";
-import iotScreenService from "@/services/iotScreenService";
+import { iotService as iotScreenService } from "@shared/services/iot";
 import "./style.scss";
 
 const { RangePicker } = DatePicker;

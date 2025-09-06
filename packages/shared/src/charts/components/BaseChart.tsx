@@ -21,8 +21,8 @@ export const BaseChart: React.FC<BaseChartProps> = ({
   data,
   config = {},
   theme = 'default',
-  width = '100%',
-  height = '400px',
+  width = "100%",
+  height = "250px",
   className,
   style,
   onChartReady

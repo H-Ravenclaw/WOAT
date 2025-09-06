@@ -20,7 +20,7 @@ const generateMockData = (): SeriesData[] => {
 
   return [
     { name: '发电功率', data: powerData },
-    { name: '转换效率', data: efficiencyData }
+    { name: '', data: [] }
   ]
 }
 
@@ -63,16 +63,16 @@ export default function Chart() {
 
   return (
     <div className={styles.chart}>
-      <div className={styles.chartTitle}>光伏发电监控</div>
-      
       <div className={styles.chartGrid}>
         {/* 发电趋势图 - 使用预设配置 */}
-        <div className={styles.chartSection}>
+        <div>
           <h4>24小时发电趋势</h4>
-          <LineChart
-            {...trendConfig}
-            data={chartData}
-          />
+          <div className={styles.chartSection}>
+            <LineChart
+              {...trendConfig}
+              data={chartData}
+            />
+          </div>
         </div>
       </div>
     </div>

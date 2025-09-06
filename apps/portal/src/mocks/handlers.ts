@@ -30,9 +30,14 @@ export const handlers = [
   }),
 
   // new: device view
-  http.get('/iot/device/view', async () => json({ code: 200, data: null, records: [
-    { id: 'dev-1', uid: 'uid-1', name: '站点一#子设备', productName: '智能微站', deviceType: 'Child', status: 'online' },
-  ] })),
+  http.get('/iot/device/view', async () => json({ 
+    code: 200, 
+    data: { 
+      records: [
+        { id: 'dev-1', uid: 'uid-1', name: '站点一#子设备', productName: '智能微站', deviceType: 'Child', status: 'online' },
+      ]
+    }
+  })),
   // new: panels detail
   http.get('/iot/panels/detail', async ({ request }) => {
     const url = new URL(request.url)
@@ -44,7 +49,14 @@ export const handlers = [
       { field: 'wind', name: '风速', unit: 'm/s', value: (1 + Math.random() * 4).toFixed(1) },
       { field: 'wd', name: '风向', unit: '°', value: (Math.random() * 360).toFixed(0) },
     ]
-    return json({ code: 200, data: { deviceId }, attrs })
+    return json({ 
+      code: 200, 
+      data: { 
+        deviceId,
+        attrs
+      }, 
+      message: "操作成功"
+    })
   }),
   // new: collect data page list
   http.get('/iot/collectData/pageList', async ({ request }) => {
@@ -57,17 +69,48 @@ export const handlers = [
     const records = [] as any[]
     for (let t = start; t <= end; t += step) {
       records.push({
-        time: new Date(t).toISOString(),
-        temperature: 20 + Math.sin(t / 3.6e6) * 5 + Math.random() * 2,
-        humidity: 45 + Math.cos(t / 3.6e6) * 15 + Math.random() * 3,
+        collectTime: new Date(t).toISOString(),
+        record: [
+          { address: 'addr1', fieldName: 'temperature', value: (20 + Math.sin(t / 3.6e6) * 5 + Math.random() * 2).toFixed(1) },
+          { address: 'addr2', fieldName: 'humidity', value: (45 + Math.cos(t / 3.6e6) * 15 + Math.random() * 3).toFixed(1) },
+        ]
       })
     }
-    return json({ code: 200, data: { current: 1, size, total: records.length, records } })
+    return json({ 
+      code: 200, 
+      data: { 
+        current: 1, 
+        size, 
+        total: records.length, 
+        pages: Math.ceil(records.length / size),
+        records 
+      } 
+    })
   }),
   // new: model key point
   http.get('/iot/modelApi/getSize', async ({ request }) => {
     const url = new URL(request.url)
     const uid = url.searchParams.get('uid') || 'uid-1'
     return json({ code: 200, data: 'kp-1' })
+  }),
+  // new: export collect data
+  http.get('/iot/collectData/export', async ({ request }) => {
+    const url = new URL(request.url)
+    const uid = url.searchParams.get('uid') || 'uid-1'
+    const startTime = url.searchParams.get('startTime') || ''
+    const endTime = url.searchParams.get('endTime') || ''
+    
+    // Generate mock CSV data
+    const csvContent = `时间,温度(°C),湿度(%),PM2.5(μg/m³),风速(m/s),风向(°)
+2025-09-05 10:00:00,22.5,45.2,12,2.1,180
+2025-09-05 10:01:00,22.7,45.8,13,2.3,185
+2025-09-05 10:02:00,22.3,44.9,11,1.9,175`
+    
+    return new Response(csvContent, {
+      headers: {
+        'Content-Type': 'text/csv',
+        'Content-Disposition': 'attachment; filename="iot-data-export.csv"'
+      }
+    })
   }),
 ]
