@@ -95,7 +95,9 @@ export class EChartsConfigFactory implements ChartConfigFactory {
           ...px, // 先铺开传入配置，后面用统一样式覆盖关键键，避免被再次覆盖
           type: 'category',
           gridIndex: idx,
-          data: data[0]?.data.map(item => item.name) || [],
+          data: data[idx]?.data.map(item => item.name) || [],
+          // 下方坐标系的 x 轴默认在顶部
+          ...(idx === 1 ? { position: 'top' } : {}),
           axisLabel: {
             color: theme.textColor,
             formatter: px.axisLabel?.formatter ?? ((config as any).axisLabelFormatter || hourFormatter),
@@ -111,21 +113,35 @@ export class EChartsConfigFactory implements ChartConfigFactory {
       const mergedYAxis = [0,1].map((idx) => {
         const py: any = passedYAxis[idx] || {}
         return {
-          ...py,
           type: 'value',
           gridIndex: idx,
-          name: (config as any).yAxisName,
-          nameLocation: 'end',
-          nameGap: 10,
-          nameTextStyle: { color: theme.secondaryColor },
+          // 先设置基础配置，再合并外部传入的配置，最后强制覆盖关键显示属性
+          ...py,
+          // 统一：显示 y 轴轴线与刻度
+          axisLine: {
+            show: true,
+            lineStyle: { color: theme.axisColor, width: 1 },
+            ...(py.axisLine || {})
+          },
+          axisTick: {
+            show: true,
+            lineStyle: { color: theme.axisColor },
+            ...(py.axisTick || {})
+          },
           axisLabel: {
+            show: true,
             color: theme.textColor,
+            fontSize: 12,
             ...(py.axisLabel || {})
           },
           splitLine: {
-            lineStyle: { color: theme.gridColor },
+            show: true,
+            lineStyle: { color: theme.gridColor, width: 1 },
             ...(py.splitLine || {})
-          }
+          },
+          // 强制确保这些关键属性不被外部覆盖
+          show: true,
+          position: 'left'
         }
       })
 
@@ -135,8 +151,8 @@ export class EChartsConfigFactory implements ChartConfigFactory {
         ...baseConfig,
         color: (config as any).color || (baseConfig as any).color,
         grid: Array.isArray((config as any).grid) ? (config as any).grid as any : [
-          { left: 30, right: 30, top: 45, height: '35%' },
-          { left: 30, right: 30, top: '55%', height: '35%' }
+          { left: 48, right: 30, top: 45, height: '40%', containLabel: true },
+          { left: 48, right: 30, top: '58%', height: '35%', containLabel: true }
         ],
         legend: { ...(baseConfig as any).legend, ...((config as any).legend || {}), data: legendData.length ? legendData : undefined },
         xAxis: mergedXAxis as any,
@@ -153,7 +169,8 @@ export class EChartsConfigFactory implements ChartConfigFactory {
           symbolSize: (seriesStyle[idx]?.symbolSize ?? 4) as number,
           lineStyle: seriesStyle[idx]?.lineStyle,
           areaStyle: seriesStyle[idx]?.areaStyle,
-          emphasis: seriesStyle[idx]?.emphasis
+          emphasis: seriesStyle[idx]?.emphasis,
+          itemStyle: seriesStyle[idx]?.itemStyle
         }))
       }
     }
@@ -210,7 +227,7 @@ export class EChartsConfigFactory implements ChartConfigFactory {
         type: 'category',
         boundaryGap: false,
         data: data[0]?.data.map(item => item.name) || [],
-        axisLabel: { 
+        axisLabel: {
           color: theme.textColor,
           formatter: (config as any).axisLabelFormatter || hourFormatter
         },
@@ -230,6 +247,8 @@ export class EChartsConfigFactory implements ChartConfigFactory {
         type: 'line',
         smooth: config.smooth !== false,
         showSymbol: config.showSymbol !== false,
+        symbol: ((config as any).legendSymbolFilled === true) ? 'circle' : 'emptyCircle',
+        symbolSize: (config as any)?.symbolSize ?? 4,
         data: series.data.map(item => Number(item.value)),
         lineStyle: { 
           color: index === 0 ? theme.primaryColor : theme.secondaryColor 
@@ -247,6 +266,143 @@ export class EChartsConfigFactory implements ChartConfigFactory {
 
     const isHorizontal = (config as any).orientation === 'horizontal'
     const decimalPlaces = (config as any).decimalPlaces ?? 1
+
+    const fields = (config as any)?.fields as string[] | undefined
+    const isFieldsMulti = Array.isArray(fields) && fields.length > 1
+    const isSingleSeriesMultiPoints = Array.isArray(data) && data.length === 1 && Array.isArray(data[0]?.data) && data[0].data.length > 1
+
+    // 模式 A：多系列 + 单类目（开启时才使用）
+    const enableMultiSeries = (config as any)?.multiSeries === true
+    if (enableMultiSeries && isFieldsMulti && isSingleSeriesMultiPoints) {
+      const categoryLabel = (config as any).categoryLabel || '当前'
+      const points = data[0].data
+      const legendData = points.map(p => p.name)
+      const series = points.map((p, index) => ({
+        name: p.name,
+        type: 'bar',
+        data: [Number(p.value)],
+        realtimeSort: (config as any).realtimeSort === true && !isHorizontal ? true : false,
+        label: (config as any).showValueLabel ? {
+          show: true,
+          position: isHorizontal ? 'right' : 'top',
+          color: theme.textColor,
+          formatter: (params: any) => {
+            const v = Array.isArray(params.value) ? Number(params.value[1]) : Number(params.value)
+            return isFinite(v) ? v.toFixed(decimalPlaces) : String(params.value)
+          }
+        } : undefined,
+        itemStyle: {
+          color: index === 0 ? theme.primaryColor : theme.secondaryColor
+        },
+        barWidth: (config as any).barWidth ?? config.barWidth,
+        barGap: config.barGap,
+        stack: config.stack
+      }))
+
+      return {
+        ...baseConfig,
+        grid: { ...(baseConfig as any).grid, right: 40, ...((config as any).grid || {}) },
+        legend: { ...(baseConfig as any).legend, ...((config as any).legend || {}), data: legendData },
+        xAxis: isHorizontal ? {
+          type: 'value',
+          axisLabel: { color: theme.textColor },
+          splitLine: { lineStyle: { color: theme.gridColor } },
+          axisLine: { lineStyle: { color: theme.axisColor } }
+        } : {
+          type: 'category',
+          data: [categoryLabel],
+          axisLabel: { color: theme.textColor },
+          axisLine: { lineStyle: { color: theme.axisColor } }
+        },
+        yAxis: isHorizontal ? {
+          type: 'category',
+          data: [categoryLabel],
+          axisLabel: { color: theme.textColor },
+          axisLine: { lineStyle: { color: theme.axisColor } },
+          splitLine: { show: false }
+        } : {
+          type: 'value',
+          name: (config as any).yAxisName,
+          nameLocation: 'end',
+          nameGap: 10,
+          nameTextStyle: { color: theme.secondaryColor },
+          axisLabel: { color: theme.textColor },
+          splitLine: { lineStyle: { color: theme.gridColor } }
+        },
+        series,
+        animationDurationUpdate: (config as any).animationDurationUpdate ?? 800,
+        animationEasingUpdate: (config as any).animationEasingUpdate ?? 'linear'
+      }
+    }
+
+    // 模式 B：多系列 + 多类目（每个系列只在自己的类目位置有值，其余为 null）
+    const enableLegendPerField = (config as any)?.legendPerField === true
+    if (enableLegendPerField && isSingleSeriesMultiPoints) {
+      const points = data[0].data
+      const categories = points.map(p => p.name)
+      const legendData = categories
+      const series = points.map((p, i) => ({
+        name: p.name,
+        type: 'bar',
+        data: categories.map((_, j) => (j === i ? Number(p.value) : null)),
+        realtimeSort: false,
+        label: (config as any).showValueLabel ? {
+          show: true,
+          position: isHorizontal ? 'right' : 'top',
+          color: theme.textColor,
+          formatter: (params: any) => {
+            const v = Array.isArray(params.value) ? Number(params.value[1]) : Number(params.value)
+            return isFinite(v) ? v.toFixed(decimalPlaces) : ''
+          }
+        } : undefined,
+        itemStyle: {
+          color: i === 0 ? theme.primaryColor : theme.secondaryColor
+        },
+        barWidth: (config as any).barWidth ?? config.barWidth,
+        // 将所有系列堆叠在同一“槽位”，并消除组内间距，保证每个类目只有一个可见柱且与标签对齐
+        stack: '__legend_per_field__',
+        barGap: '-100%'
+      }))
+
+      return {
+        ...baseConfig,
+        grid: { ...(baseConfig as any).grid, right: 40, ...((config as any).grid || {}) },
+        legend: { ...(baseConfig as any).legend, ...((config as any).legend || {}), data: legendData },
+        xAxis: isHorizontal ? {
+          type: 'value',
+          axisLabel: { color: theme.textColor },
+          splitLine: { lineStyle: { color: theme.gridColor } },
+          axisLine: { lineStyle: { color: theme.axisColor } }
+        } : {
+          type: 'category',
+          data: categories,
+          boundaryGap: true,
+          axisLabel: { color: theme.textColor },
+          axisLine: { lineStyle: { color: theme.axisColor } },
+          axisTick: { alignWithLabel: true }
+        },
+        yAxis: isHorizontal ? {
+          type: 'category',
+          data: categories,
+          boundaryGap: true,
+          axisLabel: { color: theme.textColor },
+          axisLine: { lineStyle: { color: theme.axisColor } },
+          axisTick: { alignWithLabel: true },
+          splitLine: { show: false }
+        } : {
+          type: 'value',
+          name: (config as any).yAxisName,
+          nameLocation: 'end',
+          nameGap: 10,
+          nameTextStyle: { color: theme.secondaryColor },
+          axisLabel: { color: theme.textColor },
+          splitLine: { lineStyle: { color: theme.gridColor } }
+        },
+        series,
+        animationDurationUpdate: (config as any).animationDurationUpdate ?? 800,
+        animationEasingUpdate: (config as any).animationEasingUpdate ?? 'linear'
+      }
+    }
 
     return {
       ...baseConfig,

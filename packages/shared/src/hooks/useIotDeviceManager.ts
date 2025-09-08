@@ -65,7 +65,7 @@ export function useIotDeviceManager(
       // 3. 合并设备信息和面板详情，确保 attrs 包含在 deviceData 中
       // panelDetail 是 Record<string, DeviceAttr>，需要转换为数组
       const attrsArray = Object.values(panelDetail)
-      setDeviceData({ 
+      setDeviceData({
         ...device, 
         attrs: attrsArray, // 转换为数组格式
         status: isConnected ? 'online' : 'offline' 

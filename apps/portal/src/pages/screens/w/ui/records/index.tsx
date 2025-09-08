@@ -72,8 +72,8 @@ export default function Records({
 
       if (deviceUid && keyPoint) {
         const params: RequestRecordsParams = {
-          startTimestamp: startTime,
-          endTimestamp: endTime,
+          startTimestamp: /^(\d+)$/.test(startTime) ? dayjs(Number(startTime)).format('YYYY-MM-DD HH:mm:ss') : startTime,
+          endTimestamp: /^(\d+)$/.test(endTime) ? dayjs(Number(endTime)).format('YYYY-MM-DD HH:mm:ss') : endTime,
           uid: deviceUid,
           current,
           size: size || 20,

@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react'
 import { BaseChart, SeriesData, ChartType, getPreset } from '../index'
+import Styles from "./style.module.scss"
 
 export interface IotChartConfig {
   field: string
@@ -56,32 +57,33 @@ export const IotChart: React.FC<IotChartProps> = ({
     if (chartType === 'mixed' && compareData && compareFields) {
       const upperName = compareData[compareFields.upper]?.name || compareFields.upper
       const lowerName = compareData[compareFields.lower]?.name || compareFields.lower
-      return `${upperName} vs ${lowerName}`
+      return `${upperName} vs ${lowerName} 关系图`
     }
     return name
   }, [chartType, name, compareData, compareFields])
 
   const chartData = useMemo((): SeriesData[] => {
-    // 混合图表优先使用 compareData，不受主 statistics 为空的影响
-    if (chartType === 'mixed') {
-      const upperKey = compareFields?.upper
-      const lowerKey = compareFields?.lower
-      const upperSeries = (upperKey ? compareData?.[upperKey]?.statistics?.[0] : undefined)
-      const lowerSeries = (lowerKey ? compareData?.[lowerKey]?.statistics?.[0] : undefined)
+    // 混合图表：compareData.statistics 已被标准化为 SeriesData[]，取第一个系列的数据作为时间序列
+    if (chartType === 'mixed' && compareFields && compareData) {
+      const upperKey = compareFields.upper
+      const lowerKey = compareFields.lower
+      const upperName = compareData[upperKey]?.name || upperKey
+      const lowerName = compareData[lowerKey]?.name || lowerKey
+      const upperPoints = compareData[upperKey]?.statistics?.[0]?.data || []
+      const lowerPoints = compareData[lowerKey]?.statistics?.[0]?.data || []
 
-      const upperName = (upperKey && compareData?.[upperKey]?.name) || '上方数据'
-      const lowerName = (lowerKey && compareData?.[lowerKey]?.name) || '下方数据'
+      const norm = (pts: any[]) => (pts || []).map((p: any) => ({
+        // 兼容：优先使用标准化 name/value；兜底兼容原始 time/averValue
+        name: p?.name ?? p?.time,
+        value: Number(p?.value ?? p?.averValue ?? 0)
+      }))
 
-      return [
-        {
-          name: upperName,
-          data: upperSeries?.data || []
-        },
-        {
-          name: lowerName,
-          data: lowerSeries?.data || []
-        }
-      ]
+      if (upperPoints.length || lowerPoints.length) {
+        return [
+          { name: upperName, data: norm(upperPoints) },
+          { name: lowerName, data: norm(lowerPoints) }
+        ]
+      }
     }
 
     // 横向条形图的多字段模式：将传入的 fields 作为分类项，值使用各字段的当前值
@@ -96,11 +98,23 @@ export const IotChart: React.FC<IotChartProps> = ({
       return [{ name: name || '对比', data: points }]
     }
 
+    // 玫瑰图的多字段模式：使用 compareData 的当前值作为扇区数据
+    if ((chartType === 'rose' || chartType === 'pie') && Array.isArray(fields) && fields.length) {
+      const points = fields.map((f) => {
+        const meta = compareData?.[f]
+        return {
+          name: meta?.name || f,
+          value: Number(meta?.currentValue ?? 0)
+        }
+      })
+      return [{ name: name || '对比', data: points }]
+    }
+
     if (!statistics || statistics.length === 0) {
       return [{ name: '暂无数据', data: [] }]
     }
 
-    // 玫瑰图数据处理 - 限制数据量并聚合
+    // 玫瑰图数据处理 - 限制数据量并聚合（单字段历史统计）
     if (chartType === 'rose' || chartType === 'pie') {
       const baseData = statistics[0]?.data || []
       const aggregatedData = baseData.slice(-10).map((item, index) => ({
@@ -146,7 +160,9 @@ export const IotChart: React.FC<IotChartProps> = ({
       case 'area':
         return { ...baseConfig, areaStyle: true, smooth: true, yAxisName: unit, ...(displayOptions || {}), decimalPlaces }
       case 'rose':
-        return { ...baseConfig, roseType: 'radius', ...(displayOptions || {}), decimalPlaces }
+        return {
+          ...baseConfig,
+          ...(displayOptions || {}), decimalPlaces }
       case 'graph':
         return { 
           ...baseConfig, 
@@ -170,19 +186,18 @@ export const IotChart: React.FC<IotChartProps> = ({
           ...baseConfig,
           color: ['#4CAF50', '#FF6B6B'],
           grid: [
-            { left: 30, right: 30, top: 40, bottom: '58%' }, // 上方坐标系
-            { left: 30, right: 30, top: '58%', bottom: 40 }  // 下方坐标系
+            { left: 10, right: 30, top: 30, bottom: '50%', containLabel: true }, // 上方坐标系
+            { left: 10, right: 30, bottom: 20, top: '50%', containLabel: true }  // 下方坐标系
           ],
+          // 仅设定坐标轴位置，不设置类目数据，保持由工厂统一生成
           xAxis: [
-            { type: 'category', gridIndex: 0, boundaryGap: false, axisLabel: { showMinLabel: true, showMaxLabel: true } },
-            { type: 'category', gridIndex: 1, boundaryGap: false, position: 'top', axisLabel: { showMinLabel: true, showMaxLabel: true } }
+            { gridIndex: 0 },
+            { gridIndex: 1, position: 'top' }
           ],
           yAxis: [
-            { type: 'value', gridIndex: 0, scale: true, splitNumber: 4, name: upperUnit, nameLocation: 'end', nameGap: 10, nameTextStyle: { color: '#999' } },
-            { type: 'value', gridIndex: 1, scale: true, splitNumber: 4, name: lowerUnit, nameLocation: 'end', nameGap: 10, nameTextStyle: { color: '#999' } }
+            { gridIndex: 0, name: upperUnit, axisLabel: { interval: 0 } },
+            { gridIndex: 1, name: lowerUnit, axisLabel: { interval: 0 } }
           ],
-          legend: { top: 8 },
-          tooltip: { trigger: 'axis' },
           ...(displayOptions || {}),
           decimalPlaces
         }
@@ -195,59 +210,54 @@ export const IotChart: React.FC<IotChartProps> = ({
   // 获取主题
   const theme = preset ? getPreset(preset as any)?.theme || 'dark' : 'dark'
   const width = preset ? getPreset(preset as any)?.width || '100%' : '100%'
-  const height = preset ? getPreset(preset as any)?.height || '250px' : '250px'
+  const height = preset ? getPreset(preset as any)?.height || '220px' : '220px'
+
+  // 允许在 chartConfig.ts 手动配置标题和容器样式
+  const showTitle = (displayOptions as any)?.showTitle !== false
+  const uiTitle = (displayOptions as any)?.title ?? chartTitle
+  const containerClassName = (displayOptions as any)?.containerClassName ?? Styles.chart
 
   return (
-    <div className={className} style={style}>
-      <h4>{chartTitle} {unit && `(${unit})`}</h4>
-      <BaseChart 
-        type={getChartType(chartType)} 
-        data={chartData} 
-        config={chartType === 'mixed' ? {
-          ...chartConfig,
-          series: chartData.map((series, index) => ({
-            name: series.name,
-            type: 'line',
-            data: series.data.map(item => [item.name, item.value]),
-            xAxisIndex: index,
-            yAxisIndex: index,
-            smooth: true,
-            symbol: 'circle',
-            symbolSize: index === 0 ? 6 : 5,
-            lineStyle: { width: index === 0 ? 2 : 2, type: index === 0 ? 'solid' : 'dashed' },
-            areaStyle: { opacity: index === 0 ? 0.15 : 0.10 },
-            emphasis: { focus: 'series' },
-            endLabel: {
-              show: true,
-              formatter: (params: any) => `${Number(params.value[1]).toFixed(decimalPlaces)}`,
-              color: index === 0 ? '#4CAF50' : '#FF6B6B',
-              fontSize: 11
-            },
-            markPoint: {
-              symbol: 'pin',
-              symbolSize: 28,
-              label: { color: '#fff' },
-              data: [ { type: 'max' }, { type: 'min' } ]
-            }
-          }))
-        } : chartConfig}
-        width={width}
-        height={height}
-        theme={theme}
-      />
-      <div style={{ fontSize: '12px', color: '#666', marginTop: '8px' }}>
-        当前值: {currentValue.toFixed(decimalPlaces)} {unit || ''}
+    <div style={style}>
+      {showTitle && <h4>{uiTitle}</h4>}
+      {/* <div className={containerClassName}> */}
+      <div className={ Styles.chart }>
+        <BaseChart 
+          type={getChartType(chartType)} 
+          data={chartData} 
+          config={chartType === 'mixed' ? {
+            ...chartConfig,
+            series: chartData.map((series, index) => ({
+              name: series.name,
+              type: 'line',
+              data: series.data.map(item => [item.name, item.value]),
+              xAxisIndex: index,
+              yAxisIndex: index,
+              smooth: true,
+              symbol: 'circle',
+              symbolSize: index === 0 ? 6 : 5,
+              lineStyle: { width: index === 0 ? 2 : 2, type: index === 0 ? 'solid' : 'dashed' },
+              areaStyle: { opacity: index === 0 ? 0.15 : 0.10 },
+              emphasis: { focus: 'series' },
+              endLabel: {
+                show: true,
+                formatter: (params: any) => `${Number(params.value[1]).toFixed(decimalPlaces)}`,
+                color: index === 0 ? '#4CAF50' : '#FF6B6B',
+                fontSize: 10
+              },
+              markPoint: {
+                symbol: 'pin',
+                symbolSize: 28,
+                label: { color: '#fff' },
+                data: [ { type: 'max' }, { type: 'min' } ]
+              }
+            }))
+          } : chartConfig}
+          width={width}
+          height={height}
+          theme={theme}
+        />
       </div>
-      {compareData && compareFields && (
-        <div style={{ fontSize: '12px', color: '#666', marginTop: '8px' }}>
-          对比值: 
-          {compareData[compareFields.upper]?.currentValue.toFixed(decimalPlaces)} 
-          {compareData[compareFields.upper]?.unit || ''}
-          /
-          {compareData[compareFields.lower]?.currentValue.toFixed(decimalPlaces)} 
-          {compareData[compareFields.lower]?.unit || ''}
-        </div>
-      )}
     </div>
   )
 }

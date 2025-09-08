@@ -108,9 +108,16 @@ export function useIotChartsData(options: UseIotChartsDataOptions): UseIotCharts
       const requests = fields.map(async (fieldConfig) => {
         const { field, timeRange = { value: 1, unit: 'day' }, compareFields } = fieldConfig
         
+        // console.log("timeRange", timeRange)
+        // 旧逻辑：按相对时间范围查询（保留以便后续可能启用）
+        // const timeParams = {
+        //   beginTime: dayjs().subtract(timeRange.value, timeRange.unit).format("YYYY-MM-DD HH:mm:ss"),
+        //   endTime: dayjs().format("YYYY-MM-DD HH:mm:ss")
+        // }
+        // 新逻辑：当日 0 点 到 当日 24 点（当天结束）
         const timeParams = {
-          beginTime: dayjs().subtract(timeRange.value, timeRange.unit).format("YYYY-MM-DD HH:mm:ss"),
-          endTime: dayjs().format("YYYY-MM-DD HH:mm:ss")
+          beginTime: dayjs().startOf('day').format("YYYY-MM-DD HH:mm:ss"),
+          endTime: dayjs().endOf('day').format("YYYY-MM-DD HH:mm:ss"),
         }
 
         try {
@@ -225,4 +232,58 @@ export function useIotChartsData(options: UseIotChartsDataOptions): UseIotCharts
     error,
     refetch
   }
+}
+
+// 复用型：从 realtimeMap 注入 compareData，适用于多字段条形/玫瑰/饼图；混合图保留历史 compareData
+export function useRealtimeCompareDataInjector(params: {
+  chartConfigs: { left: ChartFieldConfig[]; right: ChartFieldConfig[] }
+  chartsData: Record<string, ProcessedChartData>
+  deviceData?: DeviceData | null
+  realtimeMap: Record<string, DeviceAttr>
+}) {
+  const { chartConfigs, chartsData, deviceData, realtimeMap } = params
+
+  const getFieldInfo = (field: string) => {
+    const attrs = deviceData?.attrs || []
+    const meta = attrs.find(a => a.field === field)
+    return { name: meta?.name || field, unit: meta?.unit || '' }
+  }
+
+  const buildCompareData = (fields?: string[]) => {
+    if (!fields || !fields.length) return undefined
+    const dict: NonNullable<ProcessedChartData['compareData']> = {}
+    for (const f of fields) {
+      const info = getFieldInfo(f)
+      const currentValue = Number(realtimeMap?.[f]?.value ?? 0)
+      dict[f] = {
+        name: info.name,
+        unit: info.unit,
+        currentValue,
+        statistics: [],
+      }
+    }
+    return dict
+  }
+
+  const all = [...(chartConfigs?.left || []), ...(chartConfigs?.right || [])]
+
+  const effectiveDataMap: Record<string, ProcessedChartData> = {}
+  for (const cfg of all) {
+    const base = chartsData[cfg.field]
+    if (!base) continue
+
+    // 多字段：bar/rose/pie 从实时值注入 compareData
+    if ((cfg.chartType === 'bar' || cfg.chartType === 'rose' || cfg.chartType === 'pie') && Array.isArray((cfg as any).fields) && (cfg as any).fields.length) {
+      effectiveDataMap[cfg.field] = {
+        ...base,
+        compareData: buildCompareData((cfg as any).fields)
+      }
+      continue
+    }
+
+    // 其他类型保留 base（mixed 使用历史 compareData）
+    effectiveDataMap[cfg.field] = base
+  }
+
+  return { effectiveDataMap }
 }

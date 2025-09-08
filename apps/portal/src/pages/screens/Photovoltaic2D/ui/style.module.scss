@@ -51,6 +51,141 @@
       {
         @include button-base;
         margin: $spacing-sm;
+        padding: 4px 20px;
+        border: 2px solid $color-blue-light;
+        border-radius: 16px;
+        font-size: 15px;
+        background-color: transparent;
+        color: $gray-50;
+      }
+    }
+  }
+
+  /* 历史数据：遮罩与模态框 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 999;
+    /* 禁止穿透手势到背景 */
+    touch-action: none;
+    overscroll-behavior: contain;
+  }
+  .modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(1200px, 92vw);
+    height: min(720px, 86vh);
+    background: rgba(10, 16, 36, 0.92);
+    border: 1px solid rgba(22, 180, 255, 0.25);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 0 30px rgba(22, 180, 255, 0.1);
+    border-radius: 12px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    overscroll-behavior: contain; // 阻止滚动链到背景
+  }
+  .modalHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(22, 180, 255, 0.2);
+  }
+  .filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    label { color: #cfeeff; font-size: 13px; }
+    input[type="datetime-local"] {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(22, 180, 255, 0.25);
+      color: #d9f5ff;
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+    button { @include button-base; }
+  }
+  .closeBtn {
+    background: transparent;
+    border: none;
+    color: #89d8ff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 6px 8px;
+  }
+  .modalBody {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px 16px;
+    overflow: hidden;
+  }
+  .tableWrap {
+    flex: 1;
+    overflow: auto;
+    overflow-x: auto; 
+    border: 1px solid rgba(22, 180, 255, 0.15);
+    border-radius: 8px;
+    position: relative;
+    background: rgba(10,16,36,0.92);
+    overscroll-behavior: contain; // 内部滚动不传递到外层
+    -webkit-overflow-scrolling: touch; // iOS 平滑滚动
+  }
+  .table {
+    width: max-content;
+    border-collapse: collapse;
+    table-layout: fixed;
+    th, td {
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 10px 12px;
+      color: #e6f7ff;
+      font-size: 13px;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 140px; 
+    }
+    thead th:first-child, tbody td:first-child { min-width: 180px; }
+    thead { 
+      position: sticky; 
+      top: 0; 
+      z-index: 5; 
+    }
+    thead th { 
+      position: sticky; 
+      top: 0; 
+      background: rgba(10,16,36,0.98); 
+      color: #b9ecff; 
+      z-index: 6; 
+      box-shadow: 0 2px 0 rgba(22, 180, 255, 0.25);
+    }
+    tbody tr:hover { background: rgba(22, 180, 255, 0.05); }
+  }
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 10px;
+    .pageInfo { color: #9bd8ff; font-size: 12px; }
+    .pageControls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      button { @include button-base; }
+      select {
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(22, 180, 255, 0.25);
+        color: #d9f5ff;
+        padding: 6px 8px;
+        border-radius: 6px;
       }
     }
   }

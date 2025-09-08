@@ -13,8 +13,8 @@ export const defaultTheme: ChartTheme = {
 
 // 暗色主题（基于现有 IoT 屏幕的样式）
 export const darkTheme: ChartTheme = {
-  primaryColor: '#3287ff',
-  secondaryColor: '#58D9F9',
+  secondaryColor: '#3287ff',
+  primaryColor: '#58D9F9',
   backgroundColor: 'transparent',
   textColor: '#9ecbff',
   gridColor: '#2a4f7a',
@@ -24,8 +24,8 @@ export const darkTheme: ChartTheme = {
 
 // 光伏主题（基于新的蓝色设计令牌）
 export const photovoltaicTheme: ChartTheme = {
-  primaryColor: 'rgb(22, 180, 255)',
-  secondaryColor: '#58D9F9',
+  secondaryColor: 'rgb(24, 209, 255)',
+  primaryColor: '#58D9F9',
   backgroundColor: 'transparent',
   textColor: '#ffffff',
   gridColor: 'rgba(255, 255, 255, 0.1)',

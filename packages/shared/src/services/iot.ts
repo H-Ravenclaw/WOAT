@@ -181,7 +181,27 @@ class IotService {
       responseType: 'blob' as any,
     } as any)
 
-    return res.data
+    // 兼容不同 httpClient 返回结构：可能是 Blob、本身就是响应体、或 { data: Blob | ArrayBuffer | string }
+    const candidate: any = (res instanceof Blob) ? res : (res?.data ?? res)
+
+    if (candidate instanceof Blob) {
+      return candidate
+    }
+
+    // 部分实现可能返回 ArrayBuffer 或字符串，统一包装为 Blob
+    try {
+      if (candidate instanceof ArrayBuffer) {
+        return new Blob([candidate], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+      }
+      if (typeof candidate === 'string') {
+        return new Blob([candidate], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+      }
+      // 最后兜底：JSON 或其他对象，序列化成文本
+      return new Blob([JSON.stringify(candidate)], { type: 'application/json' })
+    } catch {
+      // 兜底失败则返回一个空 Blob，避免 createObjectURL 报错
+      return new Blob([], { type: 'application/octet-stream' })
+    }
   }
 }
 

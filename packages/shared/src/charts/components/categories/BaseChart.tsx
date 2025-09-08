@@ -74,23 +74,28 @@ export const BaseChart: React.FC<BaseChartProps> = ({
 
     let option: echarts.EChartsCoreOption
 
-    // 根据图表类型生成配置
+    // 安全处理：若传入的 title 为字符串，避免传给 ECharts 导致错误
+    const safeConfig: any = (typeof (config as any)?.title === 'string')
+      ? { ...(config as any), title: undefined }
+      : config
+
+    // 根据图表类型生成配置（保留工厂的主题与默认样式）
     switch (type) {
       case ChartType.LINE:
-        option = chartConfigFactory.createLineChart({ ...config, theme }, data)
+        option = chartConfigFactory.createLineChart({ ...safeConfig, theme }, data)
         break
       case ChartType.BAR:
-        option = chartConfigFactory.createBarChart({ ...config, theme }, data)
+        option = chartConfigFactory.createBarChart({ ...safeConfig, theme }, data)
         break
       case ChartType.PIE:
-        option = chartConfigFactory.createPieChart({ ...config, theme }, data)
+        option = chartConfigFactory.createPieChart({ ...safeConfig, theme }, data)
         break
       case ChartType.GAUGE:
         const value = data[0]?.data[0]?.value || 0
-        option = chartConfigFactory.createGaugeChart({ ...config, theme }, Number(value))
+        option = chartConfigFactory.createGaugeChart({ ...safeConfig, theme }, Number(value))
         break
       default:
-        option = chartConfigFactory.createLineChart({ ...config, theme }, data)
+        option = chartConfigFactory.createLineChart({ ...safeConfig, theme }, data)
     }
 
     chartInstance.current.setOption(option, true)
