@@ -3,6 +3,9 @@ uniform int uFunction;
 uniform float uTime;
 varying vec2 vUv;
 uniform sampler2D uTexture;
+uniform int uSmapleNoise;
+uniform int uWarpingNoise;
+uniform int uOutputNoise;
 
 vec3 color = vec3(0.0);
 vec3 white = vec3(1.0, 1.0, 1.0);
@@ -111,15 +114,30 @@ float gradientNoise( in vec3 p )
 	
 	vec3 u = f*f*(3.0-2.0*f);
 
-  return mix( mix( mix( dot( hash( i + vec3(0.0,0.0,0.0) ), f - vec3(0.0,0.0,0.0) ), 
-                        dot( hash( i + vec3(1.0,0.0,0.0) ), f - vec3(1.0,0.0,0.0) ), u.x),
-                   mix( dot( hash( i + vec3(0.0,1.0,0.0) ), f - vec3(0.0,1.0,0.0) ), 
-                        dot( hash( i + vec3(1.0,1.0,0.0) ), f - vec3(1.0,1.0,0.0) ), u.x), u.y),
-              mix( mix( dot( hash( i + vec3(0.0,0.0,1.0) ), f - vec3(0.0,0.0,1.0) ), 
-                        dot( hash( i + vec3(1.0,0.0,1.0) ), f - vec3(1.0,0.0,1.0) ), u.x),
-                   mix( dot( hash( i + vec3(0.0,1.0,1.0) ), f - vec3(0.0,1.0,1.0) ), 
-                        dot( hash( i + vec3(1.0,1.0,1.0) ), f - vec3(1.0,1.0,1.0) ), u.x), u.y), u.z );
+  float s1 = dot( hash( i + vec3(0.0,0.0,0.0) ), f - vec3(0.0,0.0,0.0) );
+  float s2 = dot( hash( i + vec3(1.0,0.0,0.0) ), f - vec3(1.0,0.0,0.0) );
+  float s3 = dot( hash( i + vec3(0.0,1.0,0.0) ), f - vec3(0.0,1.0,0.0) );
+  float s4 = dot( hash( i + vec3(1.0,1.0,0.0) ), f - vec3(1.0,1.0,0.0) );
+  float s5 = dot( hash( i + vec3(0.0,0.0,1.0) ), f - vec3(0.0,0.0,1.0) );
+  float s6 = dot( hash( i + vec3(1.0,0.0,1.0) ), f - vec3(1.0,0.0,1.0) );
+  float s7 = dot( hash( i + vec3(0.0,1.0,1.0) ), f - vec3(0.0,1.0,1.0) );
+  float s8 = dot( hash( i + vec3(1.0,1.0,1.0) ), f - vec3(1.0,1.0,1.0) );
+
+  return mix(
+    mix(
+      mix( s1, s2, u.x ),
+      mix( s3, s4, u.x ),
+      u.y
+    ),
+    mix(
+      mix( s5, s6, u.x ),
+      mix( s7, s8, u.x ),
+      u.y
+    ),
+    u.z
+  );
 }
+
 float fbm(vec3 p, int octaves, float persistence, float lacunarity) {
   float amplitude = 0.5;
   float frequency = 1.0;
@@ -214,15 +232,44 @@ float stepped(float noiseSample) {
 }
 
 float domainWarpingFBM(vec3 coords) {
-  vec3 offset = vec3(
-    fbm(coords, 4, 0.5, 2.0),
-    fbm(coords + vec3(43.235, 23.112, 0.0), 4, 0.5, 2.0), 0.0);
-  float noiseSample = fbm(coords + offset, 1, 0.5, 2.0);
+  vec3 offset = vec3(0.0);
+  vec3 offset2 = vec3(0.0);
+  float noiseSample = 0.0;
 
-  vec3 offset2 = vec3(
-    fbm(coords + 4.0 * offset + vec3(5.325, 1.421, 3.235), 4, 0.5, 2.0),
-    fbm(coords + 4.0 * offset + vec3(4.32, 0.532, 6.324), 4, 0.5, 2.0), 0.0);
-  noiseSample = fbm(coords + 4.0 * offset2, 1, 0.5, 2.0);
+  switch (uWarpingNoise) {
+    case 1:
+      offset = vec3(fbm(coords, 4, 0.5, 2.0), fbm(coords + vec3(43.235, 23.112, 0.0), 4, 0.5, 2.0), 0.0);
+      noiseSample = fbm(coords + offset, 1, 0.5, 2.0);
+
+      offset2 = vec3( fbm(coords + 4.0 * offset + vec3(5.325, 1.421, 3.235), 4, 0.5, 2.0), fbm(coords + 4.0 * offset + vec3(4.32, 0.532, 6.324), 4, 0.5, 2.0), 0.0);
+      noiseSample = fbm(coords + 4.0 * offset2, 1, 0.5, 2.0);
+
+      break;
+    case 2:
+      offset = vec3(ridgedFBM(coords, 4, 0.5, 2.0), ridgedFBM(coords + vec3(43.235, 23.112, 0.0), 4, 0.5, 2.0), 0.0);
+      noiseSample = ridgedFBM(coords + offset, 1, 0.5, 2.0);
+
+      offset2 = vec3( ridgedFBM(coords + 4.0 * offset + vec3(5.325, 1.421, 3.235), 4, 0.5, 2.0), ridgedFBM(coords + 4.0 * offset + vec3(4.32, 0.532, 6.324), 4, 0.5, 2.0), 0.0);
+      noiseSample = ridgedFBM(coords + 4.0 * offset2, 1, 0.5, 2.0);
+
+      break;
+    case 3:
+      offset = vec3(turbulenceFBM(coords, 4, 0.5, 2.0), turbulenceFBM(coords + vec3(43.235, 23.112, 0.0), 4, 0.5, 2.0), 0.0);
+      noiseSample = turbulenceFBM(coords + offset, 1, 0.5, 2.0);
+
+      offset2 = vec3( turbulenceFBM(coords + 4.0 * offset + vec3(5.325, 1.421, 3.235), 4, 0.5, 2.0), turbulenceFBM(coords + 4.0 * offset + vec3(4.32, 0.532, 6.324), 4, 0.5, 2.0), 0.0);
+      noiseSample = turbulenceFBM(coords + 4.0 * offset2, 1, 0.5, 2.0);
+
+      break;
+    case 4:
+      offset = vec3(cellular(coords), cellular(coords + vec3(43.235, 23.112, 0.0)), 0.0);
+      noiseSample = cellular(coords + offset);
+
+      offset2 = vec3( cellular(coords + 4.0 * offset + vec3(5.325, 1.421, 3.235)), cellular(coords + 4.0 * offset + vec3(4.32, 0.532, 6.324)), 0.0);
+      noiseSample = cellular(coords + 4.0 * offset2);
+
+      break;
+  }
 
   return noiseSample;
 }
@@ -295,39 +342,76 @@ void main () {
   vec3 coords = vec3(vUv, 0.0);
   vec2 pixelCoords = (vUv - 0.5) * uResolution;
   float noiseSample = 0.0;
+  switch (uSmapleNoise) {
+    case 1:
+      coords = vec3(vUv * 100.0, uTime * 2.0);
+      noiseSample = fbm(coords, 2, 0.2, 0.2);
+      break;
+    case 2:
+      coords = vec3(vUv * 10.0, uTime * 0.2);
+      break;
+  }
+  if (uSmapleNoise == 2) coords = vec3(vUv * 10.0, uTime * 0.2);
 
   float x = step(0.5, vUv.x);
   float y = step(0.5, vUv.y);
   vec3 color = vec3(x, y, 0.0);
 
-  // vec4 texture = filteredSample(uTexture, uv);
-  vec4 texture = valueNoise(uv * 40.0);
+  vec4 texture = filteredSample(uTexture, uv);
+  vec4 valueNoiseColor = valueNoise(uv * 40.0);
   // gl_FragColor = texture;
 
-  color = vec3(Math_Random(pixelCoords * 0.0005));
+  float Math_Random_Color = Math_Random(pixelCoords * 0.0005);
 
-  color = vec3(gradientNoise(vec3(vUv * 2.0, uTime * 0.4)));
+  float gradientNoiseColor = gradientNoise(vec3(vUv * 10.0, uTime * 0.4));
 
-  coords = vec3(vUv * 100.0, uTime * 2.0);
-  noiseSample = fbm(coords, 2, 0.2, 0.2);
-  color = vec3(remap(noiseSample, -1.0, 1.0, 0.0, 1.0));
-  color = mix(vec3(0.4, 0.5, 0.8), vec3(1.0), smoothstep(0.0, 0.4, color));
+  float noiseSampleColor = remap(noiseSample, -1.0, 1.0, 0.0, 1.0);
+  // color = mix(vec3(0.4, 0.5, 0.8), vec3(1.0), smoothstep(0.0, 0.4, color));
 
-  coords = vec3(vUv * 10.0, uTime * 0.2);
-  noiseSample = fbm(coords, 4, 0.5, 2.0);
-  color = vec3(remap(noiseSample, -1.0, 1.0, 0.0, 1.0));
-  color = mix(vec3(1.0), vec3(0.4, 0.5, 0.8), smoothstep(0.0, 1.0, color));
+  // noiseSample = fbm(coords, 4, 0.5, 2.0);
+  // color = vec3(remap(noiseSample, -1.0, 1.0, 0.0, 1.0));
+  // color = mix(vec3(1.0), vec3(0.4, 0.5, 0.8), smoothstep(0.0, 1.0, color));
 
   // color = vec3(ridgedFBM(coords, 4, 0.5, 2.0));
-  color = vec3(ridgedFBM(coords, 2, 1.5, 1.5));
-  color = mix(vec3(0.1, 0.4, 0.9), vec3(1.0), color - 0.2);
-  // color = vec3(turbulenceFBM(coords, 4, 0.5, 2.0));
-  color = vec3(turbulenceFBM(coords, 2, 1.5, 1.5));
-  color = mix(vec3(1.0), vec3(0.0, 0.3, 0.9), color * 2.0);
+  float ridgedFBMColor = ridgedFBM(coords, 2, 1.5, 1.5);
+  float turbulenceFBMColor = turbulenceFBM(coords, 4, 0.5, 2.0);
+  // color = vec3(turbulenceFBM(coords, 2, 1.5, 1.5));
+  // color = mix(vec3(1.0), vec3(0.0, 0.3, 0.9), color * 2.0);
 
-  color = vec3(remap(domainWarpingFBM(coords), -1.0, 1.0, 0.0, 1.0));
-  // color = mix(vec3(0.0, 0.5, 1.0), vec3(1.0), color + 0.5);
+  float domainWarpingFBMColor = remap(domainWarpingFBM(coords), -1.0, 1.0, 0.0, 1.0);
+  color = mix(vec3(0.0, 0.5, 1.0), vec3(1.0), domainWarpingFBMColor);
 
+  // color = mix(vec3(0.0, 0.5, 1.0), vec3(1.0), turbulenceFBMColor);
 
-  gl_FragColor = vec4(color, 1.0);
+  vec4 finalColor = vec4(0.0);
+  switch (uOutputNoise) {
+    case 1:
+      finalColor = texture;
+      break;
+    case 2:
+      finalColor = valueNoiseColor;
+      break;
+    case 3:
+      finalColor = vec4(Math_Random_Color);
+      break;
+    case 4:
+      finalColor = vec4(gradientNoiseColor);
+      break;
+    case 5:
+      finalColor = vec4(noiseSampleColor);
+      break;
+    case 6:
+      finalColor = vec4(vec3(ridgedFBMColor), 1.0);
+      finalColor = vec4(mix(vec3(1.0), vec3(0.4, 0.5, 0.8), ridgedFBMColor), 1.0);
+      break;
+    case 7:
+      finalColor = vec4(vec3(turbulenceFBMColor), 1.0);
+      finalColor = vec4(mix(vec3(1.0), vec3(0.4, 0.5, 0.8), turbulenceFBMColor), 1.0);
+      break;
+    case 8:
+      finalColor = vec4(domainWarpingFBMColor);
+      break;
+  }
+
+  gl_FragColor = finalColor;
 }

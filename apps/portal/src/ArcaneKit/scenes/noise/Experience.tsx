@@ -22,6 +22,9 @@ export default function Experience() {
     uTime: { value: 0 },
     uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
     uTexture: { value: texture },
+    uSmapleNoise: { value: 2 },
+    uWarpingNoise: { value: 3 },
+    uOutputNoise: { value: 7 },
   }), [])
 
   useFrame((state) => {
