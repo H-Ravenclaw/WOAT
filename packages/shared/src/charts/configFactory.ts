@@ -115,6 +115,8 @@ export class EChartsConfigFactory implements ChartConfigFactory {
         return {
           type: 'value',
           gridIndex: idx,
+          // 下方坐标系 y 轴反转
+          ...(idx === 1 ? { inverse: true } : {}),
           // 先设置基础配置，再合并外部传入的配置，最后强制覆盖关键显示属性
           ...py,
           // 统一：显示 y 轴轴线与刻度
@@ -486,10 +488,57 @@ export class EChartsConfigFactory implements ChartConfigFactory {
 
     return {
       ...baseConfig,
+      color: config.roseType ? [
+        {
+          type: 'radial',
+          x: 0.5, y: 0.5, r: 0.8,
+          colorStops: [
+            { offset: 0, color: 'rgba(255, 198, 107, 0.9)' },
+            { offset: 0.7, color: 'rgba(207, 255, 34, 0.8)' },
+            { offset: 1, color: 'rgba(230, 233, 30, 0.7)' }
+          ]
+        },
+        {
+          type: 'radial',
+          x: 0.5, y: 0.5, r: 0.8,
+          colorStops: [
+            { offset: 0, color: 'rgba(255, 193, 7, 0.9)' },
+            { offset: 0.7, color: 'rgba(255, 152, 0, 0.8)' },
+            { offset: 1, color: 'rgba(255, 87, 34, 0.7)' }
+          ]
+        },
+        {
+          type: 'radial',
+          x: 0.5, y: 0.5, r: 0.8,
+          colorStops: [
+            { offset: 0, color: 'rgba(76, 175, 80, 0.9)' },
+            { offset: 0.7, color: 'rgba(139, 195, 74, 0.8)' },
+            { offset: 1, color: 'rgba(205, 220, 57, 0.7)' }
+          ]
+        },
+        {
+          type: 'radial',
+          x: 0.5, y: 0.5, r: 0.8,
+          colorStops: [
+            { offset: 0, color: 'rgba(103, 58, 183, 0.9)' },
+            { offset: 0.7, color: 'rgba(39, 87, 176, 0.8)' },
+            { offset: 1, color: 'rgba(233, 30, 99, 0.7)' }
+          ]
+        },
+        {
+          type: 'radial',
+          x: 0.5, y: 0.5, r: 0.8,
+          colorStops: [
+            { offset: 0, color: 'rgba(0, 188, 212, 0.9)' },
+            { offset: 0.7, color: 'rgba(0, 150, 136, 0.8)' },
+            { offset: 1, color: 'rgba(76, 175, 80, 0.7)' }
+          ]
+        }
+      ] : undefined,
       series: [{
         name: data[0]?.name || 'Pie Chart',
         type: 'pie',
-        radius: config.radius || '50%',
+        radius: config.radius || '80%',
         roseType: config.roseType,
         data: data[0]?.data.map(item => ({
           name: item.name,
@@ -501,8 +550,43 @@ export class EChartsConfigFactory implements ChartConfigFactory {
           borderWidth: 2
         },
         label: {
-          color: theme.textColor,
-          formatter: config.roseType ? '{b}: {c}' : '{b}: {c} ({d}%)'
+          show: true,
+          position: config.roseType ? 'outside' : 'inside',
+          color: config.roseType ? '#ffffff' : theme.textColor,
+          fontSize: config.roseType ? 12 : 11,
+          fontWeight: config.roseType ? 'bold' : 'normal',
+          formatter: config.roseType ? '{value|{c}}\n{name|{b}}' : '{b}: {c} ({d}%)',
+          textShadow: config.roseType ? '0 0 12px rgba(22, 180, 255, 0.8), 0 0 24px rgba(22, 180, 255, 0.4)' : 'none',
+          rich: config.roseType ? {
+            value: {
+              fontSize: 16,
+              fontWeight: 'bold',
+              color: '#22b4ff',
+              textShadow: '0 0 8px rgba(22, 180, 255, 1), 0 0 16px rgba(22, 180, 255, 0.6)',
+              backgroundColor: 'rgba(10, 16, 36, 0.8)',
+              borderColor: 'rgba(22, 180, 255, 0.4)',
+              borderWidth: 1,
+              borderRadius: 4,
+              padding: [2, 10, 2, 10]
+            },
+            name: {
+              fontSize: 12,
+              fontWeight: 'normal',
+              color: '#b9ecff',
+              textShadow: '0 0 4px rgba(22, 180, 255, 0.3)'
+            }
+          } : undefined
+        },
+        labelLine: {
+          show: config.roseType,
+          length: 15,
+          length2: 25,
+          smooth: false,
+          lineStyle: {
+            color: 'rgba(22, 180, 255, 0.8)',
+            width: 2,
+            type: 'solid'
+          }
         },
         emphasis: {
           itemStyle: {

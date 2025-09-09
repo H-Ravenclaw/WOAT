@@ -59,7 +59,9 @@ export const photovoltaicChartConfig: PageChartLayout = {
       displayOptions: {
         showTitle: true,
         title: '气象数据',
-        legend: { left: 0, top: 'middle', orient: 'vertical' },
+        legend: { show: false },
+        roseType: 'area',
+        // legend: { left: 0, top: 'middle', orient: 'vertical' },
         // 这里的 series 会覆盖 IotChart 里的默认 rose series
         series: [{
           type: 'pie',
@@ -73,14 +75,11 @@ export const photovoltaicChartConfig: PageChartLayout = {
             borderColor: '#0b1224' // 分隔线颜色（建议用背景色，或透明黑）
           },
           label: { show: false },
-          labelLine: { show: false },
-          /*
           labelLine: {
             smooth: true,          // 圆滑引导线
             length: 8,
             length2: 10
           },
-          */
           emphasis: {
             scale: true,
             scaleSize: 8,

@@ -210,7 +210,7 @@ export const IotChart: React.FC<IotChartProps> = ({
   // 获取主题
   const theme = preset ? getPreset(preset as any)?.theme || 'dark' : 'dark'
   const width = preset ? getPreset(preset as any)?.width || '100%' : '100%'
-  const height = preset ? getPreset(preset as any)?.height || '220px' : '220px'
+  const height = preset ? getPreset(preset as any)?.height || '160px' : '160px'
 
   // 允许在 chartConfig.ts 手动配置标题和容器样式
   const showTitle = (displayOptions as any)?.showTitle !== false

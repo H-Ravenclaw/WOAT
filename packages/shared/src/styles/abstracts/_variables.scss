@@ -37,6 +37,28 @@ $border-color-split: #f0f0f0;
 $disabled-color: #bfbfbf;
 $disabled-bg: #f5f5f5;
 
+// Theme colors for components
+$theme-colors: (
+  'blue': #15b0ff,
+  'green': #52c41a,
+  'orange': #ffce00,
+  'purple': #722ed1,
+  'red': #cd5825,
+  'cyan': #0feae0
+);
+
+// Theme color utilities
+@function get-theme-color($color-name) {
+  @return map-get($theme-colors, $color-name);
+}
+
+// Generate CSS custom properties for theme colors
+@mixin theme-color-properties($color-name) {
+  $color: get-theme-color($color-name);
+  --theme-color: #{$color};
+  --theme-color-rgb: #{red($color), green($color), blue($color)};
+}
+
 // Typography
 $font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
 $font-size-xs: 12px;

@@ -129,7 +129,7 @@ export function useHistoryRecordsController(params: {
   const [visible, setVisible] = useState(false)
   const [start, setStart] = useState<string>('') // 'YYYY-MM-DD HH:mm:ss'
   const [end, setEnd] = useState<string>('')
-  const [pageSize, setPageSize] = useState<number>(10)
+  const [pageSize, setPageSize] = useState<number>(20)
 
   const initRange = useCallback(() => {
     const endDate = new Date()

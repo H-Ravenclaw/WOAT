@@ -36,6 +36,19 @@
     {
       position: relative;
 
+      .imageContainer
+      {
+        width: 900px;
+        height: auto;
+
+        img
+        {
+          width: 900px;
+          height: auto;
+          transform: translateY(30px);
+        }
+      }
+
       .buttonBarLeft
       {
 
@@ -59,6 +72,13 @@
         color: $gray-50;
       }
     }
+  }
+
+  .sectionBottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-column-gap: px2rem(20);
+    padding: px2rem(20);
   }
 
   /* 历史数据：遮罩与模态框 */

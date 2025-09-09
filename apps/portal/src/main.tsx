@@ -1,5 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+import { ConfigProvider, theme } from 'antd'
+import zhCN from 'antd/locale/zh_CN'
 import App from './App'
 import { useAuthStore } from './stores/authStore'
 import { bootstrapAuthApp } from '@shared'
@@ -30,7 +32,15 @@ async function bootstrap() {
   if (!ok) return
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
-      <App />
+      <ConfigProvider
+        locale={zhCN}
+        theme={{
+          algorithm: theme.darkAlgorithm,
+        }}
+        button={{ autoInsertSpace: false }}
+      >
+        <App />
+      </ConfigProvider>
     </React.StrictMode>
   )
 }

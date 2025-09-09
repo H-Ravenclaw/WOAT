@@ -2,6 +2,7 @@ import React, { useMemo } from 'react'
 import { Modal, DatePicker, Table, Pagination, Button, Space, Tooltip } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
+import styles from './HistoryRecordsModal.module.scss'
 
 // 定义与 useHistoryRecordsController 返回结构兼容的 Controller 类型（结构化约束，避免强耦合）
 export type HistoryController = {
@@ -49,7 +50,6 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
         }
       }
     }
-
     const cols = Array.from(colMap.values())
 
     // 更紧凑的表头单元格样式
@@ -94,7 +94,6 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
       open={state.visible}
       onCancel={actions.close}
       footer={null}
-      width={1200}
       destroyOnHidden
       title={
         <Space size={12}>
@@ -119,31 +118,35 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
         </Space>
       }
     >
-      <Table
-        size="small"
-        columns={columns}
-        dataSource={dataSource}
-        loading={state.loading}
-        pagination={false}
-        scroll={{ x: 'max-content', y: 420 }}
-        bordered
-      />
-
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }}>
-        <div style={{ color: '#9bd8ff' }}>
-          第 {state.pagination.current} / {state.pagination.pages} 页（共 {state.pagination.total} 条）
-        </div>
-        <Pagination
+      <div className={styles.historyModalContent}>
+        <Table
           size="small"
-          current={state.pagination.current}
-          pageSize={state.pageSize}
-          total={state.pagination.total}
-          showSizeChanger
-          pageSizeOptions={[10, 20, 50].map(String)}
-          onChange={(page) => actions.changePage(page)}
-          onShowSizeChange={(_, size) => actions.changePageSize(size)}
-          showTotal={(total) => `共 ${total} 条`}
+          columns={columns}
+          dataSource={dataSource}
+          loading={state.loading}
+          pagination={false}
+          scroll={{ x: 'max-content', y: window.innerHeight * 0.9 - 240 }}
+          bordered
+          style={{ flex: 1 }}
         />
+
+        <div className={styles.paginationContainer}>
+          <div className={styles.paginationInfo}>
+            第 {state.pagination.current} / {state.pagination.pages} 页（共 {state.pagination.total} 条）
+          </div>
+          <Pagination
+            size="small"
+            current={state.pagination.current}
+            pageSize={state.pageSize}
+            total={state.pagination.total}
+            showSizeChanger
+            pageSizeOptions={[10, 20, 50].map(String)}
+            defaultPageSize={20}
+            onChange={(page) => actions.changePage(page)}
+            onShowSizeChange={(_, size) => actions.changePageSize(size)}
+            showTotal={(total) => `共 ${total} 条`}
+          />
+        </div>
       </div>
     </Modal>
   )
