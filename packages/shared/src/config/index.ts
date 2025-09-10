@@ -45,6 +45,23 @@ export const APP_CONSTANTS = {
   },
 } as const
 
+/**
+ * 获取 WebSocket URL
+ */
+export const getWebSocketUrl = (): string => {
+  const wsUrl = env.VITE_IOT_WS_URL
+  if (wsUrl) return wsUrl
+  
+  // 从 API 代理目标推断 WebSocket URL
+  const apiTarget = env.VITE_API_PROXY_TARGET
+  if (apiTarget) {
+    return apiTarget.replace(/^https?:/, 'ws:').replace('/api', '/ws/iot/realtime')
+  }
+  
+  // 如果没有配置环境变量，抛出错误而不是使用硬编码回退
+  throw new Error('WebSocket URL not configured. Please set VITE_IOT_WS_URL or VITE_API_PROXY_TARGET environment variable.')
+}
+
 export type Config = typeof config
 export type AppConstants = typeof APP_CONSTANTS
 export default config

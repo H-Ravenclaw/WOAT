@@ -1,54 +1,42 @@
-import { useEffect, useRef, useState, useCallback } from 'react'
-import type { DeviceAttr } from '../services/iot'
+import { useState, useCallback, useRef, useEffect } from 'react'
+import { DeviceAttr } from '../services/iot'
+import { getWebSocketUrl } from '../config'
+import { processWebSocketRealtimeData } from '../utils/iotDataFormatter'
 
-interface UseIotRealtimeOptions {
-  uid?: string
+export interface UseIotRealtimeOptions {
   onStatusChange?: (status: 'online' | 'offline') => void
   onRealtimeData?: (data: Record<string, DeviceAttr>) => void
   autoReconnect?: boolean
   maxReconnectAttempts?: number
 }
 
-interface UseIotRealtimeReturn {
+export interface UseIotRealtimeReturn {
   isConnected: boolean
   realtimeMap: Record<string, DeviceAttr>
-  connect: (uid: string, initialData?: Record<string, DeviceAttr>) => void
+  connect: (uid: string, panelData?: Record<string, DeviceAttr>) => void
   disconnect: () => void
   reconnectCount: number
 }
 
 export function useIotRealtime(options: UseIotRealtimeOptions = {}): UseIotRealtimeReturn {
   const { 
-    uid, 
     onStatusChange, 
     onRealtimeData, 
-    autoReconnect = true,
-    maxReconnectAttempts = 3 
+    autoReconnect = true, 
+    maxReconnectAttempts = 5 
   } = options
-  
+
+  // 状态管理
   const [isConnected, setIsConnected] = useState(false)
   const [realtimeMap, setRealtimeMap] = useState<Record<string, DeviceAttr>>({})
   const [reconnectCount, setReconnectCount] = useState(0)
-  
+
+  // WebSocket 连接引用
   const statusWsRef = useRef<WebSocket | null>(null)
   const realtimeWsRef = useRef<WebSocket | null>(null)
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const currentUidRef = useRef<string>('')
-
-  // 获取 WebSocket 基础 URL
-  const getWebSocketUrl = useCallback(() => {
-    const wsUrl = (import.meta as any).env?.VITE_IOT_WS_URL
-    if (wsUrl) return wsUrl
-    
-    // 从 API 代理目标推断 WebSocket URL
-    const apiTarget = (import.meta as any).env?.VITE_API_PROXY_TARGET
-    if (apiTarget) {
-      return apiTarget.replace(/^https?:/, 'ws:').replace('/api', '/ws/iot/realtime')
-    }
-    
-    // 如果没有配置环境变量，抛出错误而不是使用硬编码回退
-    throw new Error('WebSocket URL not configured. Please set VITE_IOT_WS_URL or VITE_API_PROXY_TARGET environment variable.')
-  }, [])
+  const panelDataRef = useRef<Record<string, DeviceAttr>>({})
 
   // WebSocket 事件处理
   const handleStatusOpen = useCallback(() => {
@@ -61,13 +49,13 @@ export function useIotRealtime(options: UseIotRealtimeOptions = {}): UseIotRealt
     setIsConnected(false)
     onStatusChange?.('offline')
     
-    // 如果不是正常关闭且启用自动重连
-    if (event.code !== 1000 && autoReconnect && reconnectCount < maxReconnectAttempts) {
-      const delay = Math.min(1000 * Math.pow(2, reconnectCount), 10000) // 指数退避，最大10秒
+    // 自动重连逻辑
+    if (autoReconnect && reconnectCount < maxReconnectAttempts && event.code !== 1000) {
+      const delay = Math.min(1000 * Math.pow(2, reconnectCount), 30000)
       reconnectTimeoutRef.current = setTimeout(() => {
         if (currentUidRef.current) {
           setReconnectCount(prev => prev + 1)
-          connect(currentUidRef.current)
+          connect(currentUidRef.current, panelDataRef.current)
         }
       }, delay)
     }
@@ -89,15 +77,14 @@ export function useIotRealtime(options: UseIotRealtimeOptions = {}): UseIotRealt
         }
         
         if (type === 'model' && data) {
-          setRealtimeMap((prev) => {
-            const next: Record<string, DeviceAttr> = { ...prev }
-            for (const key in data) {
-              const prevItem = next[key] || ({} as DeviceAttr)
-              next[key] = { ...prevItem, ...data[key] } as DeviceAttr
-            }
-            onRealtimeData?.(next)
-            return next
-          })
+          // 使用统一的数据处理函数
+          const processedData = processWebSocketRealtimeData(
+            data, 
+            panelDataRef.current
+          )
+          
+          setRealtimeMap(processedData)
+          onRealtimeData?.(processedData)
         }
       }
     } catch (error) {
@@ -109,15 +96,16 @@ export function useIotRealtime(options: UseIotRealtimeOptions = {}): UseIotRealt
     console.warn('WebSocket realtime connection error:', event)
   }, [])
 
-  // 连接 WebSocket
-  const connect = useCallback((deviceUid: string, initialData?: Record<string, DeviceAttr>) => {
+  // 连接方法
+  const connect = useCallback((deviceUid: string, panelData?: Record<string, DeviceAttr>) => {
     // 清理之前的连接
     disconnect()
     
     currentUidRef.current = deviceUid
+    panelDataRef.current = panelData || {}
     
-    if (initialData) {
-      setRealtimeMap(initialData)
+    if (panelData) {
+      setRealtimeMap(panelData)
     }
 
     const baseUrl = getWebSocketUrl()
@@ -142,10 +130,9 @@ export function useIotRealtime(options: UseIotRealtimeOptions = {}): UseIotRealt
       realtimeWsRef.current = realtimeWs
     } catch (error) {
       console.error('Failed to create WebSocket connections:', error)
-      setIsConnected(false)
       onStatusChange?.('offline')
     }
-  }, [getWebSocketUrl, handleStatusOpen, handleStatusClose, handleStatusError, handleRealtimeMessage, handleRealtimeError, onStatusChange])
+  }, [handleStatusOpen, handleStatusClose, handleStatusError, handleRealtimeMessage, handleRealtimeError, onStatusChange])
 
   // 断开连接
   const disconnect = useCallback(() => {
@@ -169,18 +156,8 @@ export function useIotRealtime(options: UseIotRealtimeOptions = {}): UseIotRealt
     setIsConnected(false)
     setReconnectCount(0)
     currentUidRef.current = ''
+    panelDataRef.current = {}
   }, [])
-
-  // 自动连接
-  useEffect(() => {
-    if (uid) {
-      connect(uid)
-    }
-    
-    return () => {
-      disconnect()
-    }
-  }, [uid, connect, disconnect])
 
   // 组件卸载时清理
   useEffect(() => {

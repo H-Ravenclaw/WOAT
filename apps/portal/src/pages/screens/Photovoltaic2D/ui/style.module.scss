@@ -79,6 +79,213 @@
     grid-template-columns: 1fr 1fr 1fr 1fr;
     grid-column-gap: px2rem(20);
     padding: px2rem(20);
+
+    .extraHead
+    {
+      border-bottom: 1px solid darken(#00d0ff, 20%);
+      padding: px2rem(20);
+      display: flex;
+      align-items: center;
+
+      svg
+      {
+        width: 40px;
+      }
+      .extraHeadTitle
+      {
+        font-size: $font-size-lg;
+        font-weight: bold;
+        border-bottom: 1px solid rgb(4, 85, 210);
+        color: $color-blue-light;
+        margin-left: 20px;
+      }
+    }
+    .deviceName
+    {
+      font-size: $font-size-base;
+      font-family: monospace;
+      font-weight: bold;
+      color: cyan;
+    }
+
+    .deviceStatus
+    {
+      padding: px2rem(12);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+
+      // 设备状态指示器
+      .statusIndicator {
+        font-size: $font-size-xl;
+        font-family: serif;
+        margin: 4px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+
+        .statusDot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          position: relative;
+          margin-right: 12px;
+
+          &.online {
+            background-color: #00ff88;
+            animation: pulseOnline 2s ease-in-out infinite;
+          }
+
+          &.offline {
+            background-color: #ff6666;
+            animation: pulseOffline 2s ease-in-out infinite;
+          }
+
+          // 脉冲环效果
+          &::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            right: -4px;
+            bottom: -4px;
+            border-radius: 50%;
+            opacity: 0;
+          }
+
+          &.online::before {
+            border: 2px solid #00ff88;
+            animation: pulseRingOnline 2s ease-in-out infinite;
+          }
+
+          &.offline::before {
+            border: 2px solid #ff6666;
+            animation: pulseRingOffline 2s ease-in-out infinite;
+          }
+        }
+      }
+
+      .deviceCount
+      {
+        font-size: $font-size-lg;
+        font-weight: bold;
+        border: 1px dashed darken($color: cyan, $amount: 30%);
+        border-radius: 8px;
+        color: $color-blue-light;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+    }
+
+    // 天气组件样式
+    .weatherContent {
+      padding: px2rem(16) px2rem(20);
+
+      .weatherCity {
+        font-size: $font-size-base;
+        font-family: monospace;
+        font-weight: bold;
+        color: cyan;
+        margin-bottom: px2rem(12);
+      }
+
+      .weatherDetails {
+        margin-bottom: px2rem(16);
+
+        .weatherMain {
+          display: flex;
+          align-items: center;
+          margin-bottom: px2rem(8);
+
+          .weatherIcon {
+            font-size: 24px;
+            margin-right: px2rem(8);
+          }
+
+          .weatherDesc {
+            font-size: $font-size-lg;
+            font-weight: bold;
+            color: #00ff88;
+          }
+        }
+
+        .weatherTemp {
+          margin-bottom: px2rem(8);
+          
+          .tempHigh {
+            font-size: $font-size-xl;
+            font-weight: bold;
+            color: #ff6b35;
+            font-family: 'Courier New', Courier, monospace;
+          }
+
+          .tempLow {
+            font-size: $font-size-base;
+            color: #4fc3f7;
+            font-family: 'Courier New', Courier, monospace;
+          }
+        }
+
+        .weatherWind {
+          display: flex;
+          gap: px2rem(8);
+          font-size: $font-size-sm;
+          color: rgba(255, 255, 255, 0.7);
+
+          span {
+            padding: 2px 6px;
+            background: rgba(0, 255, 255, 0.1);
+            border-radius: 4px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+          }
+        }
+      }
+
+      .weatherUpdate {
+        font-size: $font-size-xs;
+        color: rgba(255, 255, 255, 0.5);
+        text-align: center;
+        padding-top: px2rem(8);
+        border-top: 1px solid rgba(0, 208, 255, 0.2);
+      }
+    }
+  }
+
+  .timeInfo {
+    padding: px2rem(16) px2rem(20);
+    border-top: 1px solid rgba(0, 208, 255, 0.2);
+
+    .timeItem {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: px2rem(8);
+      font-size: $font-size-sm;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      .timeLabel {
+        color: rgba(255, 255, 255, 0.7);
+        font-weight: 500;
+      }
+
+      .timeValue {
+        font-family: 'Courier New', Courier, monospace;
+        font-size: $font-size-lg;
+        font-weight: bold;
+        text-shadow: 
+          0 0 8px rgba(0, 255, 255, 0.8),
+          1px 1px 2px rgba(0, 0, 0, 0.8),
+          -1px -1px 2px rgba(0, 0, 0, 0.8);
+        // background: rgb(2, 98, 176);
+        border: 1px solid rgba(0, 255, 255, 0.5);
+        border-radius: 4px;
+        color: $color-blue-light;
+        padding: 4px 8px;
+      }
+    }
   }
 
   /* 历史数据：遮罩与模态框 */
@@ -208,5 +415,58 @@
         border-radius: 6px;
       }
     }
+  }
+}
+
+// 脉冲动画关键帧
+@keyframes pulseOnline {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.8);
+  }
+}
+
+@keyframes pulseOffline {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.8);
+  }
+}
+
+@keyframes pulseRingOnline {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes pulseRingOffline {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
   }
 }

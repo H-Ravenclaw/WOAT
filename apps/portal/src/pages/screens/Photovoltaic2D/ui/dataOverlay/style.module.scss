@@ -60,7 +60,7 @@
     border: 2px solid var(--theme-color);
     backdrop-filter: blur(6px);
     box-shadow: 0 0 12px rgba(var(--theme-color-rgb), 0.4);
-    animation: valueGlow 2s ease-in-out infinite alternate;
+    animation: valueGlow 1s ease-in-out infinite alternate;
 
     .unit {
       font-size: $font-size-sm;
@@ -122,9 +122,9 @@
 
 @keyframes valueGlow {
   0% {
-    box-shadow: 0 0 10px 10px rgba(var(--theme-color-rgb), 0.8);
+    box-shadow: 0 0 20px 20px rgba(var(--theme-color-rgb), 1.0);
   }
   100% {
-    box-shadow: 0 0 10px 10px rgba(var(--theme-color-rgb), 0.4);
+    box-shadow: 0 0 10px 10px rgba(var(--theme-color-rgb), 0.2);
   }
 }

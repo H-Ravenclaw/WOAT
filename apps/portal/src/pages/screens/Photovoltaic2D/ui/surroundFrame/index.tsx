@@ -1,4 +1,5 @@
 import Styles from "./style.module.scss"
+import { ReactNode } from "react"
 
 interface DeviceAttr {
   field: string
@@ -12,9 +13,10 @@ interface SurroundFrameProps {
   data: Record<string, DeviceAttr>
   title?: string
   theme: "blue" | "cyan" | "orange" | "red" | "green" | "purple"
+  children?: ReactNode
 }
 
-export default function SurroundFrame({ data, title, theme }: SurroundFrameProps) {
+export default function SurroundFrame({ data, title, theme, children }: SurroundFrameProps) {
   const dataEntries = Object.entries(data)
 
   return (
@@ -25,7 +27,7 @@ export default function SurroundFrame({ data, title, theme }: SurroundFrameProps
             {dataEntries.map(([fieldName, attr]) => (
               <div key={fieldName} className={Styles.dataItem}>
                 <span className={Styles.fieldName}>
-                  {attr.name || fieldName}:
+                  {attr.name || fieldName}
                 </span>
                 <span className={Styles.value}>
                   {attr.value || '--'}
@@ -36,7 +38,9 @@ export default function SurroundFrame({ data, title, theme }: SurroundFrameProps
           </div>
         </div>
       </div>
-      <div className={ Styles.extra }>aaaaaaaaaaaa</div>
+      <div className={ Styles.extra }>
+        {children || <div>设备状态</div>}
+      </div>
     </div>
   )
 }

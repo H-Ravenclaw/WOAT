@@ -17,7 +17,7 @@ export const realtimeGroupsConfig: RealtimeGroupConfig[] = [
     fields: ['bs010', 'bs011', 'bs012']
   },
   {
-    title: '其他信息',
+    title: '天气信息',
     fields: ['bs008', 'bs009']
   }
 ]

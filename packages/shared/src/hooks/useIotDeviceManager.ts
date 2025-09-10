@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { iotService, DeviceData, DeviceAttr } from '../services/iot'
 import { useIotRealtime } from './useIotRealtime'
+import { formatIotRealtimeMap } from '../utils/iotDataFormatter'
 
 interface UseIotDeviceManagerOptions {
   autoConnect?: boolean
@@ -40,14 +41,21 @@ export function useIotDeviceManager(
   const [panelData, setPanelData] = useState<Record<string, DeviceAttr>>({})
 
   // WebSocket 实时数据管理
-  const { isConnected, realtimeMap, connect, disconnect } = useIotRealtime({
+  const { isConnected, realtimeMap: rawRealtimeMap, connect, disconnect } = useIotRealtime({
     onStatusChange: (status) => {
       // 更新设备状态
       setDeviceData(prev => prev ? { ...prev, status } : prev)
       onStatusChange?.(status)
     },
-    onRealtimeData,
+    onRealtimeData: (rawData) => {
+      // 在这里统一格式化整合后的数据
+      const formattedData = formatIotRealtimeMap(rawData)
+      onRealtimeData?.(formattedData)
+    },
   })
+
+  // 格式化后的实时数据
+  const realtimeMap = formatIotRealtimeMap(rawRealtimeMap)
 
   // 初始化设备数据
   const initializeDevice = useCallback(async (): Promise<void> => {

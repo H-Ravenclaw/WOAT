@@ -1,4 +1,5 @@
 import httpClient from '../core/http'
+import { formatIotAttrs } from '../charts/utils/chartUtils'
 
 // Types
 export interface DeviceData {

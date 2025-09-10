@@ -511,8 +511,8 @@ export class EChartsConfigFactory implements ChartConfigFactory {
           type: 'radial',
           x: 0.5, y: 0.5, r: 0.8,
           colorStops: [
-            { offset: 0, color: 'rgba(76, 175, 80, 0.9)' },
-            { offset: 0.7, color: 'rgba(139, 195, 74, 0.8)' },
+            { offset: 0, color: 'rgba(45, 235, 51, 0.9)' },
+            { offset: 0.7, color: 'rgba(138, 210, 102, 0.8)' },
             { offset: 1, color: 'rgba(205, 220, 57, 0.7)' }
           ]
         },
@@ -520,8 +520,8 @@ export class EChartsConfigFactory implements ChartConfigFactory {
           type: 'radial',
           x: 0.5, y: 0.5, r: 0.8,
           colorStops: [
-            { offset: 0, color: 'rgba(103, 58, 183, 0.9)' },
-            { offset: 0.7, color: 'rgba(39, 87, 176, 0.8)' },
+            { offset: 0, color: 'rgba(41, 190, 249, 0.9)' },
+            { offset: 0.7, color: 'rgba(39, 94, 176, 0.8)' },
             { offset: 1, color: 'rgba(233, 30, 99, 0.7)' }
           ]
         },
