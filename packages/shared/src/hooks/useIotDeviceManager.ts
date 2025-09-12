@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { iotService, DeviceData, DeviceAttr } from '../services/iot'
 import { useIotRealtime } from './useIotRealtime'
-import { formatIotRealtimeMap } from '../utils/iotDataFormatter'
+import { formatIotRealtimeMap } from '../charts/utils/iotDataFormatter'
 
 interface UseIotDeviceManagerOptions {
   autoConnect?: boolean

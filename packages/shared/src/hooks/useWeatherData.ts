@@ -35,7 +35,7 @@ export function useWeatherData(options: UseWeatherDataOptions = {}): UseWeatherD
   const {
     appid = '89586892',
     appsecret = 'Z2Qo4mEU',
-    city = '济南',
+    city = '重庆',
     autoFetch = true
   } = options
 

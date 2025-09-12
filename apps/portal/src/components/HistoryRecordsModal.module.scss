@@ -20,332 +20,358 @@
   color: #9bd8ff;
 }
 
-// Modal 相关样式覆盖
-:global(.ant-modal-wrap) {
-  backdrop-filter: blur(4px);
-}
-
-:global(.ant-modal) {
-  width: calc(100vw - 140px) !important;
-  height: 90vh !important;
-  max-width: none !important;
-  top: 5vh !important;
-  padding: 0 !important;
-  border-radius: 12px !important;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 0 30px rgba(22, 180, 255, 0.1) !important;
-  overflow: hidden;
-}
-
-:global(.ant-modal-content) {
-  height: 100% !important;
-  border-radius: 12px !important;
-  background: rgba(255, 255, 255, 0.2) !important;
-  color: #e6f7ff !important;
-  display: flex;
-  flex-direction: column;
-}
-
-:global(.ant-modal-header) {
-  background: transparent !important;
-  border-bottom: 1px solid rgba(22, 180, 255, 0.25) !important;
-  padding: 16px 24px !important;
-  flex-shrink: 0;
-}
-
-:global(.ant-modal-title) {
-  color: #e6f7ff !important;
-}
-
-:global(.ant-modal-body) {
-  flex: 1 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  padding: 16px 24px !important;
-  overflow: hidden;
-}
-
-:global(.ant-modal-close) {
-  color: #89d8ff !important;
-  
-  &:hover {
-    color: #ffffff !important;
+// 使用更精确的选择器，避免全局污染
+.history-modal-content {
+  // Modal 遮罩层样式 - 添加过渡动画
+  :global(.ant-modal-mask) {
+    backdrop-filter: blur(4px);
+    transition: all 0.3s ease-in-out;
   }
-}
 
-// 时间控件样式
-:global(.ant-picker) {
-  background: rgba(22, 180, 255, 0.1) !important;
-  border: 1px solid rgba(22, 180, 255, 0.25) !important;
-  border-radius: 6px !important;
-  color: #e6f7ff !important;
-  
-  &:hover {
-    border-color: rgba(22, 180, 255, 0.5) !important;
-    box-shadow: 0 0 8px rgba(22, 180, 255, 0.3) !important;
+  // Modal 容器样式 - 添加过渡动画和防抖动设置
+  :global(.ant-modal-wrap) {
+    transition: all 0.3s ease-in-out;
+    // 防止滚动条导致的抖动
+    overflow-y: auto;
+    scrollbar-gutter: stable;
   }
-  
-  &.ant-picker-focused {
-    border-color: #22b4ff !important;
-    box-shadow: 0 0 12px rgba(22, 180, 255, 0.5) !important;
+
+  // Modal 主体样式 - 使用 transform 而不是直接设置位置
+  :global(.ant-modal) {
+    width: calc(100vw - 140px);
+    height: 90vh;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 0 30px rgba(22, 180, 255, 0.1);
+    overflow: hidden;
+    // 使用 transform 居中，避免 top 属性导致的抖动
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    // 添加过渡动画
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
-  
-  .ant-picker-input > input {
-    background: transparent !important;
-    color: #e6f7ff !important;
+
+  :global(.ant-modal-content) {
+    height: 100%;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.2);
+    color: #e6f7ff;
+    display: flex;
+    flex-direction: column;
+    // 添加过渡动画
+    transition: all 0.3s ease-in-out;
+  }
+
+  :global(.ant-modal-header) {
+    background: transparent;
+    border-bottom: 1px solid rgba(22, 180, 255, 0.25);
+    padding: 16px 24px;
+    flex-shrink: 0;
+  }
+
+  :global(.ant-modal-title) {
+    color: #e6f7ff;
+  }
+
+  :global(.ant-modal-body) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 24px;
+    overflow: hidden;
+  }
+
+  :global(.ant-modal-close) {
+    color: #89d8ff;
+    transition: color 0.2s ease-in-out;
     
-    &::placeholder {
-      color: rgba(230, 247, 255, 0.5) !important;
+    &:hover {
+      color: #ffffff;
     }
   }
-  
-  .ant-picker-suffix {
-    color: rgba(22, 180, 255, 0.7) !important;
+
+  // 时间控件样式
+  :global(.ant-picker) {
+    background: rgba(22, 180, 255, 0.1);
+    border: 1px solid rgba(22, 180, 255, 0.25);
+    border-radius: 6px;
+    color: #e6f7ff;
+    transition: all 0.2s ease-in-out;
+    
+    &:hover {
+      border-color: rgba(22, 180, 255, 0.5);
+      box-shadow: 0 0 8px rgba(22, 180, 255, 0.3);
+    }
+    
+    &.ant-picker-focused {
+      border-color: #22b4ff;
+      box-shadow: 0 0 12px rgba(22, 180, 255, 0.5);
+    }
+    
+    .ant-picker-input > input {
+      background: transparent;
+      color: #e6f7ff;
+      
+      &::placeholder {
+        color: rgba(230, 247, 255, 0.5);
+      }
+    }
+    
+    .ant-picker-suffix {
+      color: rgba(22, 180, 255, 0.7);
+    }
+    
+    .ant-picker-separator {
+      color: rgba(22, 180, 255, 0.7);
+    }
   }
-  
-  .ant-picker-separator {
-    color: rgba(22, 180, 255, 0.7) !important;
+
+  // Table 相关样式
+  :global(.ant-table) {
+    background: transparent;
+    color: #e6f7ff;
+    
+    .ant-table-container {
+      background: transparent;
+    }
+    
+    .ant-table-content {
+      background: transparent;
+    }
+  }
+
+  // 表头样式
+  :global(.ant-table-wrapper .ant-table-thead > tr > th),
+  :global(.ant-table-wrapper .ant-table-thead > tr > td) {
+    background: rgba(10, 74, 133, 0.4);
+    color: #b9ecff;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    border-inline-end: 1px solid rgba(255,255,255,0.1);
+    font-weight: 600;
+
+    span {
+      font-size: 14px;
+    }
+  }
+
+  // 表格单元格样式
+  :global(.ant-table-wrapper .ant-table-tbody > tr > td) {
+    background: rgba(8, 32, 55, 0.2);
+    color: #e6f7ff;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    border-inline-end: 1px solid rgba(255,255,255,0.1);
+    transition: background-color 0.2s ease-in-out;
+  }
+
+  // 表格行悬停效果
+  :global(.ant-table-wrapper .ant-table-tbody > tr:hover > td) {
+    background: rgba(22, 180, 255, 0.3);
+  }
+
+  // 固定列样式
+  :global(.ant-table-wrapper .ant-table-cell-fix-left),
+  :global(.ant-table-wrapper .ant-table-cell-fix-right) {
+    background: rgba(10, 16, 36, 0.4);
+  }
+
+  // 表格边框
+  :global(.ant-table-wrapper .ant-table-bordered .ant-table-container) {
+    border: 1px solid rgba(22, 180, 255, 0.15);
+    border-radius: 8px;
+  }
+
+  // 滚动条样式 - 优化性能
+  :global(.ant-table-wrapper .ant-table-body) {
+    // 使用 overlay 滚动条，减少重排
+    overflow: overlay;
+    
+    &::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: 4px;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: rgba(22, 180, 255, 0.3);
+      border-radius: 4px;
+      transition: background-color 0.2s ease-in-out;
+      
+      &:hover {
+        background: rgba(22, 180, 255, 0.5);
+      }
+    }
   }
 }
 
-// 时间选择器下拉面板 - 使用更高优先级选择器
-:global(.ant-picker-dropdown),
-:global(.ant-picker-dropdown .ant-picker-panel-container),
-:global(div.ant-picker-dropdown) {
-  background: rgba(10, 16, 36, 0.7) !important;
-  border: 1px solid rgba(22, 180, 255, 0.25) !important;
-  border-radius: 8px !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6) !important;
+// 时间选择器下拉面板 - 独立样式，避免全局污染
+:global(.ant-picker-dropdown) {
+  background: rgba(10, 16, 36, 0.95);
+  border: 1px solid rgba(22, 180, 255, 0.25);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  transition: all 0.2s ease-in-out;
   
   .ant-picker-panel-container {
-    background: rgba(10, 16, 36, 0.5) !important;
-    border: 1px solid rgba(22, 180, 255, 0.25) !important;
-    border-radius: 8px !important;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6) !important;
+    background: rgba(10, 16, 36, 0.5);
+    border: 1px solid rgba(22, 180, 255, 0.25);
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
   }
   
   .ant-picker-header {
-    border-bottom: 1px solid rgba(22, 180, 255, 0.25) !important;
-    background: transparent !important;
+    border-bottom: 1px solid rgba(22, 180, 255, 0.25);
+    background: transparent;
     
     button {
-      color: #e6f7ff !important;
-      background: transparent !important;
-      border: none !important;
+      color: #e6f7ff;
+      background: transparent;
+      border: none;
+      transition: all 0.2s ease-in-out;
       
       &:hover {
-        color: #22b4ff !important;
-        background: rgba(22, 180, 255, 0.1) !important;
+        color: #22b4ff;
+        background: rgba(22, 180, 255, 0.1);
       }
     }
     
     .ant-picker-header-view {
-      color: #e6f7ff !important;
+      color: #e6f7ff;
       
       button {
-        color: #e6f7ff !important;
+        color: #e6f7ff;
+        transition: color 0.2s ease-in-out;
         
         &:hover {
-          color: #22b4ff !important;
+          color: #22b4ff;
         }
       }
     }
   }
   
   .ant-picker-content {
-    background: transparent !important;
+    background: transparent;
     
     th, td {
-      color: #e6f7ff !important;
+      color: #e6f7ff;
     }
     
     .ant-picker-cell {
-      color: #e6f7ff !important;
+      color: #e6f7ff;
       
       .ant-picker-cell-inner {
-        color: #e6f7ff !important;
-        background: transparent !important;
+        color: #e6f7ff;
+        background: transparent;
+        transition: all 0.2s ease-in-out;
       }
       
       &:hover .ant-picker-cell-inner {
-        background: rgba(22, 180, 255, 0.2) !important;
-        color: #ffffff !important;
+        background: rgba(22, 180, 255, 0.2);
+        color: #ffffff;
       }
       
       &.ant-picker-cell-selected .ant-picker-cell-inner {
-        background: rgba(22, 180, 255, 0.4) !important;
-        color: #ffffff !important;
+        background: rgba(22, 180, 255, 0.4);
+        color: #ffffff;
       }
       
       &.ant-picker-cell-today .ant-picker-cell-inner {
-        border-color: #22b4ff !important;
-        color: #22b4ff !important;
+        border-color: #22b4ff;
+        color: #22b4ff;
       }
       
       &.ant-picker-cell-in-range .ant-picker-cell-inner {
-        background: rgba(22, 180, 255, 0.1) !important;
+        background: rgba(22, 180, 255, 0.1);
       }
     }
   }
   
   .ant-picker-time-panel {
-    background: transparent !important;
+    background: transparent;
     
     .ant-picker-time-panel-column {
       li {
-        color: #e6f7ff !important;
+        color: #e6f7ff;
+        transition: background-color 0.2s ease-in-out;
         
         &:hover {
-          background: rgba(22, 180, 255, 0.1) !important;
+          background: rgba(22, 180, 255, 0.1);
         }
         
         &.ant-picker-time-panel-cell-selected {
-          background: rgba(22, 180, 255, 0.3) !important;
-          color: #ffffff !important;
+          background: rgba(22, 180, 255, 0.3);
+          color: #ffffff;
         }
       }
     }
   }
   
   .ant-picker-footer {
-    background: transparent !important;
-    border-top: 1px solid rgba(22, 180, 255, 0.25) !important;
+    background: transparent;
+    border-top: 1px solid rgba(22, 180, 255, 0.25);
     
     .ant-picker-now {
-      color: #22b4ff !important;
+      color: #22b4ff;
+      transition: color 0.2s ease-in-out;
       
       &:hover {
-        color: #40c9ff !important;
+        color: #40c9ff;
       }
     }
     
     .ant-picker-today-btn {
-      color: #22b4ff !important;
+      color: #22b4ff;
+      transition: color 0.2s ease-in-out;
       
       &:hover {
-        color: #40c9ff !important;
+        color: #40c9ff;
       }
     }
   }
 }
 
-
-// Table 相关样式覆盖
-:global(.ant-table) {
-  background: transparent !important;
-  color: #e6f7ff !important;
-  
-  .ant-table-container {
-    background: transparent !important;
-  }
-  
-  .ant-table-content {
-    background: transparent !important;
-  }
-}
-
-// 表头样式
-:global(.ant-table-wrapper .ant-table-thead > tr > th),
-:global(.ant-table-wrapper .ant-table-thead > tr > td),
-:global(:where(.css-dev-only-do-not-override-l9pxc0).ant-table-wrapper .ant-table-thead > tr > th),
-:global(:where(.css-dev-only-do-not-override-l9pxc0).ant-table-wrapper .ant-table-thead > tr > td) {
-  background: rgba(10, 74, 133, 0.4) !important;
-  color: #b9ecff !important;
-  border-bottom: 1px solid rgba(255,255,255,0.2) !important;
-  border-inline-end: 1px solid rgba(255,255,255,0.1) !important;
-  font-weight: 600 !important;
-
-  span {
-    font-size: 14px;
-  }
-}
-
-// 表格单元格样式
-:global(.ant-table-wrapper .ant-table-tbody > tr > td),
-:global(:where(.css-dev-only-do-not-override-l9pxc0).ant-table-wrapper .ant-table-tbody > tr > td) {
-  background: rgba(8, 32, 55, 0.2) !important;
-  // background: transparent !important;
-  color: #e6f7ff !important;
-  border-bottom: 1px solid rgba(255,255,255,0.2) !important;
-  border-inline-end: 1px solid rgba(255,255,255,0.1) !important;
-}
-
-// 表格行悬停效果
-:global(.ant-table-wrapper .ant-table-tbody > tr:hover > td),
-:global(:where(.css-dev-only-do-not-override-l9pxc0).ant-table-wrapper .ant-table-tbody > tr:hover > td) {
-  background: rgba(22, 180, 255, 0.3) !important;
-}
-
-// 固定列样式
-:global(.ant-table-wrapper .ant-table-cell-fix-left),
-:global(.ant-table-wrapper .ant-table-cell-fix-right),
-:global(:where(.css-dev-only-do-not-override-l9pxc0).ant-table-wrapper .ant-table-cell-fix-left),
-:global(:where(.css-dev-only-do-not-override-l9pxc0).ant-table-wrapper .ant-table-cell-fix-right) {
-  background: rgba(10, 16, 36, 0.4) !important;
-}
-
-// 表格边框
-:global(.ant-table-wrapper .ant-table-bordered .ant-table-container) {
-  border: 1px solid rgba(22, 180, 255, 0.15) !important;
-  border-radius: 8px !important;
-}
-
-// 滚动条样式
-:global(.ant-table-wrapper .ant-table-body) {
-  &::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  
-  &::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.1);
-    border-radius: 4px;
-  }
-  
-  &::-webkit-scrollbar-thumb {
-    background: rgba(22, 180, 255, 0.3);
-    border-radius: 4px;
-    
-    &:hover {
-      background: rgba(22, 180, 255, 0.5);
-    }
-  }
-}
-
-// 下拉选择器面板 - 使用更高优先级选择器
-:global(.ant-select-dropdown),
-:global(div.ant-select-dropdown),
-:global(.rc-virtual-list .ant-select-dropdown) {
-  background: rgba(10, 16, 36, 0.95) !important;
-  border: 1px solid rgba(22, 180, 255, 0.25) !important;
-  border-radius: 8px !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6) !important;
+// 下拉选择器面板 - 独立样式
+:global(.ant-select-dropdown) {
+  background: rgba(10, 16, 36, 0.95);
+  border: 1px solid rgba(22, 180, 255, 0.25);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  transition: all 0.2s ease-in-out;
   
   .ant-select-item {
-    color: #e6f7ff !important;
-    background: transparent !important;
+    color: #e6f7ff;
+    background: transparent;
+    transition: all 0.2s ease-in-out;
     
     &:hover {
-      background: rgba(22, 180, 255, 0.1) !important;
-      color: #ffffff !important;
+      background: rgba(22, 180, 255, 0.1);
+      color: #ffffff;
     }
     
     &.ant-select-item-option-selected {
-      background: rgba(22, 180, 255, 0.2) !important;
-      color: #22b4ff !important;
-      font-weight: 600 !important;
+      background: rgba(22, 180, 255, 0.2);
+      color: #22b4ff;
+      font-weight: 600;
     }
     
     &.ant-select-item-option-active {
-      background: rgba(22, 180, 255, 0.1) !important;
-      color: #ffffff !important;
+      background: rgba(22, 180, 255, 0.1);
+      color: #ffffff;
     }
   }
   
   .rc-virtual-list-holder {
-    background: transparent !important;
+    background: transparent;
   }
   
   .rc-virtual-list-holder-inner {
-    background: transparent !important;
+    background: transparent;
   }
 }

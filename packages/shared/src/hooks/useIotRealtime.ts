@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { DeviceAttr } from '../services/iot'
 import { getWebSocketUrl } from '../config'
-import { processWebSocketRealtimeData } from '../utils/iotDataFormatter'
+import { processWebSocketRealtimeData } from '../charts/utils/iotDataFormatter'
 
 export interface UseIotRealtimeOptions {
   onStatusChange?: (status: 'online' | 'offline') => void

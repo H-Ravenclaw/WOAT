@@ -1,4 +1,4 @@
-import { DeviceAttr } from '../services/iot'
+import { DeviceAttr } from '../../services/iot'
 
 /**
  * IoT 数据格式化配置

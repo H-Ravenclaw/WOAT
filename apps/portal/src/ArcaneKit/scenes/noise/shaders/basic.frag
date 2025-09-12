@@ -153,6 +153,7 @@ float fbm(vec3 p, int octaves, float persistence, float lacunarity) {
   }
 
   total /= normalization;
+  total = smoothstep(-1.0, 1.0, total);
 
   return total;
 }

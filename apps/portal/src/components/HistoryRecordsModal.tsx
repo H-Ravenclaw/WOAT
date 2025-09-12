@@ -94,7 +94,25 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
       open={state.visible}
       onCancel={actions.close}
       footer={null}
-      destroyOnHidden
+      centered
+      maskClosable={false}
+      keyboard={false}
+      width="calc(100vw - 140px)"
+      style={{
+        height: '90vh',
+        maxWidth: 'none',
+        padding: 0,
+      }}
+      styles={{
+        mask: {
+          backdropFilter: 'blur(4px)',
+        },
+        body: {
+          height: 'calc(90vh - 110px)', // 减去 header 高度
+          padding: '16px 24px',
+          overflow: 'hidden',
+        },
+      }}
       title={
         <Space size={12}>
           <DatePicker.RangePicker
@@ -125,7 +143,7 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
           dataSource={dataSource}
           loading={state.loading}
           pagination={false}
-          scroll={{ x: 'max-content', y: window.innerHeight * 0.9 - 240 }}
+          scroll={{ x: 'max-content', y: 'calc(90vh - 240px)' }}
           bordered
           style={{ flex: 1 }}
         />

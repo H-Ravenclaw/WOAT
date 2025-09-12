@@ -8,12 +8,13 @@ import { AppLayout } from '@/components/layout/AppLayout'
 // Lazy load pages for better code-splitting
 const Home = lazy(() => import('@/pages/Home'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
-const WaveScenePage = lazy(() => import('@/pages/WaveScenePage'))
-const VisualizingFunctions = lazy(() => import('@/pages/visualizingFunctions'))
-const Lighting = lazy(() => import('@/pages/Lighting'))
-const SDF = lazy(() => import('@/pages/SDF'))
-const CloudyDay = lazy(() => import('@/pages/CloudyDay'))
-const Noise = lazy(() => import('@/pages/Noise'))
+const WaveScenePage = lazy(() => import('@/pages/moonscape/WaveScenePage'))
+const VisualizingFunctions = lazy(() => import('@/pages/moonscape/visualizingFunctions'))
+const Lighting = lazy(() => import('@/pages/moonscape/Lighting'))
+const SDF = lazy(() => import('@/pages/moonscape/SDF'))
+const CloudyDay = lazy(() => import('@/pages/moonscape/CloudyDay'))
+const Noise = lazy(() => import('@/pages/moonscape/Noise'))
+const Landscape = lazy(() => import('@/pages/moonscape/Landscape'))
 const Login = lazy(() => import('@/pages/login'))
 const Screen = lazy(() => import('@/pages/screens/w'))
 const Photovoltaic2D = lazy(() => import('@/pages/screens/Photovoltaic2D'))
@@ -39,6 +40,7 @@ export function AppRouter() {
         </Route>
         <Route path="/sdf" element={<SDF />} />
         <Route path="/noise" element={<Noise />} />
+        <Route path="/landscape" element={<Landscape />} />
         <Route path="/cloudyday" element={<CloudyDay />} />
         
         {/* 404 page */}

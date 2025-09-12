@@ -1,4 +1,5 @@
 import { SeriesData, ChartDataPoint } from '../core/types'
+import { getDecimalPlaces, defaultIotFormatConfig } from './iotDataFormatter'
 
 /**
  * 标准化数据格式
@@ -22,10 +23,11 @@ export const normalizeData = (data: any[]): ChartDataPoint[] => {
 }
 
 /**
- * 格式化数值
+ * 格式化数值 - 使用 IoT 配置系统
  */
-export const formatValue = (value: number, decimalPlaces: number = 2): number => {
-  return parseFloat(value.toFixed(decimalPlaces))
+export const formatValue = (value: number, field?: string, decimalPlaces?: number): number => {
+  const places = decimalPlaces ?? (field ? getDecimalPlaces(field) : defaultIotFormatConfig.defaultDecimalPlaces)
+  return parseFloat(value.toFixed(places))
 }
 
 /**
@@ -54,7 +56,7 @@ export const buildMultiFieldData = (fields: string[], currentValue: number, deci
     name: field,
     data: [{
       name: field,
-      value: formatValue(currentValue, decimalPlaces)
+      value: formatValue(currentValue, field, decimalPlaces)
     }]
   }))
 }
