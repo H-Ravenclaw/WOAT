@@ -1,5 +1,5 @@
 import httpClient from '../core/http'
-import { formatIotAttrs } from '../charts/utils/chartUtils'
+import { parseDeviceNamesFromUrl } from '../utils/urlParams'
 
 // Types
 export interface DeviceData {
@@ -82,38 +82,40 @@ class IotService {
       status: string
     }
 
-    const res = await httpClient.get<{ records: Array<ApiRecordItem> }>('/iot/device/view')
+    // 从 URL 获取允许访问的设备名称列表
+    const allowedDeviceNames = parseDeviceNamesFromUrl()
+
+    const res = await httpClient.get<{ records: Array<ApiRecordItem> }>('/iot/device/view', { params: { size: 9999, current: 1 } })
 
     if (res && res.records && res.records.length > 0) {
-      // 优先查找 Child 类型设备
-      let targetDevice = res.records.find((item: ApiRecordItem) => item.deviceType === 'Child')
-      
-      // 如果没有 Child 类型，尝试其他类型或使用第一个设备
-      if (!targetDevice) {
-        // // 尝试常见的设备类型
-        // const commonTypes = ['Device', 'Gateway', 'Sensor', 'Controller']
-        // for (const type of commonTypes) {
-        //   targetDevice = res.records.find((item: ApiRecordItem) => item.deviceType === type)
-        //   if (targetDevice) break
-        // }
-        
-        // // 如果仍然没有找到，使用第一个设备
-        // if (!targetDevice) {
-        //   targetDevice = res.records[0]
-        //   console.warn('No specific device type found, using first device:', targetDevice)
-        // }
-        throw new Error("need to handle more kinds of device!!!")
+      const records = res.records
+      let targetDevice: ApiRecordItem | undefined
+
+      if (allowedDeviceNames.length > 0) {
+        // 有权限限制：必须是 Child 类型且名称在允许列表中
+        targetDevice = records.find((item: ApiRecordItem) => item.deviceType === 'Child' && allowedDeviceNames.includes(item.name))
+
+        if (!targetDevice) {
+          // 检查是否有 Child 类型设备但不在允许列表中
+          const hasChildDevices = records.some((item: ApiRecordItem) => item.deviceType === 'Child')
+          if (hasChildDevices) {
+            throw new Error(`无权限访问设备。允许访问的设备: ${allowedDeviceNames.join(', ')}`)
+          } else {
+            throw new Error('未找到子设备')
+          }
+        }
+      } else {
+        // 无权限限制：优先选择 Child 类型，没有则选择第一个
+        targetDevice = records.find((item: ApiRecordItem) => item.deviceType === 'Child') || records[0]
       }
-      
+
       if (targetDevice) {
         const { productName, name, uid, id, status } = targetDevice
         return { productName, name, uid, id, status }
       }
     }
-    
-    // 提供更详细的错误信息
-    const deviceTypes = res?.records?.map(r => r.deviceType).join(', ') || 'none'
-    throw new Error(`No suitable device found. Available device types: ${deviceTypes}`)
+
+    throw new Error('No suitable device found')
   }
 
   /** 获取设备面板详情 */
@@ -149,15 +151,19 @@ class IotService {
     const res = await httpClient.get<StatisticsResponse>('/iot/collectData/statistics', {
       params,
     })
-    
-    if (res && res.data && Array.isArray(res.data)) {
-      return res.data
+
+    // 处理不同的响应格式
+    if (res) {
+      // 格式1: { data: StatisticsData[] }
+      if ('data' in res && Array.isArray(res.data)) {
+        return res.data
+      }
+      // 格式2: 直接返回 StatisticsData[]
+      if (Array.isArray(res)) {
+        return res
+      }
     }
-    
-    if (Array.isArray(res)) {
-      return res
-    }
-    
+
     throw new Error('No statistics data found')
   }
 

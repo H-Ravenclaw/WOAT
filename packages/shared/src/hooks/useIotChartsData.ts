@@ -108,13 +108,7 @@ export function useIotChartsData(options: UseIotChartsDataOptions): UseIotCharts
       const requests = fields.map(async (fieldConfig) => {
         const { field, timeRange = { value: 1, unit: 'day' }, compareFields } = fieldConfig
         
-        // console.log("timeRange", timeRange)
-        // 旧逻辑：按相对时间范围查询（保留以便后续可能启用）
-        // const timeParams = {
-        //   beginTime: dayjs().subtract(timeRange.value, timeRange.unit).format("YYYY-MM-DD HH:mm:ss"),
-        //   endTime: dayjs().format("YYYY-MM-DD HH:mm:ss")
-        // }
-        // 新逻辑：当日 0 点 到 当日 24 点（当天结束）
+        // 当日 0 点 到 当日 24 点（当天结束）
         const timeParams = {
           beginTime: dayjs().startOf('day').format("YYYY-MM-DD HH:mm:ss"),
           endTime: dayjs().endOf('day').format("YYYY-MM-DD HH:mm:ss"),
@@ -176,6 +170,7 @@ export function useIotChartsData(options: UseIotChartsDataOptions): UseIotCharts
 
           return { field, data: processedData }
         } catch (error) {
+          // 即使API失败，也返回空数据结构而不是抛出错误
           const fieldInfo = getFieldInfo(field)
           const emptyData: ProcessedChartData = {
             field,

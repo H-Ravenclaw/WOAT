@@ -1,4 +1,9 @@
 import * as echarts from 'echarts/core'
+import type { 
+  GridComponentOption,
+  TooltipComponentOption,
+  LegendComponentOption
+} from 'echarts/components'
 
 // 基础数据类型
 export interface ChartDataPoint {
@@ -30,9 +35,9 @@ export interface ChartTheme {
 export interface BaseChartConfig {
   title?: string
   theme?: ChartTheme
-  grid?: echarts.GridComponentOption
-  tooltip?: echarts.TooltipComponentOption
-  legend?: echarts.LegendComponentOption
+  grid?: GridComponentOption
+  tooltip?: TooltipComponentOption
+  legend?: LegendComponentOption
   animation?: boolean
   responsive?: boolean
 }

@@ -1,8 +1,7 @@
 import { config } from '../config'
 
 export function buildLoginUrl(_currentPathname?: string, _currentSearch?: string, loginBase?: string) {
-  // Intentionally ignore current path/search to avoid recursive redirect chains
-  const base = loginBase || config.auth.loginUrl || '/login'
+  const base = loginBase || config.auth.loginUrl
   return base
 }
 
@@ -45,10 +44,12 @@ export async function validateAndInitOnBoot<TUser = any>(
     setInitialized(true)
     return true
   } catch {
+    // 确保总是设置 initialized 状态，避免无限加载
+    setInitialized(true)
+    
     // Don't redirect if we're already on a login page to avoid loops
     const { pathname } = window.location
-    if (/\/login(\b|\/|$)/.test(pathname)) {
-      setInitialized(true)
+    if (new RegExp(config.auth.loginUrl + '(\\b|\\/|$)').test(pathname)) {
       return true
     }
     const { search } = window.location
@@ -86,6 +87,7 @@ export async function bootstrapAuthApp<TUser = any>(opts: {
   bindAuthStorageSyncToLogin(opts.loginBase)
   const skipTokenGate = opts.sessionMode === 'cookie'
   if (!preRenderAuthGuardToLogin(opts.loginBase, opts.publicRoutes || [], { skipTokenGate })) return false
+  
   if (opts.validateOnBoot && opts.fetchMe && opts.setUser && opts.setInitialized) {
     const ok = await validateAndInitOnBoot(
       opts.fetchMe,
@@ -94,6 +96,10 @@ export async function bootstrapAuthApp<TUser = any>(opts: {
       opts.loginBase,
     )
     if (!ok) return false
+  } else if (opts.setInitialized) {
+    // 确保在不验证模式下也设置 initialized 状态
+    opts.setInitialized(true)
   }
+  
   return true
 }

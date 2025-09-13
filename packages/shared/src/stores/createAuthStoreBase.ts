@@ -61,7 +61,10 @@ export function createAuthBaseSlice<TUser = any>(set: any): AuthBaseSlice<TUser>
       set({ user: null, token: null, isAuthenticated: false, initialized: false, menus: [], permissions: [] })
     },
 
-    setUser: (user: TUser | null) => set({ user, isAuthenticated: !!user }),
+    setUser: (user: TUser | null) => {
+      set({ user, isAuthenticated: !!user })
+    },
+
     setInitialized: (initialized: boolean) => set({ initialized }),
     setLoading: (loading: boolean) => set({ loading }),
     setMenus: (menus: MenuItem[]) => set({ menus }),

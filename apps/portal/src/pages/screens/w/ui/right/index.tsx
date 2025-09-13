@@ -31,15 +31,13 @@ export default function Right({
       <div className="right-ui">
         <div className="box" ref={boxRef}>
           <div className="boxPanel">
-            {/* <h2><i className="fa-solid fa-microchip"></i><span>LOGIN</span><i className="fa-solid fa-right-to-bracket"></i></h2>
-          <button>登陆</button> */}
             <div className="temperaturePanel">
               <div className="instrumentPanel">
                 {realtimeMap.ys1 ? (
                   <InstrumentPanel
                     value={Number(realtimeMap.ys1.value)}
                     label={"环境温度"}
-                    unit={realtimeMap.ys1.unit}
+                    unit={realtimeMap.ys1.unit || ""}
                     chartColor={"#3287ff"}
                     min={-40}
                     max={125}
@@ -49,7 +47,7 @@ export default function Right({
                   <InstrumentPanel
                     value={Number(realtimeMap.ys2.value)}
                     label={"空气湿度"}
-                    unit={realtimeMap.ys2.unit}
+                    unit={realtimeMap.ys2.unit || ""}
                     chartColor={"#58D9F9"}
                   />
                 ) : null}
@@ -65,8 +63,8 @@ export default function Right({
                     return (
                       <Fragment key={item.field}>
                         <SVGTemperature
-                          name={item.name}
-                          unit={item.unit}
+                          name={item.name || ""}
+                          unit={item.unit || ""}
                           value={Number(item.value).toFixed(0)}
                           Icon={Icon}
                         />
@@ -76,8 +74,8 @@ export default function Right({
                     return (
                       <Fragment key={item.field}>
                         <SVGTemperature
-                          name={item.name}
-                          unit={item.unit}
+                          name={item.name || ""}
+                          unit={item.unit || ""}
                           value={Number(item.value).toFixed(1)}
                           Icon={Icon}
                         />

@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { useThree, useFrame, useLoader } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import gsap from "gsap";
 
 // 部件信息配置
@@ -63,8 +64,8 @@ export default function Device() {
   // 保存初始相机状态
   useEffect(() => {
     originalCameraPosition.current.copy(camera.position);
-    if (controls && controls.target) {
-      originalCameraTarget.current.copy(controls.target);
+    if (controls && (controls as OrbitControls).target) {
+      originalCameraTarget.current.copy((controls as OrbitControls).target);
     }
   }, [camera, controls]);
 
@@ -140,15 +141,15 @@ export default function Device() {
     });
     
     // 如果有 OrbitControls，同时动画目标点
-    if (controls && controls.target) {
-      gsap.to(controls.target, {
+    if (controls && (controls as OrbitControls).target) {
+      gsap.to((controls as OrbitControls).target, {
         x: focus.target.x,
         y: focus.target.y,
         z: focus.target.z,
         duration,
         ease: "power2.inOut",
         onUpdate: () => {
-          controls.update();
+          (controls as OrbitControls).update();
         }
       });
     }
@@ -172,15 +173,15 @@ export default function Device() {
       }
     });
     
-    if (controls && controls.target) {
-      gsap.to(controls.target, {
+    if (controls && (controls as OrbitControls).target) {
+      gsap.to((controls as OrbitControls).target, {
         x: originalCameraTarget.current.x,
         y: originalCameraTarget.current.y,
         z: originalCameraTarget.current.z,
         duration,
         ease: "power2.inOut",
         onUpdate: () => {
-          controls.update();
+          (controls as OrbitControls).update();
         }
       });
     }

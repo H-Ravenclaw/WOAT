@@ -26,16 +26,6 @@ export function DeviceChart({ data }: DeviceChartProps) {
     }]
   }, [data])
 
-  const customTheme = {
-    primaryColor: '#52c41a',
-    secondaryColor: '#d9d9d9',
-    backgroundColor: 'transparent',
-    textColor: '#333',
-    gridColor: '#f0f0f0',
-    axisColor: '#d9d9d9',
-    tooltipBg: 'rgba(0, 0, 0, 0.8)'
-  }
-
   if (!data) {
     return <div>暂无数据</div>
   }
@@ -43,7 +33,7 @@ export function DeviceChart({ data }: DeviceChartProps) {
   return (
     <PieChart
       data={chartData}
-      theme={customTheme}
+      theme="default"
       config={{
         radius: '50%',
         tooltip: {

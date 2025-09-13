@@ -1,3 +1,6 @@
+@use 'sass:color';
+@use "@shared/styles/abstracts" as *;
+
 .ui
 {
   background-color: #060C1D;
@@ -90,7 +93,7 @@
 
         &:hover
         {
-          background-color: lighten($color: #000000, $amount: 30%);
+          background-color: color.adjust(#000000, $lightness: 30%);
         }
       }
     }
@@ -104,7 +107,7 @@
 
     .extraHead
     {
-      border-bottom: 1px solid darken(#00d0ff, 20%);
+      border-bottom: 1px solid color.adjust(#00d0ff, $lightness: -20%);
       padding: px2rem(10);
       display: flex;
       align-items: center;
@@ -216,7 +219,7 @@
       {
         font-size: $font-size-lg;
         font-weight: bold;
-        border: 1px dashed darken($color: cyan, $amount: 30%);
+        border: 1px dashed color.adjust(cyan, $lightness: -30%);
         border-radius: 8px;
         color: $color-blue-light;
         display: flex;

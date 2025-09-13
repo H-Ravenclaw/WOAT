@@ -187,7 +187,7 @@ export class EChartsConfigFactory implements ChartConfigFactory {
         y: Math.random() * 300
       })) || []
 
-      const links = nodes.slice(0, -1).map((node, index) => ({
+      const links = nodes.slice(0, -1).map((_, index) => ({
         source: index,
         target: index + 1
       }))

@@ -38,18 +38,16 @@ export interface IotChartData {
 interface IotChartProps {
   config: IotChartConfig
   data: IotChartData
-  className?: string
   style?: React.CSSProperties
 }
 
 export const IotChart: React.FC<IotChartProps> = ({
   config,
   data,
-  className,
   style
 }) => {
   const { chartType = 'line', preset, compareFields, displayOptions, fields } = config
-  const { name, unit, currentValue, statistics, compareData } = data
+  const { name, unit, statistics, compareData } = data
   const decimalPlaces = config.decimalPlaces ?? 1
 
   // 获取图表标题
@@ -215,12 +213,10 @@ export const IotChart: React.FC<IotChartProps> = ({
   // 允许在 chartConfig.ts 手动配置标题和容器样式
   const showTitle = (displayOptions as any)?.showTitle !== false
   const uiTitle = (displayOptions as any)?.title ?? chartTitle
-  const containerClassName = (displayOptions as any)?.containerClassName ?? Styles.chart
 
   return (
     <div style={style}>
       {showTitle && <h4>{uiTitle}</h4>}
-      {/* <div className={containerClassName}> */}
       <div className={ Styles.chart }>
         <BaseChart 
           type={getChartType(chartType)} 

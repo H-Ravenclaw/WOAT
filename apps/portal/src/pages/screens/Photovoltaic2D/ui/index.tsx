@@ -26,12 +26,8 @@ export default function PhotovoltaicUI() {
   } = useIotDeviceManager({
     autoConnect: true,
     onStatusChange: (status) => {
-      console.log('Device status changed:', status)
       // 记录 WebSocket type=2 状态更新时间
       setStatusUpdateTime(new Date())
-    },
-    onRealtimeData: (data) => {
-      console.log('Realtime data updated:', data)
     },
     onError: (error) => {
       console.error('IoT device error:', error)
@@ -65,7 +61,6 @@ export default function PhotovoltaicUI() {
       console.error('Charts data error:', error)
     }
   })
-  // console.log("realtimeMap", realtimeMap)
 
   // 将 realtimeMap 根据配置文件分组
   const realtimeGroups = useMemo(() => {
@@ -164,12 +159,12 @@ export default function PhotovoltaicUI() {
         </div>
         <div className={styles.timeInfo}>
           <div className={styles.timeItem}>
-            <span className={styles.timeLabel}>当前时间:</span>
-            <span className={styles.timeValue}>{formatTime(currentTime)}</span>
-          </div>
-          <div className={styles.timeItem}>
             <span className={styles.timeLabel}>更新时间:</span>
             <span className={styles.timeValue}>{deviceUpdateTime ? formatTime(deviceUpdateTime) : '--'}</span>
+          </div>
+          <div className={styles.timeItem}>
+            <span className={styles.timeLabel}>当前时间:</span>
+            <span className={styles.timeValue}>{formatTime(currentTime)}</span>
           </div>
         </div>
       </div>

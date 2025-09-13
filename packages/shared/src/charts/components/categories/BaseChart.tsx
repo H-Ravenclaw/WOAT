@@ -17,7 +17,7 @@ import {
 } from 'echarts/components'
 import { ChartType, SeriesData, ChartTheme } from '../../types'
 import { chartConfigFactory } from '../../configFactory'
-import { getTheme, ThemeName } from '../../themes'
+import { ThemeName } from '../../themes'
 
 // 注册必要的组件
 echarts.use([

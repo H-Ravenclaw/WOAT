@@ -22,12 +22,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, loginP
   }
 
   if (!isAuthenticated) {
-    const base = loginPath || config.auth.loginUrl || '/login'
-    // Use only the pathname for in-app navigation (loginUrl may be absolute)
-    let toPath = '/login'
-    try {
-      toPath = new URL(base, window.location.origin).pathname || '/login'
-    } catch { toPath = '/login' }
+    const base = loginPath || config.auth.loginUrl
+    const toPath = new URL(base, window.location.origin).pathname
     return <Navigate to={toPath} replace />
   }
 

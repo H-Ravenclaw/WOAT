@@ -11,7 +11,6 @@ const assetsURL = import.meta.env.BASE_URL;
 
 export default function Earth() {
   // const { gl: renderer } = useThree();
-  // console.log(renderer.capabilities.getMaxAnisotropy());
 
   /* load textures */
   const earthDayTexture = useLoader(

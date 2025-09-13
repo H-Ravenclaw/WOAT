@@ -12,13 +12,16 @@ export const config = {
   },
   auth: {
     loginUrl: (() => {
-      // Prefer explicit portal login URL in dev
       if (env.DEV) {
-        if (env.VITE_PORTAL_URL_DEV) return env.VITE_PORTAL_URL_DEV
-        // 如果没有配置开发环境 Portal URL，抛出错误
-        throw new Error('VITE_PORTAL_URL_DEV environment variable is required in development mode')
+        if (!env.VITE_PORTAL_URL_DEV) {
+          throw new Error('VITE_PORTAL_URL_DEV environment variable is required in development mode')
+        }
+        return env.VITE_PORTAL_URL_DEV
       }
-      return env.VITE_LOGIN_URL || '/login'
+      if (!env.VITE_LOGIN_URL) {
+        throw new Error('VITE_LOGIN_URL environment variable is required in production mode')
+      }
+      return env.VITE_LOGIN_URL
     })(),
     endpoints: {
       login: env.VITE_AUTH_LOGIN_API || '/core/login',

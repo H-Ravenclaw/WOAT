@@ -58,6 +58,40 @@ export const handlers = [
       message: "操作成功"
     })
   }),
+  // new: collect data statistics (24-hour trend data)
+  http.get('/iot/collectData/statistics', async ({ request }) => {
+    const url = new URL(request.url)
+    const uid = url.searchParams.get('uid') || 'uid-1'
+    const field = url.searchParams.get('field') || 'jk022'
+    const beginTime = url.searchParams.get('beginTime')
+    const endTime = url.searchParams.get('endTime')
+    
+    // Generate 24 hours of mock data
+    const data = []
+    const now = new Date()
+    const startTime = new Date(now.getTime() - 24 * 60 * 60 * 1000) // 24 hours ago
+    
+    for (let i = 0; i < 24; i++) {
+      const time = new Date(startTime.getTime() + i * 60 * 60 * 1000) // Every hour
+      const baseValue = field === 'jk022' ? 220 : field === 'jk023' ? 45 : 25
+      const variation = Math.sin(i * Math.PI / 12) * 10 + Math.random() * 5
+      
+      data.push({
+        unit: field === 'jk022' ? 'V' : field === 'jk023' ? '%' : '°C',
+        fieldName: field === 'jk022' ? '电压' : field === 'jk023' ? '湿度' : '温度',
+        address: `addr_${field}`,
+        field: field,
+        time: time.toISOString().slice(0, 19).replace('T', ' '),
+        deviceName: 'A041022',
+        averValue: Number((baseValue + variation).toFixed(1))
+      })
+    }
+    
+    return json({ 
+      code: 200, 
+      data: data
+    })
+  }),
   // new: collect data page list
   http.get('/iot/collectData/pageList', async ({ request }) => {
     const url = new URL(request.url)

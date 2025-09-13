@@ -24,10 +24,10 @@ export default function UI() {
   } = useIotDeviceManager({
     autoConnect: true,
     onStatusChange: (status) => {
-      console.log('Device status changed:', status);
+      // 设备状态变化处理
     },
     onError: (error) => {
-      console.error("Failed to fetch devices:", error);
+      // 设备错误处理
     }
   });
 
@@ -67,6 +67,22 @@ export default function UI() {
           color: 'white'
         }}>
           加载设备数据中...
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="screen_w_ui">
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'center', 
+          alignItems: 'center', 
+          height: '100vh',
+          color: 'red'
+        }}>
+          加载失败: {error.message}
         </div>
       </div>
     );

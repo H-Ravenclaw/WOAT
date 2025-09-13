@@ -84,10 +84,10 @@ const Filter: FC<PickerProps> = ({
           value={[dayjs(startTime), dayjs(endTime)]}
           onOk={onOk}
           onFocus={(_, info) => {
-            // console.log('Focus:', info.range);
+            // Focus handler
           }}
           onBlur={(_, info) => {
-            // console.log('Blur:', info.range);
+            // Blur handler
           }}
           allowClear={false}
         />

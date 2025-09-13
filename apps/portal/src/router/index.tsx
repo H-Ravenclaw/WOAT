@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import { Suspense, lazy } from 'react'
 import { PageLoading } from '@shared'
 import { ProtectedRoute } from '@shared'
@@ -20,6 +20,7 @@ const Screen = lazy(() => import('@/pages/screens/w'))
 const Photovoltaic2D = lazy(() => import('@/pages/screens/Photovoltaic2D'))
 
 export function AppRouter() {
+  const authState = useAuthStore((s) => s)
   const isAuthed = useAuthStore((s) => !!s.user)
   const isReady = useAuthStore((s) => s.initialized)
   
@@ -29,9 +30,12 @@ export function AppRouter() {
         {/* Public routes */}
         <Route path="/login" element={<Login />} />
         
+        {/* Root redirect to login if not authenticated */}
+        <Route path="/" element={isAuthed ? <Navigate to="/home" replace /> : <Navigate to="/login" replace />} />
+        
         {/* Protected routes */}
         <Route element={<ProtectedRoute isAuthenticated={isAuthed} isReady={isReady} pending={<PageLoading />}><AppLayout /></ProtectedRoute>}>
-          <Route path="/" element={<Home />} />
+          <Route path="/home" element={<Home />} />
           <Route path="/wave" element={<WaveScenePage />} />
           <Route path="/visualizingfunctions" element={<VisualizingFunctions />} />
           <Route path="/lighting" element={<Lighting />} />

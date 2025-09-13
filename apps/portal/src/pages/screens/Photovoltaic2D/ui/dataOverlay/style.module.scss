@@ -1,10 +1,13 @@
+@use "@shared/styles/abstracts" as *;
+@use 'sass:color';
+
 // 主题色配置 - 复用 SurroundFrame 的主题色系统
 @mixin data-point-theme($theme) {
   $color: get-theme-color($theme);
   --theme-color: #{$color};
-  --theme-color-rgb: #{red($color)}, #{green($color)}, #{blue($color)};
-  --theme-color-light: #{rgba($color, 0.2)};
-  --theme-color-lighter: #{rgba($color, 0.1)};
+  --theme-color-rgb: #{color.channel($color, "red", $space: rgb)}, #{color.channel($color, "green", $space: rgb)}, #{color.channel($color, "blue", $space: rgb)};
+  --theme-color-light: #{color.adjust($color, $alpha: -0.8)};
+  --theme-color-lighter: #{color.adjust($color, $alpha: -0.9)};
 }
 
 .overlay {

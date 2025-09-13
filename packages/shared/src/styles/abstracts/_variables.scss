@@ -1,3 +1,7 @@
+@use 'sass:math';
+@use 'sass:map';
+@use 'sass:color';
+
 // Colors
 $white: #ffffff;
 $black: #000000;
@@ -49,14 +53,14 @@ $theme-colors: (
 
 // Theme color utilities
 @function get-theme-color($color-name) {
-  @return map-get($theme-colors, $color-name);
+  @return map.get($theme-colors, $color-name);
 }
 
 // Generate CSS custom properties for theme colors
 @mixin theme-color-properties($color-name) {
   $color: get-theme-color($color-name);
   --theme-color: #{$color};
-  --theme-color-rgb: #{red($color), green($color), blue($color)};
+  --theme-color-rgb: #{color.channel($color, "red", $space: rgb)}, #{color.channel($color, "green", $space: rgb)}, #{color.channel($color, "blue", $space: rgb)};
 }
 
 // Typography
@@ -117,5 +121,5 @@ $motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 $rem-base: 16 !default;
 
 @function px2rem($px) {
-  @return ($px / $rem-base) * 1rem;
+  @return math.div($px, $rem-base) * 1rem;
 }

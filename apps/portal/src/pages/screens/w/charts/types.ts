@@ -17,4 +17,4 @@ interface GetChartData {
   (a: Array<RecordEntry>): Promise<ChartData>;
 }
 
-export { RecordEntry, ChartData, GetChartData };
+export type { RecordEntry, ChartData, GetChartData };

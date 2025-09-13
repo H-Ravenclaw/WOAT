@@ -56,6 +56,7 @@ export default function Left({
   status,
   keyPoint,
   showRecords,
+  realtimeMap,
 }: LeftProps) {
   const [records, setRecords] = useState<Array<RecordEntry>>([]);
   const boxRef = useRef<HTMLDivElement>(null);

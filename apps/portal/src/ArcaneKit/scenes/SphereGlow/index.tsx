@@ -16,7 +16,6 @@ export default function SphereGlow() {
   useFrame((state, delta) => {
     uniforms.delta.value = delta;
     uniforms.elapsed.value = state.clock.getElapsedTime();
-    // console.log(uniforms.elasped)
     if (glowSphereRef.current)
       glowSphereRef.current.rotation.y = uniforms.elapsed.value;
   });

@@ -1,9 +1,17 @@
 import { Link } from 'react-router-dom'
-import { logout as apiLogout } from '@shared'
+import { logout as apiLogout, config } from '@shared'
 import { useAuthStore } from '@/stores/authStore'
 
 export default function Home() {
   const user = useAuthStore((s) => s.user)
+  const logout = useAuthStore((s) => s.logout)
+
+  const handleLogout = async () => {
+    // 先清除本地状态
+    logout()
+    // 然后调用API退出并重定向
+    await apiLogout(config.auth.loginUrl)
+  }
 
   return (
     <div style={{ padding: 24 }}>
@@ -13,7 +21,7 @@ export default function Home() {
         <p style={{ color: '#667085' }}>当前用户：{user.name || user.username}</p>
       ) : null}
       <div style={{ marginTop: 12 }}>
-        <button onClick={() => apiLogout('/login')} style={{ padding: '6px 12px' }}>退出登录</button>
+        <button onClick={handleLogout} style={{ padding: '6px 12px' }}>退出登录</button>
       </div>
       <nav style={{ marginTop: 16 }}>
         <Link to="/">首页</Link>

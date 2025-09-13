@@ -8,6 +8,7 @@ interface UseIotDeviceManagerOptions {
   onStatusChange?: (status: 'online' | 'offline') => void
   onRealtimeData?: (data: Record<string, DeviceAttr>) => void
   onError?: (error: Error) => void
+  onPermissionDenied?: (error: Error) => void
 }
 
 interface UseIotDeviceManagerReturn {
@@ -21,6 +22,10 @@ interface UseIotDeviceManagerReturn {
   isConnected: boolean
   realtimeMap: Record<string, DeviceAttr>
   
+  // 权限状态
+  hasPermission: boolean
+  permissionError: Error | null
+  
   // 操作方法
   initializeDevice: () => Promise<void>
   connectRealtime: () => void
@@ -31,7 +36,7 @@ interface UseIotDeviceManagerReturn {
 export function useIotDeviceManager(
   options: UseIotDeviceManagerOptions = {}
 ): UseIotDeviceManagerReturn {
-  const { autoConnect = true, onStatusChange, onRealtimeData, onError } = options
+  const { autoConnect = true, onStatusChange, onRealtimeData, onError, onPermissionDenied } = options
   
   // 状态管理
   const [deviceData, setDeviceData] = useState<DeviceData | null>(null)
@@ -39,6 +44,8 @@ export function useIotDeviceManager(
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<Error | null>(null)
   const [panelData, setPanelData] = useState<Record<string, DeviceAttr>>({})
+  const [hasPermission, setHasPermission] = useState(true)
+  const [permissionError, setPermissionError] = useState<Error | null>(null)
 
   // WebSocket 实时数据管理
   const { isConnected, realtimeMap: rawRealtimeMap, connect, disconnect } = useIotRealtime({
@@ -57,13 +64,18 @@ export function useIotDeviceManager(
   // 格式化后的实时数据
   const realtimeMap = formatIotRealtimeMap(rawRealtimeMap)
 
+  // 如果没有实时数据但有面板数据，使用面板数据作为初始显示
+  const effectiveRealtimeMap = Object.keys(realtimeMap).length > 0 ? realtimeMap : panelData
+
   // 初始化设备数据
   const initializeDevice = useCallback(async (): Promise<void> => {
     try {
       setLoading(true)
       setError(null)
+      setPermissionError(null)
+      setHasPermission(true)
       
-      // 1. 获取设备信息
+      // 1. 获取设备信息（包含权限验证）
       const device = await iotService.getDeviceInfo()
       
       // 2. 获取面板详情
@@ -73,11 +85,12 @@ export function useIotDeviceManager(
       // 3. 合并设备信息和面板详情，确保 attrs 包含在 deviceData 中
       // panelDetail 是 Record<string, DeviceAttr>，需要转换为数组
       const attrsArray = Object.values(panelDetail)
-      setDeviceData({
+      const finalDeviceData = {
         ...device, 
         attrs: attrsArray, // 转换为数组格式
         status: isConnected ? 'online' : 'offline' 
-      })
+      }
+      setDeviceData(finalDeviceData)
 
       // 4. 获取关键点
       const keyPointData = await iotService.getModelKeyPoint(device.uid)
@@ -89,15 +102,23 @@ export function useIotDeviceManager(
       }
     } catch (err) {
       const error = err instanceof Error ? err : new Error('Failed to initialize device')
-      setError(error)
-      onError?.(error)
+      
+      // 判断是否为权限错误
+      if (error.message.includes('没有权限查看该设备')) {
+        setHasPermission(false)
+        setPermissionError(error)
+        onPermissionDenied?.(error)
+      } else {
+        setError(error)
+        onError?.(error)
+      }
       
       // 不重新抛出错误，让组件继续渲染错误状态
       console.error('Device initialization failed:', error)
     } finally {
       setLoading(false)
     }
-  }, [autoConnect, isConnected, connect, onError])
+  }, [autoConnect, isConnected, connect, onError, onPermissionDenied])
 
   // 手动连接实时数据
   const connectRealtime = useCallback(() => {
@@ -135,7 +156,11 @@ export function useIotDeviceManager(
     
     // 实时数据
     isConnected,
-    realtimeMap,
+    realtimeMap: effectiveRealtimeMap,
+    
+    // 权限状态
+    hasPermission,
+    permissionError,
     
     // 操作方法
     initializeDevice,

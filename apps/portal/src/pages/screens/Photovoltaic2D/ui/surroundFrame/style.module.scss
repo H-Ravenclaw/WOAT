@@ -1,12 +1,13 @@
 @use "@shared/styles/abstracts" as *;
+@use 'sass:color';
 
 @mixin theme-color-properties($theme) {
   $color: get-theme-color($theme);
   --theme-color: #{$color};
-  --theme-color-rgb: #{red($color)}, #{green($color)}, #{blue($color)};
-  --theme-color-light: #{rgba(darken($color, 20%), 0.3)};
-  --theme-color-lighter: #{rgba(darken($color, 30%), 0.05)};
-  --theme-color-lighterplus: #{rgba(lighten($color, 30%), 0.5)};
+  --theme-color-rgb: #{color.channel($color, "red", $space: rgb)}, #{color.channel($color, "green", $space: rgb)}, #{color.channel($color, "blue", $space: rgb)};
+  --theme-color-light: #{color.adjust($color, $lightness: -20%, $alpha: -0.7)};
+  --theme-color-lighter: #{color.adjust($color, $lightness: -30%, $alpha: -0.95)};
+  --theme-color-lighterplus: #{color.adjust($color, $lightness: 30%, $alpha: -0.5)};
 }
 
 .surroundFrame

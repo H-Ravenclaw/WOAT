@@ -45,13 +45,13 @@ function handleResponse(data: any) {
   const { code } = data || {};
   switch (code) {
     case 401: {
-      const base = config.auth.loginUrl || '/login'
-      // If we are already on a login page, do NOT navigate again to avoid loops
-      if (/\/login(\b|\/|$)/.test(window.location.pathname)) {
+      const base = config.auth.loginUrl
+      const loginPath = new URL(base, window.location.origin).pathname
+      if (window.location.pathname === loginPath) {
         return Promise.reject('')
       }
-      window.location.replace(base);
-      return Promise.reject('');
+      window.location.replace(base)
+      return Promise.reject('')
     }
     case 404:
       return Promise.reject(data);
@@ -124,8 +124,9 @@ class HttpClient {
       (error: AxiosError) => {
         // Handle specific status codes
         if (error.response?.status === 401) {
-          const base = config.auth.loginUrl || '/login'
-          if (/\/login(\b|\/|$)/.test(window.location.pathname)) {
+          const base = config.auth.loginUrl
+          const loginPath = new URL(base, window.location.origin).pathname
+          if (window.location.pathname === loginPath) {
             return Promise.reject(error)
           }
           window.location.replace(base)

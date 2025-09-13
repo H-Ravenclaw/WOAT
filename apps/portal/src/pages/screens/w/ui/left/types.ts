@@ -34,7 +34,7 @@ interface RequestSingleCurveData {
   (a: string, b: string): Promise<Array<RecordEntry>>;
 }
 
-export {
+export type {
   RecordsProps,
   RecordItem,
   RecordEntry,
