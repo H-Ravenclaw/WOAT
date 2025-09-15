@@ -25,11 +25,17 @@ export function fetchMe<TUser = any>() {
   return httpClient.get<TUser>(config.auth.endpoints.me)
 }
 
-export async function logout(loginBase?: string) {
+export async function logout(loginBase?: string, clearState?: () => void) {
   try {
-    await httpClient.post(config.auth.endpoints.logout, {})
+    await httpClient.get(config.auth.endpoints.logout)
   } catch {
-    // ignore network errors; proceed to redirect
+    // ignore network errors; proceed to clear state and redirect
   }
+  
+  // Clear local authentication state before redirect
+  if (clearState) {
+    clearState()
+  }
+  
   logoutAndRedirect(loginBase)
 }

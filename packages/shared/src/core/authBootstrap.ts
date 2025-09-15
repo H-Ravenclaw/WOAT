@@ -10,7 +10,11 @@ export function buildLoginUrl(_currentPathname?: string, _currentSearch?: string
  * - On token removal: redirect to login
  * - On token added/changed: if on login page, redirect to target/home; otherwise do nothing
  */
-export function bindAuthStorageSyncToLogin(_loginBase?: string) {}
+export function bindAuthStorageSyncToLogin(_loginBase?: string) {
+  // Cookie 会话模式下，认证状态存储在服务器端 Cookie 中
+  // 不同端口的应用无法通过 localStorage 事件通信
+  // 依赖 validateOnBoot 机制重新验证认证状态
+}
 
 /**
  * Perform a pre-render guard to avoid flicker.
@@ -36,7 +40,6 @@ export async function validateAndInitOnBoot<TUser = any>(
   fetchMe: () => Promise<TUser>,
   setUser: (u: TUser) => void,
   setInitialized: (b: boolean) => void,
-  loginBase?: string,
 ): Promise<boolean> {
   try {
     const me = await fetchMe()
@@ -44,18 +47,9 @@ export async function validateAndInitOnBoot<TUser = any>(
     setInitialized(true)
     return true
   } catch {
-    // 确保总是设置 initialized 状态，避免无限加载
+    // 认证失败时，设置状态但不跳转，让路由组件处理
     setInitialized(true)
-    
-    // Don't redirect if we're already on a login page to avoid loops
-    const { pathname } = window.location
-    if (new RegExp(config.auth.loginUrl + '(\\b|\\/|$)').test(pathname)) {
-      return true
-    }
-    const { search } = window.location
-    const url = buildLoginUrl(pathname, search, loginBase)
-    window.location.replace(url)
-    return false
+    return true
   }
 }
 
@@ -93,7 +87,6 @@ export async function bootstrapAuthApp<TUser = any>(opts: {
       opts.fetchMe,
       opts.setUser,
       opts.setInitialized,
-      opts.loginBase,
     )
     if (!ok) return false
   } else if (opts.setInitialized) {

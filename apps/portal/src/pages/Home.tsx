@@ -7,10 +7,8 @@ export default function Home() {
   const logout = useAuthStore((s) => s.logout)
 
   const handleLogout = async () => {
-    // 先清除本地状态
-    logout()
-    // 然后调用API退出并重定向
-    await apiLogout(config.auth.loginUrl)
+    // 使用共享 cookie 版登出，传递状态清理函数
+    await apiLogout(undefined, logout);
   }
 
   return (

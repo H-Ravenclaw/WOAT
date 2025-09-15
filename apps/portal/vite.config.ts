@@ -48,15 +48,19 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5174,
       host: true,
-      proxy: {
+      proxy: env.VITE_API_PROXY_TARGET ? {
         '/api': {
-          target: env.VITE_API_PROXY_TARGET || (() => {
-            throw new Error('VITE_API_PROXY_TARGET environment variable is required for API proxy')
-          })(),
+          target: env.VITE_API_PROXY_TARGET,
           changeOrigin: true,
-          rewrite: (p) => p.replace(/^\/api/, ''),
+          rewrite: (p) => p.replace(/^\/api/, '/api'),
+          cookieDomainRewrite: {
+            '*': 'localhost'
+          },
+          cookiePathRewrite: {
+            '*': '/'
+          }
         },
-      },
+      } : undefined,
     }
   }
 })

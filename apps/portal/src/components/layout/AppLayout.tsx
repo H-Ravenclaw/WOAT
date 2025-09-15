@@ -1,11 +1,15 @@
 import React from 'react'
 import { Outlet } from 'react-router-dom'
 
-export function AppLayout() {
+interface AppLayoutProps {
+  children?: React.ReactNode
+}
+
+export function AppLayout({ children }: AppLayoutProps) {
   return (
     <div>
       {/* Portal layout wrapper - minimal for now */}
-      <Outlet />
+      {children || <Outlet />}
     </div>
   )
 }

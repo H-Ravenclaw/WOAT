@@ -222,9 +222,8 @@ export const AppLayout: React.FC = () => {
   };
 
   const handleLogout = async () => {
-    // 清本地状态后，使用共享 cookie 版登出（调用后会重定向至登录页）
-    logout();
-    await apiLogout();
+    // 使用共享 cookie 版登出，传递状态清理函数
+    await apiLogout(undefined, logout);
   };
 
   const userMenuItems = [

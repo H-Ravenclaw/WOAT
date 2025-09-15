@@ -1,5 +1,5 @@
 import React from 'react'
-import { HashRouter } from 'react-router-dom'
+import { BrowserRouter } from 'react-router-dom'
 import { AppRouter } from '@/router'
 import { RouteListener } from '@shared'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
@@ -8,7 +8,7 @@ import { Leva } from 'leva'
 export default function App() {
   return (
     <ErrorBoundary>
-      <HashRouter
+      <BrowserRouter
         future={{
           v7_startTransition: true,
           v7_relativeSplatPath: true,
@@ -18,7 +18,7 @@ export default function App() {
         <AppRouter />
         {/* Mount a single Leva panel globally */}
         <Leva collapsed />
-      </HashRouter>
+      </BrowserRouter>
     </ErrorBoundary>
   )
 }
