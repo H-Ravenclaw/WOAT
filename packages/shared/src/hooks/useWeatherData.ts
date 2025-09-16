@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 
 export interface WeatherDay {
   date: string
@@ -43,18 +43,20 @@ export function useWeatherData(options: UseWeatherDataOptions = {}): UseWeatherD
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<Error | null>(null)
 
+  // 使用 useMemo 缓存参数，避免重复创建
+  const params = useMemo(() => ({
+    appid,
+    appsecret,
+    city
+  }), [appid, appsecret, city])
+
   const fetchWeatherData = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
 
-      const params = new URLSearchParams({
-        appid,
-        appsecret,
-        city
-      })
-
-      const response = await fetch(`http://v1.yiketianqi.com/free/week?${params}`)
+      const searchParams = new URLSearchParams(params)
+      const response = await fetch(`http://v1.yiketianqi.com/free/week?${searchParams}`)
       
       if (!response.ok) {
         throw new Error(`Weather API request failed: ${response.status}`)
@@ -69,7 +71,7 @@ export function useWeatherData(options: UseWeatherDataOptions = {}): UseWeatherD
     } finally {
       setLoading(false)
     }
-  }, [appid, appsecret, city])
+  }, [params])
 
   useEffect(() => {
     if (autoFetch) {

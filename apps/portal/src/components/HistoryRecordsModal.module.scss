@@ -212,18 +212,21 @@
 }
 
 // 时间选择器下拉面板 - 独立样式，避免全局污染
-:global(.ant-picker-dropdown) {
+:global(.ant-picker-dropdown),
+:global(.history-modal-date-picker) {
   background: rgba(10, 16, 36, 0.95);
   border: 1px solid rgba(22, 180, 255, 0.25);
   border-radius: 8px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
   transition: all 0.2s ease-in-out;
+  z-index: 9999 !important; // 确保日期选择器在最顶层
   
   .ant-picker-panel-container {
     background: rgba(10, 16, 36, 0.5);
     border: 1px solid rgba(22, 180, 255, 0.25);
     border-radius: 8px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    z-index: 9999 !important;
   }
   
   .ant-picker-header {
@@ -337,41 +340,41 @@
   }
 }
 
-// 下拉选择器面板 - 独立样式
-:global(.ant-select-dropdown) {
-  background: rgba(10, 16, 36, 0.95);
-  border: 1px solid rgba(22, 180, 255, 0.25);
-  border-radius: 8px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
-  transition: all 0.2s ease-in-out;
+// // 下拉选择器面板 - 独立样式
+// :global(.ant-select-dropdown) {
+//   background: rgba(10, 16, 36, 0.95);
+//   border: 1px solid rgba(22, 180, 255, 0.25);
+//   border-radius: 8px;
+//   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+//   transition: all 0.2s ease-in-out;
   
-  .ant-select-item {
-    color: #e6f7ff;
-    background: transparent;
-    transition: all 0.2s ease-in-out;
+//   .ant-select-item {
+//     color: #e6f7ff;
+//     background: transparent;
+//     transition: all 0.2s ease-in-out;
     
-    &:hover {
-      background: rgba(22, 180, 255, 0.1);
-      color: #ffffff;
-    }
+//     &:hover {
+//       background: rgba(22, 180, 255, 0.1);
+//       color: #ffffff;
+//     }
     
-    &.ant-select-item-option-selected {
-      background: rgba(22, 180, 255, 0.2);
-      color: #22b4ff;
-      font-weight: 600;
-    }
+//     &.ant-select-item-option-selected {
+//       background: rgba(22, 180, 255, 0.2);
+//       color: #22b4ff;
+//       font-weight: 600;
+//     }
     
-    &.ant-select-item-option-active {
-      background: rgba(22, 180, 255, 0.1);
-      color: #ffffff;
-    }
-  }
+//     &.ant-select-item-option-active {
+//       background: rgba(22, 180, 255, 0.1);
+//       color: #ffffff;
+//     }
+//   }
   
-  .rc-virtual-list-holder {
-    background: transparent;
-  }
+//   .rc-virtual-list-holder {
+//     background: transparent;
+//   }
   
-  .rc-virtual-list-holder-inner {
-    background: transparent;
-  }
-}
+//   .rc-virtual-list-holder-inner {
+//     background: transparent;
+//   }
+// }

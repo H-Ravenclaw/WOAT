@@ -1,8 +1,7 @@
 import React, { useMemo } from 'react'
-import { Modal, DatePicker, Table, Pagination, Button, Space, Tooltip } from 'antd'
+import { Modal, DatePicker, Table, Pagination, Button, Space } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
-import styles from './HistoryRecordsModal.module.scss'
 
 // 定义与 useHistoryRecordsController 返回结构兼容的 Controller 类型（结构化约束，避免强耦合）
 export type HistoryController = {
@@ -52,24 +51,10 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
     }
     const cols = Array.from(colMap.values())
 
-    // 更紧凑的表头单元格样式
-    const headerStyle: React.CSSProperties = {
-      padding: '6px 8px',
-      lineHeight: 1.1,
-      whiteSpace: 'nowrap',
-      fontSize: 12,
-    }
-
-    const renderTitle = (text: string) => (
-      <Tooltip title={text} placement="top">
-        <span style={{ display: 'inline-block', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{text}</span>
-      </Tooltip>
-    )
-
     // 2) 生成 antd 列定义
     const tableCols: ColumnsType<any> = [
-      { title: renderTitle('采集时间'), dataIndex: 'collectTime', fixed: 'left', width: 170, onHeaderCell: () => ({ style: headerStyle }) },
-      ...cols.map((c) => ({ title: renderTitle(c.title), dataIndex: c.key as string, onHeaderCell: () => ({ style: headerStyle }) }))
+      { title: '采集时间', dataIndex: 'collectTime', fixed: 'left', width: 170 },
+      ...cols.map((c) => ({ title: c.title, dataIndex: c.key as string }))
     ]
 
     // 3) 行数据映射
@@ -96,23 +81,8 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
       footer={null}
       centered
       maskClosable={false}
-      keyboard={false}
       width="calc(100vw - 140px)"
-      style={{
-        height: '90vh',
-        maxWidth: 'none',
-        padding: 0,
-      }}
-      styles={{
-        mask: {
-          backdropFilter: 'blur(4px)',
-        },
-        body: {
-          height: 'calc(90vh - 110px)', // 减去 header 高度
-          padding: '16px 24px',
-          overflow: 'hidden',
-        },
-      }}
+      style={{ height: '90vh', maxWidth: 'none' }}
       title={
         <Space size={12}>
           <DatePicker.RangePicker
@@ -130,36 +100,38 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
             }}
             format="YYYY-MM-DD HH:mm:ss"
             allowClear={false}
+            getPopupContainer={(trigger) => trigger.parentElement || document.body}
           />
-          <Button type="primary" onClick={actions.query} loading={state.loading}>查询</Button>
-          <Button onClick={actions.export} disabled={state.loading}>导出</Button>
+          <Button type="primary" onClick={actions.query} loading={state.loading}>
+            查询
+          </Button>
+          <Button onClick={actions.export} disabled={state.loading}>
+            导出
+          </Button>
         </Space>
       }
     >
-      <div className={styles.historyModalContent}>
-        <Table
-          size="small"
-          columns={columns}
-          dataSource={dataSource}
-          loading={state.loading}
-          pagination={false}
-          scroll={{ x: 'max-content', y: 'calc(90vh - 240px)' }}
-          bordered
-          style={{ flex: 1 }}
-        />
+      <div style={{ height: 'calc(90vh - 120px)', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
+          <Table
+            size="small"
+            columns={columns}
+            dataSource={dataSource}
+            loading={state.loading}
+            pagination={false}
+            scroll={{ x: 'max-content', y: 'calc(90vh - 200px)' }}
+            bordered
+          />
+        </div>
 
-        <div className={styles.paginationContainer}>
-          <div className={styles.paginationInfo}>
-            第 {state.pagination.current} / {state.pagination.pages} 页（共 {state.pagination.total} 条）
-          </div>
+        <div style={{ marginTop: 8, textAlign: 'right', flexShrink: 0 }}>
           <Pagination
             size="small"
             current={state.pagination.current}
             pageSize={state.pageSize}
             total={state.pagination.total}
             showSizeChanger
-            pageSizeOptions={[10, 20, 50].map(String)}
-            defaultPageSize={20}
+            pageSizeOptions={['10', '20', '50']}
             onChange={(page) => actions.changePage(page)}
             onShowSizeChange={(_, size) => actions.changePageSize(size)}
             showTotal={(total) => `共 ${total} 条`}

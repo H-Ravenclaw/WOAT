@@ -1,0 +1,317 @@
+:global([class*="chart"]:not([class*="chartContainer"])) {
+  background: url('/ui/bk.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+// 全屏时隐藏滚动条
+@media (display-mode: fullscreen) {
+  :global(body) {
+    overflow: hidden;
+  }
+}
+
+.container
+{
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  height: 100vh;
+  min-height: 100vh;
+  box-sizing: border-box;
+  pointer-events: none; // 容器本身不拦截事件
+  
+  // 非全屏时允许滚动
+  @media not (display-mode: fullscreen) {
+    min-height: auto;
+  }
+
+  .left
+  {
+    // background-image: linear-gradient(#000aff12,#2d557600);
+    background-image: linear-gradient(45deg, #6f5e05ba, transparent);
+    padding: 0 20px;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    // gap: 10px;
+    height: 100%;
+    pointer-events: all; // left区域恢复事件响应
+
+    .leftTop
+    {
+      width: 100%;
+      text-align: center;
+      color: #ffcf4d;
+      // color: #FFC107;
+      padding: 20px 0;
+      // box-shadow: inset 0px 0px 10px 10px #3287ff, inset 0px 0px 4px 10px #050c14;
+
+      .deviceInfoContent
+      {
+        width: 90%;
+        border: 1px solid #44d5ff;
+        // border-bottom: none;
+        border-radius: 6px;
+        background: #09488c69;
+        padding: 12px 0;
+        margin: auto;
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        backdrop-filter: blur(2px);
+
+        .deviceName
+        {
+          font-family: "FangSong", "仿宋", "STFangsong", serif;
+          font-size: 26px;
+          font-weight: bold;
+          letter-spacing: 2px;
+          text-shadow: 6px 4px #5e4e1c94;
+          text-align: left;
+          border-radius: 8px;
+          padding: 0 20px;
+        }
+        .productName
+        {
+          font-size: 14px;
+          letter-spacing: 1px;
+          text-shadow: 2px 2px #5e4e1c94;
+        }
+
+      }
+
+      .deviceInfoContainer
+      {
+        width: 90%;
+        padding: 2px;
+        margin: auto;
+        margin-top: 4px;
+        position: relative;
+
+        span
+        {
+          font-size: $font-size-xxl;
+          font-weight: bolder;
+          letter-spacing: 1px;
+        }
+        // 设备状态指示器
+        .statusIndicator {
+          background: #59540e;
+          padding: 0 20px;
+          border-radius: 20px;
+
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+
+          font-size: $font-size-xl;
+          font-family: serif;
+          margin: 4px;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+
+          .statusDot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            position: relative;
+            margin-right: 14px;
+
+            &.online {
+              background-color: #00ff88;
+              animation: pulseOnline 2s ease-in-out infinite;
+            }
+
+            &.offline {
+              background-color: #ff6666;
+              animation: pulseOffline 2s ease-in-out infinite;
+            }
+
+            // 脉冲环效果
+            &::before {
+              content: '';
+              position: absolute;
+              top: -4px;
+              left: -4px;
+              right: -4px;
+              bottom: -4px;
+              border-radius: 50%;
+              opacity: 0;
+            }
+
+            &.online::before {
+              border: 2px solid #00ff88;
+              animation: pulseRingOnline 2s ease-in-out infinite;
+            }
+
+            &.offline::before {
+              border: 2px solid #ff6666;
+              animation: pulseRingOffline 2s ease-in-out infinite;
+            }
+          }
+        }
+      }
+
+    }
+
+    .leftMiddle
+    {
+      padding: 20px 0;
+      position: relative;
+      display: flex;
+      justify-content: center;
+
+    }
+
+    .leftBottom
+    {
+      text-align: center;
+
+      .historyButton
+      {
+        width: 80%;
+        letter-spacing: 20px;
+        text-indent: 20px;
+        text-align: center;
+        padding: 10px 20px;
+        // background-color: #02bfff;
+        background-color: #10e2f1;
+        border: none;
+        outline: none;
+        font-weight: 500;
+        color: #111;
+        cursor: pointer;
+        transition: 0.5s;
+        border-radius: 30px;
+        margin-top: 30px;
+        box-shadow: 0px 1px 8px 1px #0e3d3fa1;
+        // box-shadow: 0px 1px 8px 1px rgba(14, 61, 63, 0.6);
+        pointer-events: all;
+
+        &:hover
+        {
+          box-shadow: 0 0 10px #45f3ff, 0 0 20px #45f3ff;
+        }
+      }
+    }
+  }
+
+  .right {
+    display: grid;
+    grid-template-rows: auto auto;
+    background-image: linear-gradient(45deg, #6f5e05ba, transparent);
+    padding: 0 20px;
+    // gap: 10px;
+    height: 100%;
+    pointer-events: all; // right区域恢复事件响应
+    
+    .rightTop {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      
+      .chartContainer {
+        flex: 1;
+        background-size: cover;
+        border-radius: 8px;
+        padding: 4px;
+        // border: 1px solid rgba(0, 255, 255, 0.3);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        
+        // 确保图表容器有足够的高度
+        min-height: 200px;
+        
+      }
+      h4 {
+        color: #ffcc23 !important;
+        margin: 0 0 16px 0;
+        font-size: 16px;
+        font-weight: bold;
+      }
+    }
+    
+    .rightBottom {
+      // background: url('/ui/bg-02.png') no-repeat center center;
+      background-size: cover;
+      border-radius: 8px;
+      padding: 16px;
+      // border: 1px solid rgba(0, 255, 255, 0.3);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      overflow-y: auto;
+      
+      // 天气组件标题样式
+      h4 {
+        color: #ffcc23 !important;
+        margin: 0 0 16px 0;
+        font-size: 16px;
+        font-weight: bold;
+      }
+      
+      // 覆盖天气组件的 max-height 限制
+      div {
+        max-height: none !important;
+        
+        // 覆盖天气项目行背景颜色
+        div {
+          > div {
+            background: rgba(0, 0, 0, 0.3) !important;
+          }
+        }
+      }
+    }
+  }
+}
+
+// 脉冲动画关键帧
+@keyframes pulseOnline {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.8);
+  }
+}
+
+@keyframes pulseOffline {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.8);
+  }
+}
+@keyframes pulseRingOnline {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes pulseRingOffline {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}

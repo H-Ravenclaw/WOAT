@@ -50,8 +50,8 @@ export function useIotDeviceManager(
   // WebSocket 实时数据管理
   const { isConnected, realtimeMap: rawRealtimeMap, connect, disconnect } = useIotRealtime({
     onStatusChange: (status) => {
-      // 更新设备状态
-      setDeviceData(prev => prev ? { ...prev, status } : prev)
+      // 不要覆盖设备状态，只通知外部
+      console.log('WebSocket 状态变化:', status, '但不覆盖设备状态')
       onStatusChange?.(status)
     },
     onRealtimeData: (rawData) => {
@@ -88,7 +88,7 @@ export function useIotDeviceManager(
       const finalDeviceData = {
         ...device, 
         attrs: attrsArray, // 转换为数组格式
-        status: isConnected ? 'online' : 'offline' 
+        // 保持原始设备状态，不要用 WebSocket 连接状态覆盖
       }
       setDeviceData(finalDeviceData)
 

@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import dayjs from "dayjs";
-import { iotService as iotScreenService, 
-  DeviceAttr, 
-  RecordEntry, 
-  RequestRecordsParams 
-} from "@shared/services/iot";
+import { iotService, DeviceAttr, RecordEntry, RequestRecordsParams } from "@shared/services/iot";
 import SVGDeviceStatus from "./svg/deviceStatus";
 import SVGLinker from "./svg/linker";
 import TemperatureChart from "../../charts/temperatureChart";
@@ -19,6 +15,7 @@ interface LeftProps {
   keyPoint?: string;
   showRecords: () => void;
   realtimeMap: Record<string, DeviceAttr>;
+  historicalRecords?: RecordEntry[];
 }
 
 const requestSingleCurveData = async (
@@ -39,7 +36,7 @@ const requestSingleCurveData = async (
         order: "desc",
         keyPoint,
       };
-      const recordsInfo = await iotScreenService.getCollectDataPageList(params);
+      const recordsInfo = await iotService.getCollectDataPageList(params);
       return recordsInfo.records;
     }
     return [];
@@ -57,8 +54,9 @@ export default function Left({
   keyPoint,
   showRecords,
   realtimeMap,
+  historicalRecords = [],
 }: LeftProps) {
-  const [records, setRecords] = useState<Array<RecordEntry>>([]);
+  const [records, setRecords] = useState<Array<RecordEntry>>(historicalRecords);
   const boxRef = useRef<HTMLDivElement>(null);
   const Interval = 10 * 60 * 1000;
 
@@ -84,26 +82,20 @@ export default function Left({
   }, [status]);
 
   useEffect(() => {
-    initChartData();
+    setRecords(historicalRecords);
+  }, [historicalRecords]);
 
+  useEffect(() => {
     const timer = setInterval(async () => {
-      initChartData();
+      if (!(deviceUid && keyPoint)) return;
+      const records = await requestSingleCurveData(deviceUid, keyPoint);
+      setRecords(records);
     }, Interval);
 
     return () => {
       clearInterval(timer);
     };
   }, [deviceUid, keyPoint]);
-
-  const initChartData = async () => {
-    if (!(deviceUid && keyPoint)) return;
-    await updateRecords(deviceUid, keyPoint);
-  };
-
-  const updateRecords = async (deviceUid: string, keyPoint: string) => {
-    const records = await requestSingleCurveData(deviceUid, keyPoint);
-    setRecords(records);
-  };
 
   return (
     <>

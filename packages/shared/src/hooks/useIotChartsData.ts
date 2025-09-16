@@ -57,6 +57,11 @@ export function useIotChartsData(options: UseIotChartsDataOptions): UseIotCharts
   const [error, setError] = useState<Error | null>(null)
   const fetchedRef = useRef(false)
 
+  // 使用 useMemo 缓存字段数组，避免重复序列化
+  const fieldsKey = useMemo(() => {
+    return fields.map(f => f.field).sort().join(',')
+  }, [fields])
+
   // 获取字段信息的辅助函数
   const getFieldInfo = useCallback((field: string) => {
     if (!deviceData?.attrs || !Array.isArray(deviceData.attrs)) {
@@ -200,7 +205,7 @@ export function useIotChartsData(options: UseIotChartsDataOptions): UseIotCharts
     } finally {
       setLoading(false)
     }
-  }, [deviceData?.uid, fields, getFieldInfo, processStatisticsData, getCurrentValue, onError])
+  }, [deviceData?.uid, fieldsKey, getFieldInfo, processStatisticsData, getCurrentValue, onError])
 
   // 重新获取数据
   const refetch = useCallback(async () => {
@@ -219,7 +224,7 @@ export function useIotChartsData(options: UseIotChartsDataOptions): UseIotCharts
   // 当关键参数变化时重置 fetchedRef
   useEffect(() => {
     fetchedRef.current = false
-  }, [deviceData?.uid, JSON.stringify(fields.map(f => f.field))])
+  }, [deviceData?.uid, fieldsKey])
 
   return {
     chartsData,

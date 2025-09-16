@@ -1,7 +1,6 @@
-import React from 'react'
 import UI from "./ui"
 
-export default function Lighting() {
+export default function Photovoltaic2D() {
   return (
     <>
     <UI />

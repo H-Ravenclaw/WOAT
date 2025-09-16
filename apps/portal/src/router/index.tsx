@@ -16,8 +16,9 @@ const CloudyDay = lazy(() => import('@/pages/moonscape/CloudyDay'))
 const Noise = lazy(() => import('@/pages/moonscape/Noise'))
 const Landscape = lazy(() => import('@/pages/moonscape/Landscape'))
 const Login = lazy(() => import('@/pages/login'))
-const Screen = lazy(() => import('@/pages/screens/w'))
 const Photovoltaic2D = lazy(() => import('@/pages/screens/Photovoltaic2D'))
+const Screen = lazy(() => import('@/pages/screens/w'))
+const RoutineA = lazy(() => import('@/pages/screens/routine/a'))
 
 // Component for external redirect
 function ExternalRedirect({ to }: { to: string }) {
@@ -82,6 +83,7 @@ export function AppRouter() {
           <Route path="/landscape" element={<Landscape />} />
           <Route path="/screen" element={<Screen />} />
           <Route path="/photovoltaic2d" element={<Photovoltaic2D />} />
+          <Route path="/screens/a" element={<RoutineA />} />
         </Route>
         
         {/* 404 page */}

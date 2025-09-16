@@ -1,0 +1,57 @@
+svg#deviceStatus
+{
+  width: 480px;
+  background-color: rgb(26, 148, 255, 0.5);
+  padding: 10px;
+
+  text {
+    font-family: AdobeSongStd-Light-GBpc-EUC-H, 'Adobe Song Std';
+    font-size: 22px;
+    font-weight: 400;
+    fill: aqua;
+  }
+
+  .cls-3
+  {
+    stroke: #b2f0ff;
+    /* stroke-miterlimit: 10; */
+  }
+  path
+  {
+    fill: none;
+    stroke: #00b6ff;
+  }
+  .yellow
+  {
+    stroke: #ffcd00;
+  }
+  line
+  {
+    fill: none;
+    stroke: #2aff7c;
+  }
+
+  .cls-1 {
+    stroke-width: .4px;
+  }
+  path.cls-2 {
+    stroke-width: .4px;
+    stroke: #ffcd00;
+  }
+
+  .gradient {
+    // fill: #2969966e;
+    fill: url("#_未命名的渐变_15");
+  }
+
+  rect
+  {
+    fill: #43fff0;
+  }
+  polygon
+  {
+    fill: #ffc400;
+  }
+}
+
+/* #44b79e #0dd08b #025437db #00cea1c9 #0064cec9 #00319aa1 */
