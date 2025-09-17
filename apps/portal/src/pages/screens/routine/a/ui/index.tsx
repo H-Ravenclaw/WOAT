@@ -3,7 +3,7 @@ import { useIotDeviceManager, useIotChartsData, useWeatherData, useRealtimeCompa
 import { useHistoryRecordsController } from "@shared/hooks";
 import { IotChart } from "@shared/charts";
 import HistoryRecordsModal from "@/components/HistoryRecordsModal";
-import Header from "@/pages/screens/w/ui/header";
+import Header from "@/pages/screens/Routine/a/ui/header";
 import SVGDeviceStatus from "./left/svg/deviceStatus";
 import SVGTemperature from "./right/svg/realtimeItem";
 import { Temperature, Humidity, Pressure, winddirection, windspeed, rainfall } from "./right/svg/factor";

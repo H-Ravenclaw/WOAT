@@ -6,7 +6,7 @@ import Header from "./header"
 import styles from './style.module.scss'
 import { photovoltaicChartConfig } from '../config/chartConfig'
 import { realtimeGroupsConfig, RealtimeGroupConfig } from '../config/realtimeGroupsConfig'
-import HistoryRecordsModal from '../../../../components/HistoryRecordsModal'
+import HistoryRecordsModal from '../../../../../components/HistoryRecordsModal'
 import SurroundFrame from './surroundFrame'
 import DataOverlay from './dataOverlay'
 import { centerImageDataPoints } from '../config/dataPointsConfig'

@@ -1,6 +1,6 @@
 import SphereGlow from "@scenes/SphereGlow/index";
-import Device from "@/pages/screens/w/experience/three/device";
-import Standbase from "@/pages/screens/w/experience/three/standbase";
+import Device from "@/pages/screens/Routine/a/experience/three/device";
+import Standbase from "@/pages/screens/Routine/a/experience/three/standbase";
 
 export default function W () {
   return (

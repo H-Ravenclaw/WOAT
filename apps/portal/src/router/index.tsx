@@ -16,9 +16,9 @@ const CloudyDay = lazy(() => import('@/pages/moonscape/CloudyDay'))
 const Noise = lazy(() => import('@/pages/moonscape/Noise'))
 const Landscape = lazy(() => import('@/pages/moonscape/Landscape'))
 const Login = lazy(() => import('@/pages/login'))
-const Photovoltaic2D = lazy(() => import('@/pages/screens/Photovoltaic2D'))
-const Screen = lazy(() => import('@/pages/screens/w'))
-const RoutineA = lazy(() => import('@/pages/screens/routine/a'))
+const Photovoltaic2D = lazy(() => import('@/pages/screens/Scenes/Photovoltaic2D'))
+const RoutineA = lazy(() => import('@/pages/screens/Routine/a'))
+const RoutineB = lazy(() => import('@/pages/screens/Routine/b'))
 
 // Component for external redirect
 function ExternalRedirect({ to }: { to: string }) {
@@ -81,9 +81,11 @@ export function AppRouter() {
           <Route path="/cloudy-day" element={<CloudyDay />} />
           <Route path="/noise" element={<Noise />} />
           <Route path="/landscape" element={<Landscape />} />
-          <Route path="/screen" element={<Screen />} />
-          <Route path="/photovoltaic2d" element={<Photovoltaic2D />} />
-          <Route path="/screens/a" element={<RoutineA />} />
+          <Route path="/screens">
+            <Route path="photovoltaic2d" element={<Photovoltaic2D />} />
+            <Route path="a" element={<RoutineA />} />
+            <Route path="b" element={<RoutineB />} />
+          </Route>
         </Route>
         
         {/* 404 page */}

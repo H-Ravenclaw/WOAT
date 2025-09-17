@@ -232,72 +232,66 @@
     .stationInfo {
       padding: px2rem(16);
       
-      .staffInfo {
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: px2rem(12);
+      .alarmGrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: px2rem(24);
         
-        .staffItem {
-          text-align: center;
-          flex: 1;
+        .alarmItem {
+          display: flex;
+          align-items: center;
+          gap: px2rem(12);
+          padding: px2rem(14) px2rem(12);
+          background: linear-gradient(135deg, rgba(0, 170, 255, 0.08) 0%, rgba(0, 170, 255, 0.03) 100%);
+          border: 1px solid rgba(0, 170, 255, 0.2);
+          border-radius: px2rem(8);
+          transition: all 0.3s ease;
           
-          .staffRole {
-            font-size: $font-size-base;
-            font-weight: 500;
-            color: #0FEAE0;
-            // color: $color-blue-light;
-            margin-bottom: px2rem(2);
+          &:hover {
+            background: linear-gradient(135deg, rgba(0, 170, 255, 0.15) 0%, rgba(0, 170, 255, 0.08) 100%);
+            border-color: rgba(0, 170, 255, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 170, 255, 0.2);
           }
           
-          .staffName {
-            font-size: $font-size-lg;
-            color: #FFFFFF;
-            font-weight: bold;
-          }
-        }
-      }
-      
-      .locationInfo {
-        display: flex;
-        justify-content: center;
-        gap: px2rem(40);
-        margin-bottom: px2rem(12);
-        
-        .locationItem {
-          text-align: center;
-          
-          .locationLabel {
-            font-size: $font-size-base;
-            color: #FFFFFF;
-            margin-right: px2rem(8);
+          .alarmIcon {
+            width: px2rem(40);
+            height: px2rem(40);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgb(85 255 245 / 20%) 0%, rgb(22 238 255 / 10%) 100%);
+            border: 1px solid rgba(15, 234, 224, 0.3);
+            border-radius: px2rem(8);
+            
+            .iconPlaceholder {
+              font-size: px2rem(20);
+              filter: drop-shadow(0 0 4px rgba(15, 234, 224, 0.5));
+            }
           }
           
-          .locationValue {
-            font-size: $font-size-xxxl;
-            color: #0FEAE0;
-            font-weight: bold;
-          }
-        }
-      }
-      
-      .contactInfo {
-        display: flex;
-        justify-content: space-between;
-        gap: px2rem(20);
-        
-        .contactSection {
-          flex: 1;
-          
-          .contactTitle {
-            font-size: $font-size-xs;
-            color: #CCCCCC;
-            margin-bottom: px2rem(2);
-          }
-          
-          .contactValue {
-            font-size: $font-size-sm;
-            color: #FFFFFF;
-            margin-bottom: px2rem(8);
+          .alarmContent {
+            flex: 1;
+            
+            .alarmTitle {
+              font-size: $font-size-lg;
+              color: #E0E0E0;
+              margin-bottom: px2rem(4);
+              text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+              
+              .alarmUnit {
+                color: #B0B0B0;
+                font-size: px2rem(10);
+              }
+            }
+            
+            .alarmCount {
+              font-size: $font-size-xl;
+              color: #0feae0;
+              font-weight: bold;
+              text-shadow: 0 0 8px rgba(15, 234, 224, 0.6);
+              filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+            }
           }
         }
       }
@@ -481,70 +475,30 @@
           }
         }
       }
-      
-      .alarmGrid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: px2rem(16);
+
+      .locationInfo {
+        display: flex;
+        justify-content: center;
+        gap: px2rem(40);
+        margin-bottom: px2rem(12);
         
-        .alarmItem {
-          display: flex;
-          align-items: center;
-          gap: px2rem(12);
-          padding: px2rem(4) px2rem(12);
-          background: linear-gradient(135deg, rgba(0, 170, 255, 0.08) 0%, rgba(0, 170, 255, 0.03) 100%);
-          border: 1px solid rgba(0, 170, 255, 0.2);
-          border-radius: px2rem(8);
-          transition: all 0.3s ease;
+        .locationItem {
+          text-align: center;
           
-          &:hover {
-            background: linear-gradient(135deg, rgba(0, 170, 255, 0.15) 0%, rgba(0, 170, 255, 0.08) 100%);
-            border-color: rgba(0, 170, 255, 0.4);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 170, 255, 0.2);
+          .locationLabel {
+            font-size: $font-size-base;
+            color: #FFFFFF;
+            margin-right: px2rem(8);
           }
           
-          .alarmIcon {
-            width: px2rem(40);
-            height: px2rem(40);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, rgba(255, 105, 85, 0.2) 0%, rgba(255, 105, 85, 0.1) 100%);
-            border: 1px solid rgba(255, 105, 85, 0.3);
-            border-radius: px2rem(8);
-            
-            .iconPlaceholder {
-              font-size: px2rem(20);
-              filter: drop-shadow(0 0 4px rgba(255, 105, 85, 0.5));
-            }
-          }
-          
-          .alarmContent {
-            flex: 1;
-            
-            .alarmTitle {
-              font-size: $font-size-xs;
-              color: #E0E0E0;
-              margin-bottom: px2rem(4);
-              text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-              
-              .alarmUnit {
-                color: #B0B0B0;
-                font-size: px2rem(10);
-              }
-            }
-            
-            .alarmCount {
-              font-size: $font-size-xl;
-              color: #FF6955;
-              font-weight: bold;
-              text-shadow: 0 0 8px rgba(255, 105, 85, 0.6);
-              filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
-            }
+          .locationValue {
+            font-size: $font-size-xxxl;
+            color: #ffce00;
+            font-weight: bold;
           }
         }
       }
+
     }
 
     .timeInfo {

@@ -28,7 +28,7 @@ export interface PageChartLayout {
 export const photovoltaicChartConfig: PageChartLayout = {
   left: [
     {
-      field: "bs001",
+      field: "hj001",
       chartType: "line",
       displayOptions: {
         showTitle: true,
@@ -43,7 +43,7 @@ export const photovoltaicChartConfig: PageChartLayout = {
       },
     },
     {
-      field: "bs002", 
+      field: "hj004", 
       chartType: "area",
       displayOptions: {
         showTitle: true,
@@ -53,12 +53,12 @@ export const photovoltaicChartConfig: PageChartLayout = {
       },
     },
     {
-      field: "jk024", 
+      field: "hj018", 
       chartType: "rose",
-      fields: ["bs010", "bs011", "bs012", "bs003"],
+      fields: ["hj015", "hj016", "hj017", "hj018"],
       displayOptions: {
         showTitle: true,
-        title: '气象数据',
+        title: '辐射日累计',
         legend: { show: false },
         roseType: 'area',
         // legend: { left: 0, top: 'middle', orient: 'vertical' },
@@ -91,22 +91,22 @@ export const photovoltaicChartConfig: PageChartLayout = {
   ],
   right: [
     {
-      field: "mixed_jk022_jk023", // 混合图表的唯一标识
+      field: "mixed_hj001_hj002", // 混合图表的唯一标识
       chartType: "mixed",
       compareFields: {
-        upper: "bs006", 
-        lower: "bs007"  
+        upper: "hj001", 
+        lower: "hj002"  
       },
     },
     {
-      field: "jk025",
+      field: "hj003",
       chartType: 'bar',
       // 多字段横向条形图：这些字段将作为 Y 轴分类项展示
-      fields: ["bs008", "bs009"],
+      fields: ["hj003", "hj004"],
       // 动态横向条形图配置：右侧显示数值、按数值实时排序
       displayOptions: {
         showTitle: true,
-        title: 'PM2.5浓度 vs PM10浓度',
+        title: '环境湿度 vs 露点温度',
         orientation: 'horizontal',
         showValueLabel: true,
         realtimeSort: true,

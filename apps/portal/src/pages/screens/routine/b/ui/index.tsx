@@ -6,7 +6,7 @@ import Header from "./header"
 import styles from './style.module.scss'
 import { photovoltaicChartConfig } from '../config/chartConfig'
 import { realtimeGroupsConfig, RealtimeGroupConfig } from '../config/realtimeGroupsConfig'
-import HistoryRecordsModal from '../../../../components/HistoryRecordsModal'
+import HistoryRecordsModal from '../../../../../components/HistoryRecordsModal'
 import SurroundFrame from './surroundFrame'
 import DataOverlay from './dataOverlay'
 import { centerImageDataPoints } from '../config/dataPointsConfig'
@@ -177,7 +177,7 @@ export default function PhotovoltaicUI() {
       <div>
         <div className={styles.extraHead}>
           <svg viewBox="0 0 1024 1024"><path d="M0 0h1024v1024H0z" fill="#D8D8D8" opacity=".01"></path><path d="M170.666667 170.666667h682.666666v682.666666H170.666667z" fill="#D8D8D8" opacity=".01" p-id="9270"></path><path d="M512 309.333333A245.333333 245.333333 0 0 1 757.333333 554.666667v114.474666a160 160 0 0 1 85.333334 141.525334 32 32 0 0 1-32 32H213.333333a32 32 0 0 1-32-32 160 160 0 0 1 85.333334-141.525334V554.666667A245.333333 245.333333 0 0 1 512 309.333333z m-170.666667 405.333334a96 96 0 0 0-88.448 58.624l-2.133333 5.376 522.410667-0.042667-2.048-5.333333a96.085333 96.085333 0 0 0-81.877334-58.453334L682.666667 714.666667H341.333333z m170.666667-341.333334A181.333333 181.333333 0 0 0 330.666667 554.666667v96h362.666666V554.666667a181.333333 181.333333 0 0 0-172.544-181.12L512 373.333333z" fill="#FFCE00" p-id="9271"></path><path d="M278.186667 278.186667a32 32 0 0 1 45.226666 0l30.208 30.165333a32.042667 32.042667 0 0 1-45.269333 45.269333l-30.165333-30.165333a32.042667 32.042667 0 0 1 0-45.269333z m422.4 0a32 32 0 0 1 45.226666 45.269333l-30.165333 30.165333a32 32 0 0 1-45.226667-45.269333l30.122667-30.165333zM512 181.333333a32 32 0 0 1 32 32v42.666667a32 32 0 0 1-64 0V213.333333a32 32 0 0 1 32-32z" fill="#D55413"></path></svg>
-          <span className={`${styles.extraHeadTitle} ${styles.gpsAlarmInfoTitle}`}>GPS报警信息</span>
+          <span className={`${styles.extraHeadTitle} ${styles.gpsAlarmInfoTitle}`}>GPS信息</span>
         </div>
         
         <div className={styles.gpsAlarmInfo}>
@@ -188,45 +188,14 @@ export default function PhotovoltaicUI() {
             </div>
           </div>
           
-          <div className={styles.alarmGrid}>
-            <div className={styles.alarmItem}>
-              <div className={styles.alarmIcon}>
-                <div className={styles.iconPlaceholder}>📢</div>
-              </div>
-              <div className={styles.alarmContent}>
-                <div className={styles.alarmTitle}>一般告警数 <span className={styles.alarmUnit}>(个)</span></div>
-                <div className={styles.alarmCount}>0</div>
-              </div>
+          <div className={styles.locationInfo}>
+            <div className={styles.locationItem}>
+              <span className={styles.locationLabel}>经度:</span>
+              <span className={styles.locationValue}>106°</span>
             </div>
-            
-            <div className={styles.alarmItem}>
-              <div className={styles.alarmIcon}>
-                <div className={styles.iconPlaceholder}>🚨</div>
-              </div>
-              <div className={styles.alarmContent}>
-                <div className={styles.alarmTitle}>严重告警数 <span className={styles.alarmUnit}>(个)</span></div>
-                <div className={styles.alarmCount}>0</div>
-              </div>
-            </div>
-            
-            <div className={styles.alarmItem}>
-              <div className={styles.alarmIcon}>
-                <div className={styles.iconPlaceholder}>⚡</div>
-              </div>
-              <div className={styles.alarmContent}>
-                <div className={styles.alarmTitle}>紧急告警数 <span className={styles.alarmUnit}>(个)</span></div>
-                <div className={styles.alarmCount}>0</div>
-              </div>
-            </div>
-            
-            <div className={styles.alarmItem}>
-              <div className={styles.alarmIcon}>
-                <div className={styles.iconPlaceholder}>🛡️</div>
-              </div>
-              <div className={styles.alarmContent}>
-                <div className={styles.alarmTitle}>总告警数 <span className={styles.alarmUnit}>(个)</span></div>
-                <div className={styles.alarmCount}>0</div>
-              </div>
+            <div className={styles.locationItem}>
+              <span className={styles.locationLabel}>纬度:</span>
+              <span className={styles.locationValue}>29°</span>
             </div>
           </div>
         </div>
@@ -329,52 +298,55 @@ export default function PhotovoltaicUI() {
     )
   }
 
-  // 场站及设备信息组件
+  // 风速风向
   const StationDeviceInfo = () => {
     return (
       <div>
         <div className={styles.extraHead}>
           <svg viewBox="0 0 1024 1024"><path d="M0 0h1024v1024H0z" fill="#0FEAE0" opacity=".01" p-id="9113"></path><path d="M170.666667 170.666667h682.666666v682.666666H170.666667z" fill="#0FEAE0" opacity=".01" p-id="9114"></path><path d="M810.666667 266.666667a32 32 0 0 1 29.269333 45.013333L760.32 490.666667l79.616 178.986666a32 32 0 0 1-25.002667 44.714667l-4.266666 0.298667h-213.333334A74.666667 74.666667 0 0 1 522.666667 640V298.666667a32 32 0 0 1 32-32h256zM586.666667 640a10.666667 10.666667 0 0 0 8.192 10.368l2.474666 0.298667h164.096l-65.365333-146.986667a32 32 0 0 1-1.706667-20.906667l1.706667-5.12 65.28-146.986666H586.666667V640z" fill="#FFCE00" p-id="9115"></path><path d="M512 181.333333c41.216 0 74.666667 33.450667 74.666667 74.666667v341.333333a32 32 0 0 1-32 32H245.333333V810.666667a32 32 0 0 1-64 0V256c0-41.216 33.450667-74.666667 74.666667-74.666667h256z m-256 64a10.666667 10.666667 0 0 0-10.666667 10.666667v309.333333h277.333334V256a10.666667 10.666667 0 0 0-8.192-10.368L512 245.333333H256z" fill="#0FEAE0" p-id="9116"></path></svg>
-          <span className={`${styles.extraHeadTitle} ${styles.stationInfoTitle}`}>场站信息</span>
+          <span className={`${styles.extraHeadTitle} ${styles.stationInfoTitle}`}>风速风向</span>
         </div>
         
         <div className={styles.stationInfo}>
-          <div className={styles.staffInfo}>
-            <div className={styles.staffItem}>
-              <div className={styles.staffRole}>站长</div>
-              <div className={styles.staffName}>张工</div>
+          <div className={styles.alarmGrid}>
+            <div className={styles.alarmItem}>
+              <div className={styles.alarmIcon}>
+                <div className={styles.iconPlaceholder}>📢</div>
+              </div>
+              <div className={styles.alarmContent}>
+                <div className={styles.alarmTitle}>一般告警数 <span className={styles.alarmUnit}>(个)</span></div>
+                <div className={styles.alarmCount}>0</div>
+              </div>
             </div>
-            <div className={styles.staffItem}>
-              <div className={styles.staffRole}>管理员</div>
-              <div className={styles.staffName}>李工</div>
+            
+            <div className={styles.alarmItem}>
+              <div className={styles.alarmIcon}>
+                <div className={styles.iconPlaceholder}>🚨</div>
+              </div>
+              <div className={styles.alarmContent}>
+                <div className={styles.alarmTitle}>严重告警数 <span className={styles.alarmUnit}>(个)</span></div>
+                <div className={styles.alarmCount}>0</div>
+              </div>
             </div>
-            <div className={styles.staffItem}>
-              <div className={styles.staffRole}>检测员</div>
-              <div className={styles.staffName}>王工</div>
+            
+            <div className={styles.alarmItem}>
+              <div className={styles.alarmIcon}>
+                <div className={styles.iconPlaceholder}>⚡</div>
+              </div>
+              <div className={styles.alarmContent}>
+                <div className={styles.alarmTitle}>紧急告警数 <span className={styles.alarmUnit}>(个)</span></div>
+                <div className={styles.alarmCount}>0</div>
+              </div>
             </div>
-          </div>
-          
-          <div className={styles.locationInfo}>
-            <div className={styles.locationItem}>
-              <span className={styles.locationLabel}>经度:</span>
-              <span className={styles.locationValue}>106°</span>
-            </div>
-            <div className={styles.locationItem}>
-              <span className={styles.locationLabel}>纬度:</span>
-              <span className={styles.locationValue}>29°</span>
-            </div>
-          </div>
-          
-          <div className={styles.contactInfo}>
-            <div className={styles.contactSection}>
-              <div className={styles.contactTitle}><span>地址:</span><span className={styles.contactValue}>重庆光伏</span></div>
-              <div className={styles.contactTitle}><span>联系电话:</span><span className={styles.contactValue}>18888888888</span></div>
-              <div className={styles.contactTitle}><span>投运时间:</span><span className={styles.contactValue}>2024-06-13 10:08:01</span></div>
-            </div>
-            <div className={styles.contactSection}>
-              <div className={styles.contactTitle}><span>邮箱:</span><span className={styles.contactValue}>698274@163.com</span></div>
-              <div className={styles.contactTitle}><span>监控系统:</span><span className={styles.contactValue}>智慧云联</span></div>
-              <div className={styles.contactTitle}><span>装机容量:</span><span className={styles.contactValue}>1台</span></div>
+            
+            <div className={styles.alarmItem}>
+              <div className={styles.alarmIcon}>
+                <div className={styles.iconPlaceholder}>🛡️</div>
+              </div>
+              <div className={styles.alarmContent}>
+                <div className={styles.alarmTitle}>总告警数 <span className={styles.alarmUnit}>(个)</span></div>
+                <div className={styles.alarmCount}>0</div>
+              </div>
             </div>
           </div>
         </div>
@@ -520,11 +492,11 @@ export default function PhotovoltaicUI() {
             switch (groupTitle) {
               case '发电数据':
                 return <PowerGenerationStatus deviceData={deviceData} deviceUpdateTime={deviceUpdateTime} statusUpdateTime={statusUpdateTime} />
-              case '场站信息':
+              case '风速风向':
                 return <StationDeviceInfo />
               case '天气信息':
                 return <WeatherDisplay />
-              case 'GPS报警信息':
+              case 'GPS信息':
                 return <GPSAlarmInfo />
               default:
                 return <div>设备状态</div>

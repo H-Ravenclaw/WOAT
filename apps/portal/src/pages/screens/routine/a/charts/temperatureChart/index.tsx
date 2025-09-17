@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { LineChart } from "@shared/charts";
 import ChartFrame from "../svg/chartFrame";
-import Partition from "../../charts/svg/partition";
+import Partition from "../svg/partition";
 import "./style.scss";
 
 import { RecordEntry, ChartData, GetChartData } from "../types";
