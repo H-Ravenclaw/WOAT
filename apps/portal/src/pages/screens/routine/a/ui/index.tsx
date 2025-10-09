@@ -274,7 +274,7 @@ export default function UI() {
 
   if (loading) {
     return (
-      <div className="screen_w_ui" style={{ pointerEvents: 'none', position: 'relative', zIndex: 10 }}>
+      <div className={ Styles.screenWUi }>
         <div style={{ 
           display: 'flex', 
           justifyContent: 'center', 
@@ -290,7 +290,7 @@ export default function UI() {
 
   if (error) {
     return (
-      <div className="screen_w_ui" style={{ pointerEvents: 'none', position: 'relative', zIndex: 10 }}>
+      <div className={ Styles.screenWUi }>
         <div style={{ 
           display: 'flex', 
           justifyContent: 'center', 
@@ -306,7 +306,7 @@ export default function UI() {
 
   return (
     <>
-      <div className="screen_w_ui" style={{ pointerEvents: 'none', position: 'relative', zIndex: 10 }}>
+      <div className={ Styles.screenWUi }>
         <Header />
         <div className={ Styles.container}>
           <div className={ Styles.left }>

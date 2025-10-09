@@ -5,6 +5,7 @@ import { DeviceAttr, DeviceData } from '@shared/services/iot'
 import Header from "./header"
 import styles from './style.module.scss'
 import { photovoltaicChartConfig } from '../config/chartConfig'
+import { routineBFormatConfig } from '../config/formatConfig'
 import { realtimeGroupsConfig, RealtimeGroupConfig } from '../config/realtimeGroupsConfig'
 import HistoryRecordsModal from '../../../../../components/HistoryRecordsModal'
 import SurroundFrame from './surroundFrame'
@@ -25,6 +26,7 @@ export default function PhotovoltaicUI() {
     realtimeMap,
   } = useIotDeviceManager({
     autoConnect: true,
+    formatConfig: routineBFormatConfig,
     onStatusChange: (status) => {
       // 记录 WebSocket type=2 状态更新时间
       setStatusUpdateTime(new Date())
@@ -171,8 +173,44 @@ export default function PhotovoltaicUI() {
     )
   }
 
+  // 格式化时分秒，不足两位补零
+  const formatTimeUnit = (value: string | number | undefined): string => {
+    if (value === undefined || value === null || value === '') {
+      return '00'
+    }
+    const num = typeof value === 'string' ? parseInt(value, 10) : value
+    return isNaN(num) ? '00' : num.toString().padStart(2, '0')
+  }
+
+  // 根据GPS状态值显示对应状态
+  const getGpsStatusText = (value: string | number | undefined): string => {
+    if (value === undefined || value === null || value === '') {
+      return '数据错误'
+    }
+    
+    const numValue = typeof value === 'string' ? parseInt(value, 10) : value
+    
+    if (isNaN(numValue)) {
+      return '数据错误'
+    }
+    
+    // 有效状态：49, 50, 65
+    if (numValue === 49 || numValue === 50 || numValue === 65) {
+      return '有效'
+    }
+    
+    // 无效状态：86, 48
+    if (numValue === 86 || numValue === 48) {
+      return '无效'
+    }
+    
+    // 其他情况
+    return '数据错误'
+  }
+
   // GPS 报警信息组件
   const GPSAlarmInfo = () => {
+    console.log("realtimeMap", realtimeMap)
     return (
       <div>
         <div className={styles.extraHead}>
@@ -183,19 +221,28 @@ export default function PhotovoltaicUI() {
         <div className={styles.gpsAlarmInfo}>
           <div className={styles.gpsStatus}>
             <div className={styles.gpsStatusItem}>
-              <span className={styles.gpsLabel}>GPS状态</span>
-              <span className={styles.gpsValue}>不在线</span>
+              <span className={styles.gpsLabel}>{ realtimeMap.hj019.name }</span>
+              <span className={styles.gpsValue}>{ getGpsStatusText(realtimeMap.hj019.value) }</span>
             </div>
+          </div>
+
+          <div className={ styles.gpsTime }>
+            <div className={ styles.gpsTimeLabel}>GPS 时间：</div>
+            <div className={ styles.gpsTimeValue }>{ `${realtimeMap.hj022.value}年${realtimeMap.hj023.value}月${realtimeMap.hj024.value}日 ${formatTimeUnit(realtimeMap.hj025.value)}:${formatTimeUnit(realtimeMap.hj026.value)}:${formatTimeUnit(realtimeMap.hj027.value)}` }</div>
           </div>
           
           <div className={styles.locationInfo}>
             <div className={styles.locationItem}>
-              <span className={styles.locationLabel}>经度:</span>
-              <span className={styles.locationValue}>106°</span>
+              <span className={styles.locationLabel}>{ realtimeMap.hj020.name }:</span>
+              <span className={styles.locationValue}>{ realtimeMap.hj020.value }</span>
             </div>
             <div className={styles.locationItem}>
-              <span className={styles.locationLabel}>纬度:</span>
-              <span className={styles.locationValue}>29°</span>
+              <span className={styles.locationLabel}>{ realtimeMap.hj021.name }:</span>
+              <span className={styles.locationValue}>{ realtimeMap.hj021.value }</span>
+            </div>
+            <div className={styles.locationItem}>
+              <span className={styles.locationLabel}>{ realtimeMap.hj028.name }:</span>
+              <span className={styles.locationValue}>{ realtimeMap.hj028.value }{ realtimeMap.hj028.unit }</span>
             </div>
           </div>
         </div>
@@ -311,41 +358,64 @@ export default function PhotovoltaicUI() {
           <div className={styles.alarmGrid}>
             <div className={styles.alarmItem}>
               <div className={styles.alarmIcon}>
-                <div className={styles.iconPlaceholder}>📢</div>
+                <div className={styles.iconPlaceholder}>
+                  <svg viewBox="0 0 1182 1024">
+                    <path d="M1010.192537 319.177172C973.265601 135.987457 801.475071 0 602.872374 0c-195.873315 0-363.007839 128.441518-405.072437 307.296331A287.387896 287.387896 0 0 0 0 575.417999c0 157.019755 134.221386 284.819066 299.108184 284.819066a70.642835 70.642835 0 0 0 14.128567-1.605519 380.186892 380.186892 0 0 0 379.865789-379.705237 32.110379 32.110379 0 0 0-64.220759 0 315.805582 315.805582 0 0 1-314.039511 315.484478h-1.766071a32.110379 32.110379 0 0 0-13.968015 1.926623C169.542803 796.016306 64.220759 696.955786 64.220759 575.417999c0-146.114207 114.511448-265.480828 258.683586-273.249104C317.775448 296.571586 460.305655 194.206897 626.758621 194.206897m0 70.620689a326.708966 326.708966 0 0 0-302.662621 203.564138l-16.896 41.489655-44.720552 2.418759C155.188966 518.091034 70.62069 607.055448 70.62069 715.034483c0 104.801103 79.801379 192.158897 183.313655 202.098758l9.904552 0.935725h373.76l11.016827-0.706207c168.96-11.122759 301.673931-150.386759 304.710621-319.982345L953.37931 591.448276C953.37931 411.065379 807.141517 264.827586 626.758621 264.827586z" fill="#0feae0" p-id="10797" data-spm-anchor-id="a313x.search_index.0.i35.78e23a816wcIjr"></path>
+                    <path d="M826.521167 463.352775a32.110379 32.110379 0 0 0-32.11038 32.11038 465.600502 465.600502 0 0 1-464.476638 464.316086 32.110379 32.110379 0 1 0 0 64.220759 529.821261 529.821261 0 0 0 528.697397-528.536845 32.110379 32.110379 0 0 0-32.110379-32.11038z" fill="#1393ff" p-id="10798" data-spm-anchor-id="a313x.search_index.0.i34.78e23a816wcIjr"></path>
+                  </svg>
+                </div>
               </div>
               <div className={styles.alarmContent}>
-                <div className={styles.alarmTitle}>一般告警数 <span className={styles.alarmUnit}>(个)</span></div>
-                <div className={styles.alarmCount}>0</div>
+                <div className={styles.alarmTitle}>{ realtimeMap.hj011.name }</div>
+                <div><span className={styles.alarmCount}>{ realtimeMap.hj011.value }</span><span className={styles.alarmUnit}>{ realtimeMap.hj011.unit }</span></div>
               </div>
             </div>
             
             <div className={styles.alarmItem}>
               <div className={styles.alarmIcon}>
-                <div className={styles.iconPlaceholder}>🚨</div>
+                <div className={styles.iconPlaceholder}>
+                <svg viewBox="0 0 1025 1024">
+                  <path d="M1024.219162 1024.073054l-734.705571-289.294428L0.949704-0.073054l729.372619 300.910038z" fill="#0feae0" p-id="9749"></path>
+                  <path fill="#FFFFFF" d="M513.643718 511.890419m-438.324891 0a438.324891 438.324891 0 1 0 876.649783 0 438.324891 438.324891 0 1 0-876.649783 0Z"></path>
+                  <path fill="#A0C2F9" d="M513.643718 511.890419m-365.270742 0a365.270743 365.270743 0 1 0 730.541485 0 365.270743 365.270743 0 1 0-730.541485 0Z"></path>
+                  <path fill="#4185F4" d="M513.643718 511.890419m-219.162445 0a219.162446 219.162446 0 1 0 438.324891 0 219.162446 219.162446 0 1 0-438.324891 0Z"></path>
+                  <path fill="#FFFFFF" d="M513.643718 511.890419m-73.054148 0a73.054149 73.054149 0 1 0 146.108297 0 73.054149 73.054149 0 1 0-146.108297 0Z"></path>
+                </svg>
+                </div>
               </div>
               <div className={styles.alarmContent}>
-                <div className={styles.alarmTitle}>严重告警数 <span className={styles.alarmUnit}>(个)</span></div>
-                <div className={styles.alarmCount}>0</div>
+                <div className={styles.alarmTitle}>{ realtimeMap.hj010.name }</div>
+                <div><span className={styles.alarmCount}>{ realtimeMap.hj010.value }</span><span className={styles.alarmUnit}>{ realtimeMap.hj010.unit }</span></div>
               </div>
             </div>
             
             <div className={styles.alarmItem}>
               <div className={styles.alarmIcon}>
-                <div className={styles.iconPlaceholder}>⚡</div>
+                <div className={styles.iconPlaceholder}>
+                  <svg viewBox="0 0 1024 1024">
+                    <path fill="#1393ff" d="M805.628916 285.362892C708.410602 189.008193 576.894458 150.453976 459.874699 172.722892A334.959036 334.959036 0 0 1 641.542169 111.036145c-121.769639-34.236145-265.253012 3.084337-368.45494 107.334939C187.466024 304.670843 147.616386 418.051084 155.265542 524.337349A330.702651 330.702651 0 0 1 111.036145 370.120482c-34.236145 121.769639 3.084337 265.253012 107.334939 368.45494 88.643855 87.841928 205.848675 127.62988 314.60241 117.204819A334.218795 334.218795 0 0 1 357.783133 912.963855c121.769639 34.236145 265.253012-3.084337 368.454939-107.334939 97.896867-98.698795 136.080964-233.05253 111.467952-351.614458A337.056386 337.056386 0 0 1 912.963855 653.879518c34.236145-121.831325-3.084337-265.253012-107.334939-368.516626zM512 758.746988a246.746988 246.746988 0 1 1 246.746988-246.746988 246.746988 246.746988 0 0 1-246.746988 246.746988z" p-id="5398" data-spm-anchor-id="a313x.search_index.0.i0.78e23a816wcIjr"></path>
+                    <path fill="#0feae0" d="M405.466988 481.156627c0-27.327229-17.765783-43.79759-42.193735-43.797591-22.94747 0-42.563855 15.668434-42.563855 44.167711h30.349879c0-11.165301 6.662169-14.002892 12.33735-14.002892 7.77253 0 11.843855 5.49012 11.843855 13.386025a21.405301 21.405301 0 0 1-6.662169 15.483373L320.771084 553.391807v30.16482h84.695904v-30.16482H357.783133l31.46024-36.641927c10.486747-12.213976 16.223614-20.356627 16.223615-35.593253zM522.61012 480.169639a34.421205 34.421205 0 0 0-26.278554 10.79518 27.080482 27.080482 0 0 0-22.577349-10.79518 29.794699 29.794699 0 0 0-21.590362 9.499759V481.156627h-27.635662v102.4h28.314217v-61.193254c0-11.782169 7.58747-14.064578 11.412048-14.064578s11.350361 2.28241 11.350361 14.064578v61.193254h28.375904v-61.193254c0-11.782169 7.58747-14.064578 11.350361-14.064578s11.412048 2.28241 11.412049 14.064578v61.193254H555.180723V518.168675a40.404819 40.404819 0 0 0-10.178313-29.239518 30.226506 30.226506 0 0 0-22.39229-8.759518zM575.660723 447.105542h28.314217v23.749398h-28.314217zM575.660723 485.289639h28.314217V583.556627h-28.314217zM653.015904 489.669398V481.156627h-27.635663v102.4H653.879518v-61.193254c0-11.782169 7.58747-14.064578 11.412048-14.064578s11.412048 2.28241 11.412048 14.064578v61.193254h28.314217V518.168675a39.664578 39.664578 0 0 0-9.314698-29.239518 27.142169 27.142169 0 0 0-20.911808-8.759518 29.918072 29.918072 0 0 0-21.775421 9.499759z" p-id="5399" data-spm-anchor-id="a313x.search_index.0.i1.78e23a816wcIjr"></path>
+                  </svg>
+                </div>
               </div>
               <div className={styles.alarmContent}>
-                <div className={styles.alarmTitle}>紧急告警数 <span className={styles.alarmUnit}>(个)</span></div>
-                <div className={styles.alarmCount}>0</div>
+                <div className={styles.alarmTitle}>{ realtimeMap.hj012.name }</div>
+                <div><span className={styles.alarmCount}>{ realtimeMap.hj012.value }</span><span className={styles.alarmUnit}>{ realtimeMap.hj012.unit }</span></div>
               </div>
             </div>
             
             <div className={styles.alarmItem}>
               <div className={styles.alarmIcon}>
-                <div className={styles.iconPlaceholder}>🛡️</div>
+                <div className={styles.iconPlaceholder}>
+                  <svg viewBox="0 0 1024 1024">
+                    <path fill="#1393ff" d="M805.628916 285.362892C708.410602 189.008193 576.894458 150.453976 459.874699 172.722892A334.959036 334.959036 0 0 1 641.542169 111.036145c-121.769639-34.236145-265.253012 3.084337-368.45494 107.334939C187.466024 304.670843 147.616386 418.051084 155.265542 524.337349A330.702651 330.702651 0 0 1 111.036145 370.120482c-34.236145 121.769639 3.084337 265.253012 107.334939 368.45494 88.643855 87.841928 205.848675 127.62988 314.60241 117.204819A334.218795 334.218795 0 0 1 357.783133 912.963855c121.769639 34.236145 265.253012-3.084337 368.454939-107.334939 97.896867-98.698795 136.080964-233.05253 111.467952-351.614458A337.056386 337.056386 0 0 1 912.963855 653.879518c34.236145-121.831325-3.084337-265.253012-107.334939-368.516626zM512 758.746988a246.746988 246.746988 0 1 1 246.746988-246.746988 246.746988 246.746988 0 0 1-246.746988 246.746988z" p-id="6693" data-spm-anchor-id="a313x.search_index.0.i10.78e23a816wcIjr"></path>
+                    <path fill="#0feae0" d="M324.225542 476.776867v28.499278l22.515663-21.528675V571.219277h24.304578V455.248193h-24.304578l-22.515663 21.528674zM434.398072 454.261205c-17.519036 0-33.927711 12.337349-33.927711 36.148434v45.648192c0 23.934458 16.408675 36.148434 33.927711 36.148434s33.866024-12.337349 33.866024-36.148434v-45.648192c0-23.934458-16.408675-36.148434-33.866024-36.148434zM444.144578 536.181205c0 8.142651-4.441446 11.905542-9.623132 11.905542s-9.623133-3.762892-9.623133-11.905542V490.409639c0-8.142651 4.441446-12.337349 9.623133-12.33735s9.623133 3.886265 9.623132 12.33735zM561.349398 489.977831a27.018795 27.018795 0 0 0-20.603374 8.512771 21.405301 21.405301 0 0 0-17.82747-8.512771A23.626024 23.626024 0 0 0 505.831325 497.441928v-6.538795h-21.898795v80.192771h22.268916V523.103614c0-9.253012 6.168675-11.041928 8.944578-11.041927S524.337349 513.850602 524.337349 523.103614v48.115663h22.268916v-48.115663c0-9.253012 6.168675-11.041928 9.006265-11.041927s8.944578 1.788916 8.944578 11.041927v48.115663h22.268916v-51.38506a31.830361 31.830361 0 0 0-8.019277-22.94747A23.811084 23.811084 0 0 0 561.349398 489.977831zM602.679518 494.049157h22.268916V571.219277H602.679518zM602.679518 464.007711h22.268916v18.691084H602.679518zM663.502651 497.441928v-6.538795H641.542169v80.192771h22.268915V523.103614c0-9.253012 6.168675-11.041928 8.944579-11.041927s8.944578 1.788916 8.944578 11.041927v48.115663h22.268916v-51.38506a31.213494 31.213494 0 0 0-6.908916-22.94747 21.343614 21.343614 0 0 0-16.408675-6.908916 23.440964 23.440964 0 0 0-17.148915 7.464097z" p-id="6694" data-spm-anchor-id="a313x.search_index.0.i9.78e23a816wcIjr"></path>
+                  </svg>
+                </div>
               </div>
               <div className={styles.alarmContent}>
-                <div className={styles.alarmTitle}>总告警数 <span className={styles.alarmUnit}>(个)</span></div>
-                <div className={styles.alarmCount}>0</div>
+                <div className={styles.alarmTitle}>{ realtimeMap.hj013.name }</div>
+                <div><span className={styles.alarmCount}>{ realtimeMap.hj013.value }</span><span className={styles.alarmUnit}>{ realtimeMap.hj013.unit }</span></div>
               </div>
             </div>
           </div>
@@ -418,25 +488,6 @@ export default function PhotovoltaicUI() {
               </Popover>
             </div>
             <div className={ styles.buttonBarRight}>
-              {/* <Popover 
-                content={<span style={{ fontWeight: 'bolder', letterSpacing: '2px', color: '#0fab2f', textShadow: '0px 0px #13c69e'}}>无报警信息</span>}
-                styles={{
-                  body: {
-                    backgroundColor: '#e5e7e9',
-                    padding: '8px 12px',
-                    borderRadius: '2px'
-                  }
-                }}
-                overlayClassName="custom-popover"
-                overlayStyle={{
-                  backgroundColor: '#f5f5f5',
-                  borderRadius: '2px',
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-                  border: '1px solidrgb(164, 164, 164)'
-                }}
-              >
-                <button>报警信息</button>
-              </Popover> */}
               <button onClick={history.actions.open}>历史数据</button>
             </div>
           </div>

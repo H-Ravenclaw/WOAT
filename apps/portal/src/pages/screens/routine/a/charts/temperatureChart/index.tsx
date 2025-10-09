@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 import { LineChart } from "@shared/charts";
-import ChartFrame from "../svg/chartFrame";
-import Partition from "../svg/partition";
 import "./style.scss";
 
 import { RecordEntry, ChartData, GetChartData } from "../types";
@@ -70,7 +68,6 @@ export default function TemperatureChart({
     <div className="temperatureChart">
       <div className="temperatureCurveTitle">温湿度趋势</div>
       <div className="container">
-        <ChartFrame />
         <div className="chartContainer">
           <LineChart
             data={chartData}
@@ -88,7 +85,6 @@ export default function TemperatureChart({
             style={{ width: "100%", height: 220 }}
           />
         </div>
-        <Partition />
       </div>
     </div>
   );

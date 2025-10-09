@@ -6,8 +6,6 @@ import { DeviceAttr } from '../../services/iot'
 export interface IotDataFormatConfig {
   /** 默认小数位数 */
   defaultDecimalPlaces: number
-  /** 按字段类型配置小数位数 */
-  fieldTypeConfig: Record<string, number>
   /** 按具体字段配置小数位数 */
   fieldSpecificConfig: Record<string, number>
 }
@@ -17,60 +15,19 @@ export interface IotDataFormatConfig {
  */
 export const defaultIotFormatConfig: IotDataFormatConfig = {
   defaultDecimalPlaces: 1,
-  fieldTypeConfig: {
-    // 温度类
-    temperature: 1,
-    temp: 1,
-    // 湿度类
-    humidity: 1,
-    humi: 1,
-    // 电压电流类
-    voltage: 2,
-    current: 2,
-    power: 2,
-    // 浓度类
-    pm25: 0,
-    pm10: 0,
-    co2: 0,
-    // 百分比类
-    percent: 1,
-    efficiency: 1,
-  },
-  fieldSpecificConfig: {
-    // 具体字段配置，优先级最高
-    'bs001': 1, // 温度
-    'bs002': 1, // 湿度
-    'bs003': 1, // 大气压力
-    'bs004': 1, // 风速
-    'bs005': 0, // 风向
-    'bs006': 1, // 日降雨量
-    'bs007': 1, // 蒸发量
-    'bs008': 0, // PM2.5
-    'bs009': 0, // PM10
-    'bs010': 0, // 总辐射
-    'bs011': 2, // 日照时数
-    'bs012': 1, // 紫外辐射
-  }
+  fieldSpecificConfig: {}
 }
 
 /**
  * 获取字段的小数位数配置
  */
 export const getDecimalPlaces = (field: string, config: IotDataFormatConfig = defaultIotFormatConfig): number => {
-  // 1. 优先使用具体字段配置
+  // 优先使用具体字段配置
   if (config.fieldSpecificConfig[field] !== undefined) {
     return config.fieldSpecificConfig[field]
   }
   
-  // 2. 尝试根据字段名匹配类型配置
-  const fieldLower = field.toLowerCase()
-  for (const [type, decimalPlaces] of Object.entries(config.fieldTypeConfig)) {
-    if (fieldLower.includes(type)) {
-      return decimalPlaces
-    }
-  }
-  
-  // 3. 使用默认配置
+  // 使用默认配置
   return config.defaultDecimalPlaces
 }
 

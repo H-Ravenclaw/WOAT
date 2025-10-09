@@ -254,7 +254,11 @@ export function useRealtimeCompareDataInjector(params: {
     const dict: NonNullable<ProcessedChartData['compareData']> = {}
     for (const f of fields) {
       const info = getFieldInfo(f)
-      const currentValue = Number(realtimeMap?.[f]?.value ?? 0)
+      const rawValue = realtimeMap?.[f]?.value
+      const numValue = rawValue !== undefined && rawValue !== null && rawValue !== '' 
+        ? Number(rawValue) 
+        : 0
+      const currentValue = Number.isFinite(numValue) ? numValue : 0
       dict[f] = {
         name: info.name,
         unit: info.unit,

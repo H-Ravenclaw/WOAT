@@ -37,7 +37,7 @@ export class EChartsConfigFactory implements ChartConfigFactory {
           const lines = list.map((p: any) => {
             const raw = Array.isArray(p.value) ? Number(p.value[1]) : Number(p.value)
             const vStr = Number.isFinite(raw) ? raw.toFixed(dp) : String(p.value)
-            const seriesName = p.seriesName ?? p.name ?? ''
+            const seriesName = p.seriesName || p.name || '数据'
             return `${p.marker || ''}${seriesName}: ${vStr}`
           }).join('<br/>')
           return axisLabel ? `${axisLabel}<br/>${lines}` : lines
@@ -368,6 +368,30 @@ export class EChartsConfigFactory implements ChartConfigFactory {
 
       return {
         ...baseConfig,
+        // 为多字段条形图提供专门的tooltip
+        tooltip: {
+          ...(baseConfig.tooltip || {}),
+          formatter: (params: any) => {
+            const dp = decimalPlaces
+            const list = Array.isArray(params) ? params : [params]
+            // 过滤掉null值的数据项
+            const validItems = list.filter((p: any) => p.value !== null && p.value !== undefined)
+            if (validItems.length === 0) return ''
+            
+            const lines = validItems.map((p: any) => {
+              const raw = Array.isArray(p.value) ? Number(p.value[1]) : Number(p.value)
+              const vStr = Number.isFinite(raw) ? raw.toFixed(dp) : String(p.value)
+              const seriesName = p.seriesName || p.name || '数据'
+              // 如果值无效，不显示这一项
+              if (!Number.isFinite(raw)) return ''
+              // 尝试获取单位信息（如果有的话）
+              const unit = p.data?.unit || ''
+              const unitStr = unit ? ` ${unit}` : ''
+              return `${p.marker || ''}${seriesName}: ${vStr}${unitStr}`
+            }).filter(line => line).join('<br/>')
+            return lines
+          }
+        },
         grid: { ...(baseConfig as any).grid, right: 40, ...((config as any).grid || {}) },
         legend: { ...(baseConfig as any).legend, ...((config as any).legend || {}), data: legendData },
         xAxis: isHorizontal ? {

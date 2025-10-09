@@ -12,6 +12,12 @@
   }
 }
 
+.screenWUi {
+  pointer-events: none;
+  position: relative;
+  z-index: 10;
+  filter: drop-shadow(2px 4px 6px #012a67);
+}
 .container
 {
   display: grid;

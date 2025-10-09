@@ -71,18 +71,26 @@ export default function UI({ onSuccess }: UIProps) {
                     <i className="fa-solid fa-right-to-bracket"></i>
                   </h2>
                   <div className="form">
-                    <input
-                      type="text"
-                      placeholder="用户名"
-                      value={username}
-                      onChange={changeUsername}
-                    />
-                    <input
-                      type="password"
-                      placeholder="密码"
-                      value={password}
-                      onChange={changePassword}
-                    />
+                    <div className="loginForm">
+                      <input
+                        type="text"
+                        placeholder=" "
+                        value={username}
+                        onChange={changeUsername}
+                      />
+                      <div className="underline"></div>
+                      <label>账号</label>
+                    </div>
+                    <div className="loginForm">
+                      <input
+                        type="password"
+                        placeholder=" "
+                        value={password}
+                        onChange={changePassword}
+                      />
+                      <div className="underline"></div>
+                      <label>密码</label>
+                    </div>
                   </div>
                   <div className="warning">
                     {warnning ? (
@@ -110,7 +118,7 @@ export default function UI({ onSuccess }: UIProps) {
         </div>
         {/* <div className="owner">XXXXXXXX有限公司</div> */}
         {/* <div className="owner">锦州维仪利诚气象数据有限公司</div> */}
-        <div className="icp">© 辽ICP备2024020452号-8</div>
+        <div className="icp">辽ICP备2024020452号-8</div>
         <div className="copyright">
           Earth maps materials from: Solar System Scope
         </div>

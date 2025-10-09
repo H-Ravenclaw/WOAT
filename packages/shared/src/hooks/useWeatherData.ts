@@ -56,7 +56,7 @@ export function useWeatherData(options: UseWeatherDataOptions = {}): UseWeatherD
       setError(null)
 
       const searchParams = new URLSearchParams(params)
-      const response = await fetch(`http://v1.yiketianqi.com/free/week?${searchParams}`)
+      const response = await fetch(`https://v1.yiketianqi.com/free/week?${searchParams}`)
       
       if (!response.ok) {
         throw new Error(`Weather API request failed: ${response.status}`)

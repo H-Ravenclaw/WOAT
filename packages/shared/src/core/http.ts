@@ -42,7 +42,7 @@ export function cancelGroup(groupKey?: string) {
 }
 
 function handleResponse(data: any) {
-  const { code } = data || {};
+  const { code, message } = data || {};
   switch (code) {
     case 401: {
       const base = config.auth.loginUrl
@@ -55,12 +55,14 @@ function handleResponse(data: any) {
     }
     case 404:
       return Promise.reject(data);
-    default:
+    case 200:
       // 自动提取 { code, data } 结构中的 data 部分
       if (data && typeof data === 'object' && 'code' in data && 'data' in data) {
         return data.data;
       }
       return data;
+    default:
+      return Promise.reject({ message })
   }
 }
 

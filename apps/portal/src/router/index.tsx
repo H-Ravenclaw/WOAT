@@ -12,6 +12,7 @@ const WaveScenePage = lazy(() => import('@/pages/moonscape/WaveScenePage'))
 const VisualizingFunctions = lazy(() => import('@/pages/moonscape/visualizingFunctions'))
 const Lighting = lazy(() => import('@/pages/moonscape/Lighting'))
 const SDF = lazy(() => import('@/pages/moonscape/SDF'))
+const RayMarching = lazy(() => import('@/pages/moonscape/RayMarching'))
 const CloudyDay = lazy(() => import('@/pages/moonscape/CloudyDay'))
 const Noise = lazy(() => import('@/pages/moonscape/Noise'))
 const Landscape = lazy(() => import('@/pages/moonscape/Landscape'))
@@ -74,13 +75,16 @@ export function AppRouter() {
         {/* Protected routes - allow normal access to portal pages */}
         <Route element={<ProtectedRoute isAuthenticated={isAuthed} isReady={isReady}><AppLayout /></ProtectedRoute>}>
           <Route path="/home" element={<Home />} />
-          <Route path="/wave-scene" element={<WaveScenePage />} />
-          <Route path="/visualizing-functions" element={<VisualizingFunctions />} />
-          <Route path="/lighting" element={<Lighting />} />
-          <Route path="/sdf" element={<SDF />} />
-          <Route path="/cloudy-day" element={<CloudyDay />} />
-          <Route path="/noise" element={<Noise />} />
-          <Route path="/landscape" element={<Landscape />} />
+          <Route path="/moonscape">
+            <Route path="wave-scene" element={<WaveScenePage />} />
+            <Route path="visualizing-functions" element={<VisualizingFunctions />} />
+            <Route path="lighting" element={<Lighting />} />
+            <Route path="sdf" element={<SDF />} />
+            <Route path="raymarching" element={<RayMarching />} />
+            <Route path="cloudy-day" element={<CloudyDay />} />
+            <Route path="noise" element={<Noise />} />
+            <Route path="landscape" element={<Landscape />} />
+          </Route>
           <Route path="/screens">
             <Route path="photovoltaic2d" element={<Photovoltaic2D />} />
             <Route path="a" element={<RoutineA />} />

@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { iotService, DeviceData, DeviceAttr } from '../services/iot'
 import { useIotRealtime } from './useIotRealtime'
-import { formatIotRealtimeMap } from '../charts/utils/iotDataFormatter'
+import { formatIotRealtimeMap, IotDataFormatConfig } from '../charts/utils/iotDataFormatter'
 
 interface UseIotDeviceManagerOptions {
   autoConnect?: boolean
@@ -9,6 +9,7 @@ interface UseIotDeviceManagerOptions {
   onRealtimeData?: (data: Record<string, DeviceAttr>) => void
   onError?: (error: Error) => void
   onPermissionDenied?: (error: Error) => void
+  formatConfig?: IotDataFormatConfig
 }
 
 interface UseIotDeviceManagerReturn {
@@ -36,7 +37,7 @@ interface UseIotDeviceManagerReturn {
 export function useIotDeviceManager(
   options: UseIotDeviceManagerOptions = {}
 ): UseIotDeviceManagerReturn {
-  const { autoConnect = true, onStatusChange, onRealtimeData, onError, onPermissionDenied } = options
+  const { autoConnect = true, onStatusChange, onRealtimeData, onError, onPermissionDenied, formatConfig } = options
   
   // 状态管理
   const [deviceData, setDeviceData] = useState<DeviceData | null>(null)
@@ -56,13 +57,13 @@ export function useIotDeviceManager(
     },
     onRealtimeData: (rawData) => {
       // 在这里统一格式化整合后的数据
-      const formattedData = formatIotRealtimeMap(rawData)
+      const formattedData = formatIotRealtimeMap(rawData, formatConfig)
       onRealtimeData?.(formattedData)
     },
   })
 
   // 格式化后的实时数据
-  const realtimeMap = formatIotRealtimeMap(rawRealtimeMap)
+  const realtimeMap = formatIotRealtimeMap(rawRealtimeMap, formatConfig)
 
   // 如果没有实时数据但有面板数据，使用面板数据作为初始显示
   const effectiveRealtimeMap = Object.keys(realtimeMap).length > 0 ? realtimeMap : panelData
@@ -118,7 +119,7 @@ export function useIotDeviceManager(
     } finally {
       setLoading(false)
     }
-  }, [autoConnect, isConnected, connect, onError, onPermissionDenied])
+  }, [autoConnect, isConnected, connect, onError, onPermissionDenied, formatConfig])
 
   // 手动连接实时数据
   const connectRealtime = useCallback(() => {

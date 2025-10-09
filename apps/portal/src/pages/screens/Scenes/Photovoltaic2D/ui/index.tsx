@@ -5,6 +5,7 @@ import { DeviceAttr, DeviceData } from '@shared/services/iot'
 import Header from "./header"
 import styles from './style.module.scss'
 import { photovoltaicChartConfig } from '../config/chartConfig'
+import { photovoltaicFormatConfig } from '../config/formatConfig'
 import { realtimeGroupsConfig, RealtimeGroupConfig } from '../config/realtimeGroupsConfig'
 import HistoryRecordsModal from '../../../../../components/HistoryRecordsModal'
 import SurroundFrame from './surroundFrame'
@@ -25,6 +26,7 @@ export default function PhotovoltaicUI() {
     realtimeMap,
   } = useIotDeviceManager({
     autoConnect: true,
+    formatConfig: photovoltaicFormatConfig,
     onStatusChange: (status) => {
       // 记录 WebSocket type=2 状态更新时间
       setStatusUpdateTime(new Date())
