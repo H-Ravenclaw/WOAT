@@ -67,7 +67,13 @@ const VideoMonitorPage: React.FC = () => {
           <Card 
             title="摄像头列表" 
             style={{ height: '100%' }}
-            bodyStyle={{ padding: 16, height: 'calc(100% - 57px)', overflow: 'auto' }}
+            styles={{ 
+              body: { 
+                padding: 16, 
+                height: 'calc(100% - 57px)', 
+                overflow: 'auto' 
+              } 
+            }}
           >
             <Search 
               placeholder="搜索摄像头"

@@ -11,7 +11,13 @@ import { ErrorBoundary } from '../shared/components/ErrorBoundary'
 export const App: React.FC = () => {
   return (
     <ErrorBoundary>
-      <BrowserRouter basename="/cm">
+      <BrowserRouter 
+        basename="/cm"
+        future={{
+          v7_startTransition: true,
+          v7_relativeSplatPath: true
+        }}
+      >
         <AppRouter />
       </BrowserRouter>
     </ErrorBoundary>

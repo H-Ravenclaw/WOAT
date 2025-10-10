@@ -259,7 +259,7 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
         onCancel={() => setModalVisible(false)}
         confirmLoading={crud.loading}
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={form}

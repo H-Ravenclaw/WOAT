@@ -16,7 +16,11 @@ export const PageLoading: React.FC<PageLoadingProps> = ({
 }) => {
   return (
     <div className="flex-center" style={{ height: '100vh' }}>
-      <Spin size={size} tip={tip} />
+      <Spin size={size}>
+        <div style={{ padding: 50 }}>
+          {tip}
+        </div>
+      </Spin>
     </div>
   )
 }
