@@ -6,11 +6,8 @@
 import React, { Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuthStore } from '../../services/store/authStore'
-import { PageLoading } from '../../shared/components/ui/PageLoading'
-
-// 布局组件
-import { MainLayout } from '../../shared/components/layouts/MainLayout'
-import { AuthLayout } from '../../shared/components/layouts/AuthLayout'
+import { PageLoading, AuthLayout } from '@shared'
+import { AdminMainLayout } from '../../components/layouts/AdminMainLayout'
 
 // 懒加载页面
 const LoginPage = React.lazy(() => import('../../pages/auth/LoginPage'))
@@ -46,7 +43,7 @@ export const AppRouter: React.FC = () => {
         <Route 
           element={
             isAuthenticated ? 
-              <MainLayout /> : 
+              <AdminMainLayout /> : 
               <Navigate to="/login" replace />
           }
         >

@@ -6,7 +6,7 @@
 import React from 'react'
 import { BrowserRouter } from 'react-router-dom'
 import { AppRouter } from './router/AppRouter'
-import { ErrorBoundary } from '../shared/components/ErrorBoundary'
+import { ErrorBoundary } from '@shared'
 
 export const App: React.FC = () => {
   return (

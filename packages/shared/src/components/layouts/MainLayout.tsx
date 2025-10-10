@@ -1,6 +1,6 @@
 /**
  * 主布局组件
- * 设计模式：模板方法模式 - 定义布局结构，具体内容由子组件实现
+ * 设计模式：模板方法模式 - 定义布局结构，通过props接收状态
  */
 
 import React from 'react'
@@ -22,20 +22,38 @@ import {
   VideoCameraOutlined,
   EyeOutlined
 } from '@ant-design/icons'
-import { useAuthStore } from '../../../services/store/authStore'
-import { useAppStore } from '../../../services/store/appStore'
 
 const { Header, Sider, Content } = Layout
 
-export const MainLayout: React.FC = () => {
+// ===================================
+// Props接口定义
+// ===================================
+
+export interface MainLayoutProps {
+  user?: {
+    id: string
+    username: string
+    name: string
+    avatar?: string
+  }
+  sidebarCollapsed?: boolean
+  onSidebarToggle?: () => void
+  onLogout?: () => void
+  menuItems?: MenuProps['items']
+}
+
+export const MainLayout: React.FC<MainLayoutProps> = ({
+  user,
+  sidebarCollapsed = false,
+  onSidebarToggle,
+  onLogout,
+  menuItems
+}) => {
   const navigate = useNavigate()
   const location = useLocation()
-  
-  const { user, logout } = useAuthStore()
-  const { sidebarCollapsed, setSidebarCollapsed } = useAppStore()
 
-  // 菜单配置
-  const menuItems: MenuProps['items'] = [
+  // 默认菜单配置（如果没有通过props传入）
+  const defaultMenuItems: MenuProps['items'] = [
     {
       key: '/dashboard',
       label: '仪表板',
@@ -104,6 +122,9 @@ export const MainLayout: React.FC = () => {
     }
   ]
 
+  // 使用传入的菜单或默认菜单
+  const finalMenuItems = menuItems || defaultMenuItems
+
   // 用户下拉菜单
   const userMenuItems: MenuProps['items'] = [
     {
@@ -116,7 +137,7 @@ export const MainLayout: React.FC = () => {
       key: 'logout',
       label: '退出登录',
       icon: <LogoutOutlined />,
-      onClick: logout
+      onClick: onLogout
     }
   ]
 
@@ -155,7 +176,7 @@ export const MainLayout: React.FC = () => {
         <Menu
           mode="inline"
           selectedKeys={[location.pathname]}
-          items={menuItems}
+          items={finalMenuItems}
           onClick={handleMenuClick}
           style={{ border: 'none' }}
         />
@@ -174,7 +195,7 @@ export const MainLayout: React.FC = () => {
           <Button
             type="text"
             icon={sidebarCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            onClick={onSidebarToggle}
             style={{ fontSize: 16, width: 64, height: 64 }}
           />
 
