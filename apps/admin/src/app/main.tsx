@@ -10,6 +10,9 @@ import { ConfigProvider } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
 import { App } from './App'
 import '../assets/styles/main.scss'
+import '../assets/styles/layouts/main-layout.scss'
+import '../assets/styles/components/crud-page.scss'
+import '../assets/styles/animations.scss'
 
 // 创建React Query客户端
 const queryClient = new QueryClient({

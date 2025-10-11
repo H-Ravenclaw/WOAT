@@ -13,7 +13,14 @@ export default defineConfig({
   css: {
     preprocessorOptions: {
       scss: {
-        charset: false
+        charset: false,
+        // 👈 自动导入全局SASS变量和混入
+        additionalData: `
+          @import "@/assets/styles/variables.scss";
+          @import "@/assets/styles/mixins.scss";
+        `,
+        // 👈 JavaScript API选项
+        api: 'modern-compiler' // 使用现代编译器API
       }
     }
   },

@@ -146,28 +146,18 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   }
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
+    <Layout className="main-layout">
       {/* 侧边栏 */}
       <Sider
+        className="main-sidebar"
         trigger={null}
         collapsible
         collapsed={sidebarCollapsed}
         width={256}
-        style={{ background: '#fff' }}
       >
         {/* Logo区域 */}
-        <div style={{
-          height: 64,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderBottom: '1px solid #f0f0f0'
-        }}>
-          <h2 style={{ 
-            margin: 0, 
-            color: '#1890ff',
-            fontSize: sidebarCollapsed ? 16 : 20 
-          }}>
+        <div className="sidebar-logo">
+          <h2 className={`logo-text ${sidebarCollapsed ? 'collapsed' : ''}`}>
             {sidebarCollapsed ? 'W' : 'WOAT'}
           </h2>
         </div>
@@ -178,39 +168,34 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
           selectedKeys={[location.pathname]}
           items={finalMenuItems}
           onClick={handleMenuClick}
-          style={{ border: 'none' }}
+          className="sidebar-menu"
+          inlineCollapsed={sidebarCollapsed}
         />
       </Sider>
 
-      <Layout>
+      <Layout className="main-content-wrapper">
         {/* 头部 */}
-        <Header style={{
-          padding: '0 24px',
-          background: '#fff',
-          borderBottom: '1px solid #f0f0f0',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between'
-        }}>
+        <Header className="main-header">
           <Button
+            className="header-trigger"
             type="text"
             icon={sidebarCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
             onClick={onSidebarToggle}
-            style={{ fontSize: 16, width: 64, height: 64 }}
           />
 
           <Dropdown
             menu={{ items: userMenuItems }}
             placement="bottomRight"
+            overlayClassName="user-dropdown"
           >
-            <div className="flex" style={{ 
-              alignItems: 'center', 
-              cursor: 'pointer',
-              padding: '8px 12px',
-              borderRadius: 6
-            }}>
-              <Avatar size="small" icon={<UserOutlined />} />
-              <span style={{ marginLeft: 8 }}>
+            <div className="header-user">
+              <Avatar 
+                className="user-avatar"
+                size="small" 
+                icon={<UserOutlined />}
+                src={user?.avatar}
+              />
+              <span className="user-name">
                 {user?.name || user?.username || '用户'}
               </span>
             </div>
@@ -218,12 +203,8 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
         </Header>
 
         {/* 内容区域 */}
-        <Content style={{
-          background: '#f0f2f5',
-          padding: 0,
-          overflow: 'auto'
-        }}>
-          <div style={{ padding: 24 }}>
+        <Content className="main-content">
+          <div className="content-container page-transition">
             <Outlet />
           </div>
         </Content>

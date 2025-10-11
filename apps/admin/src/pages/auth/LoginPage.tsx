@@ -4,12 +4,13 @@
  */
 
 import React, { useState } from 'react'
-import { Form, Input, Button, Card, message } from 'antd'
-import { UserOutlined, LockOutlined } from '@ant-design/icons'
+import { Form, Input, Button, message } from 'antd'
+import { UserOutlined, LockOutlined, LoadingOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../services/store/authStore'
 import { authApi } from '@shared'
 import type { User } from '../../services/store/authStore'
+import '../../assets/styles/pages/login.scss'
 
 // ===================================
 // 类型定义
@@ -69,67 +70,71 @@ const LoginPage: React.FC = () => {
   }
 
   return (
-    <Card
-      style={{ width: 400, boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}
-      bodyStyle={{ padding: 32 }}
-    >
-      <div className="text-center" style={{ marginBottom: 32 }}>
-        <h1 style={{ color: '#1890ff', margin: 0 }}>WOAT</h1>
-        <p style={{ color: '#666', margin: '8px 0 0' }}>气象数据监测云平台</p>
-      </div>
+    <div className="login-container">
+      <div className="login-card">
+        {/* 登录头部 */}
+        <div className="login-header">
+          <h1 className="login-logo">WOAT</h1>
+          <p className="login-subtitle">气象数据监测云平台</p>
+        </div>
 
-      <Form
-        name="login"
-        size="large"
-        onFinish={handleLogin}
-        autoComplete="off"
-      >
-        <Form.Item
-          name="username"
-          rules={[{ required: true, message: '请输入用户名' }]}
+        {/* 登录表单 */}
+        <Form
+          className="login-form"
+          name="login"
+          onFinish={handleLogin}
+          autoComplete="off"
+          size="large"
         >
-          <Input
-            prefix={<UserOutlined />}
-            placeholder="用户名"
-          />
-        </Form.Item>
-
-        <Form.Item
-          name="password"
-          rules={[{ required: true, message: '请输入密码' }]}
-        >
-          <Input.Password
-            prefix={<LockOutlined />}
-            placeholder="密码"
-          />
-        </Form.Item>
-
-        <Form.Item style={{ marginBottom: 16 }}>
-          <Button
-            type="primary"
-            htmlType="submit"
-            loading={loading}
-            block
-            style={{ height: 44 }}
+          <Form.Item
+            name="username"
+            rules={[{ required: true, message: '请输入用户名' }]}
           >
-            登录
-          </Button>
-        </Form.Item>
-      </Form>
+            <Input
+              prefix={<UserOutlined />}
+              placeholder="请输入用户名"
+              autoComplete="username"
+            />
+          </Form.Item>
 
-      {/* 测试账号提示 */}
-      <div style={{
-        padding: 16,
-        background: '#f6f8fa',
-        borderRadius: 6,
-        fontSize: 12,
-        color: '#666'
-      }}>
-        <div><strong>测试账号:</strong></div>
-        <div>管理员: admin / 123456</div>
-        <div>普通用户: user / 123456</div>
+          <Form.Item
+            name="password"
+            rules={[{ required: true, message: '请输入密码' }]}
+          >
+            <Input.Password
+              prefix={<LockOutlined />}
+              placeholder="请输入密码"
+              autoComplete="current-password"
+            />
+          </Form.Item>
+
+          <Form.Item>
+            <Button
+              className="login-submit-btn"
+              htmlType="submit"
+              loading={loading}
+              disabled={loading}
+              icon={loading ? <LoadingOutlined /> : null}
+            >
+              {loading ? '登录中...' : '立即登录'}
+            </Button>
+          </Form.Item>
+        </Form>
+
+        {/* 测试账号信息 */}
+        <div className="login-demo-info">
+          <div className="demo-title">测试账号</div>
+          <div className="demo-account">
+            <span className="account-role">管理员:</span>
+            <span className="account-credentials">admin / 123456</span>
+          </div>
+          <div className="demo-account">
+            <span className="account-role">普通用户:</span>
+            <span className="account-credentials">user / 123456</span>
+          </div>
+        </div>
       </div>
-    </Card>
+    </div>
   )
 }
 

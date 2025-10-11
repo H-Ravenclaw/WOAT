@@ -214,8 +214,9 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
     if (!searchFields.length) return null
 
     return (
-      <Card style={{ marginBottom: 16 }}>
+      <Card>
         <Form
+          className="search-form"
           form={searchForm}
           layout="inline"
           onFinish={handleSearch}
@@ -231,18 +232,22 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
           ))}
           
           <Form.Item>
-            <Space>
+            <div className="search-actions">
               <Button
+                className="search-btn"
                 type="primary"
                 htmlType="submit"
                 icon={<SearchOutlined />}
               >
                 搜索
               </Button>
-              <Button onClick={handleResetSearch}>
+              <Button 
+                className="reset-btn"
+                onClick={handleResetSearch}
+              >
                 重置
               </Button>
-            </Space>
+            </div>
           </Form.Item>
         </Form>
       </Card>
@@ -258,18 +263,18 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
 
     return (
       <Modal
-        title={currentRecord ? `编辑${title}` : `新增${title}`}
+        className="crud-form-modal"
+        title={currentRecord ? `编辑${title.replace('管理', '')}` : `新增${title.replace('管理', '')}`}
         open={modalVisible}
         onOk={handleSubmit}
         onCancel={() => setModalVisible(false)}
         confirmLoading={crud.loading}
         width={600}
-        destroyOnHidden
+        destroyOnClose
       >
         <Form
           form={form}
           layout="vertical"
-          style={{ paddingTop: 20 }}
         >
           {formFields.map(field => (
             <Form.Item
@@ -277,7 +282,6 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
               name={field.name}
               label={field.label}
               rules={field.rules}
-              style={{ marginBottom: 16 }}
             >
               {FormFieldFactory.createField(field, undefined, () => {})}
             </Form.Item>
@@ -292,47 +296,53 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
   // ===================================
 
   return (
-    <div>
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center',
-        marginBottom: 24 
-      }}>
-        <h1 style={{ margin: 0 }}>{title}</h1>
-        {permissions.create && (
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleCreate}
-          >
-            新增
-          </Button>
-        )}
+    <div className="crud-page">
+      {/* 页面头部 */}
+      <div className="crud-header">
+        <h1 className="page-title">{title}</h1>
+        <div className="header-actions">
+          {permissions.create && (
+            <Button
+              className="action-btn primary"
+              icon={<PlusOutlined />}
+              onClick={handleCreate}
+            >
+              新增{title.replace('管理', '')}
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* 搜索表单区域 */}
-      {renderSearchForm()}
+      {searchFields.length > 0 && (
+        <div className="search-section">
+          {renderSearchForm()}
+        </div>
+      )}
 
       {/* 数据表格区域 */}
-      <Card>
-        <Table<T>
-          rowKey="id"
-          columns={tableColumns}
-          dataSource={crud.data}
-          loading={crud.loading}
-          pagination={{
-            current: crud.current,
-            pageSize: crud.size,  // 👈 修复：使用crud.size而不是crud.pageSize
-            total: crud.total,
-            onChange: crud.changePage,
-            showSizeChanger: true,
-            showQuickJumper: true,
-            showTotal: (total, range) => 
-              `共 ${total} 条记录，第 ${range[0]}-${range[1]} 条`
-          }}
-        />
-      </Card>
+      <div className="table-section">
+        <Card>
+          <Table<T>
+            rowKey="id"
+            columns={tableColumns}
+            dataSource={crud.data}
+            loading={crud.loading}
+            pagination={{
+              current: crud.current,
+              pageSize: crud.size,
+              total: crud.total,
+              onChange: crud.changePage,
+              showSizeChanger: true,
+              showQuickJumper: true,
+              showTotal: (total, range) => 
+                `共 ${total} 条记录，第 ${range[0]}-${range[1]} 条`,
+              pageSizeOptions: ['10', '20', '50', '100'],
+              showLessItems: true
+            }}
+          />
+        </Card>
+      </div>
 
       {/* 表单弹窗区域 */}
       {renderFormModal()}
