@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react'
 import { Card, Table, Button, Form, Modal, Input, Select, Space, Popconfirm } from 'antd'
-import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons'
+import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, ReloadOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import type {
   BaseEntity,
@@ -157,6 +157,14 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
   // ===================================
 
   const tableColumns: ColumnsType<T> = [
+    // 👈 添加空白列匹配装饰条空间
+    {
+      key: '_spacer',
+      title: '',
+      width: 4,
+      className: 'spacer-column',
+      render: () => null
+    },
     ...columns.map(col => ({
       key: col.key,
       title: col.title,
@@ -171,7 +179,7 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
       key: 'action',
       title: '操作',
       width: 150,
-      fixed: 'right' as const,
+      align: 'center' as const,
       render: (_, record: T) => (
         <Space>
           {permissions.update && (
@@ -297,10 +305,17 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
 
   return (
     <div className="crud-page">
-      {/* 页面头部 */}
-      <div className="crud-header">
-        <h1 className="page-title gradient-title">{title}</h1>
-        <div className="header-actions">
+      {/* 搜索表单区域 */}
+      {searchFields.length > 0 && (
+        <div className="search-section">
+          {renderSearchForm()}
+        </div>
+      )}
+
+      {/* 表格操作栏 */}
+      <div className="table-actions">
+        {/* 左侧新增按钮 */}
+        <div className="left-actions">
           {permissions.create && (
             <Button
               className="action-btn primary"
@@ -311,14 +326,23 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
             </Button>
           )}
         </div>
-      </div>
-
-      {/* 搜索表单区域 */}
-      {searchFields.length > 0 && (
-        <div className="search-section">
-          {renderSearchForm()}
+        
+        {/* 右侧信息和操作 */}
+        <div className="right-actions">
+          <Button
+            className="action-btn secondary"
+            icon={<ReloadOutlined />}
+            onClick={() => crud.refresh()}
+            loading={crud.loading}
+          >
+            刷新
+          </Button>
+          
+          <div className="data-count">
+            {crud.loading ? '加载中...' : `共 ${crud.total} 条数据`}
+          </div>
         </div>
-      )}
+      </div>
 
       {/* 数据表格区域 */}
       <div className="table-section">
@@ -354,3 +378,4 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
 }
 
 export default CrudPage
+

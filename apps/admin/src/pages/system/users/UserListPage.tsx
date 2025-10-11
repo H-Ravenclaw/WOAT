@@ -42,7 +42,8 @@ const columns: TableColumn<User>[] = [
     key: 'email',
     title: '邮箱',
     dataIndex: 'email',
-    ellipsis: true
+    ellipsis: true,
+    width: 100
   },
   {
     key: 'phone',
