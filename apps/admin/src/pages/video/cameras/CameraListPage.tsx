@@ -152,7 +152,7 @@ const CameraListPage: React.FC = () => {
   return (
     <CrudPage<Camera>
       title="摄像头管理"
-      endpoint="/api/gbs/camera"
+      endpoint="/gbs/device"
       columns={columns}
       searchFields={searchFields}
       formFields={formFields}

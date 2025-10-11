@@ -20,10 +20,10 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': {
+      '^/api/*': {
         target: 'https://cmiots.cn',
         changeOrigin: true,
-        secure: true
+        secure: true,
       }
     }
   }

@@ -131,7 +131,7 @@ const DeviceListPage: React.FC = () => {
   return (
     <CrudPage<Device>
       title="设备管理"
-      endpoint="/api/iot/device"
+      endpoint="/iot/device"
       columns={columns}
       searchFields={searchFields}
       formFields={formFields}

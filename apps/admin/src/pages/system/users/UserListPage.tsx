@@ -173,8 +173,8 @@ const formFields: FormFieldConfig[] = [
 const UserListPage: React.FC = () => {
   return (
     <CrudPage<User>
-      title="用户管理"
-      endpoint="/api/core/admin"
+      title="用户管理"  
+      endpoint="/core/admin"
       columns={columns}
       searchFields={searchFields}
       formFields={formFields}
@@ -185,6 +185,11 @@ const UserListPage: React.FC = () => {
         delete: true,
         export: true,
         import: true
+      }}
+      crudOptions={{
+        buildParams: params => (
+          { name: "", ...params }
+        )
       }}
     />
   )

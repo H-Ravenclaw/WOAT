@@ -3,9 +3,10 @@
  * 设计模式：策略模式 - 封装不同的CRUD操作策略
  */
 
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { message } from 'antd'
 import type { BaseEntity, ApiResponse, PaginatedData } from '../types'
+import { apiClient } from '../services/api/baseApi'
 
 // ===================================
 // Hook配置接口
@@ -16,6 +17,15 @@ export interface UseCrudOptions<T = any> {
   initialPage?: number
   initialPageSize?: number
   autoLoad?: boolean
+  
+  // 👈 新增：初始化参数（仅在首次加载时使用）
+  initialParams?: Record<string, any>
+  
+  // 👈 新增：默认参数（每次请求都会携带）
+  defaultParams?: Record<string, any>
+  
+  // 👈 新增：自定义参数构建函数
+  buildParams?: (baseParams: Record<string, any>) => Record<string, any>
 }
 
 // ===================================
@@ -27,7 +37,7 @@ export interface CrudResult<T = any> {
   data: T[]
   total: number
   current: number
-  pageSize: number
+  size: number
   loading: boolean
   
   // CRUD操作
@@ -48,67 +58,54 @@ export interface CrudResult<T = any> {
 export function useCrud<T extends BaseEntity>(
   options: UseCrudOptions<T>
 ): CrudResult<T> {
-  const { endpoint, initialPage = 1, initialPageSize = 10, autoLoad = true } = options
+  const { 
+    endpoint, 
+    initialPage = 1, 
+    initialPageSize = 10, 
+    autoLoad = true,
+    initialParams = {}, // 👈 初始化时的默认搜索条件，会被搜索表单覆盖
+    defaultParams = {}, // 👈 每次请求都携带的参数，不会被搜索覆盖
+    buildParams // 👈 动态构建参数的函数
+  } = options
 
   // 状态管理
   const [data, setData] = useState<T[]>([])
   const [total, setTotal] = useState(0)
   const [current, setCurrent] = useState(initialPage)
-  const [pageSize, setPageSize] = useState(initialPageSize)
+  const [size, setPageSize] = useState(initialPageSize)
   const [loading, setLoading] = useState(false)
-  const [searchParams, setSearchParams] = useState<any>({})
+  const [searchParams, setSearchParams] = useState<any>(initialParams)
+  
+  // 👈 使用ref稳定函数和对象引用，避免无限循环
+  const buildParamsRef = useRef(buildParams)
+  buildParamsRef.current = buildParams
+  
+  const defaultParamsRef = useRef(defaultParams)
+  defaultParamsRef.current = defaultParams
 
   // ===================================
-  // 模拟API服务 (策略模式的具体策略实现)
+  // 真实API服务调用 (匹配Demo项目的API模式)
   // ===================================
 
   const apiService = {
     async list(params: any): Promise<ApiResponse<PaginatedData<T>>> {
-      // 模拟API调用延迟
-      await new Promise(resolve => setTimeout(resolve, 600))
-      
-      // 模拟返回数据
-      return {
-        code: 0,
-        message: 'success',
-        success: true,
-        data: {
-          records: [] as T[], // 实际项目中这里是真实数据
-          total: 0,
-          current: params.current || 1,
-          pageSize: params.pageSize || 10
-        }
-      }
+      // Demo模式: GET /{endpoint}/view
+      return await apiClient.get(`${endpoint}/view`, { params })
     },
 
     async create(data: Omit<T, 'id'>): Promise<ApiResponse<T>> {
-      await new Promise(resolve => setTimeout(resolve, 500))
-      return {
-        code: 0,
-        message: '创建成功',
-        success: true,
-        data: { ...data, id: Date.now().toString() } as T
-      }
+      // Demo模式: POST /{endpoint}/add
+      return await apiClient.post(`${endpoint}/add`, data)
     },
 
     async update(id: string | number, data: Partial<T>): Promise<ApiResponse<T>> {
-      await new Promise(resolve => setTimeout(resolve, 500))
-      return {
-        code: 0,
-        message: '更新成功',
-        success: true,
-        data: { ...data, id } as T
-      }
+      // Demo模式: POST /{endpoint}/edit
+      return await apiClient.post(`${endpoint}/edit`, { ...data, id })
     },
 
     async delete(id: string | number): Promise<ApiResponse<void>> {
-      await new Promise(resolve => setTimeout(resolve, 500))
-      return {
-        code: 0,
-        message: '删除成功',
-        success: true,
-        data: undefined
-      }
+      // Demo模式: POST /{endpoint}/del
+      return await apiClient.post(`${endpoint}/del`, { id })
     }
   }
 
@@ -120,28 +117,43 @@ export function useCrud<T extends BaseEntity>(
     try {
       setLoading(true)
       
-      const params = {
+      // 构建基础参数
+      let params = {
         current,
-        pageSize,
-        ...searchParams
+        size,
+        ...defaultParamsRef.current,    // 👈 每次请求都携带的默认参数
+        ...searchParams                 // 👈 搜索参数（可能包含initialParams）
       }
       
-      const response = await apiService.list(params)
+      // 如果提供了自定义参数构建函数，使用它来构建最终参数
+      if (buildParamsRef.current) {
+        params = buildParamsRef.current(params)
+      }
       
-      if (response.success) {
-        setData(response.data.records)
-        setTotal(response.data.total)
-        setCurrent(response.data.current)
+      console.log(`🔍 useCrud.loadData 请求参数:`, params)
+      const response = await apiService.list(params)
+      console.log(`🔍 useCrud.loadData 响应数据:`, response)
+      
+      if (response.code === 200) {
+        const records = response.data?.records || []
+        const total = response.data?.total || 0
+        const currentPage = response.data?.current || current
+        
+        console.log(`📊 useCrud.loadData 解析结果:`, { records, total, currentPage })
+        
+        setData(records)
+        setTotal(total)
+        setCurrent(currentPage)
       } else {
         message.error(response.message || '加载数据失败')
       }
     } catch (error) {
       message.error('加载数据失败')
-      console.error('Load data error:', error)
+      console.error('❌ useCrud.loadData 错误:', error)
     } finally {
       setLoading(false)
     }
-  }, [current, pageSize, searchParams])
+  }, [current, size, searchParams])
 
   const create = useCallback(async (createData: Omit<T, 'id'>) => {
     try {
@@ -205,12 +217,12 @@ export function useCrud<T extends BaseEntity>(
     setCurrent(1) // 重置到第一页
   }, [])
 
-  const changePage = useCallback((page: number, size?: number) => {
+  const changePage = useCallback((page: number, newSize?: number) => {
     setCurrent(page)
-    if (size && size !== pageSize) {
-      setPageSize(size)
+    if (newSize && newSize !== size) {  // 👈 修复：应该和状态中的size比较
+      setPageSize(newSize)
     }
-  }, [pageSize])
+  }, [size])
 
   const refresh = useCallback(() => {
     loadData()
@@ -228,14 +240,14 @@ export function useCrud<T extends BaseEntity>(
     if (autoLoad) {
       loadData()
     }
-  }, [current, pageSize, searchParams])
+  }, [current, size, searchParams])
 
   return {
     // 数据状态
     data,
     total,
     current,
-    pageSize,
+    size,
     loading,
     
     // CRUD操作

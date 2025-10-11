@@ -14,7 +14,7 @@ import type {
   SearchFieldConfig,
   CrudPermissions
 } from '../../types'
-import { useCrud } from '../../hooks/useCrud'
+import { useCrud, type UseCrudOptions } from '../../hooks/useCrud'
 
 const { TextArea } = Input
 
@@ -29,6 +29,7 @@ export interface CrudPageProps<T extends BaseEntity = any> {
   searchFields?: SearchFieldConfig[]
   formFields?: FormFieldConfig[]
   permissions?: CrudPermissions
+  crudOptions?: Partial<UseCrudOptions<T>>  // 👈 新增：CRUD配置选项
 }
 
 // ===================================
@@ -84,14 +85,18 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
     columns = [],
     searchFields = [],
     formFields = [],
-    permissions = { create: true, read: true, update: true, delete: true }
+    permissions = { create: true, read: true, update: true, delete: true },
+    crudOptions = {}
   } = props
 
   // ===================================
   // Hooks
   // ===================================
 
-  const crud = useCrud<T>({ endpoint })
+  const crud = useCrud<T>({ 
+    endpoint, 
+    ...crudOptions  // 👈 传入CRUD配置选项
+  })
   const [form] = Form.useForm()
   const [searchForm] = Form.useForm()
 
@@ -318,7 +323,7 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
           loading={crud.loading}
           pagination={{
             current: crud.current,
-            pageSize: crud.pageSize,
+            pageSize: crud.size,  // 👈 修复：使用crud.size而不是crud.pageSize
             total: crud.total,
             onChange: crud.changePage,
             showSizeChanger: true,

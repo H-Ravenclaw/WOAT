@@ -113,7 +113,7 @@ const RoleListPage: React.FC = () => {
   return (
     <CrudPage<Role>
       title="角色管理"
-      endpoint="/api/core/role"
+      endpoint="/core/role"
       columns={columns}
       searchFields={searchFields}
       formFields={formFields}

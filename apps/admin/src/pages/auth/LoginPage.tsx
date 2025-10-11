@@ -8,6 +8,7 @@ import { Form, Input, Button, Card, message } from 'antd'
 import { UserOutlined, LockOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../services/store/authStore'
+import { authApi } from '@shared'
 import type { User } from '../../services/store/authStore'
 
 // ===================================
@@ -33,24 +34,35 @@ const LoginPage: React.FC = () => {
     try {
       setLoading(true)
       
-      // 模拟API调用
-      await new Promise(resolve => setTimeout(resolve, 800))
-      
-      // 模拟用户数据
-      const userData: User = {
-        id: '1',
+      // 第1步：调用登录API
+      const loginResponse = await authApi.login({
         username: values.username,
-        name: values.username === 'admin' ? '系统管理员' : '普通用户',
-        email: `${values.username}@woat.com`,
-        roleNames: values.username === 'admin' ? '管理员' : '用户',
-        permissions: values.username === 'admin' ? ['*'] : ['dashboard:read']
-      }
+        password: values.password
+      })
       
-      login(userData)
-      message.success('登录成功')
-      navigate('/dashboard')
-    } catch (error) {
-      message.error('登录失败，请稍后重试')
+      if (loginResponse.code === 200) {
+        // 第2步：登录成功后，获取用户信息
+        try {
+          const userResponse = await authApi.getUserInfo()
+          
+          if (userResponse.code === 200 && userResponse.data) {
+            // Cookie认证模式成功，设置用户信息
+            login(userResponse.data)
+            message.success('登录成功')
+            navigate('/dashboard')
+          } else {
+            throw new Error('获取用户信息失败')
+          }
+        } catch (userError) {
+          console.error('获取用户信息错误:', userError)
+          throw new Error('登录成功但获取用户信息失败')
+        }
+      } else {
+        throw new Error(loginResponse.message || '登录失败')
+      }
+    } catch (error: any) {
+      console.error('登录错误:', error)
+      message.error(error.message || '登录失败，请检查用户名和密码')
     } finally {
       setLoading(false)
     }

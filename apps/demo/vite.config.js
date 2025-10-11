@@ -29,10 +29,10 @@ export default defineConfig((env)=>{
           // target: 'http://iot.iteaj.com/api',
           // 本地开发地址, 需要运行对应的java后端[https://gitee.com/iteaj/iboot]
           // target: 'http://localhost:8085',
-          target: 'http://192.168.1.71:8085',
+          // target: 'http://192.168.1.71:8085',
           // target: 'http://192.168.0.22:8085',
           // target: 'http://192.168.0.88:8168/api',
-          // target: "http://cmiots.cn/api",
+          target: "http://cmiots.cn/api",
           // target: "http://115.239.219.245:8168/api",
           rewrite: (path) => {
             return path.replace(/^\/api/, '')

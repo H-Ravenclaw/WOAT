@@ -136,7 +136,7 @@ const ConfigListPage: React.FC = () => {
   return (
     <CrudPage<Config>
       title="系统配置"
-      endpoint="/api/core/config"
+      endpoint="/core/config"
       columns={columns}
       searchFields={searchFields}
       formFields={formFields}

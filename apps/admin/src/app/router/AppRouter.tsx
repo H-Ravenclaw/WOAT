@@ -20,6 +20,7 @@ const DeviceListPage = React.lazy(() => import('../../pages/iot/devices/DeviceLi
 const ProductListPage = React.lazy(() => import('../../pages/iot/products/ProductListPage'))
 const VideoMonitorPage = React.lazy(() => import('../../pages/video/monitor/VideoMonitorPage'))
 const CameraListPage = React.lazy(() => import('../../pages/video/cameras/CameraListPage'))
+const RealtimeDataPage = React.lazy(() => import('../../pages/iot/monitor/RealtimeDataPage'))
 
 export const AppRouter: React.FC = () => {
   const isAuthenticated = useAuthStore(state => state.isAuthenticated)
@@ -55,6 +56,7 @@ export const AppRouter: React.FC = () => {
           <Route path="/system/configs" element={<ConfigListPage />} />
           <Route path="/iot/devices" element={<DeviceListPage />} />
           <Route path="/iot/products" element={<ProductListPage />} />
+          <Route path="/iot/monitor" element={<RealtimeDataPage />} />
           <Route path="/video/monitor" element={<VideoMonitorPage />} />
           <Route path="/video/cameras" element={<CameraListPage />} />
         </Route>

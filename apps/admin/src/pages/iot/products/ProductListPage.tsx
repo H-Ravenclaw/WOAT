@@ -131,7 +131,7 @@ const ProductListPage: React.FC = () => {
   return (
     <CrudPage<Product>
       title="产品管理"
-      endpoint="/api/iot/product"
+      endpoint="/iot/product"
       columns={columns}
       searchFields={searchFields}
       formFields={formFields}

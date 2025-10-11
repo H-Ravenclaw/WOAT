@@ -118,7 +118,7 @@ const OrgListPage: React.FC = () => {
   return (
     <CrudPage<Organization>
       title="组织管理"
-      endpoint="/api/core/org"
+      endpoint="/core/org"
       columns={columns}
       searchFields={searchFields}
       formFields={formFields}
