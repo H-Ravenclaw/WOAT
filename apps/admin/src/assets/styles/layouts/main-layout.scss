@@ -15,7 +15,8 @@
   .main-sidebar {
     box-shadow: 2px 0 8px 0 rgba(29, 35, 41, 0.05);
     border-right: 1px solid $border-light;
-    background: $bg-primary;
+    // 👈 更改为渐变深色背景，更有科技感
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
     @include transition(all, $duration-base);
     
     // Logo 区域
@@ -24,19 +25,21 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border-bottom: 1px solid $border-light;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       padding: 0 $spacing-base;
       @include transition(all, $duration-base);
       
       .logo-text {
         font-size: $font-size-xl;
         font-weight: $font-weight-bold;
-        background: linear-gradient(135deg, $primary-color, $primary-dark);
+        // 👈 改为白色渐变，在深色背景上更醒目
+        background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
         margin: 0;
         letter-spacing: 0.5px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         @include transition(font-size, $duration-base);
         
         // 收起时的样式
@@ -62,8 +65,12 @@
         @include transition(all, $duration-fast);
         
         &:hover {
-          background: rgba($primary-color, 0.08);
-          color: $primary-color;
+          background: rgba(255, 255, 255, 0.1);
+          color: rgba(255, 255, 255, 1);
+          
+          .anticon {
+            color: rgba(255, 255, 255, 1);
+          }
         }
         
         &.ant-menu-item-selected {
@@ -84,13 +91,13 @@
         // 图标样式
         .anticon {
           font-size: 16px;
-          color: $text-secondary;
+          color: rgba(255, 255, 255, 0.7);
           @include transition(color, $duration-fast);
         }
         
         // 菜单文本
         .ant-menu-title-content {
-          color: $text-primary;
+          color: rgba(255, 255, 255, 0.9);
           font-weight: $font-weight-normal;
           @include transition(color, $duration-fast);
         }
@@ -99,16 +106,16 @@
       // 子菜单样式
       .ant-menu-submenu {
         .ant-menu-submenu-arrow {
-          color: $text-light;
+          color: rgba(255, 255, 255, 0.5);
           @include transition(color, $duration-fast);
         }
         
         &.ant-menu-submenu-open .ant-menu-submenu-arrow {
-          color: $primary-color;
+          color: rgba(255, 255, 255, 0.9);
         }
         
         .ant-menu-sub {
-          background: rgba($bg-secondary, 0.5);
+          background: rgba(0, 0, 0, 0.2);
           border-radius: 0 0 $border-radius-lg $border-radius-lg;
           margin: 0 8px 4px;
           
@@ -173,29 +180,42 @@
       position: relative;
       z-index: 10;
       
-      // 左侧菜单切换按钮
-      .header-trigger {
-        width: 48px;
-        height: 48px;
-        border-radius: $border-radius-lg;
-        border: none;
-        background: transparent;
-        color: $text-secondary;
-        font-size: 18px;
+      // 头部左侧区域
+      .header-left {
         display: flex;
         align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        @include transition(all, $duration-fast);
+        gap: $spacing-base;
+        flex: 1;
         
-        &:hover {
-          background: rgba($primary-color, 0.08);
-          color: $primary-color;
+        // 菜单切换按钮
+        .header-trigger {
+          width: 48px;
+          height: 48px;
+          border-radius: $border-radius-lg;
+          border: none;
+          background: transparent;
+          color: $text-secondary;
+          font-size: 18px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          @include transition(all, $duration-fast);
+          
+          &:hover {
+            background: rgba($primary-color, 0.08);
+            color: $primary-color;
+          }
+          
+          &:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba($primary-color, 0.2);
+          }
         }
         
-        &:focus {
-          outline: none;
-          box-shadow: 0 0 0 2px rgba($primary-color, 0.2);
+        // 面包屑导航
+        .header-breadcrumb {
+          flex: 1;
         }
       }
       

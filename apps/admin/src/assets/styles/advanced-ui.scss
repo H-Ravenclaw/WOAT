@@ -1,0 +1,832 @@
+/**
+ * 高级UI美化
+ * 企业级视觉效果和微交互
+ */
+
+// ===================================
+// 全局装饰效果
+// ===================================
+
+// 页面顶部装饰线
+.main-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, 
+    $primary-color 0%, 
+    #52c41a 25%, 
+    #faad14 50%, 
+    #ff4d4f 75%, 
+    $primary-color 100%
+  );
+  background-size: 200% 100%;
+  animation: gradientMove 8s ease-in-out infinite;
+  z-index: 1;
+}
+
+@keyframes gradientMove {
+  0%, 100% { background-position: 0% 0%; }
+  50% { background-position: 200% 0%; }
+}
+
+// 侧边栏装饰光效
+.main-sidebar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(180deg, 
+    transparent 0%, 
+    rgba(255, 255, 255, 0.1) 20%, 
+    rgba(255, 255, 255, 0.2) 50%, 
+    rgba(255, 255, 255, 0.1) 80%, 
+    transparent 100%
+  );
+  animation: lightFlow 4s ease-in-out infinite;
+}
+
+@keyframes lightFlow {
+  0%, 100% { opacity: 0.5; transform: scaleY(0.8); }
+  50% { opacity: 1; transform: scaleY(1.1); }
+}
+
+// ===================================
+// 卡片高级效果
+// ===================================
+
+.ant-card {
+  position: relative;
+  overflow: hidden;
+  
+  // 微妙的内部光影
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, 
+      transparent 0%, 
+      rgba(255, 255, 255, 0.4) 50%, 
+      transparent 100%
+    );
+    @include transition(left, 0.8s, $ease-out);
+  }
+  
+  &:hover::after {
+    left: 100%;
+  }
+  
+  // 角落装饰
+  .card-corner-decoration {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(45deg, rgba($primary-color, 0.1), rgba($primary-light, 0.1));
+    border-radius: 50%;
+    
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 16px;
+      height: 16px;
+      background: linear-gradient(45deg, $primary-color, $primary-light);
+      border-radius: 50%;
+      opacity: 0.6;
+    }
+  }
+}
+
+// ===================================
+// 表格高级效果
+// ===================================
+
+.ant-table-wrapper {
+  .ant-table {
+    // 表格外发光效果
+    box-shadow: 
+      0 0 0 1px rgba(24, 144, 255, 0.1),
+      0 4px 20px rgba(0, 0, 0, 0.06);
+    border-radius: $border-radius-xl;
+    overflow: hidden;
+    
+    .ant-table-thead > tr > th {
+      position: relative;
+      @include transition(all, $duration-base);
+      cursor: pointer;
+      
+      // 👈 悬停触发的表头光效 - 默认隐藏
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, 
+          transparent 0%, 
+          rgba(24, 144, 255, 0.1) 20%,
+          rgba(64, 169, 255, 0.2) 40%,
+          rgba(135, 206, 255, 0.25) 50%,
+          rgba(64, 169, 255, 0.2) 60%,
+          rgba(24, 144, 255, 0.1) 80%,
+          transparent 100%
+        );
+        pointer-events: none;
+        opacity: 0;
+        @include transition(all, 0.8s, $ease-out);
+      }
+      
+      // 👈 鼠标悬停时的精美效果
+      &:hover {
+        background: linear-gradient(135deg, 
+          rgba(240, 247, 255, 0.9) 0%, 
+          rgba(230, 244, 255, 0.95) 50%,
+          rgba(225, 242, 255, 0.9) 100%
+        );
+        color: darken($text-primary, 10%);
+        transform: translateY(-2px);
+        box-shadow: 
+          0 6px 20px rgba(24, 144, 255, 0.12),
+          0 2px 8px rgba(24, 144, 255, 0.08),
+          inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        
+        // 👈 光效从左滑动到当前单元格
+        &::before {
+          left: 0;
+          opacity: 1;
+          animation: cellShine 0.8s $ease-out;
+        }
+      }
+      
+      // 悬停后的余光效果
+      &:hover::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        right: 2px;
+        height: 30%;
+        background: linear-gradient(180deg, 
+          rgba(255, 255, 255, 0.4) 0%, 
+          rgba(255, 255, 255, 0.1) 70%,
+          transparent 100%
+        );
+        border-radius: $border-radius-sm $border-radius-sm 0 0;
+        pointer-events: none;
+      }
+      
+      // 排序图标悬停增强
+      .ant-table-column-sorter {
+        @include transition(all, $duration-fast);
+        
+        &:hover {
+          .ant-table-column-sorter-up,
+          .ant-table-column-sorter-down {
+            color: $primary-color;
+            transform: scale(1.2);
+            filter: drop-shadow(0 2px 4px rgba(24, 144, 255, 0.3));
+          }
+        }
+      }
+    }
+    
+    // 👈 单元格光扫动画
+    @keyframes cellShine {
+      0% { 
+        left: -100%; 
+        opacity: 0;
+        transform: skewX(-20deg);
+      }
+      20% { 
+        opacity: 1;
+        transform: skewX(-10deg);
+      }
+      80% { 
+        opacity: 1;
+        transform: skewX(0deg);
+      }
+      100% { 
+        left: 100%; 
+        opacity: 0;
+        transform: skewX(10deg);
+      }
+    }
+    
+    .ant-table-tbody > tr {
+      // 数据行装饰指示器
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: transparent;
+        @include transition(all, $duration-base);
+      }
+      
+      &:nth-child(odd)::before {
+        background: linear-gradient(180deg, transparent, rgba($info-color, 0.3), transparent);
+      }
+      
+      &:nth-child(even)::before {
+        background: linear-gradient(180deg, transparent, rgba($success-color, 0.3), transparent);
+      }
+      
+      &:hover::before {
+        background: linear-gradient(180deg, $primary-color, $primary-light, $primary-color);
+        width: 4px;
+        box-shadow: 0 0 8px rgba($primary-color, 0.4);
+      }
+      
+      // 行内容弹性进入
+      > td {
+        animation: cellFadeIn 0.4s ease-out;
+        animation-fill-mode: both;
+        
+        @for $i from 1 through 10 {
+          &:nth-child(#{$i}) {
+            animation-delay: #{$i * 0.05s};
+          }
+        }
+      }
+    }
+  }
+}
+
+@keyframes cellFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ===================================
+// 按钮高级效果
+// ===================================
+
+.ant-btn-primary {
+  position: relative;
+  background: linear-gradient(135deg, 
+    $primary-color 0%, 
+    lighten($primary-color, 8%) 50%, 
+    $primary-color 100%
+  );
+  background-size: 200% 200%;
+  animation: gradientShift 4s ease infinite;
+  
+  // 内部光晕
+  &::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    right: 2px;
+    height: 50%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent);
+    border-radius: inherit;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  
+  &:hover {
+    animation-duration: 2s;
+    box-shadow: 
+      0 8px 25px rgba($primary-color, 0.4),
+      0 0 20px rgba($primary-color, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+// ===================================
+// 输入框高级效果
+// ===================================
+
+.ant-input, .ant-select-selector {
+  position: relative;
+  background: linear-gradient(135deg, #ffffff, #fafbfc);
+  
+  &:focus {
+    background: #ffffff;
+    
+    // 聚焦光环
+    &::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(45deg, $primary-color, $primary-light, $primary-color);
+      border-radius: inherit;
+      z-index: -1;
+      filter: blur(4px);
+      opacity: 0.6;
+      animation: focusGlow 2s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes focusGlow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.7; }
+}
+
+// ===================================
+// 菜单高级效果
+// ===================================
+
+.ant-menu {
+  // 菜单背景装饰
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  
+  .ant-menu-item {
+    position: relative;
+    
+    // 菜单项装饰点
+    &::after {
+      content: '';
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4px;
+      height: 4px;
+      background: transparent;
+      border-radius: 50%;
+      @include transition(all, $duration-base);
+    }
+    
+    &:hover::after {
+      background: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+    }
+    
+    &.ant-menu-item-selected::after {
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
+    }
+  }
+}
+
+// ===================================
+// 状态指示器美化
+// ===================================
+
+.status-tag {
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    animation: statusPulse 2s ease-in-out infinite;
+  }
+  
+  &.enabled::before {
+    background: $success-color;
+    box-shadow: 0 0 8px rgba($success-color, 0.6);
+  }
+  
+  &.disabled::before {
+    background: $error-color;
+    box-shadow: 0 0 8px rgba($error-color, 0.6);
+  }
+  
+  &.pending::before {
+    background: $warning-color;
+    box-shadow: 0 0 8px rgba($warning-color, 0.6);
+  }
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; transform: translateY(-50%) scale(1); }
+  50% { opacity: 0.6; transform: translateY(-50%) scale(1.2); }
+}
+
+// ===================================
+// 进度条和加载效果
+// ===================================
+
+// 页面顶部进度条
+.page-loading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, $primary-color, $primary-light, $primary-color);
+  background-size: 200% 100%;
+  animation: progressFlow 1.5s ease-in-out infinite;
+  z-index: 9999;
+}
+
+@keyframes progressFlow {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+// 数据加载骨架屏
+.skeleton-loading {
+  .skeleton-item {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeletonWave 1.5s ease-in-out infinite;
+  }
+  
+  @keyframes skeletonWave {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+}
+
+// ===================================
+// 悬停微交互增强
+// ===================================
+
+// 按钮悬停粒子效果
+.ant-btn-primary {
+  &:hover {
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 1px, transparent 1px);
+      background-size: 15px 15px;
+      animation: particleMove 2s ease-in-out infinite;
+      pointer-events: none;
+    }
+  }
+}
+
+@keyframes particleMove {
+  0%, 100% { 
+    background-position: 0 0; 
+    opacity: 0.3;
+  }
+  50% { 
+    background-position: 15px 15px; 
+    opacity: 0.6;
+  }
+}
+
+// 卡片内容区域装饰
+.ant-card-body {
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 30px;
+    height: 3px;
+    background: linear-gradient(90deg, $primary-color, transparent);
+    border-radius: 0 2px 2px 0;
+  }
+}
+
+// ===================================
+// 数据可视化增强
+// ===================================
+
+// 数字显示增强
+.data-number {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-weight: $font-weight-semibold;
+  background: linear-gradient(135deg, $primary-color, $primary-light);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  position: relative;
+  
+  &::after {
+    content: attr(data-unit);
+    position: absolute;
+    top: 0;
+    right: -20px;
+    font-size: 0.8em;
+    color: $text-light;
+    font-weight: $font-weight-normal;
+  }
+}
+
+// 百分比进度条
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: rgba($border-light, 0.3);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+  
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, $success-color, lighten($success-color, 10%));
+    border-radius: inherit;
+    position: relative;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(45deg, 
+        transparent 25%, 
+        rgba(255, 255, 255, 0.3) 50%, 
+        transparent 75%
+      );
+      animation: progressShine 2s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes progressShine {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+// ===================================
+// 图标增强效果
+// ===================================
+
+.enhanced-icon {
+  position: relative;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 0;
+    height: 0;
+    background: radial-gradient(circle, rgba($primary-color, 0.3), transparent);
+    border-radius: 50%;
+    @include transition(all, $duration-base);
+  }
+  
+  &:hover::after {
+    width: 200%;
+    height: 200%;
+  }
+}
+
+// 旋转图标效果
+.icon-rotate {
+  @include transition(transform, $duration-base);
+  
+  &:hover {
+    transform: rotate(360deg);
+  }
+}
+
+// 脉冲图标效果
+.icon-pulse {
+  animation: iconPulse 2s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+  0%, 100% { 
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% { 
+    transform: scale(1.1);
+    filter: brightness(1.2);
+  }
+}
+
+// ===================================
+// 文字效果增强
+// ===================================
+
+// 渐变标题
+.gradient-title {
+  background: linear-gradient(135deg, 
+    $text-primary 0%, 
+    $primary-color 50%, 
+    $text-primary 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-size: 200% 100%;
+  animation: textShine 3s ease-in-out infinite;
+}
+
+@keyframes textShine {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+// 打字机效果
+.typewriter {
+  overflow: hidden;
+  white-space: nowrap;
+  margin: 0 auto;
+  animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+  border-right: 3px solid rgba($primary-color, 0.75);
+}
+
+@keyframes typing {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes blink-caret {
+  from, to { border-color: transparent; }
+  50% { border-color: rgba($primary-color, 0.75); }
+}
+
+// ===================================
+// 高级布局装饰
+// ===================================
+
+// 页面容器装饰框架
+.page-frame {
+  position: relative;
+  
+  // 四角装饰
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba($primary-color, 0.3);
+  }
+  
+  &::before {
+    top: 0;
+    left: 0;
+    border-right: none;
+    border-bottom: none;
+    border-top-left-radius: 4px;
+  }
+  
+  &::after {
+    bottom: 0;
+    right: 0;
+    border-left: none;
+    border-top: none;
+    border-bottom-right-radius: 4px;
+  }
+}
+
+// 内容区域网格背景
+.grid-background {
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+      linear-gradient(rgba($border-light, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba($border-light, 0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+}
+
+// ===================================
+// 3D效果
+// ===================================
+
+.card-3d {
+  transform-style: preserve-3d;
+  perspective: 1000px;
+  
+  &:hover {
+    transform: rotateY(5deg) rotateX(2deg);
+  }
+  
+  .card-face {
+    backface-visibility: hidden;
+  }
+}
+
+// 浮动层效果
+.floating-layer {
+  position: relative;
+  transform: translateZ(0);
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    right: -5px;
+    bottom: -5px;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: inherit;
+    z-index: -1;
+    filter: blur(10px);
+  }
+}
+
+// ===================================
+// 响应式增强
+// ===================================
+
+@include mobile-only {
+  // 移动端简化高级效果
+  .ant-card::after,
+  .ant-btn-primary::before,
+  .ant-btn-primary::after,
+  .ant-table-thead > tr > th::before,
+  .main-sidebar::after {
+    display: none;
+  }
+  
+  // 移动端保留核心动画
+  .ant-table-tbody > tr > td {
+    animation: none;
+  }
+}
+
+// ===================================
+// 主题变体
+// ===================================
+
+// 科技蓝主题
+.theme-tech {
+  --primary-gradient: linear-gradient(135deg, #00d4ff, #0099cc);
+  --secondary-gradient: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+// 商务绿主题  
+.theme-business {
+  --primary-gradient: linear-gradient(135deg, #11998e, #38ef7d);
+  --secondary-gradient: linear-gradient(135deg, #2196F3, #21CBF3);
+}
+
+// 优雅紫主题
+.theme-elegant {
+  --primary-gradient: linear-gradient(135deg, #667eea, #764ba2);
+  --secondary-gradient: linear-gradient(135deg, #f093fb, #f5576c);
+}
+
+// ===================================
+// 性能优化
+// ===================================
+
+// 关键帧优化
+@media (prefers-reduced-motion: no-preference) {
+  .high-performance {
+    will-change: transform, opacity;
+    transform: translateZ(0);
+  }
+}
+
+// GPU加速
+.gpu-accelerated {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+}

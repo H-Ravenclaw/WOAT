@@ -1,0 +1,406 @@
+/**
+ * UI 增强效果
+ * 高级视觉效果和交互优化
+ */
+
+// ===================================
+// 全局增强
+// ===================================
+
+// 页面根容器增强
+#root {
+  position: relative;
+  
+  // 添加微妙的纹理
+  &::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+      radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.02) 0%, transparent 50%),
+      radial-gradient(circle at 75% 75%, rgba(24, 144, 255, 0.01) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+}
+
+// 添加页面切换时的遮罩效果
+.page-loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(45deg, rgba(255, 255, 255, 0.9), rgba(240, 242, 245, 0.9));
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  
+  .loading-content {
+    text-align: center;
+    
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba($primary-color, 0.3);
+      border-top: 3px solid $primary-color;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+    
+    .loading-text {
+      color: $text-secondary;
+      font-size: $font-size-sm;
+    }
+  }
+}
+
+// ===================================
+// 卡片增强
+// ===================================
+
+// 给所有卡片添加微妙的渐变边框
+.ant-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(20px);
+  
+  // 渐变边框效果
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba($primary-color, 0.1), transparent, rgba($primary-color, 0.05));
+    border-radius: inherit;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: subtract;
+    mask-composite: subtract;
+  }
+  
+  // 悬停时的增强效果
+  &:hover::before {
+    background: linear-gradient(135deg, rgba($primary-color, 0.2), rgba($primary-color, 0.1), rgba($primary-color, 0.15));
+  }
+}
+
+// ===================================
+// 表格增强
+// ===================================
+
+.ant-table-wrapper {
+  // 表头渐变增强
+  .ant-table-thead > tr > th {
+    position: relative;
+    background: linear-gradient(135deg, #fafbfc 0%, #f1f3f6 100%);
+    border-bottom: 2px solid rgba(24, 144, 255, 0.1);
+    
+    // 👈 移除了分隔线 ::after 效果
+    // 确保表头与表格宽度一致
+    &:first-child {
+      border-top-left-radius: 0;
+    }
+    
+    &:last-child {
+      border-top-right-radius: 0;
+    }
+  }
+  
+  // 表格行悬停增强
+  .ant-table-tbody > tr {
+    position: relative;
+    
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 4px;
+      background: transparent;
+      @include transition(all, $duration-base);
+    }
+    
+    &:hover::before {
+      background: linear-gradient(180deg, $primary-color, $primary-light);
+      box-shadow: 0 0 8px rgba($primary-color, 0.3);
+    }
+  }
+}
+
+// ===================================
+// 表单增强
+// ===================================
+
+.ant-form-item {
+  // 表单标签增强
+  .ant-form-item-label > label {
+    position: relative;
+    
+    // 必填标识增强
+    &.ant-form-item-required {
+      &::before {
+        content: '';
+        position: absolute;
+        left: -8px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3px;
+        height: 3px;
+        background: $error-color;
+        border-radius: 50%;
+        box-shadow: 0 0 4px rgba($error-color, 0.5);
+      }
+    }
+  }
+  
+  // 输入框聚焦增强
+  .ant-input:focus,
+  .ant-select-focused .ant-select-selector {
+    position: relative;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(135deg, $primary-color, $primary-light);
+      border-radius: inherit;
+      z-index: -1;
+      filter: blur(4px);
+      opacity: 0.3;
+    }
+  }
+}
+
+// ===================================
+// 按钮增强
+// ===================================
+
+.ant-btn-primary {
+  position: relative;
+  overflow: hidden;
+  
+  // 点击波纹效果
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    @include transition(all, $duration-base, $ease-out);
+  }
+  
+  &:active::after {
+    width: 200px;
+    height: 200px;
+  }
+}
+
+// ===================================
+// 菜单增强
+// ===================================
+
+.ant-menu-item,
+.ant-menu-submenu-title {
+  position: relative;
+  
+  // 选中状态的增强指示器
+  &.ant-menu-item-selected::before,
+  &.ant-menu-submenu-selected::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 20px;
+    background: linear-gradient(180deg, $primary-color, $primary-light);
+    border-radius: 0 2px 2px 0;
+    box-shadow: 0 0 8px rgba($primary-color, 0.4);
+  }
+}
+
+// ===================================
+// 滚动条美化
+// ===================================
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba($primary-color, 0.3) transparent;
+  
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 3px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba($primary-color, 0.6), rgba($primary-color, 0.4));
+    border-radius: 3px;
+    
+    &:hover {
+      background: linear-gradient(180deg, rgba($primary-color, 0.8), rgba($primary-color, 0.6));
+    }
+  }
+}
+
+// ===================================
+// 加载状态增强
+// ===================================
+
+.ant-spin {
+  .ant-spin-dot {
+    i {
+      background: linear-gradient(135deg, $primary-color, $primary-light);
+      border-radius: 50%;
+      
+      &:nth-child(1) { animation-delay: 0s; }
+      &:nth-child(2) { animation-delay: 0.1s; }
+      &:nth-child(3) { animation-delay: 0.2s; }
+      &:nth-child(4) { animation-delay: 0.3s; }
+    }
+  }
+}
+
+// ===================================
+// 通知增强
+// ===================================
+
+.ant-message {
+  .ant-message-notice {
+    backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: $border-radius-lg;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+}
+
+// ===================================
+// 模态框增强
+// ===================================
+
+.ant-modal {
+  .ant-modal-content {
+    backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    
+    .ant-modal-header {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.9));
+      backdrop-filter: blur(10px);
+    }
+  }
+  
+  .ant-modal-mask {
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(4px);
+  }
+}
+
+// ===================================
+// 下拉菜单增强
+// ===================================
+
+.ant-dropdown {
+  .ant-dropdown-menu {
+    backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
+    
+    .ant-dropdown-menu-item {
+      &:hover {
+        background: linear-gradient(90deg, rgba($primary-color, 0.08), rgba($primary-color, 0.05));
+      }
+    }
+  }
+}
+
+// ===================================
+// 选择器增强
+// ===================================
+
+.ant-select-dropdown {
+  backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  
+  .ant-select-item-option-selected {
+    background: linear-gradient(90deg, rgba($primary-color, 0.1), rgba($primary-color, 0.05));
+  }
+}
+
+// ===================================
+// 日期选择器增强
+// ===================================
+
+.ant-picker-dropdown {
+  backdrop-filter: blur(20px);
+  
+  .ant-picker-panel {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+}
+
+// ===================================
+// 响应式增强
+// ===================================
+
+@include mobile-only {
+  // 移动端简化效果，提升性能
+  .ant-card::before,
+  .ant-btn-primary::after,
+  .ant-table-tbody > tr::before {
+    display: none;
+  }
+  
+  // 移动端滚动条隐藏
+  * {
+    scrollbar-width: none;
+    
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
+
+// ===================================
+// 性能优化
+// ===================================
+
+// 硬件加速关键动画元素
+.ant-btn:hover,
+.ant-card:hover,
+.ant-table-tbody > tr:hover,
+.ant-menu-item:hover {
+  will-change: transform, box-shadow;
+}
+
+// 减少重绘
+.page-loading-overlay,
+.ant-modal-mask,
+.ant-dropdown-menu {
+  will-change: opacity;
+}

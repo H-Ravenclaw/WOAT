@@ -15,7 +15,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: $spacing-2xl;
+    margin-bottom: $spacing-xl;
     padding-bottom: $spacing-base;
     border-bottom: 1px solid $border-light;
     
@@ -98,16 +98,17 @@
   
   // 搜索表单区域
   .search-section {
-    margin-bottom: $spacing-2xl;
+    margin-bottom: $spacing-xl;
     
     .ant-card {
       border-radius: $border-radius-xl;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
       border: 1px solid $border-light;
-      @include transition(all, $duration-base);
+      @include transition(box-shadow, $duration-base);
       
       &:hover {
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+        // 👈 移除了transform，只保留阴影变化
       }
       
       .ant-card-body {
@@ -116,7 +117,7 @@
       
       .search-form {
         .ant-form-item {
-          margin-bottom: $spacing-base;
+          // margin-bottom: $spacing-base;
           
           .ant-form-item-label > label {
             font-weight: $font-weight-medium;
@@ -187,35 +188,60 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
       border: 1px solid $border-light;
       overflow: hidden;
+      @include transition(box-shadow, $duration-base);
+      
+      &:hover {
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+        // 👈 只有阴影变化，不移动位置
+      }
       
       .ant-card-body {
         padding: 0;
       }
       
-      // 表格样式增强
+      // 表格样式增强  
       .ant-table-wrapper {
+        border-radius: $border-radius-xl;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        
         .ant-table {
+          border-radius: 0; // 移除表格本身的圆角
+          
+          .ant-table-container {
+            border-radius: 0;
+          }
+          
           .ant-table-thead > tr > th {
             background: linear-gradient(135deg, #f8fafc, #f1f5f9);
             font-weight: $font-weight-semibold;
             color: $text-primary;
-            border-bottom: 2px solid $border-light;
+            border-bottom: 2px solid rgba(24, 144, 255, 0.1);
+            border-right: none; // 👈 移除右边框
+            border-left: none;  // 👈 移除左边框  
             padding: $spacing-base $spacing-lg;
             font-size: $font-size-sm;
             
             &:first-child {
-              border-top-left-radius: 0;
+              border-top-left-radius: $border-radius-xl;
+              border-left: none;
             }
             
             &:last-child {
-              border-top-right-radius: 0;
+              border-top-right-radius: $border-radius-xl;
+              border-right: none;
             }
             
             .ant-table-column-sorter {
               color: $text-light;
+              @include transition(color, $duration-fast);
               
               &.active {
                 color: $primary-color;
+              }
+              
+              &:hover {
+                color: $primary-hover;
               }
             }
           }
@@ -560,9 +586,9 @@
   animation: tableRowFadeIn 0.3s ease-out;
 }
 
-// 卡片浮起动画
+// 卡片悬停效果（不移动位置）
 .crud-page .ant-card {
-  @include hover-lift(4px, 0 12px 24px rgba(0, 0, 0, 0.1));
+  @include transition(box-shadow, $duration-base);
 }
 
 // 按钮点击动画

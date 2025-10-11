@@ -265,7 +265,27 @@ button {
   font-weight: $font-weight-medium;
   @include transition(all, $duration-fast);
   
-  &:hover, &:focus {
-    transform: translateY(-1px);
+  &.ant-btn-primary {
+    background: linear-gradient(135deg, $primary-color 0%, lighten($primary-color, 5%) 100%);
+    border: none;
+    box-shadow: 0 4px 12px rgba($primary-color, 0.3);
+    
+    &:hover, &:focus {
+      background: linear-gradient(135deg, lighten($primary-color, 5%) 0%, $primary-color 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba($primary-color, 0.4);
+    }
+  }
+  
+  &.ant-btn-default {
+    background: white;
+    border: 1px solid $border-base;
+    
+    &:hover, &:focus {
+      border-color: $primary-color;
+      color: $primary-color;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba($primary-color, 0.1);
+    }
   }
 }

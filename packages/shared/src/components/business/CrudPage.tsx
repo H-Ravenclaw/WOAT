@@ -214,7 +214,7 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
     if (!searchFields.length) return null
 
     return (
-      <Card>
+      <Card className="premium-ui">
         <Form
           className="search-form"
           form={searchForm}
@@ -299,7 +299,7 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
     <div className="crud-page">
       {/* 页面头部 */}
       <div className="crud-header">
-        <h1 className="page-title">{title}</h1>
+        <h1 className="page-title gradient-title">{title}</h1>
         <div className="header-actions">
           {permissions.create && (
             <Button
@@ -322,7 +322,10 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
 
       {/* 数据表格区域 */}
       <div className="table-section">
-        <Card>
+        <Card className="premium-ui">
+          {/* 卡片状态指示器 */}
+          <div className="card-status-indicator"></div>
+          
           <Table<T>
             rowKey="id"
             columns={tableColumns}

@@ -62,9 +62,7 @@ const columns: TableColumn<User>[] = [
     dataIndex: 'status',
     width: 80,
     render: (status: string) => (
-      <span style={{
-        color: status === 'enabled' ? '#52c41a' : '#ff4d4f'
-      }}>
+      <span className={`status-tag ${status}`}>
         {status === 'enabled' ? '启用' : '禁用'}
       </span>
     )

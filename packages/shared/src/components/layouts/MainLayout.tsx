@@ -7,6 +7,7 @@ import React from 'react'
 import { Layout, Menu, Button, Avatar, Dropdown } from 'antd'
 import type { MenuProps } from 'antd'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
+import { Breadcrumb } from '../ui/Breadcrumb'
 import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -171,17 +172,24 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
           className="sidebar-menu"
           inlineCollapsed={sidebarCollapsed}
         />
+        
+        {/* 侧边栏装饰光效 */}
+        <div className="sidebar-glow"></div>
       </Sider>
 
       <Layout className="main-content-wrapper">
         {/* 头部 */}
         <Header className="main-header">
-          <Button
-            className="header-trigger"
-            type="text"
-            icon={sidebarCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-            onClick={onSidebarToggle}
-          />
+          <div className="header-left">
+            <Button
+              className="header-trigger"
+              type="text"
+              icon={sidebarCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+              onClick={onSidebarToggle}
+            />
+            
+            <Breadcrumb className="header-breadcrumb" />
+          </div>
 
           <Dropdown
             menu={{ items: userMenuItems }}
