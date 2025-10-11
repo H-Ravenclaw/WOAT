@@ -29,13 +29,13 @@ const columns: TableColumn<User>[] = [
   {
     key: 'username',
     title: '用户名',
-    dataIndex: 'username',
+    dataIndex: 'name',
     width: 120
   },
   {
     key: 'name',
     title: '姓名',
-    dataIndex: 'name',
+    dataIndex: 'orgName',
     width: 100
   },
   {

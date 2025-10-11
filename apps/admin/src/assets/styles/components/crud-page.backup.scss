@@ -1,0 +1,713 @@
+/**
+ * CRUD页面组件样式
+ * 现代化数据管理界面设计
+ */
+
+// ===================================
+// CRUD页面容器
+// ===================================
+
+.crud-page {
+  min-height: calc(100vh - 120px);
+  
+  // 表格操作栏（新布局）
+  .table-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $spacing-base;
+    padding: $spacing-base $spacing-lg;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    border-radius: $border-radius-lg;
+    border: 1px solid rgba(24, 144, 255, 0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    @include transition(all, $duration-base);
+    
+    &:hover {
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      border-color: rgba(24, 144, 255, 0.15);
+    }
+    
+    // 左侧新增按钮区域
+    .left-actions {
+      display: flex;
+      
+      .action-btn {
+        height: 36px;
+        border-radius: $border-radius-base;
+        font-weight: $font-weight-medium;
+        display: flex;
+        align-items: center;
+        gap: $spacing-xs;
+        padding: 0 $spacing-base;
+        @include transition(all, $duration-fast);
+        
+        &.primary {
+          background: linear-gradient(135deg, $primary-color, lighten($primary-color, 5%));
+          border: none;
+          color: white;
+          box-shadow: 0 2px 8px rgba($primary-color, 0.3);
+          
+          &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba($primary-color, 0.4);
+            background: linear-gradient(135deg, lighten($primary-color, 5%), $primary-color);
+          }
+          
+          &:active {
+            transform: translateY(-1px) scale(0.98);
+          }
+        }
+      }
+    }
+    
+    // 右侧操作和统计区域
+    .right-actions {
+      display: flex;
+      align-items: center;
+      gap: $spacing-base;
+      
+      .action-btn {
+        height: 36px;
+        border-radius: $border-radius-base;
+        font-weight: $font-weight-medium;
+        display: flex;
+        align-items: center;
+        gap: $spacing-xs;
+        padding: 0 $spacing-base;
+        @include transition(all, $duration-fast);
+        
+        &.secondary {
+          background: rgba(255, 255, 255, 0.9);
+          border: 1px solid $border-base;
+          color: $text-primary;
+          
+          &:hover {
+            border-color: $primary-color;
+            color: $primary-color;
+            background: rgba(24, 144, 255, 0.05);
+            transform: translateY(-1px);
+          }
+        }
+      }
+      
+      // 数据统计
+      .data-count {
+        color: $text-secondary;
+        font-size: $font-size-base;
+        font-weight: $font-weight-medium;
+        padding: 6px 16px;
+        background: linear-gradient(135deg, 
+          rgba(24, 144, 255, 0.08) 0%, 
+          rgba(24, 144, 255, 0.12) 100%
+        );
+        border-radius: $border-radius-base;
+        border: 1px solid rgba(24, 144, 255, 0.15);
+        display: flex;
+        align-items: center;
+        gap: $spacing-xs;
+        
+        // 数据计数图标和动画
+        &::before {
+          content: '📊';
+          font-size: 14px;
+          animation: countPulse 2s ease-in-out infinite;
+        }
+        
+        // 悬停效果
+        &:hover {
+          background: linear-gradient(135deg, 
+            rgba(24, 144, 255, 0.12) 0%, 
+            rgba(24, 144, 255, 0.16) 100%
+          );
+          border-color: rgba(24, 144, 255, 0.2);
+          transform: translateY(-1px);
+          box-shadow: 0 2px 8px rgba(24, 144, 255, 0.2);
+        }
+      }
+    }
+    
+    @include mobile-only {
+      flex-direction: column;
+      gap: $spacing-sm;
+      padding: $spacing-base;
+      
+      .left-actions {
+        align-self: stretch;
+        
+        .action-btn {
+          width: 100%;
+          justify-content: center;
+          height: 40px;
+        }
+      }
+      
+      .right-actions {
+        align-self: stretch;
+        justify-content: space-between;
+        
+        .action-btn {
+          height: 36px;
+        }
+        
+        .data-count {
+          font-size: $font-size-sm;
+          padding: 4px 12px;
+          
+          &::before {
+            font-size: 12px;
+          }
+        }
+      }
+    }
+  }
+  
+  @keyframes countPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  
+  // 搜索表单区域
+  .search-section {
+    margin-top: $spacing-xs;
+    margin-bottom: $spacing-lg;
+    
+    .ant-card {
+      border-radius: $border-radius-xl;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      border: 1px solid $border-light;
+      @include transition(box-shadow, $duration-base);
+      
+      &:hover {
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+        // 👈 移除了transform，只保留阴影变化
+      }
+      
+      .ant-card-body {
+        padding: $spacing-lg;
+      }
+      
+      .search-form {
+        .ant-form-item {
+          // margin-bottom: $spacing-base;
+          
+          .ant-form-item-label > label {
+            font-weight: $font-weight-medium;
+            color: $text-primary;
+          }
+          
+          .ant-input,
+          .ant-select-selector {
+            border-radius: $border-radius-base;
+            border: 2px solid transparent;
+            background: rgba(248, 250, 252, 0.8);
+            @include transition(all, $duration-base);
+            
+            &:hover {
+              background: white;
+              border-color: rgba($primary-color, 0.3);
+            }
+            
+            &:focus,
+            &.ant-select-focused .ant-select-selector {
+              background: white;
+              border-color: $primary-color;
+              box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+            }
+          }
+        }
+        
+        .search-actions {
+          display: flex;
+          gap: $spacing-sm;
+          
+          .search-btn {
+            background: linear-gradient(135deg, $primary-color, $primary-light);
+            border: none;
+            border-radius: $border-radius-base;
+            color: white;
+            font-weight: $font-weight-medium;
+            @include transition(all, $duration-fast);
+            
+            &:hover {
+              background: linear-gradient(135deg, $primary-light, $primary-color);
+              transform: translateY(-1px);
+              box-shadow: 0 4px 12px rgba($primary-color, 0.3);
+            }
+          }
+          
+          .reset-btn {
+            background: white;
+            border: 1px solid $border-base;
+            color: $text-secondary;
+            border-radius: $border-radius-base;
+            @include transition(all, $duration-fast);
+            
+            &:hover {
+              border-color: $text-secondary;
+              color: $text-primary;
+            }
+          }
+        }
+      }
+    }
+  }
+  
+  // 数据表格区域（紧凑布局）
+  .table-section {
+    .ant-card {
+      border-radius: $border-radius-xl;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      border: 1px solid $border-light;
+      overflow: hidden;
+      @include transition(all, $duration-base);
+      
+      // 与表格操作栏呼应的悬停效果
+      &:hover {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        transform: translateY(-1px);
+        border-color: rgba(24, 144, 255, 0.15);
+      }
+      
+      .ant-card-body {
+        padding: 0;
+      }
+      
+      // 表格样式增强  
+      .ant-table-wrapper {
+        border-radius: $border-radius-xl;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        
+        .ant-table {
+          border-radius: 0; // 移除表格本身的圆角
+          
+          .ant-table-container {
+            border-radius: 0;
+          }
+          
+          .ant-table-thead > tr > th {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            font-weight: $font-weight-semibold;
+            color: $text-primary;
+            border-bottom: 2px solid rgba(24, 144, 255, 0.1);
+            border-right: none; // 👈 移除右边框
+            border-left: none;  // 👈 移除左边框  
+            padding: $spacing-base $spacing-lg;
+            font-size: $font-size-sm;
+            
+            // 👈 空白列样式（用于匹配装饰条）
+            &.spacer-column {
+              width: 4px !important;
+              min-width: 4px !important;
+              max-width: 4px !important;
+              padding: 0 !important;
+              border: none !important;
+              background: transparent !important;
+              pointer-events: none;
+              
+              // 确保空白列不显示任何内容
+              &::before,
+              &::after {
+                display: none;
+              }
+            }
+            
+            &:first-child {
+              border-top-left-radius: $border-radius-xl;
+              border-left: none;
+            }
+            
+            &:last-child {
+              border-top-right-radius: $border-radius-xl;
+              border-right: none;
+            }
+            
+            .ant-table-column-sorter {
+              color: $text-light;
+              @include transition(color, $duration-fast);
+              
+              &.active {
+                color: $primary-color;
+              }
+              
+              &:hover {
+                color: $primary-hover;
+              }
+            }
+          }
+          
+          .ant-table-tbody > tr {
+            @include transition(all, $duration-fast);
+            
+            > td {
+              padding: $spacing-base $spacing-lg;
+              border-bottom: 1px solid rgba($border-light, 0.6);
+              vertical-align: middle;
+              
+              // 👈 隐藏数据行的第一列（空白列）
+              &:first-child {
+                display: none;
+              }
+              
+              // 👈 调整第二列（现在是视觉上的第一列）
+              &:nth-child(2) {
+                padding-left: $spacing-lg;
+              }
+              
+              // 状态标签样式
+              .status-tag {
+                padding: 4px 12px;
+                border-radius: $border-radius-full;
+                font-size: 12px;
+                font-weight: $font-weight-medium;
+                border: none;
+                
+                &.enabled {
+                  background: rgba($success-color, 0.1);
+                  color: $success-color;
+                }
+                
+                &.disabled {
+                  background: rgba($error-color, 0.1);
+                  color: $error-color;
+                }
+                
+                &.pending {
+                  background: rgba($warning-color, 0.1);
+                  color: $warning-color;
+                }
+              }
+              
+              // 操作按钮样式
+              .action-buttons {
+                display: flex;
+                gap: $spacing-xs;
+                
+                .action-btn {
+                  padding: 4px 8px;
+                  border-radius: $border-radius-sm;
+                  border: none;
+                  font-size: $font-size-xs;
+                  font-weight: $font-weight-medium;
+                  @include transition(all, $duration-fast);
+                  
+                  &.edit {
+                    background: rgba($info-color, 0.1);
+                    color: $info-color;
+                    
+                    &:hover {
+                      background: rgba($info-color, 0.2);
+                      transform: translateY(-1px);
+                    }
+                  }
+                  
+                  &.delete {
+                    background: rgba($error-color, 0.1);
+                    color: $error-color;
+                    
+                    &:hover {
+                      background: rgba($error-color, 0.2);
+                      transform: translateY(-1px);
+                    }
+                  }
+                }
+              }
+            }
+            
+            &:hover > td {
+              background: rgba($primary-color, 0.02);
+            }
+            
+            &:last-child > td {
+              border-bottom: none;
+            }
+          }
+        }
+        
+        // 分页样式
+        .ant-pagination {
+          margin: $spacing-lg;
+          padding: $spacing-base 0;
+          border-top: 1px solid rgba($border-light, 0.6);
+          
+          .ant-pagination-item {
+            border-radius: $border-radius-base;
+            border: 1px solid $border-light;
+            @include transition(all, $duration-fast);
+            
+            &:hover {
+              border-color: $primary-color;
+              transform: translateY(-1px);
+            }
+            
+            &.ant-pagination-item-active {
+              background: $primary-color;
+              border-color: $primary-color;
+              
+              a {
+                color: white;
+              }
+            }
+          }
+          
+          .ant-pagination-prev,
+          .ant-pagination-next {
+            border-radius: $border-radius-base;
+            @include transition(all, $duration-fast);
+            
+            &:hover {
+              transform: translateY(-1px);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// ===================================
+// 表单弹窗样式
+// ===================================
+
+.crud-form-modal {
+  .ant-modal-content {
+    border-radius: $border-radius-xl;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
+  
+  .ant-modal-header {
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border-bottom: 1px solid $border-light;
+    padding: $spacing-lg $spacing-2xl;
+    
+    .ant-modal-title {
+      font-size: $font-size-lg;
+      font-weight: $font-weight-semibold;
+      color: $text-primary;
+    }
+  }
+  
+  .ant-modal-body {
+    padding: $spacing-2xl;
+    
+    .ant-form {
+      .ant-form-item {
+        margin-bottom: $spacing-lg;
+        
+        .ant-form-item-label > label {
+          font-weight: $font-weight-medium;
+          color: $text-primary;
+          font-size: $font-size-sm;
+        }
+        
+        .ant-input,
+        .ant-select-selector,
+        .ant-input-number,
+        .ant-picker {
+          border-radius: $border-radius-base;
+          border: 2px solid transparent;
+          background: rgba(248, 250, 252, 0.8);
+          @include transition(all, $duration-base);
+          
+          &:hover {
+            background: white;
+            border-color: rgba($primary-color, 0.3);
+          }
+          
+          &:focus,
+          &.ant-select-focused .ant-select-selector,
+          &.ant-picker-focused {
+            background: white;
+            border-color: $primary-color;
+            box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+          }
+        }
+        
+        .ant-form-item-explain-error {
+          color: $error-color;
+          font-size: $font-size-xs;
+        }
+      }
+    }
+  }
+  
+  .ant-modal-footer {
+    border-top: 1px solid $border-light;
+    padding: $spacing-base $spacing-2xl $spacing-lg;
+    
+    .ant-btn {
+      border-radius: $border-radius-base;
+      font-weight: $font-weight-medium;
+      height: 40px;
+      @include transition(all, $duration-fast);
+      
+      &.ant-btn-primary {
+        background: linear-gradient(135deg, $primary-color, $primary-dark);
+        border: none;
+        
+        &:hover {
+          background: linear-gradient(135deg, $primary-light, $primary-color);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba($primary-color, 0.3);
+        }
+      }
+      
+      &.ant-btn-default {
+        border: 1px solid $border-base;
+        
+        &:hover {
+          border-color: $primary-color;
+          color: $primary-color;
+        }
+      }
+    }
+  }
+}
+
+// ===================================
+// 空状态样式
+// ===================================
+
+.empty-state {
+  text-align: center;
+  padding: $spacing-3xl;
+  
+  .empty-icon {
+    font-size: 4rem;
+    color: $text-disabled;
+    margin-bottom: $spacing-base;
+  }
+  
+  .empty-title {
+    font-size: $font-size-lg;
+    color: $text-secondary;
+    margin-bottom: $spacing-sm;
+  }
+  
+  .empty-description {
+    color: $text-light;
+    font-size: $font-size-sm;
+  }
+}
+
+// ===================================
+// 加载状态样式
+// ===================================
+
+.loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  
+  .ant-spin {
+    .ant-spin-dot {
+      i {
+        background: $primary-color;
+      }
+    }
+    
+    .ant-spin-text {
+      color: $text-secondary;
+      font-size: $font-size-sm;
+    }
+  }
+}
+
+// ===================================
+// 响应式适配
+// ===================================
+
+@include mobile-only {
+  .crud-page {
+    .search-section {
+      .search-form {
+        .ant-form-item {
+          margin-bottom: $spacing-sm;
+        }
+        
+        .search-actions {
+          justify-content: stretch;
+          
+          .search-btn,
+          .reset-btn {
+            flex: 1;
+          }
+        }
+      }
+    }
+    
+    .table-section {
+      .ant-table-wrapper {
+        .ant-table {
+          .ant-table-thead > tr > th,
+          .ant-table-tbody > tr > td {
+            padding: $spacing-sm;
+            font-size: $font-size-xs;
+          }
+        }
+      }
+    }
+  }
+  
+  .crud-form-modal {
+    .ant-modal-body {
+      padding: $spacing-lg;
+    }
+    
+    .ant-modal-footer {
+      padding: $spacing-sm $spacing-lg;
+      
+      .ant-btn {
+        height: 36px;
+      }
+    }
+  }
+}
+
+// ===================================
+// 动画效果
+// ===================================
+
+// 表格行淡入动画
+@keyframes tableRowFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ant-table-tbody > tr {
+  animation: tableRowFadeIn 0.3s ease-out;
+}
+
+// 卡片悬停效果（不移动位置）
+.crud-page .ant-card {
+  @include transition(box-shadow, $duration-base);
+}
+
+// 按钮点击动画
+.action-btn {
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+// 性能优化
+.crud-page * {
+  will-change: auto;
+}
+
+.ant-table-tbody > tr:hover,
+.action-btn:hover,
+.ant-btn:hover {
+  will-change: background-color, transform, box-shadow;
+}

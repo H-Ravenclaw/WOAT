@@ -190,9 +190,8 @@
       }
       
       .search-form {
+        // 👈 恢复搜索表单中的input/select美化效果
         .ant-form-item {
-          // margin-bottom: $spacing-base;
-          
           .ant-form-item-label > label {
             font-weight: $font-weight-medium;
             color: $text-primary;
@@ -201,7 +200,7 @@
           .ant-input,
           .ant-select-selector {
             border-radius: $border-radius-base;
-            border: 2px solid transparent;
+            border: 1px solid #3163ca29;
             background: rgba(248, 250, 252, 0.8);
             @include transition(all, $duration-base);
             
@@ -226,25 +225,14 @@
           .search-btn {
             background: linear-gradient(135deg, $primary-color, $primary-light);
             border: none;
-            border-radius: $border-radius-base;
-            color: white;
-            font-weight: $font-weight-medium;
-            @include transition(all, $duration-fast);
             
             &:hover {
               background: linear-gradient(135deg, $primary-light, $primary-color);
               transform: translateY(-1px);
-              box-shadow: 0 4px 12px rgba($primary-color, 0.3);
             }
           }
           
           .reset-btn {
-            background: white;
-            border: 1px solid $border-base;
-            color: $text-secondary;
-            border-radius: $border-radius-base;
-            @include transition(all, $duration-fast);
-            
             &:hover {
               border-color: $text-secondary;
               color: $text-primary;
@@ -381,40 +369,7 @@
                 }
               }
               
-              // 操作按钮样式
-              .action-buttons {
-                display: flex;
-                gap: $spacing-xs;
-                
-                .action-btn {
-                  padding: 4px 8px;
-                  border-radius: $border-radius-sm;
-                  border: none;
-                  font-size: $font-size-xs;
-                  font-weight: $font-weight-medium;
-                  @include transition(all, $duration-fast);
-                  
-                  &.edit {
-                    background: rgba($info-color, 0.1);
-                    color: $info-color;
-                    
-                    &:hover {
-                      background: rgba($info-color, 0.2);
-                      transform: translateY(-1px);
-                    }
-                  }
-                  
-                  &.delete {
-                    background: rgba($error-color, 0.1);
-                    color: $error-color;
-                    
-                    &:hover {
-                      background: rgba($error-color, 0.2);
-                      transform: translateY(-1px);
-                    }
-                  }
-                }
-              }
+              // 👈 操作按钮样式由全局 .ant-btn 样式提供
             }
             
             &:hover > td {
@@ -427,41 +382,11 @@
           }
         }
         
-        // 分页样式
+        // 👈 分页样式由 enhancements.scss 全局提供
         .ant-pagination {
           margin: $spacing-lg;
           padding: $spacing-base 0;
           border-top: 1px solid rgba($border-light, 0.6);
-          
-          .ant-pagination-item {
-            border-radius: $border-radius-base;
-            border: 1px solid $border-light;
-            @include transition(all, $duration-fast);
-            
-            &:hover {
-              border-color: $primary-color;
-              transform: translateY(-1px);
-            }
-            
-            &.ant-pagination-item-active {
-              background: $primary-color;
-              border-color: $primary-color;
-              
-              a {
-                color: white;
-              }
-            }
-          }
-          
-          .ant-pagination-prev,
-          .ant-pagination-next {
-            border-radius: $border-radius-base;
-            @include transition(all, $duration-fast);
-            
-            &:hover {
-              transform: translateY(-1px);
-            }
-          }
         }
       }
     }
@@ -469,7 +394,7 @@
 }
 
 // ===================================
-// 表单弹窗样式
+// 表单弹窗样式 (恢复input/select美化效果)
 // ===================================
 
 .crud-form-modal {
@@ -504,12 +429,13 @@
           font-size: $font-size-sm;
         }
         
+        // 👈 恢复模态框表单中的input/select美化效果
         .ant-input,
         .ant-select-selector,
         .ant-input-number,
         .ant-picker {
           border-radius: $border-radius-base;
-          border: 2px solid transparent;
+          border: 1px solid #3163ca29;
           background: rgba(248, 250, 252, 0.8);
           @include transition(all, $duration-base);
           
@@ -569,54 +495,10 @@
 }
 
 // ===================================
-// 空状态样式
+// CRUD页面特有状态 (移除通用状态，应由独立组件提供)
 // ===================================
 
-.empty-state {
-  text-align: center;
-  padding: $spacing-3xl;
-  
-  .empty-icon {
-    font-size: 4rem;
-    color: $text-disabled;
-    margin-bottom: $spacing-base;
-  }
-  
-  .empty-title {
-    font-size: $font-size-lg;
-    color: $text-secondary;
-    margin-bottom: $spacing-sm;
-  }
-  
-  .empty-description {
-    color: $text-light;
-    font-size: $font-size-sm;
-  }
-}
-
-// ===================================
-// 加载状态样式
-// ===================================
-
-.loading-state {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 200px;
-  
-  .ant-spin {
-    .ant-spin-dot {
-      i {
-        background: $primary-color;
-      }
-    }
-    
-    .ant-spin-text {
-      color: $text-secondary;
-      font-size: $font-size-sm;
-    }
-  }
-}
+// 空状态和加载状态已移至通用组件，此处不再重复定义
 
 // ===================================
 // 响应式适配
@@ -624,46 +506,27 @@
 
 @include mobile-only {
   .crud-page {
-    .search-section {
-      .search-form {
-        .ant-form-item {
-          margin-bottom: $spacing-sm;
-        }
-        
-        .search-actions {
-          justify-content: stretch;
-          
-          .search-btn,
-          .reset-btn {
-            flex: 1;
-          }
-        }
-      }
+    // 👈 保留CRUD页面特有的移动端适配
+    .table-actions {
+      flex-direction: column;
+      gap: $spacing-sm;
+      padding: $spacing-base;
     }
     
-    .table-section {
-      .ant-table-wrapper {
-        .ant-table {
-          .ant-table-thead > tr > th,
-          .ant-table-tbody > tr > td {
-            padding: $spacing-sm;
-            font-size: $font-size-xs;
-          }
-        }
-      }
-    }
-  }
-  
-  .crud-form-modal {
-    .ant-modal-body {
-      padding: $spacing-lg;
-    }
-    
-    .ant-modal-footer {
-      padding: $spacing-sm $spacing-lg;
+    .search-actions {
+      justify-content: stretch;
       
-      .ant-btn {
-        height: 36px;
+      .search-btn,
+      .reset-btn {
+        flex: 1;
+      }
+    }
+    
+    .table-section .ant-table {
+      .ant-table-thead > tr > th,
+      .ant-table-tbody > tr > td {
+        padding: $spacing-sm;
+        font-size: $font-size-xs;
       }
     }
   }
