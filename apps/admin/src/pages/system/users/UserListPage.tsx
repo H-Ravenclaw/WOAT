@@ -3,8 +3,10 @@
  * 使用shared包的CrudPage组件，展示配置驱动开发的威力
  */
 
-import React from 'react'
+import React, { useState } from 'react'
 import { CrudPage } from '@shared'
+import { Button, Space, Popconfirm, Drawer } from 'antd'
+import { MoreOutlined, EditOutlined, DeleteOutlined, BankOutlined } from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 
 // ===================================
@@ -33,12 +35,109 @@ interface User extends BaseEntity {
 // 表格列配置 (配置驱动)
 // ===================================
 
+// 用户详情抽屉组件
+const UserDetailDrawer: React.FC<{
+  visible: boolean;
+  onClose: () => void;
+  user: User | null;
+}> = ({ visible, onClose, user }) => {
+  if (!user) return null;
+
+  return (
+    <Drawer
+      title={`用户详情 - ${user.name}`}
+      placement="right"
+      width={400}
+      onClose={onClose}
+      open={visible}
+      className="user-detail-drawer"
+    >
+      <div className="expanded-row-content">
+        <div className="advanced-info">
+          <div className="info-item">
+            <span className="label">用户账号:</span>
+            <span className="value">{user.account}</span>
+          </div>
+          <div className="info-item">
+            <span className="label">用户昵称:</span>
+            <span className="value">{user.name}</span>
+          </div>
+          <div className="info-item">
+            <span className="label">手机号码:</span>
+            <span className="value">{user.phone || '未设置'}</span>
+          </div>
+          <div className="info-item">
+            <span className="label">邮箱地址:</span>
+            <span className="value">{user.email || '未设置'}</span>
+          </div>
+          <div className="info-item">
+            <span className="label">用户状态:</span>
+            <span className="value">
+              <span className={`status-tag ${user.status}`}>
+                {user.status === 'enabled' ? '启用' : '停用'}
+              </span>
+            </span>
+          </div>
+          <div className="info-item">
+            <span className="label">所属角色:</span>
+            <span className="value">
+              <span className="role-tag">
+                {user.roleNames || user.roleName || '未分配'}
+              </span>
+            </span>
+          </div>
+          <div className="info-item">
+            <span className="label">所属机构:</span>
+            <span className="value">{user.orgName || '未分配'}</span>
+          </div>
+          <div className="info-item">
+            <span className="label">最后登录:</span>
+            <span className="value">{user.lastLoginTime || '从未登录'}</span>
+          </div>
+          <div className="info-item">
+            <span className="label">创建时间:</span>
+            <span className="value">{user.createdAt || '未知'}</span>
+          </div>
+          
+          <div className="info-actions" style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid #f0f0f0' }}>
+            <Space>
+              <Button
+                type="primary"
+                icon={<BankOutlined />}
+                onClick={() => console.log('分配机构:', user.id)}
+              >
+                分配机构
+              </Button>
+              <Popconfirm
+                title="确定要删除这个用户吗？"
+                onConfirm={() => {
+                  console.log('删除用户:', user.id)
+                  onClose()
+                }}
+                okText="确定"
+                cancelText="取消"
+              >
+                <Button
+                  danger
+                  icon={<DeleteOutlined />}
+                >
+                  删除用户
+                </Button>
+              </Popconfirm>
+            </Space>
+          </div>
+        </div>
+      </div>
+    </Drawer>
+  )
+}
+
 const columns: TableColumn<User>[] = [
   {
     key: 'userInfo',
     title: '用户信息',
     dataIndex: 'account',
-    width: 200,
+    width: 300,
     render: (_, record: User) => (
       <div className="user-info-cell">
         <div className="user-account">{record.account}</div>
@@ -51,7 +150,7 @@ const columns: TableColumn<User>[] = [
     key: 'status',
     title: '状态',
     dataIndex: 'status',
-    width: 120,
+    width: 200,
     render: (status: string) => (
       <span className={`status-tag ${status}`}>
         {status === 'enabled' ? '启用' : '停用'}
@@ -62,7 +161,7 @@ const columns: TableColumn<User>[] = [
     key: 'roleName',
     title: '角色',
     dataIndex: 'roleNames',
-    width: 150,
+    width: 300,
     render: (roleNames: string, record: User) => {
       // 处理角色名称显示，可能是逗号分隔的字符串
       const displayRole = roleNames || record.roleName || '未分配'
@@ -221,51 +320,24 @@ const formFields: FormFieldConfig[] = [
 // ===================================
 
 const UserListPage: React.FC = () => {
+  const [drawerVisible, setDrawerVisible] = useState(false)
+  const [selectedUser, setSelectedUser] = useState<User | null>(null)
+
+  const handleShowMore = (record: User) => {
+    setSelectedUser(record)
+    setDrawerVisible(true)
+  }
+
+  const handleCloseDrawer = () => {
+    setDrawerVisible(false)
+    setSelectedUser(null)
+  }
+
   return (
     <div className="tech-user-crud-page">
-      {/* 科技感装饰元素 */}
+      {/* 保留必要的装饰元素 */}
       <div className="circuit-board-overlay"></div>
       <div className="data-stream-lines"></div>
-      <div className="hud-corners"></div>
-      <div className="particle-system"></div>
-      
-      {/* 全息扫描线 */}
-      <div className="holographic-scan"></div>
-      
-      {/* 能量脉冲环 */}
-      <div className="energy-ring"></div>
-      
-      {/* 数据传输指示器 */}
-      <div className="data-transfer-indicator">
-        <div className="transfer-dot"></div>
-        <div className="transfer-dot"></div>
-        <div className="transfer-dot"></div>
-        <div className="transfer-dot"></div>
-        <div className="transfer-dot"></div>
-      </div>
-      
-      {/* 系统状态HUD */}
-      <div className="system-status-hud">
-        <div className="status-item">
-          <span className="status-label">SYS:</span>
-          <span className="status-value">ONLINE</span>
-        </div>
-        <div className="status-item">
-          <span className="status-label">DB:</span>
-          <span className="status-value">CONNECTED</span>
-        </div>
-        <div className="status-item">
-          <span className="status-label">NET:</span>
-          <span className="status-value">SECURE</span>
-        </div>
-      </div>
-      
-      {/* 终端命令行提示 */}
-      <div className="terminal-prompt">
-        <span className="prompt-symbol">$</span>
-        <span className="prompt-text">user-management --mode=advanced --security=maximum</span>
-        <div className="cursor"></div>
-      </div>
       
       {/* 主要内容 */}
       <CrudPage<User>
@@ -287,6 +359,33 @@ const UserListPage: React.FC = () => {
             { name: "", ...params }
           )
         }}
+        customActionRender={(record: User, { onEdit }) => (
+          <Space>
+            <Button
+              type="link"
+              size="small"
+              icon={<EditOutlined />}
+              onClick={() => onEdit(record)}
+            >
+              编辑
+            </Button>
+            <Button
+              type="link"
+              size="small"
+              icon={<MoreOutlined />}
+              onClick={() => handleShowMore(record)}
+            >
+              更多
+            </Button>
+          </Space>
+        )}
+      />
+      
+      {/* 用户详情抽屉 */}
+      <UserDetailDrawer
+        visible={drawerVisible}
+        onClose={handleCloseDrawer}
+        user={selectedUser}
       />
     </div>
   )

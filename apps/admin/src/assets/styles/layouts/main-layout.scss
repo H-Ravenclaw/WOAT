@@ -255,13 +255,16 @@
     // 内容区域
     .main-content {
       background: $bg-light;
-      min-height: calc(100vh - #{$header-height});
+      height: calc(100vh - #{$header-height});
+      max-height: calc(100vh - #{$header-height});
       position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
       
       // 内容容器
       .content-container {
-        padding: $spacing-lg;
         margin: 0 auto;
+        padding: $spacing-lg;
         
         @include mobile-only {
           padding: $spacing-base;
@@ -475,6 +478,12 @@
 // 滚动条优化
 .main-content {
   @include scrollbar(6px, transparent, rgba(0, 0, 0, 0.2));
+  
+  // 确保滚动行为平滑
+  scroll-behavior: smooth;
+  
+  // 优化滚动性能
+  -webkit-overflow-scrolling: touch;
 }
 
 // 性能优化

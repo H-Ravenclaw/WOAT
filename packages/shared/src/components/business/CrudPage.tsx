@@ -32,6 +32,7 @@ export interface CrudPageProps<T extends BaseEntity = any> {
   formFields?: FormFieldConfig[]
   permissions?: CrudPermissions
   crudOptions?: Partial<UseCrudOptions<T>>  // 👈 新增：CRUD配置选项
+  customActionRender?: (record: T, actions: { onEdit: (record: T) => void, onDelete: (record: T) => void }) => React.ReactNode // 👈 新增：自定义操作列渲染
 }
 
 // ===================================
@@ -242,7 +243,8 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
     searchFields = [],
     formFields = [],
     permissions = { create: true, read: true, update: true, delete: true },
-    crudOptions = {}
+    crudOptions = {},
+    customActionRender
   } = props
 
   // ===================================
@@ -329,37 +331,48 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
       title: '操作',
       width: 200,
       align: 'center' as const,
-      render: (_, record: T) => (
-        <Space>
-          {permissions.update && (
-            <Button
-              type="link"
-              size="small"
-              icon={<EditOutlined />}
-              onClick={() => handleEdit(record)}
-            >
-              编辑
-            </Button>
-          )}
-          {permissions.delete && (
-            <Popconfirm
-              title="确定要删除这条记录吗？"
-              onConfirm={() => handleDelete(record)}
-              okText="确定"
-              cancelText="取消"
-            >
+      render: (_, record: T) => {
+        // 如果有自定义操作渲染，使用自定义渲染
+        if (customActionRender) {
+          return customActionRender(record, {
+            onEdit: handleEdit,
+            onDelete: handleDelete
+          })
+        }
+        
+        // 否则使用默认渲染
+        return (
+          <Space>
+            {permissions.update && (
               <Button
                 type="link"
                 size="small"
-                danger
-                icon={<DeleteOutlined />}
+                icon={<EditOutlined />}
+                onClick={() => handleEdit(record)}
               >
-                删除
+                编辑
               </Button>
-            </Popconfirm>
-          )}
-        </Space>
-      )
+            )}
+            {permissions.delete && (
+              <Popconfirm
+                title="确定要删除这条记录吗？"
+                onConfirm={() => handleDelete(record)}
+                okText="确定"
+                cancelText="取消"
+              >
+                <Button
+                  type="link"
+                  size="small"
+                  danger
+                  icon={<DeleteOutlined />}
+                >
+                  删除
+                </Button>
+              </Popconfirm>
+            )}
+          </Space>
+        )
+      }
     }
   ]
 
