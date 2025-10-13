@@ -16,14 +16,17 @@ interface User extends BaseEntity {
   name: string          // 昵称
   phone?: string        // 电话号码
   status: 'enabled' | 'disabled'
-  roleName?: string     // 角色
-  orgName?: string      // 机构
+  roleName?: string     // 角色名称
+  roleNames?: string    // 角色名称列表
+  orgName?: string      // 机构名称
+  postName?: string     // 岗位名称
+  email?: string        // 邮箱
+  sex?: string          // 性别
   createdAt?: string
+  lastLoginTime?: string // 最后登录时间
   
   // 👈 保留旧字段名以便兼容
   username?: string
-  email?: string
-  roleNames?: string
 }
 
 // ===================================
@@ -35,7 +38,7 @@ const columns: TableColumn<User>[] = [
     key: 'userInfo',
     title: '用户信息',
     dataIndex: 'account',
-    width: 120,
+    width: 200,
     render: (_, record: User) => (
       <div className="user-info-cell">
         <div className="user-account">{record.account}</div>
@@ -48,7 +51,7 @@ const columns: TableColumn<User>[] = [
     key: 'status',
     title: '状态',
     dataIndex: 'status',
-    width: 80,
+    width: 120,
     render: (status: string) => (
       <span className={`status-tag ${status}`}>
         {status === 'enabled' ? '启用' : '停用'}
@@ -58,15 +61,25 @@ const columns: TableColumn<User>[] = [
   {
     key: 'roleName',
     title: '角色',
-    dataIndex: 'name',
-    width: 120
+    dataIndex: 'roleNames',
+    width: 150,
+    render: (roleNames: string, record: User) => {
+      // 处理角色名称显示，可能是逗号分隔的字符串
+      const displayRole = roleNames || record.roleName || '未分配'
+      return (
+        <span className="role-tag">
+          {displayRole}
+        </span>
+      )
+    }
   },
   {
     key: 'orgName',
     title: '机构',
     dataIndex: 'orgName',
-    width: 140,
-    ellipsis: true
+    // 不设置固定宽度，让这一列自适应填满剩余空间
+    ellipsis: true,
+    render: (orgName: string) => orgName || '未分配'
   },
 ]
 
@@ -90,14 +103,28 @@ const searchFields: SearchFieldConfig[] = [
   {
     name: 'roleName',
     label: '角色',
-    type: 'input',
-    placeholder: '请输入角色'
+    type: 'select',
+    placeholder: '请选择角色',
+    url: '/core/role/list',
+    labelField: 'name',
+    valueField: 'name',
+    options: [
+      { label: '管理员', value: 'admin' },
+      { label: '普通用户', value: 'user' }
+    ]
   },
   {
-    name: 'orgName',
+    name: 'orgName', 
     label: '机构',
-    type: 'input',
-    placeholder: '请输入机构名称'
+    type: 'treeSelect',
+    placeholder: '请选择机构',
+    url: '/core/org/parent',
+    labelField: 'name', 
+    valueField: 'name',
+    options: [
+      { label: '技术部', value: '技术部' },
+      { label: '市场部', value: '市场部' }
+    ]
   },
   {
     name: 'status',
@@ -148,6 +175,33 @@ const formFields: FormFieldConfig[] = [
     ]
   },
   {
+    name: 'email',
+    label: '邮箱',
+    type: 'input',
+    placeholder: '请输入邮箱',
+    rules: [
+      { type: 'email', message: '请输入有效的邮箱地址' }
+    ]
+  },
+  {
+    name: 'orgName',
+    label: '所属机构',
+    type: 'treeSelect',
+    placeholder: '请选择机构',
+    url: '/core/org/parent',
+    labelField: 'name',
+    valueField: 'name'
+  },
+  {
+    name: 'roleNames',
+    label: '用户角色',
+    type: 'select',
+    placeholder: '请选择角色',
+    url: '/core/role/list',
+    labelField: 'name',
+    valueField: 'name'
+  },
+  {
     name: 'status',
     label: '状态',
     type: 'select',
@@ -168,26 +222,73 @@ const formFields: FormFieldConfig[] = [
 
 const UserListPage: React.FC = () => {
   return (
-    <CrudPage<User>
-      title="用户管理"  
-      endpoint="/core/admin"
-      columns={columns}
-      searchFields={searchFields}
-      formFields={formFields}
-      permissions={{
-        create: true,
-        read: true,
-        update: true,
-        delete: true,
-        export: true,
-        import: true
-      }}
-      crudOptions={{
-        buildParams: params => (
-          { name: "", ...params }
-        )
-      }}
-    />
+    <div className="tech-user-crud-page">
+      {/* 科技感装饰元素 */}
+      <div className="circuit-board-overlay"></div>
+      <div className="data-stream-lines"></div>
+      <div className="hud-corners"></div>
+      <div className="particle-system"></div>
+      
+      {/* 全息扫描线 */}
+      <div className="holographic-scan"></div>
+      
+      {/* 能量脉冲环 */}
+      <div className="energy-ring"></div>
+      
+      {/* 数据传输指示器 */}
+      <div className="data-transfer-indicator">
+        <div className="transfer-dot"></div>
+        <div className="transfer-dot"></div>
+        <div className="transfer-dot"></div>
+        <div className="transfer-dot"></div>
+        <div className="transfer-dot"></div>
+      </div>
+      
+      {/* 系统状态HUD */}
+      <div className="system-status-hud">
+        <div className="status-item">
+          <span className="status-label">SYS:</span>
+          <span className="status-value">ONLINE</span>
+        </div>
+        <div className="status-item">
+          <span className="status-label">DB:</span>
+          <span className="status-value">CONNECTED</span>
+        </div>
+        <div className="status-item">
+          <span className="status-label">NET:</span>
+          <span className="status-value">SECURE</span>
+        </div>
+      </div>
+      
+      {/* 终端命令行提示 */}
+      <div className="terminal-prompt">
+        <span className="prompt-symbol">$</span>
+        <span className="prompt-text">user-management --mode=advanced --security=maximum</span>
+        <div className="cursor"></div>
+      </div>
+      
+      {/* 主要内容 */}
+      <CrudPage<User>
+        title="用户管理"  
+        endpoint="/core/admin"
+        columns={columns}
+        searchFields={searchFields}
+        formFields={formFields}
+        permissions={{
+          create: true,
+          read: true,
+          update: true,
+          delete: true,
+          export: true,
+          import: true
+        }}
+        crudOptions={{
+          buildParams: params => (
+            { name: "", ...params }
+          )
+        }}
+      />
+    </div>
   )
 }
 

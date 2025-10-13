@@ -3,10 +3,12 @@
  * 设计模式：模板方法模式 - 定义页面结构，具体配置由props决定
  */
 
-import React, { useState } from 'react'
-import { Card, Table, Button, Form, Modal, Input, Select, Space, Popconfirm } from 'antd'
-import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, ReloadOutlined } from '@ant-design/icons'
+import React, { useState, useEffect } from 'react'
+import { Card, Table, Button, Form, Modal, Input, Select, Space, Popconfirm, TreeSelect } from 'antd'
+import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, ReloadOutlined, MoreOutlined, UserOutlined, DeploymentUnitOutlined } from '@ant-design/icons'
+import { apiClient } from '../../services'
 import type { ColumnsType } from 'antd/es/table'
+import type { Key } from 'antd/es/table/interface'
 import type {
   BaseEntity,
   TableColumn,
@@ -33,6 +35,164 @@ export interface CrudPageProps<T extends BaseEntity = any> {
 }
 
 // ===================================
+// 数据加载Hook
+// ===================================
+
+const useRemoteData = (url?: string, labelField?: string, valueField?: string) => {
+  const [options, setOptions] = useState<any[]>([])
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (!url) return
+
+    const loadData = async () => {
+      setLoading(true)
+      try {
+        const response = await apiClient.get(url)
+        let data = response.data || []
+        
+        // 如果response.data直接是数组，使用它；如果是对象且有records字段，使用records
+        if (!Array.isArray(data) && data.records) {
+          data = data.records
+        }
+        
+        console.log(`[RemoteData] Loading data from ${url}:`, data)
+        
+        // 简化数据转换逻辑
+        const formattedOptions = Array.isArray(data) ? data
+          .map((item) => {
+            if (!item || typeof item !== 'object') {
+              return null
+            }
+            
+            // 简化字段映射
+            const label = labelField ? item[labelField] : (item.name || item.title || item.label)
+            const value = valueField ? item[valueField] : (item.id || item.name)
+            
+            // 基本验证
+            if (!label || (value === undefined || value === null)) {
+              console.warn(`[RemoteData] Skipping invalid item:`, item)
+              return null
+            }
+            
+            const option = {
+              label: String(label),
+              value: value,
+              title: String(label),
+              key: String(value),
+              ...item
+            }
+            
+            // 处理树形结构
+            if (item.children && Array.isArray(item.children)) {
+              option.children = item.children
+                .map((child: any) => {
+                  if (!child || typeof child !== 'object') return null
+                  
+                  const childLabel = labelField ? child[labelField] : (child.name || child.title || child.label)
+                  const childValue = valueField ? child[valueField] : (child.id || child.name)
+                  
+                  if (!childLabel || (childValue === undefined || childValue === null)) {
+                    return null
+                  }
+                  
+                  return {
+                    label: String(childLabel),
+                    value: childValue,
+                    title: String(childLabel), 
+                    key: String(childValue),
+                    ...child
+                  }
+                })
+                .filter(Boolean)
+            }
+            
+            return option
+          })
+          .filter(Boolean) // 过滤掉null值
+          : []
+        
+        console.log(`[RemoteData] Formatted options for ${url}:`, formattedOptions)
+        setOptions(formattedOptions)
+      } catch (error) {
+        console.error(`[RemoteData] Failed to load data from ${url}:`, error)
+        setOptions([])
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadData()
+  }, [url, labelField, valueField])
+
+  return { options, loading }
+}
+
+// ===================================
+// 远程数据组件
+// ===================================
+
+const RemoteSelect: React.FC<{field: FormFieldConfig, value: any, onChange: (value: any) => void}> = 
+  ({ field, value, onChange }) => {
+    const { options, loading } = useRemoteData(field.url, field.labelField, field.valueField)
+    
+    // 优先使用远程数据，如果没有则使用配置的选项，最后使用空数组
+    const finalOptions = field.url 
+      ? (options.length > 0 ? options : field.options || [])
+      : field.options || []
+    
+    return (
+      <Select
+        placeholder={field.placeholder || '请选择'}
+        disabled={field.disabled}
+        value={value}
+        onChange={onChange}
+        options={finalOptions}
+        loading={Boolean(loading && field.url)}
+        showSearch
+        filterOption={(input, option) =>
+          (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+        }
+        notFoundContent={loading ? '加载中...' : '暂无数据'}
+        allowClear
+      />
+    )
+  }
+
+const RemoteTreeSelect: React.FC<{field: FormFieldConfig, value: any, onChange: (value: any) => void}> = 
+  ({ field, value, onChange }) => {
+    const { options, loading } = useRemoteData(field.url, field.labelField, field.valueField)
+    
+    // 优先使用远程数据，如果没有则使用配置的选项，最后使用空数组
+    const finalTreeData = field.url 
+      ? (options.length > 0 ? options : field.options || [])
+      : field.options || []
+    
+    return (
+      <TreeSelect
+        placeholder={field.placeholder || '请选择'}
+        disabled={field.disabled}
+        value={value}
+        onChange={onChange}
+        treeData={finalTreeData}
+        showSearch
+        loading={Boolean(loading && field.url)}
+        treeNodeFilterProp="title"
+        treeNodeLabelProp="title"
+        allowClear
+        styles={{
+          popup: {
+            root: { maxHeight: 400, overflow: 'auto' }
+          }
+        }}
+        notFoundContent={loading ? '加载中...' : '暂无数据'}
+        treeDefaultExpandAll
+        style={{ width: '100%' }}
+      />
+    )
+  }
+
+// ===================================
 // 表单字段渲染器 (工厂模式)
 // ===================================
 
@@ -53,13 +213,9 @@ const FormFieldFactory = {
       case 'password':
         return <Input.Password {...commonProps} />
       case 'select':
-        return (
-          <Select
-            {...commonProps}
-            options={field.options}
-            onChange={onChange}
-          />
-        )
+        return <RemoteSelect field={field} value={value} onChange={onChange} />
+      case 'treeSelect':
+        return <RemoteTreeSelect field={field} value={value} onChange={onChange} />
       case 'radio':
         return (
           <Select
@@ -152,19 +308,12 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
     crud.search({})
   }
 
+
   // ===================================
   // 表格列配置 (适配器模式 - 适配Antd Table格式)
   // ===================================
 
   const tableColumns: ColumnsType<T> = [
-    // 👈 添加空白列匹配装饰条空间
-    {
-      key: '_spacer',
-      title: '',
-      width: 4,
-      className: 'spacer-column',
-      render: () => null
-    },
     ...columns.map(col => ({
       key: col.key,
       title: col.title,
@@ -178,7 +327,7 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
     {
       key: 'action',
       title: '操作',
-      width: 150,
+      width: 200,
       align: 'center' as const,
       render: (_, record: T) => (
         <Space>
@@ -278,7 +427,7 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
         onCancel={() => setModalVisible(false)}
         confirmLoading={crud.loading}
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={form}
@@ -347,9 +496,6 @@ export function CrudPage<T extends BaseEntity = any>(props: CrudPageProps<T>): J
       {/* 数据表格区域 */}
       <div className="table-section">
         <Card className="premium-ui">
-          {/* 卡片状态指示器 */}
-          <div className="card-status-indicator"></div>
-          
           <Table<T>
             rowKey="id"
             columns={tableColumns}

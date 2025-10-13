@@ -115,26 +115,6 @@
     }
   }
   
-  // 表格行悬停增强
-  .ant-table-tbody > tr {
-    position: relative;
-    
-    &::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0;
-      height: 100%;
-      width: 4px;
-      background: transparent;
-      @include transition(all, $duration-base);
-    }
-    
-    &:hover::before {
-      background: linear-gradient(180deg, $primary-color, $primary-light);
-      box-shadow: 0 0 8px rgba($primary-color, 0.3);
-    }
-  }
 }
 
 // ===================================

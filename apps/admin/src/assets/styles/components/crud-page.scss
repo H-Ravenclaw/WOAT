@@ -109,11 +109,10 @@
         align-items: center;
         gap: $spacing-xs;
         
-        // 数据计数图标和动画
+        // 数据计数图标
         &::before {
           content: '📊';
           font-size: 14px;
-          animation: countPulse 2s ease-in-out infinite;
         }
         
         // 悬停效果
@@ -164,10 +163,6 @@
     }
   }
   
-  @keyframes countPulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.1); }
-  }
   
   // 搜索表单区域
   .search-section {
@@ -255,197 +250,76 @@
       // 与表格操作栏呼应的悬停效果
       &:hover {
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-        transform: translateY(-1px);
         border-color: rgba(24, 144, 255, 0.15);
       }
       
       .ant-card-body {
         padding: 0;
+        position: relative;
       }
       
-      // 表格样式增强  
+      // 基础表格样式
       .ant-table-wrapper {
-        border-radius: $border-radius-xl;
-        overflow: hidden;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-        
-        .ant-table {
-          border-radius: 0; // 移除表格本身的圆角
-          
-          .ant-table-container {
-            border-radius: 0;
-          }
-          
-          .ant-table-thead > tr > th {
-            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
-            font-weight: $font-weight-semibold;
-            color: $text-primary;
-            border-bottom: 2px solid rgba(24, 144, 255, 0.1);
-            border-right: none; // 👈 移除右边框
-            border-left: none;  // 👈 移除左边框  
-            padding: $spacing-base $spacing-lg;
-            font-size: $font-size-sm;
+        .ant-table-tbody > tr > td {
+          // 用户信息单元格样式
+          .user-info-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 4px 0;
             
-            // 👈 空白列样式（用于匹配装饰条）
-            &.spacer-column {
-              width: 4px !important;
-              min-width: 4px !important;
-              max-width: 4px !important;
-              padding: 0 !important;
-              border: none !important;
-              background: transparent !important;
-              pointer-events: none;
+            .user-account {
+              font-weight: $font-weight-semibold;
+              color: $text-primary;
+              font-size: $font-size-sm;
+            }
+            
+            .user-name {
+              font-size: $font-size-xs;
+              color: $text-secondary;
+              font-weight: $font-weight-normal;
               
-              // 确保空白列不显示任何内容
-              &::before,
-              &::after {
-                display: none;
+              &::before {
+                content: '👤 ';
+                opacity: 0.7;
               }
             }
             
-            &:first-child {
-              border-top-left-radius: $border-radius-xl;
-              border-left: none;
-            }
-            
-            &:last-child {
-              border-top-right-radius: $border-radius-xl;
-              border-right: none;
-            }
-            
-            .ant-table-column-sorter {
+            .user-phone {
+              font-size: $font-size-xs;
               color: $text-light;
-              @include transition(color, $duration-fast);
               
-              &.active {
-                color: $primary-color;
-              }
-              
-              &:hover {
-                color: $primary-hover;
+              &::before {
+                content: '📱 ';
+                opacity: 0.7;
               }
             }
           }
           
-          .ant-table-tbody > tr {
-            @include transition(all, $duration-fast);
+          // 状态标签样式
+          .status-tag {
+            padding: 4px 12px;
+            border-radius: $border-radius-full;
+            font-size: 12px;
+            font-weight: $font-weight-medium;
+            border: none;
             
-            > td {
-              padding: $spacing-base $spacing-lg;
-              border-bottom: 1px solid rgba($border-light, 0.6);
-              vertical-align: middle;
-              
-              // 👈 隐藏数据行的第一列（空白列）
-              &:first-child {
-                display: none;
-              }
-              
-              // 👈 调整第二列（现在是视觉上的第一列）
-              &:nth-child(2) {
-                padding-left: $spacing-lg;
-              }
-              
-              // 用户信息单元格样式
-              .user-info-cell {
-                display: flex;
-                flex-direction: column;
-                gap: 3px;
-                padding: 4px 0;
-                
-                .user-account {
-                  font-weight: $font-weight-semibold;
-                  color: $text-primary;
-                  font-size: $font-size-sm;
-                  @include transition(color, $duration-fast);
-                }
-                
-                .user-name {
-                  font-size: $font-size-xs;
-                  color: $text-secondary;
-                  font-weight: $font-weight-normal;
-                  @include transition(color, $duration-fast);
-                  
-                  &::before {
-                    content: '👤 ';
-                    opacity: 0.7;
-                  }
-                }
-                
-                .user-phone {
-                  font-size: $font-size-xs;
-                  color: $text-light;
-                  font-family: $font-family-code;
-                  @include transition(color, $duration-fast);
-                  
-                  &::before {
-                    content: '📱 ';
-                    opacity: 0.7;
-                  }
-                }
-              }
-              
-              // 用户信息悬停增强
-              &:hover .user-info-cell {
-                .user-account {
-                  color: $primary-color;
-                }
-                
-                .user-name {
-                  color: $text-primary;
-                }
-                
-                .user-phone {
-                  color: $text-secondary;
-                }
-              }
-              
-              // 状态标签样式
-              .status-tag {
-                padding: 4px 12px;
-                border-radius: $border-radius-full;
-                font-size: 12px;
-                font-weight: $font-weight-medium;
-                border: none;
-                
-                &.enabled {
-                  background: rgba($success-color, 0.1);
-                  color: $success-color;
-                }
-                
-                &.disabled {
-                  background: rgba($error-color, 0.1);
-                  color: $error-color;
-                }
-                
-                &.pending {
-                  background: rgba($warning-color, 0.1);
-                  color: $warning-color;
-                }
-              }
-              
-              // 👈 操作按钮样式由全局 .ant-btn 样式提供
+            &.enabled {
+              background: rgba($success-color, 0.1);
+              color: $success-color;
             }
             
-            &:hover > td {
-              background: rgba($primary-color, 0.02);
-            }
-            
-            &:last-child > td {
-              border-bottom: none;
+            &.disabled {
+              background: rgba($error-color, 0.1);
+              color: $error-color;
             }
           }
-        }
-        
-        // 👈 分页样式由 enhancements.scss 全局提供
-        .ant-pagination {
-          margin: $spacing-lg;
-          padding: $spacing-base 0;
-          border-top: 1px solid rgba($border-light, 0.6);
         }
       }
     }
   }
 }
+
 
 // ===================================
 // 表单弹窗样式 (恢复input/select美化效果)

@@ -120,20 +120,9 @@
       rgba(24, 144, 255, 0.3) 80%, 
       transparent 100%
     );
-    animation: glowPulse 3s ease-in-out infinite;
   }
 }
 
-@keyframes glowPulse {
-  0%, 100% { 
-    opacity: 0.3; 
-    transform: scaleY(0.8);
-  }
-  50% { 
-    opacity: 1; 
-    transform: scaleY(1.2);
-  }
-}
 
 // ===================================
 // 卡片高级装饰系统
@@ -178,7 +167,6 @@
     box-shadow: 
       0 0 8px rgba(82, 196, 26, 0.4),
       inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    animation: statusBlink 3s ease-in-out infinite;
   }
   
   @keyframes statusBlink {
@@ -191,61 +179,6 @@
 // 数据表格高级美化
 // ===================================
 
-.ant-table {
-  // 表格边框光晕
-  box-shadow: 
-    0 0 0 1px rgba(24, 144, 255, 0.1),
-    0 8px 32px rgba(0, 0, 0, 0.08),
-    0 4px 16px rgba(0, 0, 0, 0.04);
-  
-  // 👈 表头样式已移至 advanced-ui.scss，避免样式冲突
-  // 这里只保留表格容器的基础样式
-  
-  .ant-table-tbody > tr {
-    position: relative;
-    
-    // 数据行左侧装饰
-    &::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 0;
-      background: linear-gradient(180deg, 
-        rgba(24, 144, 255, 0.8) 0%, 
-        rgba(24, 144, 255, 0.4) 50%, 
-        rgba(24, 144, 255, 0.8) 100%
-      );
-      @include transition(width, $duration-base, $ease-out);
-    }
-    
-    &:hover::before {
-      width: 4px;
-    }
-    
-    // 数据行渐变背景
-    &:nth-child(even) {
-      background: linear-gradient(90deg, 
-        rgba(248, 250, 252, 0.3) 0%, 
-        rgba(255, 255, 255, 0.1) 50%, 
-        rgba(248, 250, 252, 0.3) 100%
-      );
-    }
-    
-    &:hover {
-      background: linear-gradient(90deg, 
-        rgba(24, 144, 255, 0.02) 0%, 
-        rgba(24, 144, 255, 0.01) 50%, 
-        rgba(24, 144, 255, 0.02) 100%
-      );
-      
-      > td {
-        transform: translateX(2px);
-      }
-    }
-  }
-}
 
 // ===================================
 // 按钮系统高级美化
@@ -290,9 +223,7 @@
     box-shadow: 
       0 8px 25px rgba(24, 144, 255, 0.4),
       0 4px 20px rgba(24, 144, 255, 0.2),
-      0 0 30px rgba(24, 144, 255, 0.15),
-      inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    animation: buttonGlow 1.5s ease-in-out infinite;
+      0 0 30px rgba(24, 144, 255, 0.15);
   }
   
   &:active {
@@ -352,37 +283,7 @@
     animation: headerRainbow 8s ease-in-out infinite;
   }
   
-  // 头部光效
-  &::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 20%;
-    width: 60%;
-    height: 1px;
-    background: linear-gradient(90deg, 
-      transparent 0%, 
-      rgba(255, 255, 255, 0.6) 50%, 
-      transparent 100%
-    );
-    animation: headerLight 4s ease-in-out infinite;
-  }
-}
-
-@keyframes headerRainbow {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-@keyframes headerLight {
-  0%, 100% { 
-    opacity: 0.3; 
-    transform: scaleX(0.8);
-  }
-  50% { 
-    opacity: 1; 
-    transform: scaleX(1.2);
-  }
+  // 移除头部光效动画
 }
 
 // ===================================
@@ -754,17 +655,9 @@
       @include transition(opacity, $duration-fast);
     }
     
-    &:hover::before {
-      opacity: 0.3;
-      animation: searchIcon 1s ease-in-out;
-    }
   }
 }
 
-@keyframes searchIcon {
-  0%, 100% { transform: translate(-50%, -50%) scale(1); }
-  50% { transform: translate(-50%, -50%) scale(1.5); }
-}
 
 // ===================================
 // 数据统计卡片
@@ -788,7 +681,6 @@
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    animation: numberGlow 3s ease-in-out infinite;
     
     &::after {
       content: '';
@@ -813,7 +705,6 @@
     width: 200%;
     height: 200%;
     background: radial-gradient(circle, rgba(24, 144, 255, 0.05) 0%, transparent 70%);
-    animation: statsRotate 20s linear infinite;
     pointer-events: none;
   }
 }

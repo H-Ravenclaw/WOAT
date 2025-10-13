@@ -32,28 +32,7 @@
   50% { background-position: 200% 0%; }
 }
 
-// 侧边栏装饰光效
-.main-sidebar::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 1px;
-  height: 100%;
-  background: linear-gradient(180deg, 
-    transparent 0%, 
-    rgba(255, 255, 255, 0.1) 20%, 
-    rgba(255, 255, 255, 0.2) 50%, 
-    rgba(255, 255, 255, 0.1) 80%, 
-    transparent 100%
-  );
-  animation: lightFlow 4s ease-in-out infinite;
-}
-
-@keyframes lightFlow {
-  0%, 100% { opacity: 0.5; transform: scaleY(0.8); }
-  50% { opacity: 1; transform: scaleY(1.1); }
-}
+// 移除侧边栏装饰光效
 
 // ===================================
 // 卡片高级效果
@@ -79,9 +58,6 @@
     @include transition(left, 0.8s, $ease-out);
   }
   
-  &:hover::after {
-    left: 100%;
-  }
   
   // 角落装饰
   .card-corner-decoration {
@@ -121,135 +97,11 @@
     border-radius: $border-radius-xl;
     overflow: hidden;
     
-    .ant-table-thead > tr > th {
-      position: relative;
-      @include transition(all, $duration-base);
-      cursor: pointer;
-      
-      // 👈 悬停触发的表头光效 - 默认隐藏
-      &::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(90deg, 
-          transparent 0%, 
-          rgba(24, 144, 255, 0.1) 20%,
-          rgba(64, 169, 255, 0.2) 40%,
-          rgba(135, 206, 255, 0.25) 50%,
-          rgba(64, 169, 255, 0.2) 60%,
-          rgba(24, 144, 255, 0.1) 80%,
-          transparent 100%
-        );
-        pointer-events: none;
-        opacity: 0;
-        @include transition(all, 0.8s, $ease-out);
-      }
-      
-      // 👈 鼠标悬停时的精美效果
-      &:hover {
-        background: linear-gradient(135deg, 
-          rgba(240, 247, 255, 0.9) 0%, 
-          rgba(230, 244, 255, 0.95) 50%,
-          rgba(225, 242, 255, 0.9) 100%
-        );
-        color: darken($text-primary, 10%);
-        transform: translateY(-2px);
-        box-shadow: 
-          0 6px 20px rgba(24, 144, 255, 0.12),
-          0 2px 8px rgba(24, 144, 255, 0.08),
-          inset 0 1px 0 rgba(255, 255, 255, 0.8);
-        
-        // 👈 光效从左滑动到当前单元格
-        &::before {
-          left: 0;
-          opacity: 1;
-          animation: cellShine 0.8s $ease-out;
-        }
-      }
-      
-      // 悬停后的余光效果
-      &:hover::after {
-        content: '';
-        position: absolute;
-        top: 2px;
-        left: 2px;
-        right: 2px;
-        height: 30%;
-        background: linear-gradient(180deg, 
-          rgba(255, 255, 255, 0.4) 0%, 
-          rgba(255, 255, 255, 0.1) 70%,
-          transparent 100%
-        );
-        border-radius: $border-radius-sm $border-radius-sm 0 0;
-        pointer-events: none;
-      }
-      
-      // 排序图标悬停增强
-      .ant-table-column-sorter {
-        @include transition(all, $duration-fast);
-        
-        &:hover {
-          .ant-table-column-sorter-up,
-          .ant-table-column-sorter-down {
-            color: $primary-color;
-            transform: scale(1.2);
-            filter: drop-shadow(0 2px 4px rgba(24, 144, 255, 0.3));
-          }
-        }
-      }
+    // 👈 表头动画已在crud-page.scss中定义，这里不需要重复
     }
     
-    // 👈 单元格光扫动画
-    @keyframes cellShine {
-      0% { 
-        left: -100%; 
-        opacity: 0;
-        transform: skewX(-20deg);
-      }
-      20% { 
-        opacity: 1;
-        transform: skewX(-10deg);
-      }
-      80% { 
-        opacity: 1;
-        transform: skewX(0deg);
-      }
-      100% { 
-        left: 100%; 
-        opacity: 0;
-        transform: skewX(10deg);
-      }
-    }
     
     .ant-table-tbody > tr {
-      // 数据行装饰指示器
-      &::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        width: 3px;
-        background: transparent;
-        @include transition(all, $duration-base);
-      }
-      
-      &:nth-child(odd)::before {
-        background: linear-gradient(180deg, transparent, rgba($info-color, 0.3), transparent);
-      }
-      
-      &:nth-child(even)::before {
-        background: linear-gradient(180deg, transparent, rgba($success-color, 0.3), transparent);
-      }
-      
-      &:hover::before {
-        background: linear-gradient(180deg, $primary-color, $primary-light, $primary-color);
-        width: 4px;
-        box-shadow: 0 0 8px rgba($primary-color, 0.4);
-      }
       
       // 行内容弹性进入
       > td {
@@ -264,7 +116,6 @@
       }
     }
   }
-}
 
 @keyframes cellFadeIn {
   from {
@@ -276,6 +127,107 @@
     transform: translateY(0);
   }
 }
+
+// ===================================
+// 表格展开行样式
+// ===================================
+
+.expanded-row-content {
+  background: linear-gradient(135deg, rgba(248, 250, 252, 0.95), rgba(241, 245, 249, 0.9));
+  border-radius: $border-radius-lg;
+  padding: $spacing-lg;
+  margin: $spacing-md 0;
+  border-left: 4px solid $primary-color;
+  box-shadow: 
+    0 2px 8px rgba(0, 0, 0, 0.06),
+    0 1px 3px rgba(0, 0, 0, 0.1);
+  position: relative;
+  
+  // 内部光效
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, 
+      $primary-color 0%, 
+      rgba($primary-color, 0.3) 50%, 
+      transparent 100%
+    );
+    border-radius: $border-radius-sm;
+  }
+
+  .advanced-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-lg;
+    align-items: center;
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: $spacing-sm;
+      min-width: 200px;
+      
+      .label {
+        font-weight: $font-weight-medium;
+        color: $text-secondary;
+        font-size: $font-size-sm;
+        min-width: 80px;
+        
+        &::after {
+          content: '';
+          margin-left: 4px;
+        }
+      }
+      
+      .value {
+        color: $text-primary;
+        font-weight: $font-weight-medium;
+        background: rgba(255, 255, 255, 0.8);
+        padding: 4px 8px;
+        border-radius: $border-radius-sm;
+        border: 1px solid rgba($border-light, 0.5);
+      }
+    }
+    
+    .info-actions {
+      display: flex;
+      gap: $spacing-sm;
+      margin-left: auto;
+      
+      .ant-btn {
+        border-radius: $border-radius-base;
+        @include transition(all, $duration-base);
+        
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+      }
+    }
+  }
+  
+  // 动画效果
+  animation: expandedRowSlide 0.3s $ease-out;
+}
+
+@keyframes expandedRowSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 200px;
+  }
+}
+
+
 
 // ===================================
 // 按钮高级效果
@@ -291,26 +243,11 @@
   background-size: 200% 200%;
   animation: gradientShift 4s ease infinite;
   
-  // 内部光晕
-  &::before {
-    content: '';
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    right: 2px;
-    height: 50%;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent);
-    border-radius: inherit;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-  }
-  
   &:hover {
     animation-duration: 2s;
     box-shadow: 
       0 8px 25px rgba($primary-color, 0.4),
-      0 0 20px rgba($primary-color, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      0 0 20px rgba($primary-color, 0.3);
   }
 }
 
@@ -434,6 +371,19 @@
   }
 }
 
+// 角色标签样式
+.role-tag {
+  display: inline-block;
+  padding: 4px 8px;
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.1), rgba(24, 144, 255, 0.05));
+  border: 1px solid rgba(24, 144, 255, 0.2);
+  border-radius: $border-radius-sm;
+  color: $primary-color;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+}
+
+
 @keyframes statusPulse {
   0%, 100% { opacity: 1; transform: translateY(-50%) scale(1); }
   50% { opacity: 0.6; transform: translateY(-50%) scale(1.2); }
@@ -491,7 +441,6 @@
       bottom: 0;
       background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 1px, transparent 1px);
       background-size: 15px 15px;
-      animation: particleMove 2s ease-in-out infinite;
       pointer-events: none;
     }
   }
@@ -576,7 +525,6 @@
         rgba(255, 255, 255, 0.3) 50%, 
         transparent 75%
       );
-      animation: progressShine 2s ease-in-out infinite;
     }
   }
 }

@@ -76,6 +76,9 @@ export interface Option<T = any> {
   label: string
   value: T
   disabled?: boolean
+  title?: string   // TreeSelect需要title属性
+  key?: string | number  // React key属性
+  children?: Option<T>[] // 树形结构支持
 }
 
 export interface FormFieldConfig {
@@ -88,6 +91,10 @@ export interface FormFieldConfig {
   options?: Option[]
   rules?: any[]
   span?: number
+  // 远程数据加载配置
+  url?: string
+  labelField?: string
+  valueField?: string
 }
 
 export interface SearchFieldConfig extends Omit<FormFieldConfig, 'required'> {
