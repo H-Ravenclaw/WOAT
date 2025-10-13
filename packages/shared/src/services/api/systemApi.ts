@@ -12,18 +12,22 @@ import type { ApiResponse, PaginatedData, PaginationParams } from '../../types'
 
 export interface User {
   id: string
-  username: string
-  name: string
-  email?: string
-  phone?: string
+  account: string      // 👈 用户名字段
+  name: string         // 👈 昵称字段
+  phone?: string       // 👈 电话号码
   avatar?: string
   status: 'enabled' | 'disabled'
-  roleIds?: string[]
-  roleNames?: string
-  orgId?: string
-  orgName?: string
+  roleName?: string    // 👈 角色名称
+  orgName?: string     // 👈 机构名称
   createTime?: string
   updateTime?: string
+  
+  // 👈 保留旧字段名以便兼容（可选）
+  username?: string    // 兼容字段
+  email?: string       // 兼容字段
+  roleIds?: string[]   // 兼容字段
+  roleNames?: string   // 兼容字段
+  orgId?: string       // 兼容字段
 }
 
 export interface Role {

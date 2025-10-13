@@ -12,13 +12,18 @@ import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from
 // ===================================
 
 interface User extends BaseEntity {
-  username: string
-  name: string
-  email?: string
-  phone?: string
+  account: string       // 用户名
+  name: string          // 昵称
+  phone?: string        // 电话号码
   status: 'enabled' | 'disabled'
+  roleName?: string     // 角色
+  orgName?: string      // 机构
+  createdAt?: string
+  
+  // 👈 保留旧字段名以便兼容
+  username?: string
+  email?: string
   roleNames?: string
-  orgName?: string
 }
 
 // ===================================
@@ -27,35 +32,17 @@ interface User extends BaseEntity {
 
 const columns: TableColumn<User>[] = [
   {
-    key: 'username',
-    title: '用户名',
-    dataIndex: 'name',
-    width: 120
-  },
-  {
-    key: 'name',
-    title: '姓名',
-    dataIndex: 'orgName',
-    width: 100
-  },
-  {
-    key: 'email',
-    title: '邮箱',
-    dataIndex: 'email',
-    ellipsis: true,
-    width: 100
-  },
-  {
-    key: 'phone',
-    title: '手机号',
-    dataIndex: 'phone',
-    width: 120
-  },
-  {
-    key: 'roleNames',
-    title: '角色',
-    dataIndex: 'roleNames',
-    width: 120
+    key: 'userInfo',
+    title: '用户信息',
+    dataIndex: 'account',
+    width: 120,
+    render: (_, record: User) => (
+      <div className="user-info-cell">
+        <div className="user-account">{record.account}</div>
+        <div className="user-name">{record.name}</div>
+        <div className="user-phone">{record.phone}</div>
+      </div>
+    )
   },
   {
     key: 'status',
@@ -64,16 +51,23 @@ const columns: TableColumn<User>[] = [
     width: 80,
     render: (status: string) => (
       <span className={`status-tag ${status}`}>
-        {status === 'enabled' ? '启用' : '禁用'}
+        {status === 'enabled' ? '启用' : '停用'}
       </span>
     )
   },
   {
-    key: 'createdAt',
-    title: '创建时间',
-    dataIndex: 'createdAt',
-    width: 160
-  }
+    key: 'roleName',
+    title: '角色',
+    dataIndex: 'name',
+    width: 120
+  },
+  {
+    key: 'orgName',
+    title: '机构',
+    dataIndex: 'orgName',
+    width: 140,
+    ellipsis: true
+  },
 ]
 
 // ===================================
@@ -82,16 +76,28 @@ const columns: TableColumn<User>[] = [
 
 const searchFields: SearchFieldConfig[] = [
   {
-    name: 'username',
+    name: 'account',
     label: '用户名',
     type: 'input',
     placeholder: '请输入用户名'
   },
   {
-    name: 'name',
-    label: '姓名',
+    name: 'phone',
+    label: '电话号码',
     type: 'input',
-    placeholder: '请输入姓名'
+    placeholder: '请输入电话号码'
+  },
+  {
+    name: 'roleName',
+    label: '角色',
+    type: 'input',
+    placeholder: '请输入角色'
+  },
+  {
+    name: 'orgName',
+    label: '机构',
+    type: 'input',
+    placeholder: '请输入机构名称'
   },
   {
     name: 'status',
@@ -100,7 +106,7 @@ const searchFields: SearchFieldConfig[] = [
     placeholder: '请选择状态',
     options: [
       { label: '启用', value: 'enabled' },
-      { label: '禁用', value: 'disabled' }
+      { label: '停用', value: 'disabled' }
     ]
   }
 ]
@@ -111,7 +117,7 @@ const searchFields: SearchFieldConfig[] = [
 
 const formFields: FormFieldConfig[] = [
   {
-    name: 'username',
+    name: 'account',
     label: '用户名',
     type: 'input',
     required: true,
@@ -123,22 +129,13 @@ const formFields: FormFieldConfig[] = [
   },
   {
     name: 'name',
-    label: '姓名',
+    label: '昵称',
     type: 'input',
     required: true,
-    placeholder: '请输入姓名',
+    placeholder: '请输入昵称',
     rules: [
-      { required: true, message: '请输入姓名' },
-      { max: 50, message: '姓名不能超过50个字符' }
-    ]
-  },
-  {
-    name: 'email',
-    label: '邮箱',
-    type: 'input',
-    placeholder: '请输入邮箱',
-    rules: [
-      { type: 'email', message: '请输入有效的邮箱地址' }
+      { required: true, message: '请输入昵称' },
+      { max: 50, message: '昵称不能超过50个字符' }
     ]
   },
   {

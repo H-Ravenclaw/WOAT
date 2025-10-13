@@ -345,6 +345,60 @@
                 padding-left: $spacing-lg;
               }
               
+              // 用户信息单元格样式
+              .user-info-cell {
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+                padding: 4px 0;
+                
+                .user-account {
+                  font-weight: $font-weight-semibold;
+                  color: $text-primary;
+                  font-size: $font-size-sm;
+                  @include transition(color, $duration-fast);
+                }
+                
+                .user-name {
+                  font-size: $font-size-xs;
+                  color: $text-secondary;
+                  font-weight: $font-weight-normal;
+                  @include transition(color, $duration-fast);
+                  
+                  &::before {
+                    content: '👤 ';
+                    opacity: 0.7;
+                  }
+                }
+                
+                .user-phone {
+                  font-size: $font-size-xs;
+                  color: $text-light;
+                  font-family: $font-family-code;
+                  @include transition(color, $duration-fast);
+                  
+                  &::before {
+                    content: '📱 ';
+                    opacity: 0.7;
+                  }
+                }
+              }
+              
+              // 用户信息悬停增强
+              &:hover .user-info-cell {
+                .user-account {
+                  color: $primary-color;
+                }
+                
+                .user-name {
+                  color: $text-primary;
+                }
+                
+                .user-phone {
+                  color: $text-secondary;
+                }
+              }
+              
               // 状态标签样式
               .status-tag {
                 padding: 4px 12px;
