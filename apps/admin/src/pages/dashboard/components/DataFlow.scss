@@ -1,0 +1,161 @@
+/**
+ * 数据流动组件样式
+ */
+
+@use '@shared/styles/abstracts/variables' as *;
+@use '../../../assets/styles/variables' as admin-vars;
+
+.data-flow {
+  height: 100%;
+  
+  .flow-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $spacing-md;
+    
+    h4 {
+      margin: 0;
+      font-size: $font-size-md;
+      color: $text-primary;
+      font-weight: $font-weight-semibold;
+    }
+    
+    .flow-legend {
+      display: flex;
+      gap: $spacing-sm;
+      
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: $font-size-xs;
+        color: $text-tertiary;
+        
+        .legend-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          
+          &.source {
+            background: #00ff88;
+          }
+          
+          &.processor {
+            background: #00d4ff;
+          }
+          
+          &.destination {
+            background: #ff6b00;
+          }
+        }
+      }
+    }
+  }
+  
+  .flow-container {
+    position: relative;
+    height: calc(100% - 40px);
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: $radius-lg;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+  
+  .flow-svg {
+    width: 100%;
+    height: 80%;
+    
+    .flow-line {
+      transition: all $duration-normal ease-out;
+      
+      &.active {
+        stroke: #00d4ff;
+        stroke-width: 1;
+        opacity: 0.8;
+      }
+    }
+    
+    .flow-line-glow {
+      filter: drop-shadow(0 0 3px #00d4ff);
+    }
+    
+    .flow-particle {
+      filter: drop-shadow(0 0 2px #00d4ff);
+    }
+    
+    .flow-node {
+      .node-circle {
+        transition: all $duration-normal ease-out;
+        
+        &:hover {
+          r: 2.5;
+        }
+      }
+      
+      .node-ring {
+        animation: nodeRing 2s ease-in-out infinite;
+      }
+      
+      .node-label {
+        font-family: $font-family-primary;
+        font-weight: $font-weight-medium;
+      }
+      
+      &.source .node-ring {
+        animation-delay: 0s;
+      }
+      
+      &.processor .node-ring {
+        animation-delay: 0.7s;
+      }
+      
+      &.destination .node-ring {
+        animation-delay: 1.4s;
+      }
+    }
+  }
+  
+  .flow-stats {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 20%;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    
+    .stat-item {
+      text-align: center;
+      
+      .stat-value {
+        display: block;
+        font-size: $font-size-lg;
+        font-weight: $font-weight-bold;
+        color: #00d4ff;
+        font-family: $font-family-code;
+        margin-bottom: 2px;
+      }
+      
+      .stat-label {
+        font-size: $font-size-xs;
+        color: $text-tertiary;
+      }
+    }
+  }
+}
+
+@keyframes nodeRing {
+  0%, 100% {
+    r: 3;
+    opacity: 0.3;
+  }
+  50% {
+    r: 4;
+    opacity: 0.1;
+  }
+}

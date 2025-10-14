@@ -172,12 +172,8 @@ export function getAdminHomeUrl(): string {
   const isDevMode = isDev()
   const adminUrl = config.auth.adminUrl
   
-  if (isDevMode) {
-    // 开发环境：完整 URL
-    return `${adminUrl}/dashboard`
-  }
-  
-  // 生产环境：相对路径
+  // 🔥 简化逻辑：直接在 adminUrl 后面加 /dashboard
+  // 环境变量已经包含了完整的基础路径
   return `${adminUrl}/dashboard`
 }
 

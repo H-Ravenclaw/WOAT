@@ -4,6 +4,7 @@ import { PageLoading } from '@shared'
 import { ProtectedRoute } from '@shared'
 import { useAuthStore } from '@/stores/authStore'
 import { AppLayout } from '@/components/layout/AppLayout'
+import { getAdminHomeUrl } from '@shared'
 
 // Lazy load pages for better code-splitting
 const Home = lazy(() => import('@/pages/Home'))
@@ -20,6 +21,7 @@ const Login = lazy(() => import('@/pages/login'))
 const Photovoltaic2D = lazy(() => import('@/pages/screens/Scenes/Photovoltaic2D'))
 const RoutineA = lazy(() => import('@/pages/screens/Routine/a'))
 const RoutineB = lazy(() => import('@/pages/screens/Routine/b'))
+const Demo = lazy(() => import('@shared/components/PageLoading/Demo'))
 
 // Component for external redirect
 function ExternalRedirect({ to }: { to: string }) {
@@ -59,14 +61,10 @@ export function AppRouter() {
         {/* Public routes */}
         <Route path="/login" element={<Login />} />
         
-        {/* Root path directly shows home content, no redirect */}
+        {/* Root path - redirect authenticated users to Admin, others to login */}
         <Route path="/" element={
           isAuthed ? (
-            <ProtectedRoute isAuthenticated={isAuthed} isReady={isReady}>
-              <AppLayout>
-                <Home />
-              </AppLayout>
-            </ProtectedRoute>
+            <ExternalRedirect to={getAdminHomeUrl()} />
           ) : (
             <Navigate to="/login" replace />
           )
@@ -90,6 +88,7 @@ export function AppRouter() {
             <Route path="a" element={<RoutineA />} />
             <Route path="b" element={<RoutineB />} />
           </Route>
+          <Route path="/demo" element={<Demo />} />
         </Route>
         
         {/* 404 page */}

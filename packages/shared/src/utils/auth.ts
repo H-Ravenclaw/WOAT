@@ -73,15 +73,18 @@ export async function bootstrapAuthApp(options: BootstrapAuthOptions): Promise<b
     const currentPath = window.location.pathname
     const isPublicRoute = publicRoutes.some(route => currentPath.startsWith(route))
 
-    // 如果是公开路由，直接标记为已初始化
-    if (isPublicRoute && !validateOnBoot) {
+    // 🔥 关键修复：如果是公开路由，无论 validateOnBoot 设置如何，都跳过身份验证
+    if (isPublicRoute) {
+      console.log('✅ 当前是公开路由，跳过身份验证:', currentPath)
+      setUser(null) // 确保公开路由下用户状态为空
       setInitialized(true)
       return true
     }
 
-    // 如果需要验证身份
+    // 如果需要验证身份且不是公开路由
     if (validateOnBoot) {
       try {
+        console.log('🔍 开始身份验证...')
         // 调用 fetchMe 获取用户信息
         const user = await fetchMe()
         
@@ -98,12 +101,7 @@ export async function bootstrapAuthApp(options: BootstrapAuthOptions): Promise<b
         console.log('🔴 身份验证失败，用户未登录')
         setUser(null)
         setInitialized(true)
-        
-        // 如果不是公开路由，认证失败
-        if (!isPublicRoute) {
-          return false
-        }
-        return true
+        return false
       }
     }
 
@@ -134,7 +132,7 @@ export async function fetchMe(): Promise<User> {
     const response = await authApi.getUserInfo()
     
     // 智能适配不同的响应格式
-    let userData = response
+    let userData: any = response
     
     // 如果响应包含 data 字段，提取 data
     if (response && typeof response === 'object') {
@@ -175,7 +173,7 @@ export async function login(credentials: { username: string; password: string; c
     const response = await authApi.login(loginData)
     
     // 智能适配响应格式
-    let result = response
+    let result: any = response
     
     if (response && typeof response === 'object') {
       // 如果有 data 字段，提取 data
@@ -184,8 +182,8 @@ export async function login(credentials: { username: string; password: string; c
       }
       
       // 如果成功标志存在
-      if ('success' in response && !response.success) {
-        throw new Error(response.message || '登录失败')
+      if ('success' in response && !(response as any).success) {
+        throw new Error((response as any).message || '登录失败')
       }
     }
     

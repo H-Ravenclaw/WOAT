@@ -159,7 +159,7 @@
     }
     .deviceName
     {
-      font-size: $font-size-base;
+      font-size: $font-size-md;
       font-family: monospace;
       font-weight: bold;
       color: cyan;
@@ -248,7 +248,7 @@
           flex: 1;
           
           .staffRole {
-            font-size: $font-size-base;
+            font-size: $font-size-md;
             font-weight: 500;
             color: #0FEAE0;
             // color: $color-blue-light;
@@ -273,7 +273,7 @@
           text-align: center;
           
           .locationLabel {
-            font-size: $font-size-base;
+            font-size: $font-size-md;
             color: #FFFFFF;
             margin-right: px2rem(8);
           }

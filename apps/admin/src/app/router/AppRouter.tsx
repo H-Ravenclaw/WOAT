@@ -6,7 +6,7 @@
 import React, { Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuthStore } from '../../services/store/authStore'
-import { PageLoading, AuthLayout } from '@shared'
+import { PageLoading } from '@shared'
 import { AdminMainLayout } from '../../components/layouts/AdminMainLayout'
 
 // 懒加载页面
@@ -29,7 +29,7 @@ export const AppRouter: React.FC = () => {
     <Suspense fallback={<PageLoading />}>
       <Routes>
         {/* 认证相关路由 */}
-        <Route element={<AuthLayout />}>
+        <Route>
           <Route 
             path="/login" 
             element={
@@ -41,25 +41,23 @@ export const AppRouter: React.FC = () => {
         </Route>
 
         {/* 主应用路由 */}
-        <Route 
-          element={
-            isAuthenticated ? 
-              <AdminMainLayout /> : 
-              <Navigate to="/login" replace />
-          }
-        >
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/system/users" element={<UserListPage />} />
-          <Route path="/system/roles" element={<RoleListPage />} />
-          <Route path="/system/orgs" element={<OrgListPage />} />
-          <Route path="/system/configs" element={<ConfigListPage />} />
-          <Route path="/iot/devices" element={<DeviceListPage />} />
-          <Route path="/iot/products" element={<ProductListPage />} />
-          <Route path="/iot/monitor" element={<RealtimeDataPage />} />
-          <Route path="/video/monitor" element={<VideoMonitorPage />} />
-          <Route path="/video/cameras" element={<CameraListPage />} />
-        </Route>
+        {isAuthenticated ? (
+          <Route path="/" element={<AdminMainLayout />}>
+            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="system/users" element={<UserListPage />} />
+            <Route path="system/roles" element={<RoleListPage />} />
+            <Route path="system/orgs" element={<OrgListPage />} />
+            <Route path="system/configs" element={<ConfigListPage />} />
+            <Route path="iot/devices" element={<DeviceListPage />} />
+            <Route path="iot/products" element={<ProductListPage />} />
+            <Route path="iot/monitor" element={<RealtimeDataPage />} />
+            <Route path="video/monitor" element={<VideoMonitorPage />} />
+            <Route path="video/cameras" element={<CameraListPage />} />
+          </Route>
+        ) : (
+          <Route path="/*" element={<Navigate to="/login" replace />} />
+        )}
 
         {/* 404处理 */}
         <Route 

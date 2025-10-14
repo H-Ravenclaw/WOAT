@@ -6,6 +6,11 @@
 // 导入 SASS 颜色模块
 @use 'sass:color';
 
+$sidebar-width-expanded-collapsed: 56px !default;
+$sidebar-width-expanded: 256px !default;
+
+$header-height: 64px !default;
+
 // ========================================
 // 颜色系统
 // ========================================
@@ -22,6 +27,8 @@ $success: #52c41a !default;
 $warning: #faad14 !default;
 $danger: #ff4d4f !default;
 $info: #13c2c2 !default;
+$success: #52c41a !default;
+$error: #ff4d4f !default;
 
 // 中性色
 $gray-1: #ffffff !default;

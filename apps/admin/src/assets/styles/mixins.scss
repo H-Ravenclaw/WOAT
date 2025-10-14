@@ -1,12 +1,20 @@
 /**
- * SASS 混入 (Mixins)
- * 可重用的样式代码片段
+ * Admin 应用的 SASS 混入 (Mixins)
+ * 继承 shared 包的 mixins 并添加 admin 特有的扩展
  */
 
+// 先导入并转发 shared 的所有 mixins
+@forward "@shared/styles/abstracts/mixins";
+
+// 导入 shared mixins 和 variables 以便在下面使用
+@use "@shared/styles/abstracts/mixins" as *;
+@use "@shared/styles/abstracts/variables" as *;
+
 // ===================================
-// 响应式设计混入
+// Admin 特有的扩展 Mixins
 // ===================================
 
+// 响应式设计混入（使用命名断点）
 @mixin media($breakpoint) {
   @if $breakpoint == xs {
     @media (min-width: $breakpoint-xs) { @content; }
@@ -42,17 +50,6 @@
   }
 }
 
-// ===================================
-// 布局混入
-// ===================================
-
-// Flex 居中
-@mixin flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 // Flex 垂直居中
 @mixin flex-v-center {
   display: flex;
@@ -72,38 +69,7 @@
   align-items: center;
 }
 
-// 绝对定位居中
-@mixin absolute-center {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-// 固定宽高比
-@mixin aspect-ratio($ratio: 1) {
-  position: relative;
-  
-  &::before {
-    content: '';
-    display: block;
-    padding-top: percentage(1 / $ratio);
-  }
-  
-  > * {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-  }
-}
-
-// ===================================
-// 文本处理混入
-// ===================================
-
-// 文本省略
+// 文本省略（admin 版本，支持多行）
 @mixin text-ellipsis($lines: 1) {
   @if $lines == 1 {
     overflow: hidden;
@@ -118,47 +84,9 @@
   }
 }
 
-// 清除浮动
-@mixin clearfix {
-  &::after {
-    content: '';
-    display: table;
-    clear: both;
-  }
-}
-
-// 隐藏文本（SEO友好）
-@mixin sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-// ===================================
-// 视觉效果混入
-// ===================================
-
 // 盒子阴影
 @mixin box-shadow($shadow: $box-shadow-base) {
   box-shadow: $shadow;
-}
-
-// 渐变背景
-@mixin gradient($start-color, $end-color, $direction: to right) {
-  background: linear-gradient($direction, $start-color, $end-color);
-}
-
-// 毛玻璃效果
-@mixin glassmorphism($blur: 10px, $opacity: 0.1) {
-  backdrop-filter: blur($blur);
-  background: rgba(255, 255, 255, $opacity);
-  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 // 卡片样式
@@ -167,30 +95,15 @@
   border-radius: $radius;
   box-shadow: $shadow;
   padding: $padding;
-  border: 1px solid $border-light;
+  border: 1px solid $border-color-light;
 }
 
 // ===================================
-// 动画混入
+// 动画混入（Admin 特有）
 // ===================================
 
-// 过渡动画
-@mixin transition($property: all, $duration: $duration-base, $timing: $ease-out) {
-  transition: $property $duration $timing;
-}
-
-// 淡入动画
-@mixin fade-in($duration: $duration-base) {
-  animation: fadeIn $duration $ease-out forwards;
-  
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-}
-
-// 滑入动画
-@mixin slide-in($direction: up, $distance: 20px, $duration: $duration-base) {
+// 滑入动画（Admin 特有，支持多方向）
+@mixin slide-in($direction: up, $distance: 20px, $duration: $duration-normal) {
   $transform-from: translateY($distance);
   $transform-to: translateY(0);
   
@@ -218,8 +131,8 @@
   }
 }
 
-// 悬停效果
-@mixin hover-lift($distance: 2px, $shadow: $box-shadow-lg) {
+// 悬停提升效果
+@mixin hover-lift($distance: 2px, $shadow: $shadow-lg) {
   @include transition(transform, $duration-fast);
   
   &:hover {
@@ -228,18 +141,8 @@
   }
 }
 
-// 脉冲动画
-@mixin pulse($scale: 1.05, $duration: 2s) {
-  animation: pulse $duration infinite;
-  
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale($scale); }
-  }
-}
-
 // ===================================
-// 按钮混入
+// 按钮混入（Admin 特有）
 // ===================================
 
 // 基础按钮样式
@@ -251,12 +154,12 @@
   cursor: pointer;
   text-decoration: none;
   font-weight: $font-weight-medium;
-  border-radius: $border-radius-base;
+  border-radius: $radius-md;
   @include transition(all, $duration-fast);
   
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 2px rgba($primary-color, 0.2);
+    box-shadow: 0 0 0 2px rgba($primary, 0.2);
   }
   
   &:disabled {
@@ -287,24 +190,24 @@
 }
 
 // ===================================
-// 表单混入
+// 表单混入（Admin 特有）
 // ===================================
 
 // 输入框基础样式
 @mixin input-base {
   width: 100%;
-  border: 1px solid $border-base;
-  border-radius: $border-radius-base;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
   padding: 0 $spacing-sm;
-  font-size: $font-size-base;
+  font-size: $font-size-md;
   color: $text-primary;
   background-color: $bg-primary;
   @include transition(border-color, $duration-fast);
   
   &:focus {
     outline: none;
-    border-color: $primary-color;
-    box-shadow: 0 0 0 2px rgba($primary-color, 0.1);
+    border-color: $primary;
+    box-shadow: 0 0 0 2px rgba($primary, 0.1);
   }
   
   &:disabled {
@@ -314,44 +217,19 @@
   }
   
   &::placeholder {
-    color: $text-light;
+    color: $text-tertiary;
   }
 }
 
 // ===================================
-// 滚动条混入
-// ===================================
-
-@mixin scrollbar($width: 6px, $track-color: transparent, $thumb-color: $border-base) {
-  &::-webkit-scrollbar {
-    width: $width;
-    height: $width;
-  }
-  
-  &::-webkit-scrollbar-track {
-    background: $track-color;
-    border-radius: $width / 2;
-  }
-  
-  &::-webkit-scrollbar-thumb {
-    background: $thumb-color;
-    border-radius: $width / 2;
-    
-    &:hover {
-      background: darken($thumb-color, 10%);
-    }
-  }
-}
-
-// ===================================
-// 实用工具混入
+// 实用工具混入（Admin 特有）
 // ===================================
 
 // 生成间距类
 @mixin generate-spacing($property, $prefix) {
   .#{$prefix}-xs { #{$property}: $spacing-xs; }
   .#{$prefix}-sm { #{$property}: $spacing-sm; }
-  .#{$prefix}-base { #{$property}: $spacing-base; }
+  .#{$prefix}-base { #{$property}: $spacing-md; }
   .#{$prefix}-lg { #{$property}: $spacing-lg; }
   .#{$prefix}-xl { #{$property}: $spacing-xl; }
   .#{$prefix}-2xl { #{$property}: $spacing-2xl; }
@@ -362,7 +240,7 @@
 @mixin generate-text-sizes {
   .text-xs { font-size: $font-size-xs; }
   .text-sm { font-size: $font-size-sm; }
-  .text-base { font-size: $font-size-base; }
+  .text-base { font-size: $font-size-md; }
   .text-lg { font-size: $font-size-lg; }
   .text-xl { font-size: $font-size-xl; }
   .text-2xl { font-size: $font-size-2xl; }

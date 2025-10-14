@@ -146,9 +146,9 @@
       rgba(24, 144, 255, 0.6) 80%, 
       transparent 100%
     );
-    border-radius: $border-radius-xl $border-radius-xl 0 0;
+    border-radius: $radius-xl $radius-xl 0 0;
     opacity: 0;
-    @include transition(opacity, $duration-base);
+    @include transition(opacity, $duration-normal);
   }
   
   &:hover::before {
@@ -294,7 +294,7 @@
   position: relative;
   padding: 8px 16px;
   background: rgba(255, 255, 255, 0.8);
-  border-radius: $border-radius-lg;
+  border-radius: $radius-lg;
   backdrop-filter: blur(10px);
   border: 1px solid rgba(24, 144, 255, 0.1);
   
@@ -320,8 +320,8 @@
     position: relative;
     z-index: 1;
     padding: 0px 8px;
-    border-radius: $border-radius-sm;
-    @include transition(all, $duration-base);
+    border-radius: $radius-sm;
+    @include transition(all, $duration-normal);
     
     &:hover {
       background: rgba(24, 144, 255, 0.1);
@@ -342,7 +342,7 @@
     // 👈 应用页面标题的渐变文字效果
     background: linear-gradient(135deg, 
       $text-primary 0%, 
-      $primary-color 50%, 
+      $primary 50%, 
       $text-primary 100%
     );
     -webkit-background-clip: text;
@@ -466,7 +466,7 @@
       border-bottom: 1px solid rgba(24, 144, 255, 0.1);
       
       .ant-modal-title {
-        background: linear-gradient(135deg, $text-primary, $primary-color);
+        background: linear-gradient(135deg, $text-primary, $primary);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -494,7 +494,7 @@
     border: 1px solid rgba(24, 144, 255, 0.2);
     background: rgba(255, 255, 255, 0.9);
     backdrop-filter: blur(10px);
-    @include transition(all, $duration-base);
+    @include transition(all, $duration-normal);
     
     &:hover {
       border-color: rgba(24, 144, 255, 0.4);
@@ -504,7 +504,7 @@
     }
     
     &.ant-pagination-item-active {
-      background: linear-gradient(135deg, $primary-color, $primary-light);
+      background: linear-gradient(135deg, $primary, $primary-light);
       border-color: transparent;
       box-shadow: 
         0 4px 15px rgba(24, 144, 255, 0.4),
@@ -531,14 +531,14 @@
     }
     
     .anticon {
-      color: $primary-color;
+      color: $primary;
     }
   }
   
   .ant-pagination-jump-next,
   .ant-pagination-jump-prev {
     .ant-pagination-item-link-icon {
-      color: $primary-color;
+      color: $primary;
       opacity: 0.7;
       @include transition(all, $duration-fast);
     }
@@ -643,7 +643,7 @@
   
   .search-btn {
     position: relative;
-    background: linear-gradient(135deg, $primary-color, $primary-light);
+    background: linear-gradient(135deg, $primary, $primary-light);
     
     &::before {
       content: '🔍';
@@ -677,7 +677,7 @@
   .stats-number {
     font-size: 2.5rem;
     font-weight: $font-weight-bold;
-    background: linear-gradient(135deg, $primary-color, $primary-light);
+    background: linear-gradient(135deg, $primary, $primary-light);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -717,25 +717,6 @@
 @keyframes statsRotate {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
-}
-
-// ===================================
-// 响应式高级效果
-// ===================================
-
-@include mobile-only {
-  // 移动端保持核心美化，移除复杂动画
-  .main-content::before,
-  .main-content::after,
-  .main-sidebar::after,
-  .ant-btn-primary:hover {
-    animation: none;
-  }
-  
-  .custom-breadcrumb::before {
-    animation: none;
-    opacity: 0.8;
-  }
 }
 
 // ===================================

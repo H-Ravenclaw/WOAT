@@ -20,7 +20,7 @@
   
   // 分隔符样式
   .ant-breadcrumb-separator {
-    color: rgba($text-light, 0.6);
+    color: rgba($text-tertiary, 0.6);
     margin: 0 8px;
   }
   
@@ -30,7 +30,7 @@
     text-decoration: none;
     
     &:hover {
-      color: $primary-color;
+      color: $primary;
     }
   }
   
@@ -42,12 +42,12 @@
     color: $text-secondary;
     text-decoration: none;
     padding: 4px 8px;
-    border-radius: $border-radius-sm;
+    border-radius: $radius-sm;
     @include transition(all, $duration-fast);
     
     &:hover {
-      color: $primary-color;
-      background: rgba($primary-color, 0.08);
+      color: $primary;
+      background: rgba($primary, 0.08);
     }
     
     .anticon {
@@ -59,12 +59,12 @@
   .breadcrumb-link {
     color: $text-secondary;
     text-decoration: none;
-    border-radius: $border-radius-sm;
+    border-radius: $radius-sm;
     @include transition(all, $duration-fast);
     
     &:hover {
-      color: $primary-color;
-      background: rgba($primary-color, 0.08);
+      color: $primary;
+      background: rgba($primary, 0.08);
     }
   }
   
@@ -83,31 +83,6 @@
   &:hover {
     .ant-breadcrumb-separator {
       opacity: 0.8;
-    }
-  }
-}
-
-// ===================================
-// 响应式适配
-// ===================================
-
-@include mobile-only {
-  .custom-breadcrumb {
-    // 移动端隐藏部分层级，只显示重要路径
-    .ant-breadcrumb-link:not(.breadcrumb-home):not(:last-child) {
-      display: none;
-    }
-    
-    .ant-breadcrumb-separator:not(:last-child) {
-      display: none;
-    }
-    
-    // 显示省略号
-    &::before {
-      content: '...';
-      color: $text-light;
-      margin-right: 8px;
-      font-size: $font-size-sm;
     }
   }
 }
@@ -197,11 +172,11 @@
     left: 50%;
     width: 0;
     height: 0;
-    background: rgba($primary-color, 0.3);
+    background: rgba($primary, 0.3);
     border-radius: 50%;
     transform: translate(-50%, -50%);
-    @include transition(width, $duration-base, $ease-out);
-    @include transition(height, $duration-base, $ease-out);
+    @include transition(width, $duration-normal, $ease-out);
+    @include transition(height, $duration-normal, $ease-out);
   }
   
   &:hover::after {

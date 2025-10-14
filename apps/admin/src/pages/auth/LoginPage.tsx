@@ -3,7 +3,7 @@
  * 设计模式：命令模式 - 封装登录操作
  */
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Form, Input, Button, message } from 'antd'
 import { UserOutlined, LockOutlined, LoadingOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
@@ -28,7 +28,15 @@ interface LoginForm {
 const LoginPage: React.FC = () => {
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
-  const { login } = useAuthStore()
+  const { login, isAuthenticated, initialized } = useAuthStore()
+
+  // 🔥 安全措施：如果用户已登录，自动跳转到 dashboard
+  useEffect(() => {
+    if (initialized && isAuthenticated) {
+      console.log('✅ Admin: 用户已登录，跳转到 dashboard')
+      navigate('/dashboard', { replace: true })
+    }
+  }, [initialized, isAuthenticated, navigate])
 
   // 登录处理
   const handleLogin = async (values: LoginForm) => {

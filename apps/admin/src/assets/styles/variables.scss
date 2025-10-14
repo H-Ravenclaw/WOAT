@@ -1,197 +1,89 @@
 /**
- * SASS 变量定义
- * 所有全局变量和主题配置
+ * Admin 应用的 SASS 变量
+ * 继承 shared 包的变量并添加 admin 特有的扩展
  */
 
+// 先导入并转发 shared 的所有变量
+@forward "@shared/styles/abstracts/variables";
+
+// 导入 shared 变量以便在下面使用
+@use "@shared/styles/abstracts/variables" as *;
+
 // ===================================
-// 颜色系统
+// Admin 特有的扩展变量
 // ===================================
 
-// 主色调
-$primary-color: #1890ff;
-$primary-light: #40a9ff;
-$primary-dark: #0050b3;
-$primary-hover: lighten($primary-color, 10%);
-
-// 辅助色
-$success-color: #52c41a;
-$warning-color: #faad14;
-$error-color: #ff4d4f;
-$info-color: #13c2c2;
-
-// 中性色
-$text-primary: #262626;
-$text-secondary: #595959;
-$text-disabled: #bfbfbf;
-$text-light: #8c8c8c;
-
-// 背景色
-$bg-primary: #ffffff;
-$bg-secondary: #fafafa;
-$bg-tertiary: #f5f5f5;
+// 背景色扩展
 $bg-dark: #001529;
-$bg-light: #f0f2f5;
 
-// 边框色
-$border-base: #d9d9d9;
-$border-light: #e8e8e8;
-$border-dark: #434343;
-
-// 阴影色
+// 阴影色扩展
 $shadow-light: rgba(0, 0, 0, 0.04);
 $shadow-base: rgba(0, 0, 0, 0.08);
 $shadow-dark: rgba(0, 0, 0, 0.16);
 
-// ===================================
-// 字体系统
-// ===================================
-
-// 字体族
-$font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 
-                   'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
-$font-family-code: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
-
-// 字体大小
-$font-size-xs: 12px;
-$font-size-sm: 14px;
-$font-size-base: 14px;
-$font-size-lg: 16px;
-$font-size-xl: 18px;
-$font-size-2xl: 20px;
-$font-size-3xl: 24px;
-
-// 字体重量
-$font-weight-light: 300;
-$font-weight-normal: 400;
-$font-weight-medium: 500;
-$font-weight-semibold: 600;
-$font-weight-bold: 700;
-
-// 行高
-$line-height-tight: 1.25;
-$line-height-base: 1.5;
-$line-height-relaxed: 1.625;
-
-// ===================================
-// 间距系统
-// ===================================
-
-$spacing-xs: 4px;
-$spacing-sm: 8px;
-$spacing-md: 14px;
-$spacing-base: 16px;
-$spacing-lg: 24px;
-$spacing-xl: 32px;
-$spacing-2xl: 48px;
-$spacing-3xl: 64px;
-
-// ===================================
-// 尺寸系统
-// ===================================
-
-// 圆角
+// 边框扩展
+$border-dark: #434343;
 $border-radius-xs: 2px;
-$border-radius-sm: 4px;
-$border-radius-base: 6px;
-$border-radius-lg: 8px;
-$border-radius-xl: 12px;
 $border-radius-2xl: 16px;
 $border-radius-full: 50%;
-
-// 边框宽度
 $border-width-thin: 1px;
 $border-width-base: 1px;
 $border-width-thick: 2px;
 
-// 阴影
+// 阴影变体
 $box-shadow-xs: 0 1px 2px 0 $shadow-light;
 $box-shadow-sm: 0 1px 3px 0 $shadow-light, 0 1px 2px 0 $shadow-light;
 $box-shadow-base: 0 4px 6px -1px $shadow-light, 0 2px 4px -1px $shadow-light;
-$box-shadow-lg: 0 10px 15px -3px $shadow-base, 0 4px 6px -2px $shadow-light;
 $box-shadow-xl: 0 20px 25px -5px $shadow-base, 0 10px 10px -5px $shadow-light;
 
-// ===================================
-// 布局系统
-// ===================================
+// 主色调扩展（如果需要覆盖 shared 的默认值）
+$primary-hover: lighten($primary, 10%);
+$info-color: #13c2c2;
 
-// 容器宽度
-$container-sm: 640px;
-$container-md: 768px;
-$container-lg: 1024px;
-$container-xl: 1280px;
-$container-2xl: 1536px;
-
-// Header高度
-$header-height: 64px;
+// Header 高度变体
 $header-height-sm: 48px;
 
-// Sidebar宽度
-$sidebar-width: 256px;
-$sidebar-width-collapsed: 80px;
+// Sidebar 宽度（已在 shared 中定义，这里保留作为文档）
+// $sidebar-width-expanded: 256px;
+// $sidebar-width-expanded-collapsed: 80px;
 
-// Footer高度
+// Footer 高度
 $footer-height: 64px;
 
-// ===================================
-// 响应式断点
-// ===================================
+// 间距扩展
+$spacing-2xl: 48px;
+$spacing-3xl: 64px;
 
+// 字体大小扩展
+$font-size-2xl: 20px;
+$font-size-3xl: 24px;
+
+// 容器宽度扩展
+$container-2xl: 1536px;
+
+// 断点扩展
 $breakpoint-xs: 480px;
-$breakpoint-sm: 576px;
-$breakpoint-md: 768px;
-$breakpoint-lg: 992px;
-$breakpoint-xl: 1200px;
 $breakpoint-2xl: 1600px;
 
-// ===================================
-// 动画系统
-// ===================================
+// 动画缓动函数扩展（如果需要不同的曲线）
+// $ease-in-out: cubic-bezier(0.12, 0.4, 0.29, 1.46);
 
-// 缓动函数
-$ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
-$ease-in: cubic-bezier(0.55, 0.055, 0.675, 0.19);
-$ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
-$ease-out-back: cubic-bezier(0.12, 0.4, 0.29, 1.46);
-
-// 动画持续时间
-$duration-fast: 0.1s;
-$duration-base: 0.2s;
-$duration-slow: 0.3s;
-$duration-slower: 0.5s;
-
-// ===================================
-// Z-Index 层级
-// ===================================
-
-$z-index-dropdown: 1050;
-$z-index-sticky: 1020;
-$z-index-fixed: 1030;
-$z-index-modal-backdrop: 1040;
-$z-index-modal: 1050;
-$z-index-popover: 1060;
-$z-index-tooltip: 1070;
+// Z-Index 扩展
 $z-index-notification: 1080;
 
-// ===================================
 // 组件特定变量
-// ===================================
-
-// 按钮
 $button-height-sm: 24px;
 $button-height-base: 32px;
 $button-height-lg: 40px;
 
-// 输入框
 $input-height-sm: 24px;
 $input-height-base: 32px;
 $input-height-lg: 40px;
 
-// 表格
 $table-row-height: 54px;
 $table-header-height: 54px;
-$table-cell-padding: $spacing-base;
+$table-cell-padding: $spacing-md;
 
-// 卡片
 $card-padding: $spacing-lg;
 $card-shadow: $box-shadow-sm;
-$card-radius: $border-radius-lg;
+$card-radius: $radius-lg;

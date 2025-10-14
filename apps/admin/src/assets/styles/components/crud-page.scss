@@ -15,14 +15,14 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: $spacing-base;
-    padding: $spacing-base $spacing-lg;
+    margin-bottom: $spacing-md;
+    padding: $spacing-md $spacing-lg;
     background: rgba(255, 255, 255, 0.8);
     backdrop-filter: blur(10px);
-    border-radius: $border-radius-lg;
+    border-radius: $radius-lg;
     border: 1px solid rgba(24, 144, 255, 0.1);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    @include transition(all, $duration-base);
+    @include transition(all, $duration-normal);
     
     &:hover {
       background: rgba(255, 255, 255, 0.95);
@@ -36,24 +36,24 @@
       
       .action-btn {
         height: 36px;
-        border-radius: $border-radius-base;
+        border-radius: $radius-md;
         font-weight: $font-weight-medium;
         display: flex;
         align-items: center;
         gap: $spacing-xs;
-        padding: 0 $spacing-base;
+        padding: 0 $spacing-md;
         @include transition(all, $duration-fast);
         
         &.primary {
-          background: linear-gradient(135deg, $primary-color, lighten($primary-color, 5%));
+          background: linear-gradient(135deg, $primary, lighten($primary, 5%));
           border: none;
           color: white;
-          box-shadow: 0 2px 8px rgba($primary-color, 0.3);
+          box-shadow: 0 2px 8px rgba($primary, 0.3);
           
           &:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba($primary-color, 0.4);
-            background: linear-gradient(135deg, lighten($primary-color, 5%), $primary-color);
+            box-shadow: 0 4px 12px rgba($primary, 0.4);
+            background: linear-gradient(135deg, lighten($primary, 5%), $primary);
           }
           
           &:active {
@@ -67,26 +67,26 @@
     .right-actions {
       display: flex;
       align-items: center;
-      gap: $spacing-base;
+      gap: $spacing-md;
       
       .action-btn {
         height: 36px;
-        border-radius: $border-radius-base;
+        border-radius: $radius-md;
         font-weight: $font-weight-medium;
         display: flex;
         align-items: center;
         gap: $spacing-xs;
-        padding: 0 $spacing-base;
+        padding: 0 $spacing-md;
         @include transition(all, $duration-fast);
         
         &.secondary {
           background: rgba(255, 255, 255, 0.9);
-          border: 1px solid $border-base;
+          border: 1px solid $border-color;
           color: $text-primary;
           
           &:hover {
-            border-color: $primary-color;
-            color: $primary-color;
+            border-color: $primary;
+            color: $primary;
             background: rgba(24, 144, 255, 0.05);
             transform: translateY(-1px);
           }
@@ -96,14 +96,14 @@
       // 数据统计
       .data-count {
         color: $text-secondary;
-        font-size: $font-size-base;
+        font-size: $font-size-md;
         font-weight: $font-weight-medium;
         padding: 6px 16px;
         background: linear-gradient(135deg, 
           rgba(24, 144, 255, 0.08) 0%, 
           rgba(24, 144, 255, 0.12) 100%
         );
-        border-radius: $border-radius-base;
+        border-radius: $radius-md;
         border: 1px solid rgba(24, 144, 255, 0.15);
         display: flex;
         align-items: center;
@@ -127,40 +127,6 @@
         }
       }
     }
-    
-    @include mobile-only {
-      flex-direction: column;
-      gap: $spacing-sm;
-      padding: $spacing-base;
-      
-      .left-actions {
-        align-self: stretch;
-        
-        .action-btn {
-          width: 100%;
-          justify-content: center;
-          height: 40px;
-        }
-      }
-      
-      .right-actions {
-        align-self: stretch;
-        justify-content: space-between;
-        
-        .action-btn {
-          height: 36px;
-        }
-        
-        .data-count {
-          font-size: $font-size-sm;
-          padding: 4px 12px;
-          
-          &::before {
-            font-size: 12px;
-          }
-        }
-      }
-    }
   }
   
   
@@ -170,10 +136,10 @@
     margin-bottom: $spacing-lg;
     
     .ant-card {
-      border-radius: $border-radius-xl;
+      border-radius: $radius-xl;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-      border: 1px solid $border-light;
-      @include transition(box-shadow, $duration-base);
+      border: 1px solid $border-color-light;
+      @include transition(box-shadow, $duration-normal);
       
       &:hover {
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
@@ -195,21 +161,21 @@
           
           .ant-input,
           .ant-select-selector {
-            border-radius: $border-radius-base;
+            border-radius: $radius-md;
             border: 1px solid #3163ca29;
             background: rgba(248, 250, 252, 0.8);
-            @include transition(all, $duration-base);
+            @include transition(all, $duration-normal);
             
             &:hover {
               background: white;
-              border-color: rgba($primary-color, 0.3);
+              border-color: rgba($primary, 0.3);
             }
             
             &:focus,
             &.ant-select-focused .ant-select-selector {
               background: white;
-              border-color: $primary-color;
-              box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+              border-color: $primary;
+              box-shadow: 0 0 0 3px rgba($primary, 0.1);
             }
           }
         }
@@ -219,11 +185,11 @@
           gap: $spacing-sm;
           
           .search-btn {
-            background: linear-gradient(135deg, $primary-color, $primary-light);
+            background: linear-gradient(135deg, $primary, $primary-light);
             border: none;
             
             &:hover {
-              background: linear-gradient(135deg, $primary-light, $primary-color);
+              background: linear-gradient(135deg, $primary-light, $primary);
               transform: translateY(-1px);
             }
           }
@@ -242,11 +208,11 @@
   // 数据表格区域（紧凑布局）
   .table-section {
     .ant-card {
-      border-radius: $border-radius-xl;
+      border-radius: $radius-xl;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-      border: 1px solid $border-light;
+      border: 1px solid $border-color-light;
       overflow: hidden;
-      @include transition(all, $duration-base);
+      @include transition(all, $duration-normal);
       
       // 与表格操作栏呼应的悬停效果
       &:hover {
@@ -290,7 +256,7 @@
             
             .user-phone {
               font-size: $font-size-xs;
-              color: $text-light;
+              color: $text-tertiary;
               text-align: left;
               
               &::before {
@@ -313,13 +279,13 @@
             border: 1px solid #3163ca29;
             
             &.enabled {
-              background: rgba($success-color, 0.1);
-              color: $success-color;
+              background: rgba($success, 0.1);
+              color: $success;
             }
             
             &.disabled {
-              background: rgba($error-color, 0.1);
-              color: $error-color;
+              background: rgba($error, 0.1);
+              color: $error;
             }
           }
         }
@@ -335,14 +301,14 @@
 
 .crud-form-modal {
   .ant-modal-content {
-    border-radius: $border-radius-xl;
+    border-radius: $radius-xl;
     overflow: hidden;
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   }
   
   .ant-modal-header {
     background: linear-gradient(135deg, #f8fafc, #f1f5f9);
-    border-bottom: 1px solid $border-light;
+    border-bottom: 1px solid $border-color-light;
     padding: $spacing-lg $spacing-2xl;
     
     .ant-modal-title {
@@ -370,27 +336,27 @@
         .ant-select-selector,
         .ant-input-number,
         .ant-picker {
-          border-radius: $border-radius-base;
+          border-radius: $radius-md;
           border: 1px solid #3163ca29;
           background: rgba(248, 250, 252, 0.8);
-          @include transition(all, $duration-base);
+          @include transition(all, $duration-normal);
           
           &:hover {
             background: white;
-            border-color: rgba($primary-color, 0.3);
+            border-color: rgba($primary, 0.3);
           }
           
           &:focus,
           &.ant-select-focused .ant-select-selector,
           &.ant-picker-focused {
             background: white;
-            border-color: $primary-color;
-            box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+            border-color: $primary;
+            box-shadow: 0 0 0 3px rgba($primary, 0.1);
           }
         }
         
         .ant-form-item-explain-error {
-          color: $error-color;
+          color: $error;
           font-size: $font-size-xs;
         }
       }
@@ -398,32 +364,32 @@
   }
   
   .ant-modal-footer {
-    border-top: 1px solid $border-light;
-    padding: $spacing-base $spacing-2xl $spacing-lg;
+    border-top: 1px solid $border-color-light;
+    padding: $spacing-md $spacing-2xl $spacing-lg;
     
     .ant-btn {
-      border-radius: $border-radius-base;
+      border-radius: $radius-md;
       font-weight: $font-weight-medium;
       height: 40px;
       @include transition(all, $duration-fast);
       
       &.ant-btn-primary {
-        background: linear-gradient(135deg, $primary-color, $primary-dark);
+        background: linear-gradient(135deg, $primary, $primary-dark);
         border: none;
         
         &:hover {
-          background: linear-gradient(135deg, $primary-light, $primary-color);
+          background: linear-gradient(135deg, $primary-light, $primary);
           transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba($primary-color, 0.3);
+          box-shadow: 0 4px 12px rgba($primary, 0.3);
         }
       }
       
       &.ant-btn-default {
-        border: 1px solid $border-base;
+        border: 1px solid $border-color;
         
         &:hover {
-          border-color: $primary-color;
-          color: $primary-color;
+          border-color: $primary;
+          color: $primary;
         }
       }
     }
@@ -433,40 +399,6 @@
 // ===================================
 // CRUD页面特有状态 (移除通用状态，应由独立组件提供)
 // ===================================
-
-// 空状态和加载状态已移至通用组件，此处不再重复定义
-
-// ===================================
-// 响应式适配
-// ===================================
-
-@include mobile-only {
-  .crud-page {
-    // 👈 保留CRUD页面特有的移动端适配
-    .table-actions {
-      flex-direction: column;
-      gap: $spacing-sm;
-      padding: $spacing-base;
-    }
-    
-    .search-actions {
-      justify-content: stretch;
-      
-      .search-btn,
-      .reset-btn {
-        flex: 1;
-      }
-    }
-    
-    .table-section .ant-table {
-      .ant-table-thead > tr > th,
-      .ant-table-tbody > tr > td {
-        padding: $spacing-sm;
-        font-size: $font-size-xs;
-      }
-    }
-  }
-}
 
 // ===================================
 // 动画效果
@@ -490,7 +422,7 @@
 
 // 卡片悬停效果（不移动位置）
 .crud-page .ant-card {
-  @include transition(box-shadow, $duration-base);
+  @include transition(box-shadow, $duration-normal);
 }
 
 // 按钮点击动画

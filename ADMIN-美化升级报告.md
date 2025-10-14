@@ -54,14 +54,14 @@ styles/
 #### 颜色系统
 ```scss
 // 主色调
-$primary-color: #1890ff;      // 品牌蓝
+$primary: #1890ff;      // 品牌蓝
 $primary-light: #40a9ff;      // 浅蓝
 $primary-dark: #0050b3;       // 深蓝
 
 // 功能色
-$success-color: #52c41a;      // 成功绿
-$warning-color: #faad14;      // 警告橙
-$error-color: #ff4d4f;        // 错误红
+$success: #52c41a;      // 成功绿
+$warning: #faad14;      // 警告橙
+$error: #ff4d4f;        // 错误红
 $info-color: #13c2c2;         // 信息青
 ```
 
@@ -69,7 +69,7 @@ $info-color: #13c2c2;         // 信息青
 ```scss
 $spacing-xs: 4px;     // 极小间距
 $spacing-sm: 8px;     // 小间距
-$spacing-base: 16px;  // 基础间距
+$spacing-md: 16px;  // 基础间距
 $spacing-lg: 24px;    // 大间距
 $spacing-xl: 32px;    // 超大间距
 ```
@@ -78,7 +78,7 @@ $spacing-xl: 32px;    // 超大间距
 ```scss
 $font-size-xs: 12px;    // 辅助文字
 $font-size-sm: 14px;    // 正文小
-$font-size-base: 14px;  // 正文
+$font-size-md: 14px;  // 正文
 $font-size-lg: 16px;    // 正文大
 $font-size-xl: 18px;    // 小标题
 ```
@@ -106,7 +106,7 @@ $font-size-xl: 18px;    // 小标题
 @include mobile-only {
   .login-card {
     padding: $spacing-2xl $spacing-lg;
-    border-radius: $border-radius-xl;
+    border-radius: $radius-xl;
   }
 }
 ```
@@ -263,10 +263,10 @@ npm run dev
 ```scss
 // 自动注入，可直接使用
 .my-component {
-  color: $primary-color;
-  padding: $spacing-base;
-  border-radius: $border-radius-lg;
-  @include transition(all, $duration-base);
+  color: $primary;
+  padding: $spacing-md;
+  border-radius: $radius-lg;
+  @include transition(all, $duration-normal);
 }
 ```
 
@@ -277,11 +277,11 @@ npm run dev
 // src/assets/styles/pages/my-page.scss
 .my-page {
   // 使用系统变量
-  background: $bg-light;
+  background: $bg-tertiary;
   padding: $spacing-lg;
   
   // 使用混入
-  @include card($spacing-base, $border-radius-lg);
+  @include card($spacing-md, $radius-lg);
   @include mobile-only {
     padding: $spacing-sm;
   }

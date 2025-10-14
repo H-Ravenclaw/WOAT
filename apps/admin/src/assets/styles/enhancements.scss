@@ -47,8 +47,8 @@
     .loading-spinner {
       width: 40px;
       height: 40px;
-      border: 3px solid rgba($primary-color, 0.3);
-      border-top: 3px solid $primary-color;
+      border: 3px solid rgba($primary, 0.3);
+      border-top: 3px solid $primary;
       border-radius: 50%;
       animation: spin 1s linear infinite;
       margin: 0 auto 16px;
@@ -80,7 +80,7 @@
     right: 0;
     bottom: 0;
     padding: 1px;
-    background: linear-gradient(135deg, rgba($primary-color, 0.1), transparent, rgba($primary-color, 0.05));
+    background: linear-gradient(135deg, rgba($primary, 0.1), transparent, rgba($primary, 0.05));
     border-radius: inherit;
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: subtract;
@@ -89,7 +89,7 @@
   
   // 悬停时的增强效果
   &:hover::before {
-    background: linear-gradient(135deg, rgba($primary-color, 0.2), rgba($primary-color, 0.1), rgba($primary-color, 0.15));
+    background: linear-gradient(135deg, rgba($primary, 0.2), rgba($primary, 0.1), rgba($primary, 0.15));
   }
 }
 
@@ -136,9 +136,9 @@
         transform: translateY(-50%);
         width: 3px;
         height: 3px;
-        background: $error-color;
+        background: $error;
         border-radius: 50%;
-        box-shadow: 0 0 4px rgba($error-color, 0.5);
+        box-shadow: 0 0 4px rgba($error, 0.5);
       }
     }
   }
@@ -155,7 +155,7 @@
       left: -2px;
       right: -2px;
       bottom: -2px;
-      background: linear-gradient(135deg, $primary-color, $primary-light);
+      background: linear-gradient(135deg, $primary, $primary-light);
       border-radius: inherit;
       z-index: -1;
       filter: blur(4px);
@@ -183,7 +183,7 @@
     background: rgba(255, 255, 255, 0.4);
     border-radius: 50%;
     transform: translate(-50%, -50%);
-    @include transition(all, $duration-base, $ease-out);
+    @include transition(all, $duration-normal, $ease-out);
   }
   
   &:active::after {
@@ -210,9 +210,9 @@
     transform: translateY(-50%);
     width: 4px;
     height: 20px;
-    background: linear-gradient(180deg, $primary-color, $primary-light);
+    background: linear-gradient(180deg, $primary, $primary-light);
     border-radius: 0 2px 2px 0;
-    box-shadow: 0 0 8px rgba($primary-color, 0.4);
+    box-shadow: 0 0 8px rgba($primary, 0.4);
   }
 }
 
@@ -222,7 +222,7 @@
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba($primary-color, 0.3) transparent;
+  scrollbar-color: rgba($primary, 0.3) transparent;
   
   &::-webkit-scrollbar {
     width: 6px;
@@ -235,11 +235,11 @@
   }
   
   &::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, rgba($primary-color, 0.6), rgba($primary-color, 0.4));
+    background: linear-gradient(180deg, rgba($primary, 0.6), rgba($primary, 0.4));
     border-radius: 3px;
     
     &:hover {
-      background: linear-gradient(180deg, rgba($primary-color, 0.8), rgba($primary-color, 0.6));
+      background: linear-gradient(180deg, rgba($primary, 0.8), rgba($primary, 0.6));
     }
   }
 }
@@ -251,7 +251,7 @@
 .ant-spin {
   .ant-spin-dot {
     i {
-      background: linear-gradient(135deg, $primary-color, $primary-light);
+      background: linear-gradient(135deg, $primary, $primary-light);
       border-radius: 50%;
       
       &:nth-child(1) { animation-delay: 0s; }
@@ -270,7 +270,7 @@
   .ant-message-notice {
     backdrop-filter: blur(20px);
     background: rgba(255, 255, 255, 0.95);
-    border-radius: $border-radius-lg;
+    border-radius: $radius-lg;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.2);
   }
@@ -311,7 +311,7 @@
     
     .ant-dropdown-menu-item {
       &:hover {
-        background: linear-gradient(90deg, rgba($primary-color, 0.08), rgba($primary-color, 0.05));
+        background: linear-gradient(90deg, rgba($primary, 0.08), rgba($primary, 0.05));
       }
     }
   }
@@ -327,7 +327,7 @@
   border: 1px solid rgba(255, 255, 255, 0.2);
   
   .ant-select-item-option-selected {
-    background: linear-gradient(90deg, rgba($primary-color, 0.1), rgba($primary-color, 0.05));
+    background: linear-gradient(90deg, rgba($primary, 0.1), rgba($primary, 0.05));
   }
 }
 
@@ -341,28 +341,6 @@
   .ant-picker-panel {
     background: rgba(255, 255, 255, 0.95);
     border: 1px solid rgba(255, 255, 255, 0.2);
-  }
-}
-
-// ===================================
-// 响应式增强
-// ===================================
-
-@include mobile-only {
-  // 移动端简化效果，提升性能
-  .ant-card::before,
-  .ant-btn-primary::after,
-  .ant-table-tbody > tr::before {
-    display: none;
-  }
-  
-  // 移动端滚动条隐藏
-  * {
-    scrollbar-width: none;
-    
-    &::-webkit-scrollbar {
-      display: none;
-    }
   }
 }
 

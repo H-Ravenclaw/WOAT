@@ -1,153 +1,322 @@
 /**
- * 主布局样式 - 现代化后台管理界面
- * 支持响应式设计和暗色主题
+ * Admin科技感布局样式
+ * 现代化科技风格设计，包含高级动画和视觉效果
+ * 浅色主题配色，突出科技感元素
  */
 
 // ===================================
-// 主布局容器
+// 主布局容器 - 科技感设计
 // ===================================
 
-.main-layout {
+.admin-tech-layout {
   min-height: 100vh;
-  background: $bg-light;
-  
-  // 侧边栏样式
-  .main-sidebar {
-    box-shadow: 2px 0 8px 0 rgba(29, 35, 41, 0.05);
-    border-right: 1px solid $border-light;
-    // 👈 更改为渐变深色背景，更有科技感
-    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-    @include transition(all, $duration-base);
+  position: relative;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  overflow: hidden;
+
+  // 科技感粒子背景
+  .tech-particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    background: 
+      radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.05) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.05) 0%, transparent 50%),
+      radial-gradient(circle at 40% 60%, rgba(139, 92, 246, 0.05) 0%, transparent 50%);
     
-    // Logo 区域
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(59, 130, 246, 0.02) 2px,
+          rgba(59, 130, 246, 0.02) 4px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent,
+          transparent 2px,
+          rgba(59, 130, 246, 0.02) 2px,
+          rgba(59, 130, 246, 0.02) 4px
+        );
+      animation: gridMove 20s linear infinite;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='0.5' fill='%233b82f6' opacity='0.3'/%3E%3Ccircle cx='50' cy='30' r='0.3' fill='%236366f1' opacity='0.4'/%3E%3Ccircle cx='80' cy='50' r='0.4' fill='%238b5cf6' opacity='0.3'/%3E%3Ccircle cx='30' cy='70' r='0.3' fill='%233b82f6' opacity='0.5'/%3E%3Ccircle cx='70' cy='80' r='0.5' fill='%236366f1' opacity='0.3'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+      animation: particlesFloat 30s ease-in-out infinite;
+    }
+  }
+
+  // 侧边栏科技感设计
+  .tech-sidebar {
+    position: relative;
+    z-index: 100;
+    box-shadow: 
+      4px 0 20px rgba(0, 0, 0, 0.08),
+      4px 0 40px rgba(0, 0, 0, 0.04);
+    border-right: 1px solid rgba(59, 130, 246, 0.1);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+
+    // 科技感边框效果
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 2px;
+      height: 100%;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        #3b82f6 20%,
+        #6366f1 50%,
+        #8b5cf6 80%,
+        transparent 100%
+      );
+      animation: techBorder 3s ease-in-out infinite;
+    }
+
+    // Logo区域
     .sidebar-logo {
-      height: $header-height;
+      height: 72px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 0 $spacing-base;
-      @include transition(all, $duration-base);
-      
-      .logo-text {
-        font-size: $font-size-xl;
-        font-weight: $font-weight-bold;
-        // 👈 改为白色渐变，在深色背景上更醒目
-        background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        margin: 0;
-        letter-spacing: 0.5px;
-        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-        @include transition(font-size, $duration-base);
-        
-        // 收起时的样式
-        &.collapsed {
-          font-size: $font-size-base;
+      border-bottom: 1px solid rgba(59, 130, 246, 0.15);
+      margin: 0 16px;
+      position: relative;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(99, 102, 241, 0.05) 100%);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      margin-top: 16px;
+      transition: all 0.3s ease;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 12px;
+        padding: 1px;
+        background: linear-gradient(135deg, #3b82f6, #6366f1, #8b5cf6);
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        animation: logoGlow 2s ease-in-out infinite alternate;
+      }
+
+      .logo-container {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 1;
+        position: relative;
+
+        .logo-icon {
+          width: 36px;
+          height: 36px;
+          border-radius: 8px;
+          background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+
+          .anticon {
+            color: white;
+            font-size: 18px;
+          }
+        }
+
+        .logo-text {
+          display: flex;
+          flex-direction: column;
+
+          .logo-main {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e293b 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+            margin: 0;
+          }
+
+          .logo-sub {
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            margin-top: -2px;
+          }
         }
       }
     }
-    
-    // 菜单样式
-    .ant-menu {
+
+    // 菜单科技感样式
+    .tech-menu {
       border: none;
       background: transparent;
-      font-size: $font-size-sm;
-      
-      // 菜单项
+      padding: 0 16px;
+
       .ant-menu-item,
       .ant-menu-submenu-title {
         height: 48px;
         line-height: 48px;
-        margin: 4px 8px;
-        border-radius: $border-radius-lg;
-        @include transition(all, $duration-fast);
-        
+        margin: 4px 0;
+        border-radius: 12px;
+        border: none !important;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: -100%;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(59, 130, 246, 0.1),
+            transparent
+          );
+          transition: left 0.5s ease;
+        }
+
         &:hover {
-          background: rgba(255, 255, 255, 0.1);
-          color: rgba(255, 255, 255, 1);
-          
+          background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(99, 102, 241, 0.08) 100%);
+          transform: translateX(4px);
+          box-shadow: 0 4px 16px rgba(59, 130, 246, 0.15);
+
+          &::before {
+            left: 100%;
+          }
+
           .anticon {
-            color: rgba(255, 255, 255, 1);
+            color: #3b82f6;
+            transform: scale(1.1);
           }
         }
-        
+
         &.ant-menu-item-selected {
-          background: linear-gradient(90deg, $primary-color, $primary-light);
+          background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
           color: white;
-          font-weight: $font-weight-medium;
-          box-shadow: 0 4px 12px rgba($primary-color, 0.3);
-          
+          font-weight: 600;
+          box-shadow: 
+            0 4px 20px rgba(59, 130, 246, 0.4),
+            0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+          transform: translateX(4px);
+
           &::after {
-            display: none; // 隐藏默认的选中指示器
+            display: none;
           }
-          
+
           .anticon {
             color: white;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+          }
+
+          .ant-menu-title-content {
+            color: white;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
           }
         }
-        
-        // 图标样式
+
         .anticon {
           font-size: 16px;
-          color: rgba(255, 255, 255, 0.7);
-          @include transition(color, $duration-fast);
+          color: #64748b;
+          transition: all 0.3s ease;
+          margin-right: 12px;
         }
-        
-        // 菜单文本
+
         .ant-menu-title-content {
-          color: rgba(255, 255, 255, 0.9);
-          font-weight: $font-weight-normal;
-          @include transition(color, $duration-fast);
+          color: #334155;
+          font-weight: 500;
+          font-size: 14px;
+          transition: all 0.3s ease;
         }
       }
-      
-      // 子菜单样式
+
+      // 子菜单特殊样式
       .ant-menu-submenu {
         .ant-menu-submenu-arrow {
-          color: rgba(255, 255, 255, 0.5);
-          @include transition(color, $duration-fast);
+          color: #64748b;
+          transition: all 0.3s ease;
         }
-        
-        &.ant-menu-submenu-open .ant-menu-submenu-arrow {
-          color: rgba(255, 255, 255, 0.9);
+
+        &.ant-menu-submenu-open {
+          > .ant-menu-submenu-title {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%);
+
+            .ant-menu-submenu-arrow {
+              color: #3b82f6;
+            }
+          }
         }
-        
+
         .ant-menu-sub {
-          background: rgba(0, 0, 0, 0.2);
-          border-radius: 0 0 $border-radius-lg $border-radius-lg;
-          margin: 0 8px 4px;
-          
+          background: linear-gradient(135deg, rgba(248, 250, 252, 0.8) 0%, rgba(241, 245, 249, 0.8) 100%);
+          border-radius: 12px;
+          margin: 8px 0;
+          padding: 8px 0;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) inset;
+
           .ant-menu-item {
-            margin: 2px 0;
+            margin: 2px 16px;
             padding-left: 48px !important;
-            
+            position: relative;
+
             &::before {
               content: '';
               position: absolute;
               left: 32px;
               top: 50%;
-              width: 6px;
-              height: 6px;
-              background: $border-base;
+              width: 4px;
+              height: 4px;
+              background: #cbd5e1;
               border-radius: 50%;
               transform: translateY(-50%);
-              @include transition(background, $duration-fast);
+              transition: all 0.3s ease;
             }
-            
+
             &:hover::before {
-              background: $primary-color;
+              background: #3b82f6;
+              box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
             }
-            
+
             &.ant-menu-item-selected::before {
               background: white;
+              box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
             }
           }
         }
       }
-      
-      // 收起状态的菜单
+
+      // 收起状态的特殊样式
       &.ant-menu-inline-collapsed {
         .ant-menu-item,
         .ant-menu-submenu-title {
@@ -162,338 +331,378 @@
       }
     }
   }
-  
-  // 主内容区域
-  .main-content-wrapper {
-    background: $bg-light;
-    
-    // 头部样式
-    .main-header {
-      height: $header-height;
-      padding: 0 $spacing-lg;
-      background: $bg-primary;
-      border-bottom: 1px solid $border-light;
+
+  // 主内容区科技感设计
+  .tech-main-content {
+    position: relative;
+    z-index: 10;
+
+    // 头部科技感设计
+    .tech-header {
+      height: 72px;
+      padding: 0 24px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(59, 130, 246, 0.1);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 2px 8px 0 rgba(29, 35, 41, 0.05);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
       position: relative;
-      z-index: 10;
-      
-      // 头部左侧区域
+
+      &::before {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          #3b82f6 20%,
+          #6366f1 50%,
+          #8b5cf6 80%,
+          transparent 100%
+        );
+        animation: headerGlow 4s ease-in-out infinite;
+      }
+
       .header-left {
         display: flex;
         align-items: center;
-        gap: $spacing-base;
+        gap: 20px;
         flex: 1;
-        
-        // 菜单切换按钮
-        .header-trigger {
-          width: 48px;
-          height: 48px;
-          border-radius: $border-radius-lg;
+
+        .sidebar-trigger {
+          width: 40px;
+          height: 40px;
+          border-radius: 10px;
           border: none;
           background: transparent;
-          color: $text-secondary;
-          font-size: 18px;
+          color: #64748b;
+          font-size: 16px;
           display: flex;
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          @include transition(all, $duration-fast);
-          
-          &:hover {
-            background: rgba($primary-color, 0.08);
-            color: $primary-color;
+          transition: all 0.3s ease;
+          position: relative;
+
+          &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 10px;
+            padding: 1px;
+            background: linear-gradient(135deg, transparent, #3b82f6, transparent);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.3s ease;
           }
-          
-          &:focus {
-            outline: none;
-            box-shadow: 0 0 0 2px rgba($primary-color, 0.2);
+
+          &:hover {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%);
+            color: #3b82f6;
+            transform: scale(1.05);
+
+            &::before {
+              opacity: 1;
+            }
           }
         }
-        
-        // 面包屑导航
-        .header-breadcrumb {
-          flex: 1;
+
+        .tech-breadcrumb {
+          .ant-breadcrumb-link {
+            color: #64748b;
+            font-weight: 500;
+            transition: color 0.3s ease;
+
+            &:hover {
+              color: #3b82f6;
+            }
+          }
+
+          .ant-breadcrumb-separator {
+            color: #cbd5e1;
+          }
         }
       }
-      
-      // 右侧用户信息
-      .header-user {
+
+      .header-center {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+
+        .tech-search {
+          .ant-input-affix-wrapper {
+            border-radius: 12px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            background: rgba(248, 250, 252, 0.8);
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+
+            &:hover,
+            &:focus-within {
+              border-color: #3b82f6;
+              box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+              background: rgba(255, 255, 255, 0.9);
+            }
+
+            .ant-input {
+              background: transparent;
+              border: none;
+              font-weight: 500;
+
+              &::placeholder {
+                color: #94a3b8;
+              }
+            }
+
+            .ant-input-suffix {
+              .anticon {
+                color: #64748b;
+              }
+            }
+          }
+        }
+      }
+
+      .header-right {
         display: flex;
         align-items: center;
-        padding: $spacing-sm $spacing-base;
-        border-radius: $border-radius-lg;
-        cursor: pointer;
-        @include transition(all, $duration-fast);
-        
-        &:hover {
-          background: rgba($primary-color, 0.08);
+
+        .current-time {
+          background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%);
+          color: #1e293b;
+          font-weight: 600;
+          font-size: 14px;
+          padding: 8px 16px;
+          border-radius: 8px;
+          border: 1px solid rgba(59, 130, 246, 0.2);
+          font-family: 'JetBrains Mono', monospace;
+          letter-spacing: 0.5px;
         }
-        
-        .user-avatar {
-          background: linear-gradient(135deg, $primary-color, $primary-light);
-          border: 2px solid white;
-          box-shadow: 0 2px 8px rgba($primary-color, 0.3);
+
+        .header-action-btn {
+          width: 40px;
+          height: 40px;
+          border-radius: 10px;
+          border: none;
+          background: transparent;
+          color: #64748b;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          position: relative;
+
+          &:hover {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%);
+            color: #3b82f6;
+            transform: scale(1.05);
+          }
         }
-        
-        .user-name {
-          margin-left: $spacing-sm;
-          color: $text-primary;
-          font-weight: $font-weight-medium;
-          font-size: $font-size-sm;
-          @include transition(color, $duration-fast);
-        }
-        
-        &:hover .user-name {
-          color: $primary-color;
+
+        .user-info {
+          display: flex;
+          align-items: center;
+          padding: 6px 16px;
+          border-radius: 12px;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          background: linear-gradient(135deg, rgba(248, 250, 252, 0.8) 0%, rgba(241, 245, 249, 0.8) 100%);
+          border: 1px solid rgba(59, 130, 246, 0.15);
+
+          &:hover {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%);
+            border-color: rgba(59, 130, 246, 0.3);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+          }
+
+          .user-avatar {
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+          }
+
+          .user-name {
+            margin-left: 12px;
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 14px;
+            transition: color 0.3s ease;
+          }
         }
       }
     }
-    
+
     // 内容区域
-    .main-content {
-      background: $bg-light;
-      height: calc(100vh - #{$header-height});
-      max-height: calc(100vh - #{$header-height});
+    .tech-content {
+      background: transparent;
+      min-height: calc(100vh - 72px);
       position: relative;
-      overflow-y: auto;
-      overflow-x: hidden;
-      
-      // 内容容器
-      .content-container {
-        margin: 0 auto;
-        padding: $spacing-lg;
-        
-        @include mobile-only {
-          padding: $spacing-base;
-        }
+
+      .content-wrapper {
+        padding: 24px;
+        position: relative;
+        z-index: 1;
       }
     }
   }
 }
 
 // ===================================
-// 用户下拉菜单样式
+// 科技感动画效果
+// ===================================
+
+@keyframes gridMove {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(50px, 50px); }
+}
+
+@keyframes particlesFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33% { transform: translateY(-10px) rotate(120deg); }
+  66% { transform: translateY(5px) rotate(240deg); }
+}
+
+@keyframes techBorder {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+@keyframes logoGlow {
+  0% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+@keyframes headerGlow {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+// ===================================
+// 响应式设计
+// ===================================
+
+@media (max-width: 768px) {
+  .admin-tech-layout {
+    .tech-header {
+      padding: 0 16px;
+
+      .header-center {
+        display: none;
+      }
+    }
+
+    .tech-content .content-wrapper {
+      padding: 16px;
+    }
+  }
+}
+
+// ===================================
+// 滚动条优化
+// ===================================
+
+.tech-content {
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    border-radius: 3px;
+    
+    &:hover {
+      background: linear-gradient(135deg, #2563eb, #5b21b6);
+    }
+  }
+}
+
+// ===================================
+// 用户下拉菜单科技感样式
 // ===================================
 
 .user-dropdown {
   .ant-dropdown-menu {
-    border-radius: $border-radius-lg;
-    box-shadow: $box-shadow-lg;
-    border: 1px solid $border-light;
-    padding: $spacing-sm;
-    
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    box-shadow: 
+      0 20px 40px rgba(0, 0, 0, 0.1),
+      0 0 0 1px rgba(59, 130, 246, 0.1);
+    border: none;
+    padding: 8px;
+
     .ant-dropdown-menu-item {
-      border-radius: $border-radius-base;
-      margin-bottom: 2px;
-      @include transition(all, $duration-fast);
-      
+      border-radius: 8px;
+      margin: 2px 0;
+      padding: 12px 16px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(59, 130, 246, 0.1),
+          transparent
+        );
+        transition: left 0.5s ease;
+      }
+
       &:hover {
-        background: rgba($primary-color, 0.08);
-        color: $primary-color;
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%);
+        color: #3b82f6;
+
+        &::before {
+          left: 100%;
+        }
+
+        .anticon {
+          color: #3b82f6;
+          transform: scale(1.1);
+        }
       }
-      
+
       .anticon {
-        color: $text-secondary;
-        @include transition(color, $duration-fast);
+        color: #64748b;
+        transition: all 0.3s ease;
+        margin-right: 12px;
       }
-      
-      &:hover .anticon {
-        color: $primary-color;
-      }
-      
-      // 退出登录按钮特殊样式
-      &.logout-item {
+
+      &[data-menu-id$="logout"] {
         &:hover {
-          background: rgba($error-color, 0.08);
-          color: $error-color;
-        }
-        
-        &:hover .anticon {
-          color: $error-color;
-        }
-      }
-    }
-  }
-}
+          background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.1) 100%);
+          color: #ef4444;
 
-// ===================================
-// 响应式适配
-// ===================================
-
-@include mobile-only {
-  .main-layout {
-    .main-sidebar {
-      position: fixed;
-      left: 0;
-      top: 0;
-      height: 100vh;
-      z-index: 1001;
-      @include transition(transform, $duration-base);
-      
-      &.collapsed {
-        transform: translateX(-100%);
-      }
-    }
-    
-    .main-content-wrapper {
-      margin-left: 0;
-      
-      .main-header {
-        .header-trigger {
-          display: block;
-        }
-      }
-    }
-    
-    // 遮罩层
-    .sidebar-mask {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(0, 0, 0, 0.45);
-      z-index: 1000;
-      @include transition(opacity, $duration-base);
-      
-      &.hidden {
-        opacity: 0;
-        pointer-events: none;
-      }
-    }
-  }
-}
-
-// ===================================
-// 暗色主题适配
-// ===================================
-
-@media (prefers-color-scheme: dark) {
-  .main-layout {
-    background: #141414;
-    
-    .main-sidebar {
-      background: #001529;
-      border-right-color: #303030;
-      
-      .sidebar-logo {
-        border-bottom-color: #303030;
-      }
-      
-      .ant-menu {
-        .ant-menu-item,
-        .ant-menu-submenu-title {
-          color: rgba(255, 255, 255, 0.65);
-          
-          &:hover {
-            background: rgba(255, 255, 255, 0.08);
-            color: white;
-          }
-          
-          &.ant-menu-item-selected {
-            background: $primary-color;
-            color: white;
+          .anticon {
+            color: #ef4444;
           }
         }
       }
     }
-    
-    .main-header {
-      background: #001529;
-      border-bottom-color: #303030;
-      
-      .header-trigger {
-        color: rgba(255, 255, 255, 0.65);
-        
-        &:hover {
-          color: white;
-        }
-      }
-      
-      .header-user {
-        &:hover {
-          background: rgba(255, 255, 255, 0.08);
-        }
-        
-        .user-name {
-          color: rgba(255, 255, 255, 0.85);
-        }
-      }
-    }
-    
-    .main-content {
-      background: #141414;
+
+    .ant-dropdown-menu-item-divider {
+      background: rgba(59, 130, 246, 0.1);
+      margin: 8px 0;
     }
   }
-}
-
-// ===================================
-// 动画和过渡效果
-// ===================================
-
-// 菜单展开收起动画
-@keyframes sidebarExpand {
-  from { width: $sidebar-width-collapsed; }
-  to { width: $sidebar-width; }
-}
-
-@keyframes sidebarCollapse {
-  from { width: $sidebar-width; }
-  to { width: $sidebar-width-collapsed; }
-}
-
-// 页面切换动画
-.page-transition {
-  @include slide-in(up, 20px, $duration-base);
-}
-
-// 菜单项点击波纹效果
-.menu-item-ripple {
-  position: relative;
-  overflow: hidden;
-  
-  &::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 0;
-    height: 0;
-    border-radius: 50%;
-    background: rgba($primary-color, 0.3);
-    transform: translate(-50%, -50%);
-    @include transition(width, $duration-fast);
-    @include transition(height, $duration-fast);
-  }
-  
-  &.active::after {
-    width: 100px;
-    height: 100px;
-  }
-}
-
-// 滚动条优化
-.main-content {
-  @include scrollbar(6px, transparent, rgba(0, 0, 0, 0.2));
-  
-  // 确保滚动行为平滑
-  scroll-behavior: smooth;
-  
-  // 优化滚动性能
-  -webkit-overflow-scrolling: touch;
-}
-
-// 性能优化
-.main-layout * {
-  will-change: auto;
-}
-
-.main-sidebar,
-.main-header,
-.header-trigger:hover,
-.header-user:hover {
-  will-change: background-color, color, transform;
 }

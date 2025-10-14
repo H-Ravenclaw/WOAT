@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react'
 import path from 'path'
 
 export default defineConfig({
+  // 🔥 设置基础路径以匹配 React Router 的 basename
+  base: '/cm/',
   plugins: [react()],
   resolve: {
     alias: {
@@ -13,14 +15,11 @@ export default defineConfig({
   css: {
     preprocessorOptions: {
       scss: {
-        charset: false,
-        // 👈 自动导入全局SASS变量和混入
-        additionalData: `
-          @import "@/assets/styles/variables.scss";
-          @import "@/assets/styles/mixins.scss";
-        `,
-        // 👈 JavaScript API选项
-        api: 'modern-compiler' // 使用现代编译器API
+        // 👈 自动导入全局 SASS 变量、函数和混入
+        // admin 本地的优先（包含 admin 特有的 mixins 如 slide-in）
+        additionalData: `@use "@/assets/styles/variables" as *; @use "@/assets/styles/mixins" as *;`,
+        // 👈 使用现代编译器 API
+        api: 'modern-compiler'
       }
     }
   },

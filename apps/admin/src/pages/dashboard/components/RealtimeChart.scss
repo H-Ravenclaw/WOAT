@@ -1,0 +1,75 @@
+/**
+ * 实时图表组件样式
+ */
+
+@use '@shared/styles/abstracts/variables' as *;
+@use '../../../assets/styles/variables' as admin-vars;
+
+.realtime-chart {
+  position: relative;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: $radius-lg;
+  padding: $spacing-md;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $spacing-sm;
+    
+    .chart-title {
+      margin: 0;
+      font-size: $font-size-sm;
+      color: $text-secondary;
+      font-weight: $font-weight-medium;
+    }
+    
+    .chart-status {
+      display: flex;
+      align-items: center;
+      gap: $spacing-xs;
+      font-size: $font-size-xs;
+      color: $text-tertiary;
+      
+      .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        animation: pulse 2s ease-in-out infinite;
+      }
+    }
+  }
+  
+  .chart-canvas {
+    width: 100%;
+    height: calc(100% - 32px);
+    border-radius: $radius-sm;
+  }
+  
+  .chart-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, 
+      rgba(255, 255, 255, 0.02) 0%,
+      transparent 50%,
+      rgba(255, 255, 255, 0.02) 100%
+    );
+    pointer-events: none;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.2);
+  }
+}

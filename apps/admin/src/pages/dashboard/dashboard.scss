@@ -1,0 +1,1076 @@
+/**
+ * Dashboard 科技感样式
+ * 利用 shared 包的样式系统，实现明亮主题的科技感设计
+ */
+
+@use '@shared/styles/abstracts/variables' as *;
+@use '@shared/styles/abstracts/mixins' as *;
+@use '../../assets/styles/variables' as admin-vars;
+@use '../../assets/styles/mixins' as admin-mixins;
+
+// ===================================
+// 科技风格色彩定义（明亮主题）
+// ===================================
+
+$tech-blue: #00d4ff;
+$tech-green: #00ff88;
+$tech-orange: #ff6b00;
+$tech-pink: #ff0080;
+$tech-purple: #8000ff;
+$tech-cyan: #00ffff;
+
+$glass-bg: rgba(255, 255, 255, 0.08);
+$glass-border: rgba(255, 255, 255, 0.2);
+$card-bg: rgba(255, 255, 255, 0.95);
+$overlay-bg: rgba(255, 255, 255, 0.03);
+
+// ===================================
+// 主容器
+// ===================================
+
+.dashboard-container {
+  min-height: calc(100vh - #{$header-height} - 32px);
+  padding: $spacing-lg;
+  position: relative;
+  background: linear-gradient(135deg, 
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(240, 248, 255, 0.95) 25%,
+    rgba(248, 250, 252, 0.9) 50%,
+    rgba(245, 251, 255, 0.95) 75%,
+    rgba(255, 255, 255, 0.9) 100%
+  );
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 20% 20%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(255, 107, 0, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 40% 80%, rgba(0, 255, 136, 0.08) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: -2;
+  }
+  
+  &.animated {
+    .stat-card {
+      @for $i from 1 through 4 {
+        &.stat-card-#{$i} {
+          animation: cardSlideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) #{$i * 0.1s} both;
+        }
+      }
+    }
+    
+    .performance-item {
+      @for $i from 1 through 4 {
+        &.item-#{$i} {
+          animation: itemFadeIn 0.6s ease-out #{0.5s + $i * 0.1s} both;
+        }
+      }
+    }
+    
+    .activity-item {
+      @for $i from 1 through 4 {
+        &.item-#{$i} {
+          animation: activitySlideIn 0.5s ease-out #{0.8s + $i * 0.05s} both;
+        }
+      }
+    }
+  }
+}
+
+// ===================================
+// 背景粒子效果
+// ===================================
+
+.particle-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+  
+  .particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: $tech-blue;
+    border-radius: 50%;
+    animation: particleFloat 6s linear infinite;
+    
+    &.particle-1 {
+      background: $tech-blue;
+      animation-delay: 0s;
+      animation-duration: 8s;
+    }
+    
+    &.particle-2 {
+      background: $tech-green;
+      animation-delay: -2s;
+      animation-duration: 6s;
+    }
+    
+    &.particle-3 {
+      background: $tech-orange;
+      animation-delay: -4s;
+      animation-duration: 10s;
+    }
+    
+    &.particle-4 {
+      background: $tech-pink;
+      animation-delay: -1s;
+      animation-duration: 7s;
+    }
+    
+    &.particle-5 {
+      background: $tech-cyan;
+      animation-delay: -3s;
+      animation-duration: 9s;
+    }
+    
+    @for $i from 1 through 50 {
+      &:nth-child(#{$i}) {
+        left: #{random(100)}%;
+        top: #{random(100)}%;
+        animation-delay: #{random(60) * -0.1s};
+      }
+    }
+  }
+}
+
+@keyframes particleFloat {
+  0% {
+    transform: translateY(100vh) scale(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+    transform: translateY(90vh) scale(1);
+  }
+  90% {
+    opacity: 1;
+    transform: translateY(-10vh) scale(1);
+  }
+  100% {
+    transform: translateY(-100vh) scale(0);
+    opacity: 0;
+  }
+}
+
+// ===================================
+// 头部区域
+// ===================================
+
+.dashboard-header {
+  margin-bottom: $spacing-xl;
+  
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: $spacing-lg $spacing-xl;
+    background: $card-bg;
+    backdrop-filter: blur(20px);
+    border-radius: $radius-xl;
+    border: 1px solid $glass-border;
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    position: relative;
+    overflow: hidden;
+    
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, $tech-blue, transparent);
+      animation: scanLine 3s linear infinite;
+    }
+  }
+  
+  .welcome-section {
+    .welcome-title {
+      position: relative;
+      margin: 0;
+      font-size: clamp($font-size-2xl, 4vw, $font-size-4xl);
+      font-weight: $font-weight-bold;
+      margin-bottom: $spacing-sm;
+      
+      .gradient-text {
+        background: linear-gradient(135deg, $tech-blue, $tech-purple, $tech-pink);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: gradientShift 4s ease-in-out infinite;
+        background-size: 400% 400%;
+      }
+      
+      .title-glow {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 120%;
+        height: 120%;
+        background: radial-gradient(ellipse, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+        animation: titlePulse 2s ease-in-out infinite;
+        z-index: -1;
+      }
+    }
+    
+    .welcome-subtitle {
+      color: $text-secondary;
+      font-size: $font-size-md;
+      margin: 0;
+      opacity: 0.8;
+    }
+  }
+  
+  .time-section {
+    text-align: right;
+    
+    .current-time {
+      font-size: $font-size-xl;
+      font-weight: $font-weight-bold;
+      color: $tech-blue;
+      font-family: $font-family-code;
+      margin-bottom: $spacing-xs;
+    }
+    
+    .current-date {
+      font-size: $font-size-sm;
+      color: $text-tertiary;
+    }
+  }
+}
+
+// ===================================
+// 统计卡片
+// ===================================
+
+.stats-row {
+  margin-bottom: $spacing-xl;
+}
+
+.stat-card {
+  position: relative;
+  background: $card-bg;
+  backdrop-filter: blur(20px);
+  border: 1px solid $glass-border;
+  border-radius: $radius-xl;
+  overflow: hidden;
+  transition: all $duration-normal $ease-out;
+  box-shadow: 
+    0 4px 20px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, 
+      $tech-blue, 
+      $tech-green, 
+      $tech-orange, 
+      $tech-pink
+    );
+    background-size: 400% 100%;
+    animation: colorFlow 6s ease-in-out infinite;
+  }
+  
+  &:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 
+      0 20px 40px rgba(0, 0, 0, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    
+    .stat-wave {
+      animation: waveFlow 2s ease-in-out infinite;
+    }
+    
+    .icon-glow {
+      transform: scale(1.2);
+      opacity: 0.8;
+    }
+  }
+  
+  .stat-content {
+    display: flex;
+    align-items: center;
+    gap: $spacing-lg;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .stat-icon {
+    position: relative;
+    font-size: $font-size-4xl;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    
+    .icon-glow {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      transition: all $duration-normal $ease-out;
+    }
+  }
+  
+  .stat-info {
+    flex: 1;
+  }
+  
+  .stat-value {
+    display: flex;
+    align-items: baseline;
+    gap: $spacing-xs;
+    margin-bottom: $spacing-xs;
+    
+    .value-number {
+      font-size: clamp($font-size-2xl, 3vw, $font-size-3xl);
+      font-weight: $font-weight-bold;
+      color: $text-primary;
+      font-family: $font-family-code;
+    }
+    
+    .value-unit {
+      font-size: $font-size-sm;
+      color: $text-tertiary;
+      opacity: 0.7;
+    }
+  }
+  
+  .stat-title {
+    font-size: $font-size-md;
+    color: $text-secondary;
+    margin-bottom: $spacing-xs;
+  }
+  
+  .stat-trend {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    
+    .trend {
+      font-size: $font-size-sm;
+      font-weight: $font-weight-semibold;
+      
+      &.positive {
+        color: $success;
+      }
+      
+      &.negative {
+        color: $danger;
+      }
+    }
+    
+    .trend-label {
+      font-size: $font-size-xs;
+      color: $text-tertiary;
+      opacity: 0.7;
+    }
+  }
+  
+  .stat-wave {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    opacity: 0.6;
+  }
+}
+
+// ===================================
+// 性能监控卡片
+// ===================================
+
+.performance-card {
+  background: $card-bg;
+  backdrop-filter: blur(20px);
+  border: 1px solid $glass-border;
+  border-radius: $radius-xl;
+  position: relative;
+  overflow: hidden;
+  
+  .ant-card-head {
+    background: transparent;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: $spacing-sm;
+      color: $text-primary;
+      font-weight: $font-weight-semibold;
+      
+      .anticon {
+        color: $tech-blue;
+      }
+      
+      .pulse-indicator {
+        width: 8px;
+        height: 8px;
+        background: $tech-green;
+        border-radius: 50%;
+        animation: pulse 2s ease-in-out infinite;
+      }
+    }
+  }
+  
+  .performance-item {
+    padding: $spacing-lg;
+    background: $overlay-bg;
+    border-radius: $radius-lg;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all $duration-normal $ease-out;
+    
+    &:hover {
+      transform: translateY(-4px);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+  }
+  
+  .performance-header {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+    margin-bottom: $spacing-md;
+  }
+  
+  .performance-icon {
+    font-size: $font-size-xl;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: $radius-lg;
+    backdrop-filter: blur(10px);
+  }
+  
+  .performance-info {
+    flex: 1;
+  }
+  
+  .performance-label {
+    font-size: $font-size-sm;
+    color: $text-secondary;
+    margin-bottom: 4px;
+  }
+  
+  .performance-value {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+    font-family: $font-family-code;
+  }
+  
+  .performance-progress {
+    .ant-progress-bg {
+      background: rgba(255, 255, 255, 0.1) !important;
+    }
+    
+    .ant-progress-inner {
+      border-radius: 4px !important;
+      overflow: hidden;
+      
+      .ant-progress-bg {
+        position: relative;
+        
+        &::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: -100%;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+          animation: progressGlow 2s linear infinite;
+        }
+      }
+    }
+  }
+  
+  // 数据流效果
+  .data-stream {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    overflow: hidden;
+    opacity: 0.3;
+    
+    .stream-lines {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    
+    .stream-line {
+      position: absolute;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, $tech-blue, transparent);
+      animation: streamFlow 4s linear infinite;
+      
+      @for $i from 1 through 8 {
+        &.line-#{$i} {
+          top: #{$i * 7px};
+          width: #{60 + random(40)}%;
+          left: #{random(40)}%;
+          animation-delay: #{$i * -0.5s};
+          animation-duration: #{3 + random(4)}s;
+        }
+      }
+    }
+  }
+}
+
+// ===================================
+// 数据可视化区域
+// ===================================
+
+.visualization-row {
+  .chart-card,
+  .dataflow-card {
+    background: $card-bg;
+    backdrop-filter: blur(20px);
+    border: 1px solid $glass-border;
+    border-radius: $radius-xl;
+    position: relative;
+    overflow: hidden;
+    
+    .ant-card-head {
+      background: transparent;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      
+      .card-title {
+        display: flex;
+        align-items: center;
+        gap: $spacing-sm;
+        color: $text-primary;
+        font-weight: $font-weight-semibold;
+        
+        .anticon {
+          color: $tech-blue;
+        }
+        
+        .pulse-indicator {
+          width: 8px;
+          height: 8px;
+          background: $tech-green;
+          border-radius: 50%;
+          animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .ant-badge {
+          .ant-badge-count {
+            background: $tech-blue;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+            font-size: $font-size-xs;
+          }
+        }
+      }
+    }
+    
+    .ant-card-body {
+      padding: $spacing-lg;
+    }
+  }
+  
+  .chart-card {
+    height: 100%;
+    min-height: 400px;
+  }
+  
+  .dataflow-card {
+    height: 100%;
+    min-height: 400px;
+  }
+}
+
+// ===================================
+// 活动日志卡片
+// ===================================
+
+.activity-card {
+  background: $card-bg;
+  backdrop-filter: blur(20px);
+  border: 1px solid $glass-border;
+  border-radius: $radius-xl;
+  height: 100%;
+  
+  .ant-card-head {
+    background: transparent;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: $spacing-sm;
+      color: $text-primary;
+      font-weight: $font-weight-semibold;
+      
+      .anticon {
+        color: $tech-cyan;
+      }
+      
+      .ant-badge {
+        .ant-badge-count {
+          background: $tech-blue;
+          box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+      }
+    }
+  }
+  
+  .activity-item {
+    position: relative;
+    padding: $spacing-md !important;
+    margin-bottom: $spacing-sm;
+    background: $overlay-bg;
+    border-radius: $radius-lg;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all $duration-normal $ease-out;
+    
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateX(8px);
+      
+      .activity-glow {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+    }
+    
+    &:last-child {
+      margin-bottom: 0;
+    }
+    
+    .activity-glow {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%) scaleX(0);
+      width: 4px;
+      height: 60%;
+      background: linear-gradient(180deg, $tech-blue, $tech-cyan);
+      border-radius: 2px;
+      transition: all $duration-normal $ease-out;
+      opacity: 0;
+    }
+  }
+  
+  .activity-title {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    
+    .user-name {
+      font-weight: $font-weight-semibold;
+      color: $text-primary;
+    }
+    
+    .ant-tag {
+      border-radius: $radius-sm;
+      font-size: $font-size-xs;
+    }
+  }
+  
+  .activity-desc {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+    .target {
+      color: $text-secondary;
+      font-size: $font-size-sm;
+    }
+    
+    .time {
+      color: $text-tertiary;
+      font-size: $font-size-xs;
+      font-family: $font-family-code;
+    }
+  }
+}
+
+// ===================================
+// 状态栏
+// ===================================
+
+.status-bar {
+  position: fixed;
+  bottom: $spacing-lg;
+  right: $spacing-lg;
+  display: flex;
+  gap: $spacing-md;
+  background: $card-bg;
+  backdrop-filter: blur(20px);
+  border: 1px solid $glass-border;
+  border-radius: $radius-full;
+  padding: $spacing-sm $spacing-lg;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  z-index: 100;
+  
+  .status-item {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    font-size: $font-size-sm;
+    color: $text-secondary;
+    
+    .status-icon {
+      color: $tech-blue;
+    }
+    
+    .status-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      
+      &.healthy {
+        background: $success;
+        animation: pulse 2s ease-in-out infinite;
+      }
+      
+      &.connected {
+        background: $tech-blue;
+        animation: pulse 2s ease-in-out infinite 0.5s;
+      }
+      
+      &.active {
+        background: $tech-orange;
+        animation: pulse 2s ease-in-out infinite 1s;
+      }
+    }
+  }
+}
+
+// ===================================
+// 浮动光效
+// ===================================
+
+.floating-lights {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  
+  .light {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    filter: blur(40px);
+    animation: lightFloat 8s ease-in-out infinite;
+    
+    &.light-1 {
+      background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+      top: 10%;
+      left: 10%;
+      animation-delay: 0s;
+    }
+    
+    &.light-2 {
+      background: radial-gradient(circle, rgba(0, 255, 136, 0.08) 0%, transparent 70%);
+      top: 20%;
+      right: 15%;
+      animation-delay: -2s;
+    }
+    
+    &.light-3 {
+      background: radial-gradient(circle, rgba(255, 107, 0, 0.08) 0%, transparent 70%);
+      bottom: 20%;
+      left: 20%;
+      animation-delay: -4s;
+    }
+    
+    &.light-4 {
+      background: radial-gradient(circle, rgba(255, 0, 128, 0.06) 0%, transparent 70%);
+      bottom: 30%;
+      right: 25%;
+      animation-delay: -1s;
+    }
+    
+    &.light-5 {
+      background: radial-gradient(circle, rgba(128, 0, 255, 0.06) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      animation-delay: -3s;
+    }
+    
+    &.light-6 {
+      background: radial-gradient(circle, rgba(0, 255, 255, 0.08) 0%, transparent 70%);
+      top: 70%;
+      right: 40%;
+      animation-delay: -5s;
+    }
+  }
+}
+
+// ===================================
+// 动画关键帧
+// ===================================
+
+@keyframes cardSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(60px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes itemFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes activitySlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scanLine {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes titlePulse {
+  0%, 100% { 
+    opacity: 0.3;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% { 
+    opacity: 0.6;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+}
+
+@keyframes colorFlow {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 400% 0%; }
+}
+
+@keyframes waveFlow {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes progressGlow {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+@keyframes streamFlow {
+  0% { 
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { 
+    transform: translateX(200%);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes lightFloat {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0.3;
+  }
+  33% {
+    transform: translate(30px, -30px) rotate(120deg);
+    opacity: 0.6;
+  }
+  66% {
+    transform: translate(-20px, 20px) rotate(240deg);
+    opacity: 0.4;
+  }
+}
+
+// ===================================
+// 响应式设计
+// ===================================
+
+@media (max-width: $breakpoint-lg) {
+  .dashboard-header {
+    .header-content {
+      flex-direction: column;
+      text-align: center;
+      gap: $spacing-lg;
+    }
+    
+    .time-section {
+      text-align: center;
+    }
+  }
+  
+  .stat-card {
+    .stat-content {
+      flex-direction: column;
+      text-align: center;
+      gap: $spacing-md;
+    }
+  }
+}
+
+@media (max-width: $breakpoint-md) {
+  .dashboard-container {
+    padding: $spacing-md;
+  }
+  
+  .status-bar {
+    position: relative;
+    bottom: auto;
+    right: auto;
+    margin-top: $spacing-xl;
+    justify-content: center;
+  }
+  
+  .floating-lights {
+    display: none;
+  }
+}
+
+@media (max-width: $breakpoint-sm) {
+  .dashboard-container {
+    padding: $spacing-sm;
+  }
+  
+  .dashboard-header {
+    .header-content {
+      padding: $spacing-md;
+    }
+    
+    .welcome-section {
+      .welcome-title {
+        font-size: $font-size-xl;
+        text-align: center;
+      }
+    }
+  }
+  
+  .stat-card {
+    .stat-content {
+      justify-content: center;
+    }
+    
+    .stat-value {
+      .value-number {
+        font-size: $font-size-xl;
+      }
+    }
+  }
+  
+  .visualization-row {
+    .chart-card,
+    .dataflow-card {
+      min-height: 300px;
+    }
+  }
+  
+  .status-bar {
+    position: relative;
+    bottom: auto;
+    right: auto;
+    margin-top: $spacing-xl;
+    flex-direction: column;
+    gap: $spacing-sm;
+    padding: $spacing-md;
+    width: 100%;
+  }
+  
+  .particle-background {
+    display: none;
+  }
+  
+  .floating-lights {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-container {
+    padding: $spacing-xs;
+  }
+  
+  .welcome-section {
+    .welcome-title {
+      font-size: $font-size-lg;
+    }
+    
+    .welcome-subtitle {
+      font-size: $font-size-sm;
+    }
+  }
+  
+  .stat-card {
+    .stat-content {
+      gap: $spacing-sm;
+    }
+  }
+  
+  .performance-item {
+    padding: $spacing-sm;
+  }
+  
+  .activity-item {
+    padding: $spacing-sm !important;
+  }
+}

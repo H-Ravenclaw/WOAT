@@ -78,9 +78,9 @@ const setupResponseInterceptor = (instance: AxiosInstance) => {
           const loginUrl = getLoginUrl()
           const currentPath = window.location.pathname
           
-          // 避免在登录页面的无限重定向
-          if (currentPath.includes('/login')) {
-            console.warn('⚠️ 已在登录页面，跳过重定向')
+          // 🔥 增强保护：避免在登录页面或公开路由的无限重定向
+          if (currentPath.includes('/login') || currentPath === '/' || currentPath.startsWith('/sdf')) {
+            console.warn('⚠️ 在公开路由收到401响应，这是正常现象，跳过重定向:', currentPath)
             break
           }
           
