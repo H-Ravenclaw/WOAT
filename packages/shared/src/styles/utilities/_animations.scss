@@ -2,6 +2,9 @@
  * 动画工具类
  */
 
+// 导入抽象层
+@use '../abstracts' as *;
+
 // 过渡
 .transition-none {
   transition: none !important;

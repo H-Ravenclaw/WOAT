@@ -314,8 +314,24 @@ class ApiClient {
 // 导出默认实例
 // ========================================
 
+// 获取环境变量（兼容 Vite）
+const getBaseURL = (): string => {
+  // Vite 环境变量
+  if (typeof import.meta !== 'undefined' && (import.meta as any).env) {
+    return (import.meta as any).env.VITE_API_BASE_URL || '/api'
+  }
+  
+  // Create React App 环境变量（兼容）
+  if (typeof process !== 'undefined' && process.env) {
+    return process.env.REACT_APP_API_BASE_URL || '/api'
+  }
+  
+  // 默认值
+  return '/api'
+}
+
 export const apiClient = new ApiClient({
-  baseURL: process.env.REACT_APP_API_BASE_URL || '/api'
+  baseURL: getBaseURL()
 })
 
 export default apiClient

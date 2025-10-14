@@ -2,6 +2,9 @@
  * 布局组件样式
  */
 
+// 导入抽象层
+@use '../abstracts' as *;
+
 .layout {
   display: flex;
   flex-direction: column;

@@ -1,0 +1,230 @@
+/**
+ * 认证工具函数
+ * 用于 Portal 和 Admin 共享的认证逻辑
+ */
+
+import { authApi } from '../services/api/modules/auth'
+import type { LoginCredentials, User } from '../types'
+
+// ========================================
+// 类型定义
+// ========================================
+
+/**
+ * 认证引导配置
+ */
+export interface BootstrapAuthOptions {
+  /**
+   * 会话模式
+   * - 'cookie': 使用服务器端 cookie 进行会话管理（推荐）
+   * - 'token': 使用客户端 token 进行会话管理
+   */
+  sessionMode?: 'cookie' | 'token'
+  
+  /**
+   * 是否在启动时验证身份
+   */
+  validateOnBoot?: boolean
+  
+  /**
+   * 公开路由列表（不需要认证）
+   */
+  publicRoutes?: string[]
+  
+  /**
+   * 获取用户信息的函数
+   */
+  fetchMe: () => Promise<any>
+  
+  /**
+   * 设置用户信息的函数
+   */
+  setUser: (user: any) => void
+  
+  /**
+   * 设置初始化状态的函数
+   */
+  setInitialized: (initialized: boolean) => void
+}
+
+// ========================================
+// 认证引导函数
+// ========================================
+
+/**
+ * 引导认证应用
+ * 在应用启动时调用，验证用户身份并初始化状态
+ * 
+ * @param options 引导配置选项
+ * @returns Promise<boolean> 是否成功初始化
+ */
+export async function bootstrapAuthApp(options: BootstrapAuthOptions): Promise<boolean> {
+  const {
+    sessionMode = 'cookie',
+    validateOnBoot = true,
+    publicRoutes = [],
+    fetchMe,
+    setUser,
+    setInitialized,
+  } = options
+
+  try {
+    // 检查当前路径是否为公开路由
+    const currentPath = window.location.pathname
+    const isPublicRoute = publicRoutes.some(route => currentPath.startsWith(route))
+
+    // 如果是公开路由，直接标记为已初始化
+    if (isPublicRoute && !validateOnBoot) {
+      setInitialized(true)
+      return true
+    }
+
+    // 如果需要验证身份
+    if (validateOnBoot) {
+      try {
+        // 调用 fetchMe 获取用户信息
+        const user = await fetchMe()
+        
+        // 设置用户信息
+        if (user) {
+          setUser(user)
+        }
+        
+        // 标记为已初始化
+        setInitialized(true)
+        return true
+      } catch (error) {
+        // 验证失败，清除用户状态
+        console.log('🔴 身份验证失败，用户未登录')
+        setUser(null)
+        setInitialized(true)
+        
+        // 如果不是公开路由，认证失败
+        if (!isPublicRoute) {
+          return false
+        }
+        return true
+      }
+    }
+
+    // 不需要验证，直接标记为已初始化
+    setInitialized(true)
+    return true
+  } catch (error) {
+    console.error('❌ 认证引导失败:', error)
+    setInitialized(true)
+    return false
+  }
+}
+
+// ========================================
+// 获取用户信息
+// ========================================
+
+/**
+ * 获取当前登录用户信息
+ * 通过调用后端 API 验证 Cookie 会话
+ * 
+ * @returns Promise<User> 用户信息
+ */
+export async function fetchMe(): Promise<User> {
+  try {
+    console.log('🔍 正在获取用户信息...')
+    
+    const response = await authApi.getUserInfo()
+    
+    // 智能适配不同的响应格式
+    let userData = response
+    
+    // 如果响应包含 data 字段，提取 data
+    if (response && typeof response === 'object') {
+      if ('data' in response && response.data) {
+        userData = response.data
+      }
+    }
+    
+    console.log('✅ 用户信息获取成功:', userData)
+    return userData as User
+  } catch (error) {
+    console.error('❌ 获取用户信息失败:', error)
+    throw error
+  }
+}
+
+// ========================================
+// 登录函数
+// ========================================
+
+/**
+ * 用户登录
+ * 
+ * @param credentials 登录凭证 { username, password, code? }
+ * @returns Promise<any> 登录响应
+ */
+export async function login(credentials: { username: string; password: string; code?: string }): Promise<any> {
+  try {
+    console.log('🔐 正在登录...')
+    
+    // 转换参数格式为 API 期望的格式
+    const loginData: LoginCredentials = {
+      account: credentials.username,
+      password: credentials.password,
+      code: credentials.code || '',
+    }
+    
+    const response = await authApi.login(loginData)
+    
+    // 智能适配响应格式
+    let result = response
+    
+    if (response && typeof response === 'object') {
+      // 如果有 data 字段，提取 data
+      if ('data' in response && response.data) {
+        result = response.data
+      }
+      
+      // 如果成功标志存在
+      if ('success' in response && !response.success) {
+        throw new Error(response.message || '登录失败')
+      }
+    }
+    
+    console.log('✅ 登录成功')
+    return result
+  } catch (error: any) {
+    console.error('❌ 登录失败:', error)
+    
+    // 提取错误信息
+    const errorMessage = error?.message || error?.data?.message || '登录失败，请稍后重试'
+    
+    throw new Error(errorMessage)
+  }
+}
+
+// ========================================
+// 登出函数
+// ========================================
+
+/**
+ * 用户登出
+ * 
+ * @returns Promise<void>
+ */
+export async function logout(): Promise<void> {
+  try {
+    console.log('🚪 正在登出...')
+    await authApi.logout()
+    console.log('✅ 登出成功')
+  } catch (error) {
+    console.error('❌ 登出失败:', error)
+    // 即使登出失败，也要清除本地状态
+  }
+}
+
+export default {
+  bootstrapAuthApp,
+  fetchMe,
+  login,
+  logout,
+}
+

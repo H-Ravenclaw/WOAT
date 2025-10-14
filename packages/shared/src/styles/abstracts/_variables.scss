@@ -3,16 +3,19 @@
  * 定义所有设计变量，确保设计一致性
  */
 
+// 导入 SASS 颜色模块
+@use 'sass:color';
+
 // ========================================
 // 颜色系统
 // ========================================
 
 // 主色调
 $primary: #1890ff !default;
-$primary-light: lighten($primary, 10%) !default;
-$primary-lighter: lighten($primary, 20%) !default;
-$primary-dark: darken($primary, 10%) !default;
-$primary-darker: darken($primary, 20%) !default;
+$primary-light: color.adjust($primary, $lightness: 10%) !default;
+$primary-lighter: color.adjust($primary, $lightness: 20%) !default;
+$primary-dark: color.adjust($primary, $lightness: -10%) !default;
+$primary-darker: color.adjust($primary, $lightness: -20%) !default;
 
 // 功能色
 $success: #52c41a !default;

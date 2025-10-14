@@ -3,7 +3,19 @@
  * 注意：SmartCrudPage 等复杂组件实现将在下一阶段完成
  */
 
-// 基础组件占位导出
+// 基础组件
+export { PageLoading } from './PageLoading'
+export type { PageLoadingProps } from './PageLoading'
+
+export { ProtectedRoute } from './ProtectedRoute'
+export type { ProtectedRouteProps } from './ProtectedRoute'
+
+export { ErrorBoundary } from './ErrorBoundary'
+
+export { RouteListener, getUserNavigationHistory, clearNavigationHistory } from './RouteListener'
+export type { RouteListenerProps } from './RouteListener'
+
+// 其他组件占位导出
 export const SmartCrudPage = () => null
 export const SmartForm = () => null
 export const SmartTable = () => null

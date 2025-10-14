@@ -1,10 +1,12 @@
 /**
  * Axios拦截器配置
+ * 支持 Cookie 会话模式和跨应用跳转
  */
 
 import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios'
 import { message } from 'antd'
 import { StorageKeys } from '../../constants'
+import { getLoginUrl, isAdminApp } from '../../utils/config'
 
 // ========================================
 // 请求拦截器
@@ -13,7 +15,8 @@ import { StorageKeys } from '../../constants'
 const setupRequestInterceptor = (instance: AxiosInstance) => {
   instance.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
-      // 添加认证Token
+      // Cookie 模式：浏览器自动携带 Cookie，无需手动添加 Token
+      // 但为了兼容性，仍然支持 Token 模式
       const token = localStorage.getItem(StorageKeys.ACCESS_TOKEN)
       if (token) {
         // 标准Bearer认证
@@ -33,7 +36,7 @@ const setupRequestInterceptor = (instance: AxiosInstance) => {
       return config
     },
     (error: AxiosError) => {
-      console.error('请求拦截器错误:', error)
+      console.error('❌ 请求拦截器错误:', error)
       return Promise.reject(error)
     }
   )
@@ -52,7 +55,7 @@ const setupResponseInterceptor = (instance: AxiosInstance) => {
     (error: any) => {
       // 取消请求的错误不需要处理
       if (axios.isCancel(error)) {
-        console.log('请求已取消:', error.message)
+        console.log('ℹ️ 请求已取消:', error.message)
         return Promise.reject(error)
       }
       
@@ -66,19 +69,41 @@ const setupResponseInterceptor = (instance: AxiosInstance) => {
       
       // 根据状态码处理
       switch (status) {
-        case 401:
+        case 401: {
           // 清除认证信息
           localStorage.removeItem(StorageKeys.ACCESS_TOKEN)
           localStorage.removeItem(StorageKeys.USER_INFO)
           
-          // 避免重复跳转
-          if (!window.location.pathname.includes('/login')) {
+          // 获取登录页面 URL
+          const loginUrl = getLoginUrl()
+          const currentPath = window.location.pathname
+          
+          // 避免在登录页面的无限重定向
+          if (currentPath.includes('/login')) {
+            console.warn('⚠️ 已在登录页面，跳过重定向')
+            break
+          }
+          
+          // 判断是否为 Admin 应用
+          const isAdmin = isAdminApp()
+          
+          if (isAdmin) {
+            // Admin 应用：跳转到 Portal 登录页
+            console.warn('🚪 Admin 会话已过期，跳转到 Portal 登录页')
             message.error('登录已过期，请重新登录')
-            // 记录当前路径，登录后跳回
-            const redirect = encodeURIComponent(window.location.pathname + window.location.search)
-            window.location.href = `/login?redirect=${redirect}`
+            setTimeout(() => {
+              window.location.replace(loginUrl)
+            }, 100)
+          } else {
+            // Portal 应用：跳转到自己的登录页
+            console.warn('🚪 Portal 会话已过期，跳转到登录页')
+            message.error('登录已过期，请重新登录')
+            setTimeout(() => {
+              window.location.replace(loginUrl)
+            }, 100)
           }
           break
+        }
           
         case 403:
           message.error('没有权限访问该资源')

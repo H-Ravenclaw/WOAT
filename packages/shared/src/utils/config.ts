@@ -1,0 +1,185 @@
+/**
+ * 配置管理
+ * 统一管理应用配置，包括环境变量和动态配置
+ */
+
+// ========================================
+// 获取环境变量
+// ========================================
+
+/**
+ * 获取环境变量值
+ * 兼容 Vite 和 Create React App
+ */
+function getEnv(key: string): string | undefined {
+  // Vite 环境变量
+  if (typeof import.meta !== 'undefined' && import.meta.env) {
+    return (import.meta.env as any)[key]
+  }
+  
+  // Create React App 环境变量
+  if (typeof process !== 'undefined' && process.env) {
+    return process.env[key]
+  }
+  
+  return undefined
+}
+
+/**
+ * 判断是否为开发环境
+ */
+function isDev(): boolean {
+  const mode = getEnv('MODE') || getEnv('NODE_ENV')
+  return mode === 'development'
+}
+
+// ========================================
+// 配置对象
+// ========================================
+
+/**
+ * 应用配置
+ */
+export const config = {
+  /**
+   * 应用信息
+   */
+  app: {
+    name: getEnv('VITE_APP_TITLE') || 'WOAT Platform',
+    version: getEnv('VITE_APP_VERSION') || '1.0.0',
+  },
+  
+  /**
+   * API 配置
+   */
+  api: {
+    baseURL: getEnv('VITE_API_BASE_URL') || '/api',
+    timeout: parseInt(getEnv('VITE_API_TIMEOUT') || '20000'),
+    proxyTarget: getEnv('VITE_API_PROXY_TARGET'),
+  },
+  
+  /**
+   * 认证配置
+   */
+  auth: {
+    /**
+     * 登录页面 URL
+     * 根据环境和应用类型动态计算
+     */
+    loginUrl: (() => {
+      const isDevMode = isDev()
+      
+      if (isDevMode) {
+        // 开发环境：使用环境变量配置的 Portal 登录 URL
+        return getEnv('VITE_PORTAL_URL_DEV') || 'http://localhost:5174/login'
+      }
+      
+      // 生产环境：使用根路径登录页
+      return getEnv('VITE_LOGIN_URL') || '/login'
+    })(),
+    
+    /**
+     * Admin 应用 URL
+     */
+    adminUrl: (() => {
+      const isDevMode = isDev()
+      
+      if (isDevMode) {
+        // 开发环境：使用环境变量配置的 Admin URL
+        return getEnv('VITE_ADMIN_URL_DEV') || 'http://localhost:5173'
+      }
+      
+      // 生产环境：使用 Admin 基础路径
+      const adminBasePath = getEnv('VITE_ADMIN_BASE_PATH') || '/cm'
+      return adminBasePath
+    })(),
+    
+    /**
+     * Admin 基础路径
+     */
+    adminBasePath: getEnv('VITE_ADMIN_BASE_PATH') || '/cm',
+    
+    /**
+     * Token 存储键名
+     */
+    tokenKey: getEnv('VITE_TOKEN_KEY') || 'access_token',
+    
+    /**
+     * 是否在启动时验证身份
+     */
+    validateOnBoot: getEnv('VITE_AUTH_VALIDATE_ON_BOOT') === 'true',
+  },
+  
+  /**
+   * IoT WebSocket 配置
+   */
+  iot: {
+    wsUrl: getEnv('VITE_IOT_WS_URL') || 'wss://cmiots.cn/ws/iot/realtime',
+  },
+  
+  /**
+   * 开发工具
+   */
+  dev: {
+    enableMsw: getEnv('VITE_ENABLE_MSW') === 'true',
+    devTools: getEnv('VITE_DEV_TOOLS') === 'true',
+  },
+}
+
+/**
+ * 判断当前应用是否为 Admin
+ */
+export function isAdminApp(): boolean {
+  if (typeof window === 'undefined') return false
+  
+  const pathname = window.location.pathname
+  const port = window.location.port
+  const adminBasePath = config.auth.adminBasePath
+  
+  // 检查路径是否以 Admin 基础路径开头
+  if (pathname.startsWith(adminBasePath)) {
+    return true
+  }
+  
+  // 开发环境检查端口
+  if (isDev() && port === '5173') {
+    return true
+  }
+  
+  return false
+}
+
+/**
+ * 判断当前应用是否为 Portal
+ */
+export function isPortalApp(): boolean {
+  return !isAdminApp()
+}
+
+/**
+ * 获取登录页面 URL
+ * 根据应用类型和环境返回正确的登录页面地址
+ */
+export function getLoginUrl(): string {
+  return config.auth.loginUrl
+}
+
+/**
+ * 获取 Admin 首页 URL
+ * 根据环境返回正确的 Admin 首页地址
+ */
+export function getAdminHomeUrl(): string {
+  const isDevMode = isDev()
+  const adminUrl = config.auth.adminUrl
+  
+  if (isDevMode) {
+    // 开发环境：完整 URL
+    return `${adminUrl}/dashboard`
+  }
+  
+  // 生产环境：相对路径
+  return `${adminUrl}/dashboard`
+}
+
+export default config
+

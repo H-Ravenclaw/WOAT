@@ -2,93 +2,66 @@
  * 函数工具 - SASS函数库
  */
 
+// 导入 SASS 内置模块
+@use 'sass:math';
+@use 'sass:color';
+@use 'sass:string';
+@use 'sass:list';
+@use 'sass:map';
+
 // ========================================
 // 单位转换函数
 // ========================================
 
 // px转rem
 @function rem($px, $base: 16px) {
-  @if unitless($px) {
-    @return ($px / 16) * 1rem;
+  @if math.is-unitless($px) {
+    @return math.div($px, 16) * 1rem;
   }
-  @return ($px / $base) * 1rem;
+  @return math.div($px, $base) * 1rem;
 }
 
 // px转em
 @function em($px, $context: 16px) {
-  @if unitless($px) {
-    @return ($px / 16) * 1em;
+  @if math.is-unitless($px) {
+    @return math.div($px, 16) * 1em;
   }
-  @return ($px / $context) * 1em;
+  @return math.div($px, $context) * 1em;
 }
 
 // 移除单位
 @function strip-unit($value) {
-  @return $value / ($value * 0 + 1);
+  @return math.div($value, ($value * 0 + 1));
 }
 
 // ========================================
 // 颜色函数
 // ========================================
 
-// 获取颜色的亮度
-@function color-luminance($color) {
-  $red: red($color) / 255;
-  $green: green($color) / 255;
-  $blue: blue($color) / 255;
-  
-  @if $red <= 0.03928 {
-    $red: $red / 12.92;
-  } @else {
-    $red: pow(($red + 0.055) / 1.055, 2.4);
-  }
-  
-  @if $green <= 0.03928 {
-    $green: $green / 12.92;
-  } @else {
-    $green: pow(($green + 0.055) / 1.055, 2.4);
-  }
-  
-  @if $blue <= 0.03928 {
-    $blue: $blue / 12.92;
-  } @else {
-    $blue: pow(($blue + 0.055) / 1.055, 2.4);
-  }
-  
-  @return 0.2126 * $red + 0.7152 * $green + 0.0722 * $blue;
-}
-
-// 计算对比度
-@function color-contrast($color1, $color2) {
-  $l1: color-luminance($color1);
-  $l2: color-luminance($color2);
-  
-  @if $l1 > $l2 {
-    @return ($l1 + 0.05) / ($l2 + 0.05);
-  } @else {
-    @return ($l2 + 0.05) / ($l1 + 0.05);
-  }
-}
-
-// 根据背景色自动选择文本颜色
+// 根据背景色自动选择文本颜色（简化版本）
 @function color-auto($bg-color, $light-color: #fff, $dark-color: #000) {
-  $light-contrast: color-contrast($bg-color, $light-color);
-  $dark-contrast: color-contrast($bg-color, $dark-color);
+  // 使用颜色亮度判断（简化算法）
+  $red: color.channel($bg-color, "red", $space: rgb);
+  $green: color.channel($bg-color, "green", $space: rgb);
+  $blue: color.channel($bg-color, "blue", $space: rgb);
   
-  @if $light-contrast > $dark-contrast {
-    @return $light-color;
-  } @else {
+  // YIQ 算法简化版本
+  $yiq: math.div(($red * 299) + ($green * 587) + ($blue * 114), 1000);
+  
+  @if $yiq >= 128 {
     @return $dark-color;
+  } @else {
+    @return $light-color;
   }
 }
 
 // 颜色混合
 @function tint($color, $weight) {
-  @return mix(white, $color, $weight);
+  @return color.mix(white, $color, $weight);
 }
 
 @function shade($color, $weight) {
-  @return mix(black, $color, $weight);
+  @return color.mix(black, $color, $weight);
 }
 
 // ========================================
@@ -105,7 +78,7 @@
     }
   } @else if $exp < 0 {
     @for $i from 1 through -$exp {
-      $result: $result / $base;
+      $result: math.div($result, $base);
     }
   }
   
@@ -116,15 +89,15 @@
 @function decimal-round($number, $digits: 0) {
   $n: 1;
   
-  @if type-of($number) != number {
+  @if math.type-of($number) != number {
     @warn '#{ $number } is not a number.';
     @return $number;
   }
   
-  @if type-of($digits) != number {
+  @if math.type-of($digits) != number {
     @warn '#{ $digits } is not a number.';
     @return $number;
-  } @else if not unitless($digits) {
+  } @else if not math.is-unitless($digits) {
     @warn '#{ $digits } has a unit.';
     @return $number;
   }
@@ -133,7 +106,7 @@
     $n: $n * 10;
   }
   
-  @return round($number * $n) / $n;
+  @return math.div(math.round($number * $n), $n);
 }
 
 // ========================================
@@ -143,7 +116,7 @@
 // 深度获取map值
 @function map-deep-get($map, $keys...) {
   @each $key in $keys {
-    $map: map-get($map, $key);
+    $map: map.get($map, $key);
     
     @if not $map {
       @return null;
@@ -158,31 +131,31 @@
   $maps: ($map,);
   $result: null;
   
-  @if type-of(nth($keys, -1)) == 'map' {
+  @if math.type-of(list.nth($keys, -1)) == 'map' {
     @warn "The last key you specified is a map; it will be overridden with `#{$value}`.";
   }
   
-  @if length($keys) == 1 {
-    @return map-merge($map, ($keys: $value));
+  @if list.length($keys) == 1 {
+    @return map.merge($map, ($keys: $value));
   }
   
-  @for $i from 1 through length($keys) - 1 {
-    $current-key: nth($keys, $i);
-    $current-map: nth($maps, -1);
-    $current-get: map-get($current-map, $current-key);
+  @for $i from 1 through list.length($keys) - 1 {
+    $current-key: list.nth($keys, $i);
+    $current-map: list.nth($maps, -1);
+    $current-get: map.get($current-map, $current-key);
     
     @if $current-get == null {
       $current-get: ();
     }
     
-    $maps: append($maps, $current-get);
+    $maps: list.append($maps, $current-get);
   }
   
-  @for $i from length($maps) through 1 {
-    $current-map: nth($maps, $i);
-    $current-key: nth($keys, $i);
-    $current-val: if($i == length($maps), $value, $result);
-    $result: map-merge($current-map, ($current-key: $current-val));
+  @for $i from list.length($maps) through 1 {
+    $current-map: list.nth($maps, $i);
+    $current-key: list.nth($keys, $i);
+    $current-val: if($i == list.length($maps), $value, $result);
+    $result: map.merge($current-map, ($current-key: $current-val));
   }
   
   @return $result;
@@ -194,11 +167,11 @@
 
 // 替换字符串
 @function str-replace($string, $search, $replace: '') {
-  $index: str-index($string, $search);
+  $index: string.index($string, $search);
   
   @if $index {
-    @return str-slice($string, 1, $index - 1) + $replace + 
-      str-replace(str-slice($string, $index + str-length($search)), $search, $replace);
+    @return string.slice($string, 1, $index - 1) + $replace + 
+      str-replace(string.slice($string, $index + string.length($search)), $search, $replace);
   }
   
   @return $string;
@@ -206,11 +179,11 @@
 
 // 转为大写
 @function to-upper-case($string) {
-  @return to-upper-case($string);
+  @return string.to-upper-case($string);
 }
 
 // 转为小写
 @function to-lower-case($string) {
-  @return to-lower-case($string);
+  @return string.to-lower-case($string);
 }
 

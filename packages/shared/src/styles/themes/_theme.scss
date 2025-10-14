@@ -2,6 +2,12 @@
  * 主题系统 - 支持明暗主题切换
  */
 
+// 导入 SASS 模块
+@use 'sass:color';
+
+// 导入抽象层
+@use '../abstracts' as *;
+
 // 默认主题（亮色）
 :root {
   // 颜色变量
@@ -36,11 +42,11 @@
 // 暗色主题
 [data-theme="dark"] {
   // 颜色变量（调整为暗色模式）
-  --color-primary: #{lighten($primary, 10%)};
-  --color-success: #{lighten($success, 10%)};
-  --color-warning: #{lighten($warning, 10%)};
-  --color-danger: #{lighten($danger, 10%)};
-  --color-info: #{lighten($info, 10%)};
+  --color-primary: #{color.adjust($primary, $lightness: 10%)};
+  --color-success: #{color.adjust($success, $lightness: 10%)};
+  --color-warning: #{color.adjust($warning, $lightness: 10%)};
+  --color-danger: #{color.adjust($danger, $lightness: 10%)};
+  --color-info: #{color.adjust($info, $lightness: 10%)};
   
   // 文本颜色（反转）
   --text-primary: #{$gray-2};
@@ -51,7 +57,7 @@
   // 背景颜色（反转）
   --bg-primary: #{$gray-9};
   --bg-secondary: #{$gray-8};
-  --bg-tertiary: #{darken($gray-8, 5%)};
+  --bg-tertiary: #{color.adjust($gray-8, $lightness: -5%)};
   --bg-layout: #{$gray-10};
   
   // 边框颜色
@@ -88,7 +94,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     // 应用暗色主题变量
-    --color-primary: #{lighten($primary, 10%)};
+    --color-primary: #{color.adjust($primary, $lightness: 10%)};
     --text-primary: #{$gray-2};
     --bg-primary: #{$gray-9};
     // ... 其他暗色变量

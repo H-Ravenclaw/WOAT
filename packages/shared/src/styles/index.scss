@@ -1,84 +1,41 @@
 /**
- * WOAT Design System - 统一样式系统
+ * WOAT Design System - 统一样式系统入口
  * 提供完整的样式抽象和设计规范
+ * 
+ * 使用方式：
+ * 1. 完整导入：@use "@shared/styles";
+ * 2. 仅导入抽象层：@use "@shared/styles/abstracts" as *;
  */
 
 // ========================================
-// 核心功能
+// 核心功能（仅定义，无CSS输出）
 // ========================================
 
-// 1. 函数工具
-@import './abstracts/functions';
-
-// 2. 变量系统
-@import './abstracts/variables';
-
-// 3. Mixins库
-@import './abstracts/mixins';
+@use './abstracts' as *;
 
 // ========================================
-// 基础样式
+// 基础样式（有CSS输出）
 // ========================================
 
-// 4. 样式重置
-@import './base/reset';
-
-// 5. 基础样式
-@import './base/base';
-
-// 6. 排版
-@import './base/typography';
+@use './base';
 
 // ========================================
-// 组件样式
+// 组件样式（有CSS输出）
 // ========================================
 
-// 7. 按钮
-@import './components/button';
-
-// 8. 表单
-@import './components/form';
-
-// 9. 表格
-@import './components/table';
-
-// 10. 卡片
-@import './components/card';
-
-// 11. 模态框
-@import './components/modal';
-
-// 12. 布局
-@import './components/layout';
+@use './components';
 
 // ========================================
-// 工具类
+// 工具类（有CSS输出）
 // ========================================
 
-// 13. 间距工具
-@import './utilities/spacing';
-
-// 14. 文本工具
-@import './utilities/text';
-
-// 15. 颜色工具
-@import './utilities/colors';
-
-// 16. Flex工具
-@import './utilities/flex';
-
-// 17. 显示工具
-@import './utilities/display';
-
-// 18. 动画工具
-@import './utilities/animations';
+@use './utilities';
 
 // ========================================
-// 主题
+// 主题（有CSS输出）
 // ========================================
 
-// 19. 主题变量
-@import './themes/theme';
+@use './themes';
 
 // ========================================
 // 导出给JavaScript使用的变量

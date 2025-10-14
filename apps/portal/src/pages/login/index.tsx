@@ -1,17 +1,11 @@
-import { useMemo, useEffect } from 'react'
+import { useEffect } from 'react'
 import { useAuthStore } from '@/stores/authStore'
-import { config } from '@shared'
+import { config, getAdminHomeUrl } from '@shared'
 import Experience from '@/ArcaneKit/scenes/Login'
 import UI from "./ui"
 
 export default function Login() {
   const { isAuthenticated } = useAuthStore()
-
-  const adminHome = useMemo(() => {
-    const ADMIN_BASE_PATH = import.meta.env.VITE_ADMIN_BASE_PATH
-    const result = ADMIN_BASE_PATH || '/cm'
-    return result
-  }, [])
 
   // Always sanitize: if redirect points back to login, remove it to prevent nesting
   useEffect(() => {
@@ -35,17 +29,11 @@ export default function Login() {
   }, [])
 
   const onSuccess = (_user: any, _token?: string) => {
-    // 登录成功后跳转到 Admin 应用
-    if (import.meta.env.DEV) {
-      const adminUrl = import.meta.env.VITE_ADMIN_URL_DEV
-      if (!adminUrl) {
-        throw new Error('VITE_ADMIN_URL_DEV environment variable is required in development mode')
-      }
-      window.location.replace(`${adminUrl.replace(/\/$/, '')}/dashboard`)
-    } else {
-      // 生产环境中，跳转到 Admin 应用
-      window.location.replace('/cm')
-    }
+    // 登录成功后跳转到 Admin 应用首页
+    console.log('✅ 登录成功，准备跳转到 Admin...')
+    const adminHomeUrl = getAdminHomeUrl()
+    console.log('🚀 跳转到:', adminHomeUrl)
+    window.location.replace(adminHomeUrl)
   }
 
   return (

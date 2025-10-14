@@ -36,14 +36,19 @@ export interface MenuItem {
 interface AuthState {
   // 状态
   user: User | null
+  token: string | null
   isAuthenticated: boolean
+  initialized: boolean
   loading: boolean
   menus: MenuItem[]
   permissions: string[]
   
   // 操作
-  login: (user: User) => void
+  login: (user: User, token?: string) => void
   logout: () => void
+  setUser: (user: User | null) => void
+  setToken: (token: string | null) => void
+  setInitialized: (initialized: boolean) => void
   setLoading: (loading: boolean) => void
   setMenus: (menus: MenuItem[]) => void
   setPermissions: (permissions: string[]) => void
@@ -59,15 +64,18 @@ export const useAuthStore = create<AuthState>()(
     (set, get) => ({
       // 初始状态
       user: null,
+      token: null,
       isAuthenticated: false,
+      initialized: false,
       loading: false,
       menus: [],
       permissions: [],
       
       // 登录
-      login: (user: User) => {
+      login: (user: User, token?: string) => {
         set({ 
-          user, 
+          user,
+          token: token || null,
           isAuthenticated: true,
           loading: false
         })
@@ -77,10 +85,29 @@ export const useAuthStore = create<AuthState>()(
       logout: () => {
         set({
           user: null,
+          token: null,
           isAuthenticated: false,
           menus: [],
           permissions: []
         })
+      },
+      
+      // 设置用户
+      setUser: (user: User | null) => {
+        set({
+          user,
+          isAuthenticated: !!user
+        })
+      },
+      
+      // 设置令牌
+      setToken: (token: string | null) => {
+        set({ token })
+      },
+      
+      // 设置初始化状态
+      setInitialized: (initialized: boolean) => {
+        set({ initialized })
       },
       
       // 设置加载状态
@@ -105,11 +132,13 @@ export const useAuthStore = create<AuthState>()(
       }
     }),
     {
-      name: 'woat-auth',
+      name: 'woat-admin-auth',
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         user: state.user,
+        token: state.token,
         isAuthenticated: state.isAuthenticated,
+        initialized: state.initialized,
         menus: state.menus,
         permissions: state.permissions
       })

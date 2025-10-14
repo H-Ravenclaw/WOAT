@@ -2,6 +2,9 @@
  * 颜色工具类
  */
 
+// 导入抽象层
+@use '../abstracts' as *;
+
 // 背景颜色
 .bg-primary { background-color: $primary !important; }
 .bg-success { background-color: $success !important; }
@@ -10,22 +13,16 @@
 .bg-info { background-color: $info !important; }
 
 // 灰度背景
-@for $i from 1 through 10 {
-  .bg-gray-#{$i} {
-    background-color: var(--gray-#{$i}, map-get((
-      1: $gray-1,
-      2: $gray-2,
-      3: $gray-3,
-      4: $gray-4,
-      5: $gray-5,
-      6: $gray-6,
-      7: $gray-7,
-      8: $gray-8,
-      9: $gray-9,
-      10: $gray-10
-    ), $i)) !important;
-  }
-}
+.bg-gray-1 { background-color: $gray-1 !important; }
+.bg-gray-2 { background-color: $gray-2 !important; }
+.bg-gray-3 { background-color: $gray-3 !important; }
+.bg-gray-4 { background-color: $gray-4 !important; }
+.bg-gray-5 { background-color: $gray-5 !important; }
+.bg-gray-6 { background-color: $gray-6 !important; }
+.bg-gray-7 { background-color: $gray-7 !important; }
+.bg-gray-8 { background-color: $gray-8 !important; }
+.bg-gray-9 { background-color: $gray-9 !important; }
+.bg-gray-10 { background-color: $gray-10 !important; }
 
 // 边框颜色
 .border-primary { border-color: $primary !important; }

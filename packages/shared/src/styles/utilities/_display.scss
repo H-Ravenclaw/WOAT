@@ -2,6 +2,9 @@
  * 显示工具类
  */
 
+// 导入抽象层
+@use '../abstracts' as *;
+
 // Display属性
 .d-none { display: none !important; }
 .d-inline { display: inline !important; }

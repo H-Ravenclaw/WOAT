@@ -8,23 +8,71 @@
 
 ### 1. 在项目中引入样式系统
 
-```scss
-// 在您的主样式文件中引入
-@import '@woat/shared/styles';
+#### 方式一：引入完整样式系统（包含所有CSS）
 
-// 或者按需引入特定部分
-@import '@woat/shared/src/styles/abstracts/variables';
-@import '@woat/shared/src/styles/abstracts/mixins';
+```scss
+// 在主样式文件中引入完整系统
+@use '@woat/shared/styles';
+```
+
+#### 方式二：仅引入抽象层（无CSS输出，推荐）⭐
+
+```scss
+// 仅导入变量、函数、mixins，不产生任何CSS
+@use '@woat/shared/styles/abstracts' as *;
+
+// 现在可以使用所有变量和mixins
+.my-component {
+  padding: $spacing-md;
+  @include flex-center;
+}
+```
+
+#### 方式三：按需引入具体模块
+
+```scss
+// 导入抽象层
+@use '@woat/shared/styles/abstracts' as *;
+
+// 仅导入需要的工具类
+@use '@woat/shared/styles/utilities/spacing';
+@use '@woat/shared/styles/utilities/flex';
 ```
 
 ### 2. 在 React 组件中使用
 
 ```typescript
-// 在入口文件引入完整样式
+// 方式1: 在入口文件引入完整样式
 import '@woat/shared/styles'
 
-// 或在组件中使用 CSS Modules
-import styles from './Component.module.scss'
+// 方式2: 在组件样式文件中使用抽象层
+// Component.module.scss
+@use '@woat/shared/styles/abstracts' as *;
+
+.container {
+  padding: $spacing-lg;
+  @include flex-center;
+}
+```
+
+### 3. 推荐使用模式
+
+**对于应用项目（如 admin、portal）**：
+```scss
+// global.scss - 仅导入抽象层
+@use '@woat/shared/styles/abstracts' as *;
+
+// 使用设计标记编写自定义样式
+.app {
+  font-family: $font-family-primary;
+  background: $bg-layout;
+}
+```
+
+**对于需要快速原型的页面**：
+```scss
+// 导入完整样式系统，使用工具类快速开发
+@use '@woat/shared/styles';
 ```
 
 ## 样式系统结构
@@ -32,6 +80,7 @@ import styles from './Component.module.scss'
 ```
 styles/
 ├── abstracts/          # 抽象层（变量、函数、mixins）
+│   ├── _index.scss     # 抽象层索引（允许目录级导入）
 │   ├── _functions.scss # SASS函数
 │   ├── _variables.scss # 设计变量
 │   └── _mixins.scss    # 混入库
@@ -345,9 +394,8 @@ $font-weight-bold: 700;
 ### 5. 自定义组件样式
 
 ```scss
-// 引入需要的部分
-@import '@woat/shared/src/styles/abstracts/variables';
-@import '@woat/shared/src/styles/abstracts/mixins';
+// 使用现代 @use 语法引入抽象层
+@use '@woat/shared/styles/abstracts' as *;
 
 // 使用设计系统创建自定义组件
 .custom-component {
@@ -360,6 +408,28 @@ $font-weight-bold: 700;
     margin-bottom: $spacing-md;
   }
 }
+```
+
+### 6. @use vs @import 的区别 ⚠️
+
+本样式系统已升级为现代 SASS 语法：
+
+| 特性 | @import (旧) | @use (新) ⭐ |
+|------|-------------|------------|
+| 命名空间 | 无，全局污染 | 有，默认带命名空间 |
+| 重复加载 | 会重复加载 | 自动去重 |
+| 私有成员 | 不支持 | 支持 `_` 前缀私有 |
+| 性能 | 较差 | 更好 |
+| 状态 | 将被废弃 | 官方推荐 |
+
+**推荐使用 `@use` 和 `@forward`：**
+
+```scss
+// ✅ 推荐：使用 @use
+@use '@woat/shared/styles/abstracts' as *;
+
+// ❌ 旧方式：使用 @import（将被废弃）
+@import '@woat/shared/styles/abstracts';
 ```
 
 ## 扩展样式系统

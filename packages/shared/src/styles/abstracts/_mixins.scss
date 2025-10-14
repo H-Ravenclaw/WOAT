@@ -2,6 +2,14 @@
  * Mixins库 - 可复用的样式模式
  */
 
+// 导入 SASS 内置模块
+@use 'sass:map';
+@use 'sass:color';
+
+// 导入变量和函数
+@use 'variables' as *;
+@use 'functions' as *;
+
 // ========================================
 // 布局 Mixins
 // ========================================
@@ -96,7 +104,7 @@
 
 // 媒体查询
 @mixin breakpoint-up($breakpoint) {
-  $value: map-get($breakpoints, $breakpoint);
+  $value: map.get($breakpoints, $breakpoint);
   
   @if $value {
     @media (min-width: $value) {
@@ -108,7 +116,7 @@
 }
 
 @mixin breakpoint-down($breakpoint) {
-  $value: map-get($breakpoints, $breakpoint);
+  $value: map.get($breakpoints, $breakpoint);
   
   @if $value {
     @media (max-width: ($value - 1px)) {
@@ -120,8 +128,8 @@
 }
 
 @mixin breakpoint-between($min, $max) {
-  $min-value: map-get($breakpoints, $min);
-  $max-value: map-get($breakpoints, $max);
+  $min-value: map.get($breakpoints, $min);
+  $max-value: map.get($breakpoints, $max);
   
   @if $min-value and $max-value {
     @media (min-width: $min-value) and (max-width: ($max-value - 1px)) {
@@ -172,41 +180,45 @@
 
 // 脉冲动画
 @mixin pulse($scale: 1.05) {
-  @keyframes pulse {
-    0%, 100% {
-      transform: scale(1);
-    }
-    50% {
-      transform: scale($scale);
-    }
-  }
-  @include animation(pulse, $duration-slow, $ease-in-out, infinite);
+  animation: pulse $duration-slow $ease-in-out infinite;
 }
 
 // 旋转动画
 @mixin spin($duration: 1s) {
-  @keyframes spin {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @include animation(spin, $duration, linear, infinite);
+  animation: spin $duration linear infinite;
 }
 
 // 淡入淡出
 @mixin fade-in($duration: $duration-normal) {
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+  animation: fadeIn $duration;
+}
+
+// 全局动画定义（在单独位置定义，避免重复）
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
   }
-  @include animation(fadeIn, $duration);
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 // ========================================
@@ -309,7 +321,7 @@
     border-radius: $radius-full;
     
     &:hover {
-      background-color: darken($thumb-color, 10%);
+      background-color: color.adjust($thumb-color, $lightness: -10%);
     }
   }
   
