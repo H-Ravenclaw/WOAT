@@ -45,7 +45,12 @@ const UserDetailDrawer: React.FC<{
 
   return (
     <Drawer
-      title={`用户详情 - ${user.name}`}
+      title={
+        <div>
+          <span>{`用户详情 - ${user.name}`}</span>
+          <div className="modal-status-indicator"></div>
+        </div>
+      }
       placement="right"
       width={400}
       onClose={onClose}
