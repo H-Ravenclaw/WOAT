@@ -192,7 +192,9 @@ class ApiClient {
     }
     
     // 处理业务错误
-    throw new ApiError(data.message || '请求失败', data.code)
+    const errorMessage = data.message || '请求失败'
+    message.error(errorMessage)
+    throw new ApiError(errorMessage, data.code)
   }
   
   /**

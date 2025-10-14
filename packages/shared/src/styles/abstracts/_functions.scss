@@ -1,0 +1,216 @@
+/**
+ * 函数工具 - SASS函数库
+ */
+
+// ========================================
+// 单位转换函数
+// ========================================
+
+// px转rem
+@function rem($px, $base: 16px) {
+  @if unitless($px) {
+    @return ($px / 16) * 1rem;
+  }
+  @return ($px / $base) * 1rem;
+}
+
+// px转em
+@function em($px, $context: 16px) {
+  @if unitless($px) {
+    @return ($px / 16) * 1em;
+  }
+  @return ($px / $context) * 1em;
+}
+
+// 移除单位
+@function strip-unit($value) {
+  @return $value / ($value * 0 + 1);
+}
+
+// ========================================
+// 颜色函数
+// ========================================
+
+// 获取颜色的亮度
+@function color-luminance($color) {
+  $red: red($color) / 255;
+  $green: green($color) / 255;
+  $blue: blue($color) / 255;
+  
+  @if $red <= 0.03928 {
+    $red: $red / 12.92;
+  } @else {
+    $red: pow(($red + 0.055) / 1.055, 2.4);
+  }
+  
+  @if $green <= 0.03928 {
+    $green: $green / 12.92;
+  } @else {
+    $green: pow(($green + 0.055) / 1.055, 2.4);
+  }
+  
+  @if $blue <= 0.03928 {
+    $blue: $blue / 12.92;
+  } @else {
+    $blue: pow(($blue + 0.055) / 1.055, 2.4);
+  }
+  
+  @return 0.2126 * $red + 0.7152 * $green + 0.0722 * $blue;
+}
+
+// 计算对比度
+@function color-contrast($color1, $color2) {
+  $l1: color-luminance($color1);
+  $l2: color-luminance($color2);
+  
+  @if $l1 > $l2 {
+    @return ($l1 + 0.05) / ($l2 + 0.05);
+  } @else {
+    @return ($l2 + 0.05) / ($l1 + 0.05);
+  }
+}
+
+// 根据背景色自动选择文本颜色
+@function color-auto($bg-color, $light-color: #fff, $dark-color: #000) {
+  $light-contrast: color-contrast($bg-color, $light-color);
+  $dark-contrast: color-contrast($bg-color, $dark-color);
+  
+  @if $light-contrast > $dark-contrast {
+    @return $light-color;
+  } @else {
+    @return $dark-color;
+  }
+}
+
+// 颜色混合
+@function tint($color, $weight) {
+  @return mix(white, $color, $weight);
+}
+
+@function shade($color, $weight) {
+  @return mix(black, $color, $weight);
+}
+
+// ========================================
+// 数学函数
+// ========================================
+
+// 幂运算
+@function pow($base, $exp) {
+  $result: 1;
+  
+  @if $exp > 0 {
+    @for $i from 1 through $exp {
+      $result: $result * $base;
+    }
+  } @else if $exp < 0 {
+    @for $i from 1 through -$exp {
+      $result: $result / $base;
+    }
+  }
+  
+  @return $result;
+}
+
+// 四舍五入到指定小数位
+@function decimal-round($number, $digits: 0) {
+  $n: 1;
+  
+  @if type-of($number) != number {
+    @warn '#{ $number } is not a number.';
+    @return $number;
+  }
+  
+  @if type-of($digits) != number {
+    @warn '#{ $digits } is not a number.';
+    @return $number;
+  } @else if not unitless($digits) {
+    @warn '#{ $digits } has a unit.';
+    @return $number;
+  }
+  
+  @for $i from 1 through $digits {
+    $n: $n * 10;
+  }
+  
+  @return round($number * $n) / $n;
+}
+
+// ========================================
+// Map操作函数
+// ========================================
+
+// 深度获取map值
+@function map-deep-get($map, $keys...) {
+  @each $key in $keys {
+    $map: map-get($map, $key);
+    
+    @if not $map {
+      @return null;
+    }
+  }
+  
+  @return $map;
+}
+
+// 深度设置map值
+@function map-deep-set($map, $keys, $value) {
+  $maps: ($map,);
+  $result: null;
+  
+  @if type-of(nth($keys, -1)) == 'map' {
+    @warn "The last key you specified is a map; it will be overridden with `#{$value}`.";
+  }
+  
+  @if length($keys) == 1 {
+    @return map-merge($map, ($keys: $value));
+  }
+  
+  @for $i from 1 through length($keys) - 1 {
+    $current-key: nth($keys, $i);
+    $current-map: nth($maps, -1);
+    $current-get: map-get($current-map, $current-key);
+    
+    @if $current-get == null {
+      $current-get: ();
+    }
+    
+    $maps: append($maps, $current-get);
+  }
+  
+  @for $i from length($maps) through 1 {
+    $current-map: nth($maps, $i);
+    $current-key: nth($keys, $i);
+    $current-val: if($i == length($maps), $value, $result);
+    $result: map-merge($current-map, ($current-key: $current-val));
+  }
+  
+  @return $result;
+}
+
+// ========================================
+// 字符串函数
+// ========================================
+
+// 替换字符串
+@function str-replace($string, $search, $replace: '') {
+  $index: str-index($string, $search);
+  
+  @if $index {
+    @return str-slice($string, 1, $index - 1) + $replace + 
+      str-replace(str-slice($string, $index + str-length($search)), $search, $replace);
+  }
+  
+  @return $string;
+}
+
+// 转为大写
+@function to-upper-case($string) {
+  @return to-upper-case($string);
+}
+
+// 转为小写
+@function to-lower-case($string) {
+  @return to-lower-case($string);
+}
+

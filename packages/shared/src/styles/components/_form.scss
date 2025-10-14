@@ -1,0 +1,82 @@
+/**
+ * 表单组件样式
+ */
+
+// 表单控件基础样式
+@mixin form-control {
+  display: block;
+  width: 100%;
+  height: $height-md;
+  padding: 0 $spacing-sm;
+  font-size: $font-size-sm;
+  line-height: $line-height-normal;
+  color: $text-primary;
+  background-color: $bg-primary;
+  border: $border-width solid $border-color;
+  border-radius: $radius-md;
+  transition: all $duration-fast $ease-in-out;
+  
+  &:focus {
+    outline: none;
+    border-color: $primary;
+    box-shadow: 0 0 0 2px rgba($primary, 0.1);
+  }
+  
+  &:disabled {
+    background-color: $gray-3;
+    cursor: not-allowed;
+  }
+  
+  &::placeholder {
+    color: $text-disabled;
+  }
+}
+
+// 表单输入框
+.form-input {
+  @include form-control;
+}
+
+// 表单选择框
+.form-select {
+  @include form-control;
+  cursor: pointer;
+}
+
+// 表单文本域
+.form-textarea {
+  @include form-control;
+  min-height: $height-md * 3;
+  resize: vertical;
+}
+
+// 表单标签
+.form-label {
+  display: inline-block;
+  margin-bottom: $spacing-xs;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $text-primary;
+}
+
+// 表单帮助文本
+.form-help {
+  display: block;
+  margin-top: $spacing-xs;
+  font-size: $font-size-xs;
+  color: $text-tertiary;
+}
+
+// 表单错误文本
+.form-error {
+  display: block;
+  margin-top: $spacing-xs;
+  font-size: $font-size-xs;
+  color: $danger;
+}
+
+// 表单组
+.form-group {
+  margin-bottom: $spacing-md;
+}
+

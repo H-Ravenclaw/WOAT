@@ -1,0 +1,44 @@
+/**
+ * 表格组件样式
+ */
+
+// 表格基础样式
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  
+  th {
+    padding: $spacing-sm;
+    font-weight: $font-weight-semibold;
+    text-align: left;
+    background-color: $gray-3;
+    border-bottom: 2px solid $border-color;
+  }
+  
+  td {
+    padding: $spacing-sm;
+    border-bottom: $border-width solid $border-color-light;
+  }
+  
+  // 条纹表格
+  &-striped {
+    tbody tr:nth-child(even) {
+      background-color: $gray-2;
+    }
+  }
+  
+  // 悬停效果
+  &-hover {
+    tbody tr:hover {
+      background-color: $gray-3;
+    }
+  }
+  
+  // 紧凑表格
+  &-sm {
+    th, td {
+      padding: $spacing-xs;
+    }
+  }
+}
+

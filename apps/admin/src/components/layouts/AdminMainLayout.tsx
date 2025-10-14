@@ -4,7 +4,7 @@
  */
 
 import React from 'react'
-import { MainLayout } from '@shared'
+// import { MainLayout } from '@shared'
 import { useAuthStore } from '@/services/store/authStore'
 import { useAppStore } from '@/services/store/appStore'
 
@@ -13,12 +13,17 @@ export const AdminMainLayout: React.FC = () => {
   const { sidebarCollapsed, setSidebarCollapsed } = useAppStore()
 
   return (
-    <MainLayout
-      user={user || undefined}
-      sidebarCollapsed={sidebarCollapsed}
-      onSidebarToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
-      onLogout={logout}
-    />
+    <div>
+      AdminMainLayout
+      {/*
+      <MainLayout
+        user={user || undefined}
+        sidebarCollapsed={sidebarCollapsed}
+        onSidebarToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
+        onLogout={logout}
+      />
+      */}
+    </div>
   )
 }
 

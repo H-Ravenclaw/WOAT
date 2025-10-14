@@ -1,0 +1,43 @@
+/**
+ * 布局组件样式
+ */
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  
+  // 头部
+  &-header {
+    flex-shrink: 0;
+    background-color: $bg-primary;
+    border-bottom: $border-width solid $border-color-light;
+  }
+  
+  // 主体
+  &-body {
+    display: flex;
+    flex: 1;
+  }
+  
+  // 侧边栏
+  &-sidebar {
+    flex-shrink: 0;
+    background-color: $gray-2;
+    border-right: $border-width solid $border-color-light;
+  }
+  
+  // 内容区
+  &-content {
+    flex: 1;
+    padding: $spacing-lg;
+  }
+  
+  // 底部
+  &-footer {
+    flex-shrink: 0;
+    background-color: $gray-2;
+    border-top: $border-width solid $border-color-light;
+  }
+}
+

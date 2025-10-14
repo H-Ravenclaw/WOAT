@@ -1,0 +1,137 @@
+/**
+ * 间距工具类
+ */
+
+// 生成间距映射
+$spacing-map: (
+  0: 0,
+  xs: $spacing-xs,
+  sm: $spacing-sm,
+  md: $spacing-md,
+  lg: $spacing-lg,
+  xl: $spacing-xl,
+  2xl: $spacing-2xl,
+  3xl: $spacing-3xl,
+  4xl: $spacing-4xl
+);
+
+// Margin工具类
+@each $key, $value in $spacing-map {
+  // 全方向
+  .m-#{$key} {
+    margin: $value !important;
+  }
+  
+  // 垂直方向
+  .my-#{$key} {
+    margin-top: $value !important;
+    margin-bottom: $value !important;
+  }
+  
+  // 水平方向
+  .mx-#{$key} {
+    margin-left: $value !important;
+    margin-right: $value !important;
+  }
+  
+  // 单独方向
+  .mt-#{$key} {
+    margin-top: $value !important;
+  }
+  
+  .mr-#{$key} {
+    margin-right: $value !important;
+  }
+  
+  .mb-#{$key} {
+    margin-bottom: $value !important;
+  }
+  
+  .ml-#{$key} {
+    margin-left: $value !important;
+  }
+}
+
+// Padding工具类
+@each $key, $value in $spacing-map {
+  // 全方向
+  .p-#{$key} {
+    padding: $value !important;
+  }
+  
+  // 垂直方向
+  .py-#{$key} {
+    padding-top: $value !important;
+    padding-bottom: $value !important;
+  }
+  
+  // 水平方向
+  .px-#{$key} {
+    padding-left: $value !important;
+    padding-right: $value !important;
+  }
+  
+  // 单独方向
+  .pt-#{$key} {
+    padding-top: $value !important;
+  }
+  
+  .pr-#{$key} {
+    padding-right: $value !important;
+  }
+  
+  .pb-#{$key} {
+    padding-bottom: $value !important;
+  }
+  
+  .pl-#{$key} {
+    padding-left: $value !important;
+  }
+}
+
+// 自动margin
+.m-auto {
+  margin: auto !important;
+}
+
+.mx-auto {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.my-auto {
+  margin-top: auto !important;
+  margin-bottom: auto !important;
+}
+
+.mt-auto {
+  margin-top: auto !important;
+}
+
+.mr-auto {
+  margin-right: auto !important;
+}
+
+.mb-auto {
+  margin-bottom: auto !important;
+}
+
+.ml-auto {
+  margin-left: auto !important;
+}
+
+// Gap工具类（用于flex和grid）
+@each $key, $value in $spacing-map {
+  .gap-#{$key} {
+    gap: $value !important;
+  }
+  
+  .gap-x-#{$key} {
+    column-gap: $value !important;
+  }
+  
+  .gap-y-#{$key} {
+    row-gap: $value !important;
+  }
+}
+

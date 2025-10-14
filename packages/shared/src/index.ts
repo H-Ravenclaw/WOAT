@@ -13,7 +13,7 @@ export * from './types'
 // 服务层
 export * from './services'
 
-// Hooks库
+// Hooks库  
 export * from './hooks'
 
 // 组件系统
@@ -27,4 +27,13 @@ export * from './constants'
 
 // 上下文提供者
 export * from './contexts'
+
+// ========================================
+// 样式系统入口
+// ========================================
+
+// SASS样式系统通过以下方式导入:
+// import '@woat/shared/styles'
+// 或
+// import '@woat/shared/src/styles/index.scss'
 

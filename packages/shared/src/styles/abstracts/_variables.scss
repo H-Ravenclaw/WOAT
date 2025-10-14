@@ -1,0 +1,188 @@
+/**
+ * 变量系统 - 设计标记
+ * 定义所有设计变量，确保设计一致性
+ */
+
+// ========================================
+// 颜色系统
+// ========================================
+
+// 主色调
+$primary: #1890ff !default;
+$primary-light: lighten($primary, 10%) !default;
+$primary-lighter: lighten($primary, 20%) !default;
+$primary-dark: darken($primary, 10%) !default;
+$primary-darker: darken($primary, 20%) !default;
+
+// 功能色
+$success: #52c41a !default;
+$warning: #faad14 !default;
+$danger: #ff4d4f !default;
+$info: #13c2c2 !default;
+
+// 中性色
+$gray-1: #ffffff !default;
+$gray-2: #fafafa !default;
+$gray-3: #f5f5f5 !default;
+$gray-4: #e8e8e8 !default;
+$gray-5: #d9d9d9 !default;
+$gray-6: #bfbfbf !default;
+$gray-7: #8c8c8c !default;
+$gray-8: #595959 !default;
+$gray-9: #262626 !default;
+$gray-10: #000000 !default;
+
+// 语义化颜色
+$text-primary: $gray-9 !default;
+$text-secondary: $gray-8 !default;
+$text-tertiary: $gray-7 !default;
+$text-disabled: $gray-6 !default;
+
+$bg-primary: $gray-1 !default;
+$bg-secondary: $gray-2 !default;
+$bg-tertiary: $gray-3 !default;
+$bg-layout: $gray-3 !default;
+
+$border-color: $gray-5 !default;
+$border-color-light: $gray-4 !default;
+
+// ========================================
+// 字体系统
+// ========================================
+
+// 字体族
+$font-family-primary: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif !default;
+$font-family-code: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace !default;
+
+// 字体大小
+$font-size-xs: 12px !default;
+$font-size-sm: 14px !default;
+$font-size-md: 16px !default;
+$font-size-lg: 18px !default;
+$font-size-xl: 20px !default;
+$font-size-2xl: 24px !default;
+$font-size-3xl: 30px !default;
+$font-size-4xl: 36px !default;
+$font-size-5xl: 48px !default;
+
+// 字重
+$font-weight-light: 300 !default;
+$font-weight-normal: 400 !default;
+$font-weight-medium: 500 !default;
+$font-weight-semibold: 600 !default;
+$font-weight-bold: 700 !default;
+
+// 行高
+$line-height-tight: 1.25 !default;
+$line-height-normal: 1.5 !default;
+$line-height-relaxed: 1.75 !default;
+
+// ========================================
+// 间距系统 (基于8px网格)
+// ========================================
+
+$spacing-unit: 8px !default;
+$spacing-xs: $spacing-unit * 0.5 !default;  // 4px
+$spacing-sm: $spacing-unit * 1 !default;    // 8px
+$spacing-md: $spacing-unit * 2 !default;    // 16px
+$spacing-lg: $spacing-unit * 3 !default;    // 24px
+$spacing-xl: $spacing-unit * 4 !default;    // 32px
+$spacing-2xl: $spacing-unit * 5 !default;   // 40px
+$spacing-3xl: $spacing-unit * 6 !default;   // 48px
+$spacing-4xl: $spacing-unit * 8 !default;   // 64px
+
+// ========================================
+// 尺寸系统
+// ========================================
+
+// 容器宽度
+$container-sm: 640px !default;
+$container-md: 768px !default;
+$container-lg: 1024px !default;
+$container-xl: 1280px !default;
+$container-2xl: 1536px !default;
+
+// 组件高度
+$height-xs: 24px !default;
+$height-sm: 28px !default;
+$height-md: 32px !default;
+$height-lg: 40px !default;
+$height-xl: 48px !default;
+
+// ========================================
+// 边框系统
+// ========================================
+
+// 边框宽度
+$border-width: 1px !default;
+$border-width-lg: 2px !default;
+
+// 圆角
+$radius-sm: 2px !default;
+$radius-md: 4px !default;
+$radius-lg: 8px !default;
+$radius-xl: 16px !default;
+$radius-full: 9999px !default;
+
+// ========================================
+// 阴影系统
+// ========================================
+
+$shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !default;
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !default;
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !default;
+$shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !default;
+$shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !default;
+
+// 内阴影
+$shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06) !default;
+
+// ========================================
+// 动画系统
+// ========================================
+
+// 时长
+$duration-fast: 150ms !default;
+$duration-normal: 250ms !default;
+$duration-slow: 350ms !default;
+$duration-slower: 500ms !default;
+
+// 缓动函数
+$ease-linear: linear !default;
+$ease-in: cubic-bezier(0.4, 0, 1, 1) !default;
+$ease-out: cubic-bezier(0, 0, 0.2, 1) !default;
+$ease-in-out: cubic-bezier(0.4, 0, 0.2, 1) !default;
+
+// ========================================
+// 层级系统
+// ========================================
+
+$z-index-dropdown: 1000 !default;
+$z-index-sticky: 1020 !default;
+$z-index-fixed: 1030 !default;
+$z-index-modal-backdrop: 1040 !default;
+$z-index-modal: 1050 !default;
+$z-index-popover: 1060 !default;
+$z-index-tooltip: 1070 !default;
+
+// ========================================
+// 断点系统 (响应式设计)
+// ========================================
+
+$breakpoint-xs: 0 !default;
+$breakpoint-sm: 576px !default;
+$breakpoint-md: 768px !default;
+$breakpoint-lg: 992px !default;
+$breakpoint-xl: 1200px !default;
+$breakpoint-2xl: 1400px !default;
+
+// 断点Map
+$breakpoints: (
+  'xs': $breakpoint-xs,
+  'sm': $breakpoint-sm,
+  'md': $breakpoint-md,
+  'lg': $breakpoint-lg,
+  'xl': $breakpoint-xl,
+  '2xl': $breakpoint-2xl
+) !default;
+

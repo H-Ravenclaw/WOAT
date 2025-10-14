@@ -3,7 +3,21 @@
  */
 
 import dayjs from 'dayjs'
+import 'dayjs/locale/zh-cn'
+import customParseFormat from 'dayjs/plugin/customParseFormat'
+import isSameOrBefore from 'dayjs/plugin/isSameOrBefore'
+import isSameOrAfter from 'dayjs/plugin/isSameOrAfter'
+import weekOfYear from 'dayjs/plugin/weekOfYear'
+import quarterOfYear from 'dayjs/plugin/quarterOfYear'
 import { DateFormat } from '../constants'
+
+// 配置dayjs插件和语言
+dayjs.extend(customParseFormat)
+dayjs.extend(isSameOrBefore)
+dayjs.extend(isSameOrAfter)
+dayjs.extend(weekOfYear)
+dayjs.extend(quarterOfYear)
+dayjs.locale('zh-cn')
 
 // 导出dayjs实例
 export { dayjs }

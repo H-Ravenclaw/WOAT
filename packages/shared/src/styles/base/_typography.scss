@@ -1,0 +1,419 @@
+/**
+ * 排版系统 - 文本样式定义
+ */
+
+// ========================================
+// 标题样式
+// ========================================
+
+h1, .h1 {
+  font-size: $font-size-5xl;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-tight;
+  margin-bottom: $spacing-lg;
+  color: $text-primary;
+  
+  @include mobile {
+    font-size: $font-size-4xl;
+  }
+}
+
+h2, .h2 {
+  font-size: $font-size-4xl;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-tight;
+  margin-bottom: $spacing-lg;
+  color: $text-primary;
+  
+  @include mobile {
+    font-size: $font-size-3xl;
+  }
+}
+
+h3, .h3 {
+  font-size: $font-size-3xl;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-tight;
+  margin-bottom: $spacing-md;
+  color: $text-primary;
+  
+  @include mobile {
+    font-size: $font-size-2xl;
+  }
+}
+
+h4, .h4 {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-medium;
+  line-height: $line-height-tight;
+  margin-bottom: $spacing-md;
+  color: $text-primary;
+  
+  @include mobile {
+    font-size: $font-size-xl;
+  }
+}
+
+h5, .h5 {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-medium;
+  line-height: $line-height-tight;
+  margin-bottom: $spacing-sm;
+  color: $text-primary;
+}
+
+h6, .h6 {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-medium;
+  line-height: $line-height-tight;
+  margin-bottom: $spacing-sm;
+  color: $text-primary;
+}
+
+// ========================================
+// 段落和正文
+// ========================================
+
+p {
+  margin-bottom: $spacing-md;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.lead {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-light;
+  line-height: $line-height-relaxed;
+}
+
+.paragraph {
+  line-height: $line-height-relaxed;
+  color: $text-secondary;
+}
+
+// ========================================
+// 文本大小
+// ========================================
+
+.text-xs {
+  font-size: $font-size-xs;
+}
+
+.text-sm {
+  font-size: $font-size-sm;
+}
+
+.text-md {
+  font-size: $font-size-md;
+}
+
+.text-lg {
+  font-size: $font-size-lg;
+}
+
+.text-xl {
+  font-size: $font-size-xl;
+}
+
+.text-2xl {
+  font-size: $font-size-2xl;
+}
+
+.text-3xl {
+  font-size: $font-size-3xl;
+}
+
+.text-4xl {
+  font-size: $font-size-4xl;
+}
+
+.text-5xl {
+  font-size: $font-size-5xl;
+}
+
+// ========================================
+// 字重
+// ========================================
+
+.font-light {
+  font-weight: $font-weight-light;
+}
+
+.font-normal {
+  font-weight: $font-weight-normal;
+}
+
+.font-medium {
+  font-weight: $font-weight-medium;
+}
+
+.font-semibold {
+  font-weight: $font-weight-semibold;
+}
+
+.font-bold {
+  font-weight: $font-weight-bold;
+}
+
+// ========================================
+// 文本颜色
+// ========================================
+
+.text-primary {
+  color: $text-primary;
+}
+
+.text-secondary {
+  color: $text-secondary;
+}
+
+.text-tertiary {
+  color: $text-tertiary;
+}
+
+.text-disabled {
+  color: $text-disabled;
+}
+
+.text-success {
+  color: $success;
+}
+
+.text-warning {
+  color: $warning;
+}
+
+.text-danger {
+  color: $danger;
+}
+
+.text-info {
+  color: $info;
+}
+
+.text-white {
+  color: white;
+}
+
+.text-black {
+  color: black;
+}
+
+// ========================================
+// 文本对齐
+// ========================================
+
+.text-left {
+  text-align: left;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-justify {
+  text-align: justify;
+}
+
+// ========================================
+// 文本装饰
+// ========================================
+
+.underline {
+  text-decoration: underline;
+}
+
+.line-through {
+  text-decoration: line-through;
+}
+
+.no-underline {
+  text-decoration: none;
+}
+
+.italic {
+  font-style: italic;
+}
+
+.not-italic {
+  font-style: normal;
+}
+
+// ========================================
+// 文本转换
+// ========================================
+
+.uppercase {
+  text-transform: uppercase;
+}
+
+.lowercase {
+  text-transform: lowercase;
+}
+
+.capitalize {
+  text-transform: capitalize;
+}
+
+.normal-case {
+  text-transform: none;
+}
+
+// ========================================
+// 行高
+// ========================================
+
+.leading-tight {
+  line-height: $line-height-tight;
+}
+
+.leading-normal {
+  line-height: $line-height-normal;
+}
+
+.leading-relaxed {
+  line-height: $line-height-relaxed;
+}
+
+// ========================================
+// 列表样式
+// ========================================
+
+.list-none {
+  list-style-type: none;
+}
+
+.list-disc {
+  list-style-type: disc;
+}
+
+.list-decimal {
+  list-style-type: decimal;
+}
+
+.list-inside {
+  list-style-position: inside;
+}
+
+.list-outside {
+  list-style-position: outside;
+}
+
+// ========================================
+// 链接样式
+// ========================================
+
+a {
+  color: $primary;
+  text-decoration: none;
+  transition: all $duration-fast $ease-in-out;
+  
+  &:hover {
+    color: $primary-dark;
+    text-decoration: underline;
+  }
+  
+  &:active {
+    color: $primary-darker;
+  }
+  
+  &:visited {
+    color: $primary;
+  }
+  
+  &.link-secondary {
+    color: $text-secondary;
+    
+    &:hover {
+      color: $text-primary;
+    }
+  }
+  
+  &.link-underline {
+    text-decoration: underline;
+  }
+}
+
+// ========================================
+// 引用样式
+// ========================================
+
+blockquote {
+  padding-left: $spacing-lg;
+  border-left: 4px solid $primary;
+  font-style: italic;
+  color: $text-secondary;
+  margin: $spacing-md 0;
+  
+  cite {
+    display: block;
+    margin-top: $spacing-sm;
+    font-style: normal;
+    font-size: $font-size-sm;
+    color: $text-tertiary;
+    
+    &::before {
+      content: "— ";
+    }
+  }
+}
+
+// ========================================
+// 代码样式
+// ========================================
+
+code {
+  padding: 2px 4px;
+  font-family: $font-family-code;
+  font-size: 0.875em;
+  color: $danger;
+  background-color: $gray-3;
+  border-radius: $radius-sm;
+}
+
+pre {
+  padding: $spacing-md;
+  overflow-x: auto;
+  font-family: $font-family-code;
+  font-size: $font-size-sm;
+  line-height: $line-height-relaxed;
+  color: $text-primary;
+  background-color: $gray-3;
+  border-radius: $radius-md;
+  
+  code {
+    padding: 0;
+    font-size: inherit;
+    color: inherit;
+    background-color: transparent;
+    border-radius: 0;
+  }
+}
+
+// ========================================
+// 标记样式
+// ========================================
+
+mark {
+  padding: 2px 4px;
+  background-color: rgba($warning, 0.2);
+  border-radius: $radius-sm;
+}
+
+kbd {
+  padding: 2px 4px;
+  font-family: $font-family-code;
+  font-size: 0.875em;
+  color: $text-primary;
+  background-color: $gray-3;
+  border: 1px solid $border-color;
+  border-radius: $radius-sm;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+}
+

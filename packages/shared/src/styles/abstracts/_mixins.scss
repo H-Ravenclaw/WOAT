@@ -1,0 +1,375 @@
+/**
+ * Mixins库 - 可复用的样式模式
+ */
+
+// ========================================
+// 布局 Mixins
+// ========================================
+
+// Flex布局
+@mixin flex($direction: row, $justify: flex-start, $align: stretch, $wrap: nowrap) {
+  display: flex;
+  flex-direction: $direction;
+  justify-content: $justify;
+  align-items: $align;
+  flex-wrap: $wrap;
+}
+
+// Flex居中
+@mixin flex-center {
+  @include flex(row, center, center);
+}
+
+// Grid布局
+@mixin grid($columns: 1, $gap: $spacing-md) {
+  display: grid;
+  grid-template-columns: repeat($columns, 1fr);
+  gap: $gap;
+}
+
+// 绝对定位居中
+@mixin absolute-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+// 固定宽高比
+@mixin aspect-ratio($width, $height) {
+  position: relative;
+  
+  &::before {
+    content: "";
+    display: block;
+    padding-top: ($height / $width) * 100%;
+  }
+  
+  > * {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+}
+
+// ========================================
+// 文本 Mixins
+// ========================================
+
+// 文本截断
+@mixin text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// 多行文本截断
+@mixin text-clamp($lines: 2) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// 文本样式
+@mixin text-style($size: $font-size-md, $weight: $font-weight-normal, $color: $text-primary) {
+  font-size: $size;
+  font-weight: $weight;
+  color: $color;
+}
+
+// 隐藏文本（用于图标替换）
+@mixin text-hide {
+  font: 0/0 a;
+  color: transparent;
+  text-shadow: none;
+  background-color: transparent;
+  border: 0;
+}
+
+// ========================================
+// 响应式 Mixins
+// ========================================
+
+// 媒体查询
+@mixin breakpoint-up($breakpoint) {
+  $value: map-get($breakpoints, $breakpoint);
+  
+  @if $value {
+    @media (min-width: $value) {
+      @content;
+    }
+  } @else {
+    @warn "Breakpoint '#{$breakpoint}' not found in $breakpoints map.";
+  }
+}
+
+@mixin breakpoint-down($breakpoint) {
+  $value: map-get($breakpoints, $breakpoint);
+  
+  @if $value {
+    @media (max-width: ($value - 1px)) {
+      @content;
+    }
+  } @else {
+    @warn "Breakpoint '#{$breakpoint}' not found in $breakpoints map.";
+  }
+}
+
+@mixin breakpoint-between($min, $max) {
+  $min-value: map-get($breakpoints, $min);
+  $max-value: map-get($breakpoints, $max);
+  
+  @if $min-value and $max-value {
+    @media (min-width: $min-value) and (max-width: ($max-value - 1px)) {
+      @content;
+    }
+  } @else {
+    @warn "Breakpoint not found in $breakpoints map.";
+  }
+}
+
+// 常用响应式简写
+@mixin mobile {
+  @include breakpoint-down('sm') {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @include breakpoint-between('sm', 'lg') {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @include breakpoint-up('lg') {
+    @content;
+  }
+}
+
+// ========================================
+// 动画 Mixins
+// ========================================
+
+// 过渡效果
+@mixin transition($properties: all, $duration: $duration-normal, $easing: $ease-in-out) {
+  transition-property: $properties;
+  transition-duration: $duration;
+  transition-timing-function: $easing;
+}
+
+// 动画
+@mixin animation($name, $duration: $duration-normal, $easing: $ease-in-out, $iteration: 1) {
+  animation-name: $name;
+  animation-duration: $duration;
+  animation-timing-function: $easing;
+  animation-iteration-count: $iteration;
+}
+
+// 脉冲动画
+@mixin pulse($scale: 1.05) {
+  @keyframes pulse {
+    0%, 100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale($scale);
+    }
+  }
+  @include animation(pulse, $duration-slow, $ease-in-out, infinite);
+}
+
+// 旋转动画
+@mixin spin($duration: 1s) {
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @include animation(spin, $duration, linear, infinite);
+}
+
+// 淡入淡出
+@mixin fade-in($duration: $duration-normal) {
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @include animation(fadeIn, $duration);
+}
+
+// ========================================
+// 视觉效果 Mixins
+// ========================================
+
+// 阴影
+@mixin shadow($type: 'md') {
+  @if $type == 'sm' {
+    box-shadow: $shadow-sm;
+  } @else if $type == 'md' {
+    box-shadow: $shadow-md;
+  } @else if $type == 'lg' {
+    box-shadow: $shadow-lg;
+  } @else if $type == 'xl' {
+    box-shadow: $shadow-xl;
+  } @else if $type == '2xl' {
+    box-shadow: $shadow-2xl;
+  } @else if $type == 'inner' {
+    box-shadow: $shadow-inner;
+  } @else {
+    box-shadow: $type;
+  }
+}
+
+// 边框
+@mixin border($color: $border-color, $width: $border-width, $style: solid) {
+  border: $width $style $color;
+}
+
+// 圆角
+@mixin radius($radius: $radius-md) {
+  border-radius: $radius;
+}
+
+// 渐变背景
+@mixin gradient($direction: to right, $start: $primary, $end: $primary-dark) {
+  background: linear-gradient($direction, $start, $end);
+}
+
+// 毛玻璃效果
+@mixin glassmorphism($bg: rgba(255, 255, 255, 0.7), $blur: 10px) {
+  background: $bg;
+  backdrop-filter: blur($blur);
+  -webkit-backdrop-filter: blur($blur);
+}
+
+// ========================================
+// 交互 Mixins
+// ========================================
+
+// 鼠标悬停效果
+@mixin hover($scale: 1, $shadow: true) {
+  transition: all $duration-fast $ease-in-out;
+  
+  &:hover {
+    @if $scale != 1 {
+      transform: scale($scale);
+    }
+    @if $shadow {
+      @include shadow('lg');
+    }
+  }
+}
+
+// 点击效果
+@mixin active($scale: 0.98) {
+  &:active {
+    transform: scale($scale);
+  }
+}
+
+// 禁用状态
+@mixin disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+// 焦点样式
+@mixin focus($color: $primary, $width: 2px) {
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 $width rgba($color, 0.5);
+  }
+}
+
+// ========================================
+// 滚动条 Mixins
+// ========================================
+
+@mixin scrollbar($width: 8px, $thumb-color: $gray-6, $track-color: $gray-3) {
+  &::-webkit-scrollbar {
+    width: $width;
+    height: $width;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background-color: $thumb-color;
+    border-radius: $radius-full;
+    
+    &:hover {
+      background-color: darken($thumb-color, 10%);
+    }
+  }
+  
+  &::-webkit-scrollbar-track {
+    background-color: $track-color;
+    border-radius: $radius-full;
+  }
+}
+
+// ========================================
+// 工具 Mixins
+// ========================================
+
+// 清除浮动
+@mixin clearfix {
+  &::after {
+    content: "";
+    display: table;
+    clear: both;
+  }
+}
+
+// 重置列表
+@mixin reset-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+// 重置按钮
+@mixin reset-button {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+// 隐藏元素（保留给屏幕阅读器）
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+// 容器
+@mixin container($max-width: $container-xl, $padding: $spacing-md) {
+  width: 100%;
+  max-width: $max-width;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: $padding;
+  padding-right: $padding;
+}
+

@@ -1,0 +1,194 @@
+/**
+ * 基础样式 - 全局基础样式定义
+ */
+
+// ========================================
+// 根元素
+// ========================================
+
+:root {
+  // 设置基础字体大小，用于rem计算
+  font-size: 16px;
+  
+  // 优化字体渲染
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  
+  // 防止iOS横屏时字体放大
+  -webkit-text-size-adjust: 100%;
+  
+  // 优化滚动性能
+  scroll-behavior: smooth;
+  
+  // 自定义属性（CSS变量）
+  @each $key, $value in $breakpoints {
+    --breakpoint-#{$key}: #{$value};
+  }
+}
+
+// ========================================
+// 选择样式
+// ========================================
+
+::selection {
+  background-color: rgba($primary, 0.2);
+  color: $text-primary;
+}
+
+::-moz-selection {
+  background-color: rgba($primary, 0.2);
+  color: $text-primary;
+}
+
+// ========================================
+// 滚动条样式
+// ========================================
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: $gray-3;
+  border-radius: $radius-full;
+}
+
+::-webkit-scrollbar-thumb {
+  background: $gray-6;
+  border-radius: $radius-full;
+  
+  &:hover {
+    background: $gray-7;
+  }
+}
+
+// ========================================
+// 焦点样式
+// ========================================
+
+:focus-visible {
+  outline: 2px solid $primary;
+  outline-offset: 2px;
+}
+
+// 移除默认焦点样式
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+// ========================================
+// 禁用样式
+// ========================================
+
+[disabled],
+.disabled {
+  cursor: not-allowed !important;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+// ========================================
+// 打印样式
+// ========================================
+
+@media print {
+  *,
+  *::before,
+  *::after {
+    background: transparent !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  
+  a,
+  a:visited {
+    text-decoration: underline;
+  }
+  
+  a[href]::after {
+    content: " (" attr(href) ")";
+  }
+  
+  abbr[title]::after {
+    content: " (" attr(title) ")";
+  }
+  
+  a[href^="#"]::after,
+  a[href^="javascript:"]::after {
+    content: "";
+  }
+  
+  pre {
+    white-space: pre-wrap !important;
+  }
+  
+  pre,
+  blockquote {
+    border: 1px solid #999;
+    page-break-inside: avoid;
+  }
+  
+  thead {
+    display: table-header-group;
+  }
+  
+  tr,
+  img {
+    page-break-inside: avoid;
+  }
+  
+  p,
+  h2,
+  h3 {
+    orphans: 3;
+    widows: 3;
+  }
+  
+  h2,
+  h3 {
+    page-break-after: avoid;
+  }
+}
+
+// ========================================
+// 辅助类
+// ========================================
+
+// 容器
+.container {
+  @include container;
+}
+
+// 清除浮动
+.clearfix {
+  @include clearfix;
+}
+
+// 文本截断
+.truncate {
+  @include text-truncate;
+}
+
+// 屏幕阅读器专用
+.sr-only {
+  @include visually-hidden;
+}
+
+// 防止文本选择
+.unselectable {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+// 强制换行
+.break-words {
+  word-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+}
+

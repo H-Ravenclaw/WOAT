@@ -1,0 +1,45 @@
+/**
+ * 卡片组件样式
+ */
+
+.card {
+  background-color: $bg-primary;
+  border: $border-width solid $border-color-light;
+  border-radius: $radius-md;
+  box-shadow: $shadow-sm;
+  
+  // 卡片头部
+  &-header {
+    padding: $spacing-md;
+    border-bottom: $border-width solid $border-color-light;
+    font-weight: $font-weight-semibold;
+  }
+  
+  // 卡片主体
+  &-body {
+    padding: $spacing-md;
+  }
+  
+  // 卡片底部
+  &-footer {
+    padding: $spacing-md;
+    border-top: $border-width solid $border-color-light;
+    background-color: $gray-2;
+  }
+  
+  // 无边框卡片
+  &-borderless {
+    border: none;
+  }
+  
+  // 悬停效果
+  &-hover {
+    transition: all $duration-normal $ease-in-out;
+    
+    &:hover {
+      box-shadow: $shadow-lg;
+      transform: translateY(-2px);
+    }
+  }
+}
+

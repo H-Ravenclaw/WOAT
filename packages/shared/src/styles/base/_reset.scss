@@ -1,0 +1,273 @@
+/**
+ * 样式重置 - 现代化的CSS Reset
+ * 基于Normalize.css和Modern CSS Reset
+ */
+
+// ========================================
+// Box Sizing
+// ========================================
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+// ========================================
+// 移除默认边距
+// ========================================
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+// ========================================
+// HTML & Body
+// ========================================
+
+html {
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100vh;
+  font-family: $font-family-primary;
+  font-size: $font-size-md;
+  line-height: $line-height-normal;
+  color: $text-primary;
+  background-color: $bg-primary;
+}
+
+// ========================================
+// 标题
+// ========================================
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-tight;
+}
+
+// ========================================
+// 段落和内容元素
+// ========================================
+
+p {
+  margin: 0;
+}
+
+blockquote {
+  margin: 0;
+  padding-left: $spacing-md;
+  border-left: 4px solid $border-color;
+}
+
+// ========================================
+// 列表
+// ========================================
+
+ul, ol {
+  margin: 0;
+  padding: 0;
+  list-style-position: inside;
+}
+
+ul[role='list'],
+ol[role='list'] {
+  list-style: none;
+}
+
+// ========================================
+// 链接
+// ========================================
+
+a {
+  color: $primary;
+  text-decoration: none;
+  background-color: transparent;
+  
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// ========================================
+// 表单元素
+// ========================================
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+button,
+[type='button'],
+[type='reset'],
+[type='submit'] {
+  -webkit-appearance: button;
+  background-color: transparent;
+  background-image: none;
+}
+
+button:focus {
+  outline: 1px dotted;
+  outline: 5px auto -webkit-focus-ring-color;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+progress {
+  vertical-align: baseline;
+}
+
+// 移除数字输入框的箭头
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+// ========================================
+// 表格
+// ========================================
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+caption {
+  text-align: left;
+}
+
+th {
+  text-align: inherit;
+}
+
+// ========================================
+// 媒体元素
+// ========================================
+
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+img {
+  border-style: none;
+}
+
+// ========================================
+// 语义元素
+// ========================================
+
+main {
+  display: block;
+}
+
+details {
+  display: block;
+}
+
+summary {
+  display: list-item;
+}
+
+template {
+  display: none;
+}
+
+// ========================================
+// 隐藏元素
+// ========================================
+
+[hidden] {
+  display: none !important;
+}
+
+// ========================================
+// 代码元素
+// ========================================
+
+pre,
+code,
+kbd,
+samp {
+  font-family: $font-family-code;
+  font-size: 1em;
+}
+
+pre {
+  overflow: auto;
+}
+
+// ========================================
+// 其他元素
+// ========================================
+
+abbr[title] {
+  text-decoration: underline dotted;
+  cursor: help;
+}
+
+b,
+strong {
+  font-weight: $font-weight-bold;
+}
+
+small {
+  font-size: 80%;
+}
+
+sub,
+sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+sup {
+  top: -0.5em;
+}
+
+hr {
+  margin: $spacing-md 0;
+  border: 0;
+  border-top: 1px solid $border-color;
+}
+

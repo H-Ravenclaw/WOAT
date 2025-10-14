@@ -1,0 +1,36 @@
+/**
+ * 颜色工具类
+ */
+
+// 背景颜色
+.bg-primary { background-color: $primary !important; }
+.bg-success { background-color: $success !important; }
+.bg-warning { background-color: $warning !important; }
+.bg-danger { background-color: $danger !important; }
+.bg-info { background-color: $info !important; }
+
+// 灰度背景
+@for $i from 1 through 10 {
+  .bg-gray-#{$i} {
+    background-color: var(--gray-#{$i}, map-get((
+      1: $gray-1,
+      2: $gray-2,
+      3: $gray-3,
+      4: $gray-4,
+      5: $gray-5,
+      6: $gray-6,
+      7: $gray-7,
+      8: $gray-8,
+      9: $gray-9,
+      10: $gray-10
+    ), $i)) !important;
+  }
+}
+
+// 边框颜色
+.border-primary { border-color: $primary !important; }
+.border-success { border-color: $success !important; }
+.border-warning { border-color: $warning !important; }
+.border-danger { border-color: $danger !important; }
+.border-info { border-color: $info !important; }
+

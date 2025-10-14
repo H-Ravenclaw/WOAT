@@ -1,0 +1,111 @@
+/**
+ * WOAT Design System - 统一样式系统
+ * 提供完整的样式抽象和设计规范
+ */
+
+// ========================================
+// 核心功能
+// ========================================
+
+// 1. 函数工具
+@import './abstracts/functions';
+
+// 2. 变量系统
+@import './abstracts/variables';
+
+// 3. Mixins库
+@import './abstracts/mixins';
+
+// ========================================
+// 基础样式
+// ========================================
+
+// 4. 样式重置
+@import './base/reset';
+
+// 5. 基础样式
+@import './base/base';
+
+// 6. 排版
+@import './base/typography';
+
+// ========================================
+// 组件样式
+// ========================================
+
+// 7. 按钮
+@import './components/button';
+
+// 8. 表单
+@import './components/form';
+
+// 9. 表格
+@import './components/table';
+
+// 10. 卡片
+@import './components/card';
+
+// 11. 模态框
+@import './components/modal';
+
+// 12. 布局
+@import './components/layout';
+
+// ========================================
+// 工具类
+// ========================================
+
+// 13. 间距工具
+@import './utilities/spacing';
+
+// 14. 文本工具
+@import './utilities/text';
+
+// 15. 颜色工具
+@import './utilities/colors';
+
+// 16. Flex工具
+@import './utilities/flex';
+
+// 17. 显示工具
+@import './utilities/display';
+
+// 18. 动画工具
+@import './utilities/animations';
+
+// ========================================
+// 主题
+// ========================================
+
+// 19. 主题变量
+@import './themes/theme';
+
+// ========================================
+// 导出给JavaScript使用的变量
+// ========================================
+:root {
+  // 颜色
+  --color-primary: #{$primary};
+  --color-success: #{$success};
+  --color-warning: #{$warning};
+  --color-danger: #{$danger};
+  --color-info: #{$info};
+  
+  // 间距
+  --spacing-xs: #{$spacing-xs};
+  --spacing-sm: #{$spacing-sm};
+  --spacing-md: #{$spacing-md};
+  --spacing-lg: #{$spacing-lg};
+  --spacing-xl: #{$spacing-xl};
+  
+  // 圆角
+  --radius-sm: #{$radius-sm};
+  --radius-md: #{$radius-md};
+  --radius-lg: #{$radius-lg};
+  
+  // 阴影
+  --shadow-sm: #{$shadow-sm};
+  --shadow-md: #{$shadow-md};
+  --shadow-lg: #{$shadow-lg};
+}
+
