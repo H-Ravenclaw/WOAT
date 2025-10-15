@@ -4,7 +4,7 @@
  */
 
 import React from 'react'
-import { CrudPage } from '@shared'
+import { SmartCrudPage } from '@shared'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 
 interface Camera extends BaseEntity {
@@ -150,7 +150,7 @@ const formFields: FormFieldConfig[] = [
 
 const CameraListPage: React.FC = () => {
   return (
-    <CrudPage<Camera>
+    <SmartCrudPage<Camera>
       title="摄像头管理"
       endpoint="/gbs/device"
       columns={columns}

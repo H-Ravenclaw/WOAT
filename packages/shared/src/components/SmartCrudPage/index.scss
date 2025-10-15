@@ -1,0 +1,101 @@
+/**
+ * SmartCrudPage 组件样式
+ */
+
+.smart-crud-page {
+  display: flex;
+  flex-direction: column;
+  
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+  }
+  
+  &__search {
+    margin-bottom: 16px;
+    
+    .ant-card-body {
+      padding: 12px;
+    }
+  }
+  
+  &__table {
+    flex: 1;
+    
+    .ant-table {
+      .ant-table-tbody > tr > td {
+        padding: 12px;
+        vertical-align: middle;
+        
+        // 状态列居中
+        &:has(.status-tag) {
+          text-align: center;
+        }
+        
+        // 用户信息列居中
+        &:has(.user-info-cell) {
+          text-align: center;
+        }
+      }
+      
+      // 表头也居中
+      .ant-table-thead > tr > th {
+        padding: 14px;
+        
+        &:has(.status-tag),
+        &[data-align="center"] {
+          text-align: center;
+        }
+      }
+    }
+  }
+  
+  &__actions {
+    .ant-btn {
+      padding: 0;
+      height: auto;
+      border: none;
+      box-shadow: none;
+      
+      &:hover {
+        background-color: transparent;
+      }
+    }
+  }
+}
+
+// 响应式处理
+@media (max-width: 768px) {
+  .smart-crud-page {
+    &__header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+  }
+  
+  .ant-form-inline {
+    .ant-form-item {
+      margin-right: 0;
+      margin-bottom: 12px;
+      width: 100%;
+      
+      .ant-form-item-control {
+        width: 100%;
+      }
+      
+      .ant-input,
+      .ant-select {
+        width: 100% !important;
+      }
+    }
+  }
+}

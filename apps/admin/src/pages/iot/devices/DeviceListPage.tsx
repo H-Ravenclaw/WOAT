@@ -4,7 +4,7 @@
  */
 
 import React from 'react'
-import { CrudPage } from '@shared'
+import { SmartCrudPage } from '@shared'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 
 interface Device extends BaseEntity {
@@ -129,7 +129,7 @@ const formFields: FormFieldConfig[] = [
 
 const DeviceListPage: React.FC = () => {
   return (
-    <CrudPage<Device>
+    <SmartCrudPage<Device>
       title="设备管理"
       endpoint="/iot/device"
       columns={columns}

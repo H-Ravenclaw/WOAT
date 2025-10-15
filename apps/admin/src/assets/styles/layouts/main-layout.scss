@@ -12,7 +12,7 @@
   min-height: 100vh;
   position: relative;
   background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-  overflow: hidden;
+  overflow-y: auto; // 允许垂直滚动
 
   // 科技感粒子背景
   .tech-particles {
@@ -286,7 +286,6 @@
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) inset;
 
           .ant-menu-item {
-            margin: 2px 16px;
             padding-left: 48px !important;
             position: relative;
 
@@ -369,22 +368,48 @@
       }
 
       .header-left {
+        border-radius: 12px;
+        background: linear-gradient(135deg, #f8faff 0%, #eef7ff 50%, #e6f4ff 100%);
+        border: 1px solid rgba(59, 130, 246, 0.1);
         display: flex;
         align-items: center;
-        gap: 20px;
+        gap: 16px;
         flex: 1;
+        padding: 8px 16px;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.06);
+        transition: all 0.3s ease;
+        backdrop-filter: blur(8px);
+        
+        &:hover {
+          border-color: rgba(59, 130, 246, 0.2);
+          box-shadow: 0 4px 16px rgba(59, 130, 246, 0.1);
+        }
 
         .sidebar-trigger {
-          width: 40px;
-          height: 40px;
-          border-radius: 10px;
-          border: none;
-          background: transparent;
-          color: #64748b;
+          width: 36px;
+          height: 36px;
+          border-radius: 8px;
+          border: 1px solid rgba(59, 130, 246, 0.15);
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.9) 100%);
+          color: #475569;
           font-size: 16px;
           display: flex;
           align-items: center;
           justify-content: center;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          position: relative;
+          overflow: hidden;
+          
+          &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+            transition: left 0.5s ease;
+          }
           cursor: pointer;
           transition: all 0.3s ease;
           position: relative;
@@ -414,18 +439,42 @@
         }
 
         .tech-breadcrumb {
+          background: rgba(255, 255, 255, 0.6);
+          padding: 6px 12px;
+          border-radius: 8px;
+          border: 1px solid rgba(59, 130, 246, 0.08);
+          backdrop-filter: blur(4px);
+          
           .ant-breadcrumb-link {
-            color: #64748b;
+            color: #475569;
             font-weight: 500;
-            transition: color 0.3s ease;
+            transition: all 0.3s ease;
+            position: relative;
+            
+            &::after {
+              content: '';
+              position: absolute;
+              bottom: -2px;
+              left: 0;
+              width: 0;
+              height: 2px;
+              background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+              transition: width 0.3s ease;
+              border-radius: 1px;
+            }
 
             &:hover {
               color: #3b82f6;
+              
+              &::after {
+                width: 100%;
+              }
             }
           }
-
+          
           .ant-breadcrumb-separator {
-            color: #cbd5e1;
+            color: #94a3b8;
+            margin: 0 8px;
           }
         }
       }
@@ -472,13 +521,14 @@
       .header-right {
         display: flex;
         align-items: center;
+        margin-left: 20px;
 
         .current-time {
           background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%);
           color: #1e293b;
           font-weight: 600;
           font-size: 14px;
-          padding: 8px 16px;
+          padding: 0px;
           border-radius: 8px;
           border: 1px solid rgba(59, 130, 246, 0.2);
           font-family: 'JetBrains Mono', monospace;
@@ -509,7 +559,7 @@
         .user-info {
           display: flex;
           align-items: center;
-          padding: 6px 16px;
+          padding: 0px 16px;
           border-radius: 12px;
           cursor: pointer;
           transition: all 0.3s ease;
@@ -545,9 +595,9 @@
       background: transparent;
       min-height: calc(100vh - 72px);
       position: relative;
+      overflow-y: auto; // 允许内容区域滚动
 
       .content-wrapper {
-        padding: 24px;
         position: relative;
         z-index: 1;
       }

@@ -15,8 +15,7 @@ export { ErrorBoundary } from './ErrorBoundary'
 export { RouteListener, getUserNavigationHistory, clearNavigationHistory } from './RouteListener'
 export type { RouteListenerProps } from './RouteListener'
 
-// 其他组件占位导出
-export const SmartCrudPage = () => null
+export { SmartCrudPage } from './SmartCrudPage'
 export const SmartForm = () => null
 export const SmartTable = () => null
 export const SmartSearch = () => null

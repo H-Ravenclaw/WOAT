@@ -8,8 +8,10 @@
 // ===================================
 
 .tech-user-crud-page {
+  padding: 24px;
   position: relative;
   min-height: 100vh;
+  overflow-y: auto; // 确保页面可以滚动
   background: 
     radial-gradient(ellipse at top, rgba(240, 248, 255, 0.95), rgba(248, 250, 252, 1)),
     linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f1f5f9 100%);
@@ -23,13 +25,14 @@
     padding: 0; // 移除内部padding，使用layout的padding
     height: 100%;
     
-    // 表格区域高度控制
+    // 表格区域高度控制 - 移除限制，允许页面滚动
     .table-section {
       .ant-card {
         .ant-table-wrapper {
           .ant-table-container {
-            max-height: 60vh;
-            overflow-y: auto;
+            // 移除max-height限制，让整个页面可滚动
+            // max-height: 60vh;
+            // overflow-y: auto;
           }
         }
       }
@@ -38,6 +41,43 @@
 }
 
 // 移除数字矩阵雨相关动画
+
+// ===================================
+// 用户信息单元格样式
+// ===================================
+
+.user-info-cell {
+  .label {
+    font-size: 12px;
+    color: #666;
+    margin-right: 4px;
+    font-weight: 500;
+    display: inline-block;
+    width: 44px; // 固定宽度确保对齐：用户名、昵称、电话
+    text-align: left;
+  }
+  
+  .value {
+    color: #333;
+    font-weight: 400;
+  }
+  
+  .user-account {
+    margin-bottom: 2px;
+    
+    .value {
+      font-weight: 600;
+      color: #1890ff;
+    }
+  }
+  
+  .user-phone {
+    .value {
+      color: #52c41a;
+      font-size: 14px;
+    }
+  }
+}
 
 // ===================================
 // HUD界面风格搜索区域
@@ -386,7 +426,8 @@
 
 .tech-user-crud-page .user-info-cell {
   position: relative;
-  padding: 12px;
+  text-align: left;
+  padding: 6px 20px;
   background: 
     linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.95) 100%);
   border-radius: 8px;
@@ -400,7 +441,7 @@
     content: '👤';
     position: absolute;
     top: 8px;
-    right: 8px;
+    right: 18px;
     font-size: 16px;
     opacity: 0.6;
     filter: hue-rotate(200deg) brightness(0.8);
@@ -418,7 +459,6 @@
   .user-name {
     font-size: 14px;
     color: rgba(100, 116, 139, 0.9);
-    margin-bottom: 2px;
     font-family: 'Courier New', monospace;
   }
   
@@ -435,13 +475,15 @@
 
 .tech-user-crud-page .status-tag {
   position: relative;
-  padding: 6px 12px;
+  padding: 6px;
+  padding-left: 20px;
+  padding-right: 10px;
   border-radius: 6px;
   font-family: 'Courier New', monospace;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 1px;
-  font-size: 11px;
+  font-size: 12px;
   overflow: hidden;
   
   // 状态指示灯

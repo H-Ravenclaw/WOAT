@@ -110,6 +110,7 @@ export const AdminMainLayout: React.FC = () => {
   const { user, logout } = useAuthStore()
   const { sidebarCollapsed, setSidebarCollapsed } = useAppStore()
   const [currentTime, setCurrentTime] = useState(new Date())
+  const [openKeys, setOpenKeys] = useState<string[]>([])
 
   // 更新当前时间
   useEffect(() => {
@@ -142,13 +143,18 @@ export const AdminMainLayout: React.FC = () => {
     return []
   }
 
-  // 根据路径获取展开的菜单项
-  const getOpenKeys = () => {
+  // 初始化openKeys - 根据当前路径设置
+  useEffect(() => {
     const path = location.pathname
-    if (path.startsWith('/system/')) return ['system']
-    if (path.startsWith('/iot/')) return ['iot']
-    if (path.startsWith('/video/')) return ['video']
-    return []
+    if (path.startsWith('/system/')) setOpenKeys(['system'])
+    else if (path.startsWith('/iot/')) setOpenKeys(['iot'])
+    else if (path.startsWith('/video/')) setOpenKeys(['video'])
+    else setOpenKeys([])
+  }, [location.pathname])
+
+  // 处理菜单展开/收起
+  const handleOpenChange = (keys: string[]) => {
+    setOpenKeys(keys)
   }
 
   // 生成面包屑
@@ -180,6 +186,12 @@ export const AdminMainLayout: React.FC = () => {
 
   // 处理菜单点击
   const handleMenuClick = ({ key }: { key: string }) => {
+    // 只有叶子菜单项才跳转，顶级菜单项只负责展开/收起
+    const topLevelKeys = ['system', 'iot', 'video']
+    if (topLevelKeys.includes(key)) {
+      return // 顶级菜单不跳转，只展开/收起
+    }
+    
     const path = routeMap[key]
     if (path) {
       navigate(path)
@@ -230,8 +242,8 @@ export const AdminMainLayout: React.FC = () => {
             </div>
             {!sidebarCollapsed && (
               <div className="logo-text">
-                <span className="logo-main">WOAT</span>
-                <span className="logo-sub">管理系统</span>
+                <span className="logo-main">气象数据监测</span>
+                <span className="logo-sub">云端平台</span>
               </div>
             )}
           </div>
@@ -242,7 +254,8 @@ export const AdminMainLayout: React.FC = () => {
           className="tech-menu"
           mode="inline"
           selectedKeys={getSelectedKeys()}
-          openKeys={sidebarCollapsed ? [] : getOpenKeys()}
+          openKeys={sidebarCollapsed ? [] : openKeys}
+          onOpenChange={handleOpenChange}
           onClick={handleMenuClick}
           items={menuItems}
         />
@@ -266,7 +279,7 @@ export const AdminMainLayout: React.FC = () => {
             />
           </div>
 
-          <div className="header-center">
+          {/* <div className="header-center">
             <Search
               className="tech-search"
               placeholder="搜索功能、数据..."
@@ -274,22 +287,22 @@ export const AdminMainLayout: React.FC = () => {
               style={{ width: 320 }}
               size="large"
             />
-          </div>
+          </div> */}
 
           <div className="header-right">
             <Space size="middle">
               {/* 时间显示 */}
-              <div className="current-time">
+              {/* <div className="current-time">
                 {currentTime.toLocaleTimeString('zh-CN', {
                   hour12: false,
                   hour: '2-digit',
                   minute: '2-digit',
                   second: '2-digit'
                 })}
-              </div>
+              </div> */}
 
               {/* 通知 */}
-              <Tooltip title="通知">
+              <Tooltip title="通知" className="current-time">
                 <Badge count={5} size="small">
                   <Button 
                     type="text" 

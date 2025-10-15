@@ -24,6 +24,16 @@ export interface SmartCrudPageProps<T extends BaseEntity = any> extends CrudPage
   
   // 自定义操作列
   renderActions?: (record: T, actions: any) => ReactNode
+  customActionRender?: (record: T, actions: any) => ReactNode
+  
+  // CRUD选项
+  crudOptions?: {
+    buildParams?: (params: any) => any
+    [key: string]: any
+  }
+  
+  // 操作列配置
+  actionColumnWidth?: number
   
   // 自定义表单
   renderForm?: (form: any, config: FormConfig) => ReactNode

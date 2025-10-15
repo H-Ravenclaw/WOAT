@@ -4,7 +4,7 @@
  */
 
 import React from 'react'
-import { CrudPage } from '@shared'
+import { SmartCrudPage } from '@shared'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 
 interface Role extends BaseEntity {
@@ -111,7 +111,7 @@ const formFields: FormFieldConfig[] = [
 
 const RoleListPage: React.FC = () => {
   return (
-    <CrudPage<Role>
+    <SmartCrudPage<Role>
       title="角色管理"
       endpoint="/core/role"
       columns={columns}

@@ -336,41 +336,6 @@
   }
 }
 
-// ===================================
-// 状态指示器美化
-// ===================================
-
-.status-tag {
-  position: relative;
-  
-  &::before {
-    content: '';
-    position: absolute;
-    left: -8px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    animation: statusPulse 2s ease-in-out infinite;
-  }
-  
-  &.enabled::before {
-    background: $success;
-    box-shadow: 0 0 8px rgba($success, 0.6);
-  }
-  
-  &.disabled::before {
-    background: $error;
-    box-shadow: 0 0 8px rgba($error, 0.6);
-  }
-  
-  &.pending::before {
-    background: $warning;
-    box-shadow: 0 0 8px rgba($warning, 0.6);
-  }
-}
-
 @keyframes statusPulse {
   0%, 100% { opacity: 1; transform: translateY(-50%) scale(1); }
   50% { opacity: 0.6; transform: translateY(-50%) scale(1.2); }

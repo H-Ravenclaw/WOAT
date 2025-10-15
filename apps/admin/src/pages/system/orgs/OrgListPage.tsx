@@ -4,7 +4,7 @@
  */
 
 import React from 'react'
-import { CrudPage } from '@shared'
+import { SmartCrudPage } from '@shared'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 
 interface Organization extends BaseEntity {
@@ -116,7 +116,7 @@ const formFields: FormFieldConfig[] = [
 
 const OrgListPage: React.FC = () => {
   return (
-    <CrudPage<Organization>
+    <SmartCrudPage<Organization>
       title="组织管理"
       endpoint="/core/org"
       columns={columns}

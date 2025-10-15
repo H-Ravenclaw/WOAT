@@ -1,10 +1,10 @@
 /**
  * 用户管理页面
- * 使用shared包的CrudPage组件，展示配置驱动开发的威力
+ * 使用shared包的SmartCrudPage组件，展示配置驱动开发的威力
  */
 
 import React, { useState } from 'react'
-import { CrudPage } from '@shared'
+import { SmartCrudPage } from '@shared'
 import { Button, Space, Popconfirm, Drawer } from 'antd'
 import { MoreOutlined, EditOutlined, DeleteOutlined, BankOutlined } from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
@@ -143,11 +143,21 @@ const columns: TableColumn<User>[] = [
     title: '用户信息',
     dataIndex: 'account',
     width: 300,
+    align: 'center',
     render: (_, record: User) => (
       <div className="user-info-cell">
-        <div className="user-account">{record.account}</div>
-        <div className="user-name">{record.name}</div>
-        <div className="user-phone">{record.phone}</div>
+        <div className="user-account">
+          <span className="label">用户名:</span>
+          <span className="value">{record.account}</span>
+        </div>
+        <div className="user-name">
+          <span className="label">昵称:</span>
+          <span className="value">{record.name}</span>
+        </div>
+        <div className="user-phone">
+          <span className="label">电话:</span>
+          <span className="value">{record.phone || '未设置'}</span>
+        </div>
       </div>
     )
   },
@@ -156,6 +166,7 @@ const columns: TableColumn<User>[] = [
     title: '状态',
     dataIndex: 'status',
     width: 200,
+    align: 'center',
     render: (status: string) => (
       <span className={`status-tag ${status}`}>
         {status === 'enabled' ? '启用' : '停用'}
@@ -345,12 +356,13 @@ const UserListPage: React.FC = () => {
       <div className="data-stream-lines"></div>
       
       {/* 主要内容 */}
-      <CrudPage<User>
+      <SmartCrudPage<User>
         title="用户管理"  
         endpoint="/core/admin"
         columns={columns}
         searchFields={searchFields}
         formFields={formFields}
+        actionColumnWidth={180}
         permissions={{
           create: true,
           read: true,

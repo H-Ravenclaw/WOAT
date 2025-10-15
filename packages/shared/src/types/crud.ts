@@ -3,7 +3,7 @@
  */
 
 import { BaseEntity } from './base'
-import { FormFieldConfig } from './form'
+import { FormFieldConfig, SearchFieldConfig } from './form'
 import { TableColumn } from './table'
 
 // ========================================
@@ -96,7 +96,7 @@ export interface CrudPageConfig<T extends BaseEntity = any> {
   columns: TableColumn<T>[]
   
   // 搜索配置
-  searchFields?: FormFieldConfig[]
+  searchFields?: SearchFieldConfig[]
   
   // 表单配置
   formFields?: FormFieldConfig[]

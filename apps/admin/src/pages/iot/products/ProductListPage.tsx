@@ -4,7 +4,7 @@
  */
 
 import React from 'react'
-import { CrudPage } from '@shared'
+import { SmartCrudPage } from '@shared'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 
 interface Product extends BaseEntity {
@@ -129,7 +129,7 @@ const formFields: FormFieldConfig[] = [
 
 const ProductListPage: React.FC = () => {
   return (
-    <CrudPage<Product>
+    <SmartCrudPage<Product>
       title="产品管理"
       endpoint="/iot/product"
       columns={columns}
