@@ -1,10 +1,11 @@
 /**
  * 角色管理页面
  * 对应demo项目的 core/role 功能
+ * 使用统一的科技感页面包装器
  */
 
 import React from 'react'
-import { SmartCrudPage } from '@shared'
+import { SmartCrudPage, AdminPageWrapper } from '@shared'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 
 interface Role extends BaseEntity {
@@ -45,7 +46,7 @@ const columns: TableColumn<Role>[] = [
     dataIndex: 'status',
     width: 80,
     render: (status: string) => (
-      <span style={{ color: status === 'enabled' ? '#52c41a' : '#ff4d4f' }}>
+      <span className={`status-tag ${status}`}>
         {status === 'enabled' ? '启用' : '禁用'}
       </span>
     )
@@ -111,13 +112,18 @@ const formFields: FormFieldConfig[] = [
 
 const RoleListPage: React.FC = () => {
   return (
-    <SmartCrudPage<Role>
-      title="角色管理"
-      endpoint="/core/role"
-      columns={columns}
-      searchFields={searchFields}
-      formFields={formFields}
-    />
+    <AdminPageWrapper 
+      title="角色管理" 
+      description="系统角色配置与权限管理控制台"
+    >
+      <SmartCrudPage<Role>
+        title=""
+        endpoint="/core/role"
+        columns={columns}
+        searchFields={searchFields}
+        formFields={formFields}
+      />
+    </AdminPageWrapper>
   )
 }
 

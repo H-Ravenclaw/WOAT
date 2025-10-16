@@ -5,6 +5,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { Row, Col, Card, Statistic, Progress, Avatar, Tag, List, Badge } from 'antd'
+import { AdminPageWrapper } from '@shared'
 import {
   UserOutlined,
   ApiOutlined,
@@ -159,38 +160,51 @@ const DashboardPage: React.FC = () => {
   }, [])
 
   return (
-    <div className={`dashboard-container ${animationStarted ? 'animated' : ''}`}>
-      {/* 背景粒子效果 */}
+    <AdminPageWrapper 
+      title="智能运维控制台"
+      description="系统运行稳定 · 数据实时同步 · AI 智能分析"
+      enableGrid={false}
+      enableParticles={false}
+      className={`dashboard-container ${animationStarted ? 'animated' : ''}`}
+    >
+      {/* Dashboard 特有的粒子背景效果 */}
       <div className="particle-background">
         {Array.from({ length: 50 }).map((_, i) => (
           <div key={i} className={`particle particle-${i % 5 + 1}`} />
         ))}
       </div>
 
-      {/* 头部信息区 */}
-      <div className="dashboard-header">
-        <div className="header-content">
-          <div className="welcome-section">
-            <h1 className="welcome-title">
-              <span className="gradient-text">智能运维控制台</span>
-              <div className="title-glow" />
-            </h1>
-            <p className="welcome-subtitle">
-              系统运行稳定 · 数据实时同步 · AI 智能分析
-            </p>
+      {/* 时间显示区 */}
+      <div className="dashboard-time-section" style={{ marginBottom: '24px' }}>
+        <div className="time-display" style={{ 
+          display: 'flex', 
+          justifyContent: 'flex-end', 
+          alignItems: 'center',
+          gap: '20px',
+          padding: '16px',
+          background: 'rgba(255, 255, 255, 0.8)',
+          borderRadius: '12px',
+          border: '1px solid rgba(59, 130, 246, 0.2)',
+          boxShadow: '0 4px 15px rgba(59, 130, 246, 0.1)'
+        }}>
+          <div className="current-time" style={{
+            fontSize: '18px',
+            fontWeight: '600',
+            color: '#3b82f6',
+            fontFamily: 'Courier New, monospace'
+          }}>
+            {currentTime.toLocaleTimeString()}
           </div>
-          <div className="time-section">
-            <div className="current-time">
-              {currentTime.toLocaleTimeString()}
-            </div>
-            <div className="current-date">
-              {currentTime.toLocaleDateString('zh-CN', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-                weekday: 'long'
-              })}
-            </div>
+          <div className="current-date" style={{
+            fontSize: '14px',
+            color: '#64748b'
+          }}>
+            {currentTime.toLocaleDateString('zh-CN', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+              weekday: 'long'
+            })}
           </div>
         </div>
       </div>
@@ -421,7 +435,7 @@ const DashboardPage: React.FC = () => {
           <div key={i} className={`light light-${i + 1}`} />
         ))}
       </div>
-    </div>
+    </AdminPageWrapper>
   )
 }
 

@@ -1,0 +1,456 @@
+@use '../../styles/abstracts' as *;
+
+/**
+ * AdminPageWrapper 组件专用样式
+ * 集成完整的科技感背景和动画效果
+ */
+
+// ===================================
+// 科技感色彩系统
+// ===================================
+$tech-primary: rgba(59, 130, 246, 0.9);
+$tech-primary-light: rgba(59, 130, 246, 0.6);
+$tech-secondary: rgba(16, 185, 129, 0.8);
+$tech-accent: rgba(37, 99, 235, 1);
+
+// ===================================
+// Admin 科技感页面容器
+// ===================================
+.admin-page-wrapper,
+.admin-tech-page {
+  padding: 24px;
+  position: relative;
+  min-height: 100vh;
+  overflow-y: auto;
+  background: 
+    radial-gradient(ellipse at top, rgba(240, 248, 255, 0.95), rgba(248, 250, 252, 1)),
+    linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f1f5f9 100%);
+  
+  // ===================================
+  // 电路板网格背景
+  // ===================================
+  &.grid-enabled::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+      linear-gradient(rgba(0, 255, 150, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 255, 150, 0.05) 1px, transparent 1px),
+      linear-gradient(rgba(0, 200, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 200, 255, 0.03) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    background-position: 0 0, 0 0, 0 0, 0 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  
+  // 启用动画时的网格流动效果
+  &.animations-enabled.grid-enabled::before {
+    animation: circuitFlow 15s linear infinite;
+  }
+  
+  // ===================================
+  // 数据流动画线条
+  // ===================================
+  &.grid-enabled::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(2px 2px at 30px 50px, rgba(0, 255, 150, 0.8) 1px, transparent 2px),
+      radial-gradient(2px 2px at 80px 120px, rgba(0, 200, 255, 0.6) 1px, transparent 2px),
+      radial-gradient(2px 2px at 180px 80px, rgba(100, 255, 200, 0.4) 1px, transparent 2px);
+    background-size: 200px 200px, 300px 300px, 250px 250px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  // 启用动画时的数据流动效果  
+  &.animations-enabled.grid-enabled::after {
+    animation: dataStreamMove 8s linear infinite;
+  }
+
+  // ===================================
+  // 粒子背景效果
+  // ===================================
+  .particle-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    
+    .particle {
+      position: absolute;
+      background: rgba(59, 130, 246, 0.6);
+      border-radius: 50%;
+      pointer-events: none;
+      
+      // 不同大小的粒子
+      &.particle-1 {
+        width: 2px;
+        height: 2px;
+        top: 20%;
+        left: 10%;
+        animation: particleFloat1 12s ease-in-out infinite;
+      }
+      
+      &.particle-2 {
+        width: 3px;
+        height: 3px;
+        top: 60%;
+        left: 80%;
+        background: rgba(16, 185, 129, 0.5);
+        animation: particleFloat2 15s ease-in-out infinite;
+      }
+      
+      &.particle-3 {
+        width: 1px;
+        height: 1px;
+        top: 80%;
+        left: 30%;
+        background: rgba(100, 255, 200, 0.7);
+        animation: particleFloat3 10s ease-in-out infinite;
+      }
+      
+      &.particle-4 {
+        width: 2px;
+        height: 2px;
+        top: 40%;
+        left: 70%;
+        background: rgba(0, 200, 255, 0.6);
+        animation: particleFloat4 18s ease-in-out infinite;
+      }
+      
+      &.particle-5 {
+        width: 1px;
+        height: 1px;
+        top: 10%;
+        left: 50%;
+        background: rgba(255, 100, 150, 0.5);
+        animation: particleFloat5 14s ease-in-out infinite;
+      }
+    }
+  }
+
+  // 静态粒子效果（当动画禁用时）
+  &:not(.animations-enabled) .particle {
+    animation: none !important;
+    opacity: 0.3;
+  }
+
+  // ===================================
+  // 浮动光效
+  // ===================================
+  .floating-lights {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    
+    .light {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(10px);
+      
+      &.light-1 {
+        width: 100px;
+        height: 100px;
+        top: 15%;
+        left: 20%;
+        background: radial-gradient(circle, rgba(0, 255, 150, 0.3) 0%, transparent 70%);
+        animation: lightFloat1 20s ease-in-out infinite;
+      }
+      
+      &.light-2 {
+        width: 80px;
+        height: 80px;
+        top: 70%;
+        left: 80%;
+        background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, transparent 70%);
+        animation: lightFloat2 25s ease-in-out infinite;
+      }
+      
+      &.light-3 {
+        width: 120px;
+        height: 120px;
+        top: 50%;
+        left: 10%;
+        background: radial-gradient(circle, rgba(100, 255, 200, 0.2) 0%, transparent 70%);
+        animation: lightFloat3 30s ease-in-out infinite;
+      }
+      
+      &.light-4 {
+        width: 60px;
+        height: 60px;
+        top: 30%;
+        left: 70%;
+        background: radial-gradient(circle, rgba(255, 100, 150, 0.3) 0%, transparent 70%);
+        animation: lightFloat4 18s ease-in-out infinite;
+      }
+      
+      &.light-5 {
+        width: 90px;
+        height: 90px;
+        top: 80%;
+        left: 30%;
+        background: radial-gradient(circle, rgba(200, 150, 255, 0.25) 0%, transparent 70%);
+        animation: lightFloat5 22s ease-in-out infinite;
+      }
+      
+      &.light-6 {
+        width: 70px;
+        height: 70px;
+        top: 10%;
+        left: 90%;
+        background: radial-gradient(circle, rgba(255, 200, 100, 0.25) 0%, transparent 70%);
+        animation: lightFloat6 28s ease-in-out infinite;
+      }
+    }
+  }
+
+  // 静态光效（当动画禁用时）
+  &:not(.animations-enabled) .light {
+    animation: none !important;
+    opacity: 0.1;
+  }
+
+  // ===================================
+  // 页面内容区域
+  // ===================================
+  .page-content {
+    position: relative;
+    z-index: 10;
+    
+    .page-header {
+      margin-bottom: 24px;
+      
+      .page-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: $tech-primary;
+        text-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+        font-family: inherit;
+        margin: 0;
+        padding: 16px 0;
+        
+        &::before {
+          content: '◆';
+          margin-right: 12px;
+          color: $tech-secondary;
+          display: inline-block;
+        }
+      }
+      
+      .page-description {
+        color: rgba(100, 116, 139, 0.8);
+        font-size: 14px;
+        margin: 0;
+        padding-left: 24px;
+        font-family: 'Courier New', monospace;
+      }
+    }
+    
+    .page-main {
+      position: relative;
+    }
+  }
+
+  // ===================================
+  // 启用动画时的标题图标旋转
+  // ===================================
+  &.animations-enabled .page-title::before {
+    animation: titleIconRotate 4s linear infinite;
+  }
+
+  // ===================================
+  // 装饰元素（兼容原有实现）
+  // ===================================
+  .circuit-board-overlay,
+  .data-stream-lines {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .circuit-board-overlay {
+    background-image: 
+      linear-gradient(rgba(0, 255, 150, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 255, 150, 0.05) 1px, transparent 1px),
+      linear-gradient(rgba(0, 200, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 200, 255, 0.03) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    background-position: 0 0, 0 0, 0 0, 0 0;
+  }
+
+  .data-stream-lines {
+    background: 
+      radial-gradient(2px 2px at 30px 50px, rgba(0, 255, 150, 0.8) 1px, transparent 2px),
+      radial-gradient(2px 2px at 80px 120px, rgba(0, 200, 255, 0.6) 1px, transparent 2px),
+      radial-gradient(2px 2px at 180px 80px, rgba(100, 255, 200, 0.4) 1px, transparent 2px);
+    background-size: 200px 200px, 300px 300px, 250px 250px;
+    z-index: 2;
+  }
+
+  // 启用动画时的装饰元素动画
+  &.animations-enabled {
+    .circuit-board-overlay {
+      animation: circuitFlow 15s linear infinite;
+    }
+    
+    .data-stream-lines {
+      animation: dataStreamMove 8s linear infinite;
+    }
+  }
+}
+
+// ===================================
+// 动画关键帧
+// ===================================
+
+@keyframes circuitFlow {
+  0% { background-position: 0 0, 0 0, 0 0, 0 0; }
+  100% { background-position: 100px 100px, 100px 100px, 20px 20px, 20px 20px; }
+}
+
+@keyframes dataStreamMove {
+  0% { background-position: 0 0, 100px 100px, 50px 50px; }
+  100% { background-position: 200px 200px, 400px 400px, 300px 300px; }
+}
+
+@keyframes titleIconRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+// 粒子浮动动画
+@keyframes particleFloat1 {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 0.6; }
+  25% { transform: translate(100px, -50px) rotate(90deg); opacity: 1; }
+  50% { transform: translate(-50px, -100px) rotate(180deg); opacity: 0.8; }
+  75% { transform: translate(-100px, 50px) rotate(270deg); opacity: 0.4; }
+}
+
+@keyframes particleFloat2 {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+  33% { transform: translate(-80px, 120px) scale(1.5); opacity: 0.8; }
+  66% { transform: translate(120px, -80px) scale(0.8); opacity: 0.3; }
+}
+
+@keyframes particleFloat3 {
+  0%, 100% { transform: translate(0, 0); opacity: 0.7; }
+  50% { transform: translate(200px, -150px); opacity: 0.2; }
+}
+
+@keyframes particleFloat4 {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 0.6; }
+  25% { transform: translate(-120px, 80px) rotate(-90deg); opacity: 0.9; }
+  50% { transform: translate(80px, -120px) rotate(-180deg); opacity: 0.4; }
+  75% { transform: translate(150px, 100px) rotate(-270deg); opacity: 0.7; }
+}
+
+@keyframes particleFloat5 {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50% { transform: translateY(-300px); opacity: 1; }
+}
+
+// 光效浮动动画
+@keyframes lightFloat1 {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+  33% { transform: translate(50px, -100px) scale(1.2); opacity: 0.5; }
+  66% { transform: translate(-100px, 50px) scale(0.8); opacity: 0.2; }
+}
+
+@keyframes lightFloat2 {
+  0%, 100% { transform: translate(0, 0); opacity: 0.25; }
+  50% { transform: translate(-150px, -80px); opacity: 0.4; }
+}
+
+@keyframes lightFloat3 {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 0.2; }
+  25% { transform: translate(80px, -120px) rotate(90deg); opacity: 0.35; }
+  50% { transform: translate(-60px, 100px) rotate(180deg); opacity: 0.15; }
+  75% { transform: translate(-120px, -60px) rotate(270deg); opacity: 0.4; }
+}
+
+@keyframes lightFloat4 {
+  0%, 100% { transform: scale(1); opacity: 0.3; }
+  50% { transform: scale(1.5); opacity: 0.1; }
+}
+
+@keyframes lightFloat5 {
+  0%, 100% { transform: translate(0, 0); opacity: 0.25; }
+  20% { transform: translate(100px, -50px); opacity: 0.4; }
+  40% { transform: translate(-50px, -100px); opacity: 0.2; }
+  60% { transform: translate(-100px, 50px); opacity: 0.35; }
+  80% { transform: translate(50px, 100px); opacity: 0.15; }
+}
+
+@keyframes lightFloat6 {
+  0%, 100% { transform: translateX(0); opacity: 0.25; }
+  50% { transform: translateX(-200px); opacity: 0.4; }
+}
+
+// ===================================
+// 响应式优化
+// ===================================
+
+@media (max-width: 768px) {
+  .admin-page-wrapper,
+  .admin-tech-page {
+    // 移动端减慢动画速度
+    &::before,
+    &::after,
+    .circuit-board-overlay,
+    .data-stream-lines {
+      animation-duration: 30s;
+    }
+    
+    // 减少粒子数量
+    .particle-background .particle:nth-child(n+4) {
+      display: none;
+    }
+    
+    // 减少光效数量
+    .floating-lights .light:nth-child(n+4) {
+      display: none;
+    }
+  }
+}
+
+// ===================================
+// 性能优化
+// ===================================
+
+// 禁用动画时的性能优化
+@media (prefers-reduced-motion: reduce) {
+  .admin-page-wrapper,
+  .admin-tech-page {
+    * {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    
+    .particle-background,
+    .floating-lights {
+      display: none;
+    }
+  }
+}

@@ -16,6 +16,9 @@ export { ErrorBoundary } from './ErrorBoundary'
 export { RouteListener, getUserNavigationHistory, clearNavigationHistory } from './RouteListener'
 export type { RouteListenerProps } from './RouteListener'
 
+export { AdminPageWrapper } from './AdminPageWrapper'
+export type { AdminPageWrapperProps } from './AdminPageWrapper'
+
 export { SmartCrudPage } from './SmartCrudPage'
 export const SmartForm = () => null
 export const SmartTable = () => null

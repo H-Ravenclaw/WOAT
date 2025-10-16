@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react'
-import { SmartCrudPage } from '@shared'
+import { SmartCrudPage, AdminPageWrapper } from '@shared'
 import { Button, Space, Popconfirm, Drawer } from 'antd'
 import { MoreOutlined, EditOutlined, DeleteOutlined, BankOutlined } from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
@@ -350,14 +350,12 @@ const UserListPage: React.FC = () => {
   }
 
   return (
-    <div className="tech-user-crud-page">
-      {/* 保留必要的装饰元素 */}
-      <div className="circuit-board-overlay"></div>
-      <div className="data-stream-lines"></div>
-      
-      {/* 主要内容 */}
+    <AdminPageWrapper 
+      title="用户管理" 
+      description="系统用户账户与权限管理控制台"
+    >
       <SmartCrudPage<User>
-        title="用户管理"  
+        title=""
         endpoint="/core/admin"
         columns={columns}
         searchFields={searchFields}
@@ -404,7 +402,7 @@ const UserListPage: React.FC = () => {
         onClose={handleCloseDrawer}
         user={selectedUser}
       />
-    </div>
+    </AdminPageWrapper>
   )
 }
 

@@ -4,7 +4,7 @@
  */
 
 import React from 'react'
-import { SmartCrudPage } from '@shared'
+import { SmartCrudPage, AdminPageWrapper } from '@shared'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 
 interface Config extends BaseEntity {
@@ -134,13 +134,17 @@ const formFields: FormFieldConfig[] = [
 
 const ConfigListPage: React.FC = () => {
   return (
-    <SmartCrudPage<Config>
-      title="系统配置"
-      endpoint="/core/config"
-      columns={columns}
-      searchFields={searchFields}
-      formFields={formFields}
-    />
+    <AdminPageWrapper 
+      title="系统配置" 
+      description="系统参数与功能开关配置控制台"
+    >
+      <SmartCrudPage<Config>
+        endpoint="/core/config"
+        columns={columns}
+        searchFields={searchFields}
+        formFields={formFields}
+      />
+    </AdminPageWrapper>
   )
 }
 

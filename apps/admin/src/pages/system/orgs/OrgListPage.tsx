@@ -4,7 +4,7 @@
  */
 
 import React from 'react'
-import { SmartCrudPage } from '@shared'
+import { SmartCrudPage, AdminPageWrapper } from '@shared'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 
 interface Organization extends BaseEntity {
@@ -52,7 +52,7 @@ const columns: TableColumn<Organization>[] = [
     dataIndex: 'status',
     width: 80,
     render: (status: string) => (
-      <span style={{ color: status === 'enabled' ? '#52c41a' : '#ff4d4f' }}>
+      <span className={`status-tag ${status}`}>
         {status === 'enabled' ? '启用' : '禁用'}
       </span>
     )
@@ -116,13 +116,18 @@ const formFields: FormFieldConfig[] = [
 
 const OrgListPage: React.FC = () => {
   return (
-    <SmartCrudPage<Organization>
-      title="组织管理"
-      endpoint="/core/org"
-      columns={columns}
-      searchFields={searchFields}
-      formFields={formFields}
-    />
+    <AdminPageWrapper 
+      title="组织管理" 
+      description="企业组织架构与层级管理控制台"
+    >
+      <SmartCrudPage<Organization>
+        title=""
+        endpoint="/core/org"
+        columns={columns}
+        searchFields={searchFields}
+        formFields={formFields}
+      />
+    </AdminPageWrapper>
   )
 }
 

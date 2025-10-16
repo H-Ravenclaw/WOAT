@@ -4190,7 +4190,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vitejs/plugin-react@npm:^4.0.0, @vitejs/plugin-react@npm:^4.2.0":
+"@vitejs/plugin-react@npm:^4.2.0":
   version: 4.7.0
   resolution: "@vitejs/plugin-react@npm:4.7.0"
   dependencies:
@@ -4624,7 +4624,7 @@ __metadata:
     "@types/node": "npm:^24.7.2"
     "@types/react": "npm:^18.2.0"
     "@types/react-dom": "npm:^18.2.0"
-    "@vitejs/plugin-react": "npm:^4.0.0"
+    "@vitejs/plugin-react": "npm:^4.2.0"
     antd: "npm:^5.12.0"
     axios: "npm:^1.6.0"
     dayjs: "npm:^1.11.0"
