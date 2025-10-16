@@ -16,59 +16,17 @@
 // 背景色扩展
 $bg-dark: #001529;
 
-// 阴影色扩展
+// 阴影色扩展（Admin 特有）
 $shadow-light: rgba(0, 0, 0, 0.04);
-$shadow-base: rgba(0, 0, 0, 0.08);
 $shadow-dark: rgba(0, 0, 0, 0.16);
 
-// 边框扩展
+// 边框扩展（Admin 特有）
 $border-dark: #434343;
-$border-radius-xs: 2px;
-$border-radius-2xl: 16px;
-$border-radius-full: 50%;
-$border-width-thin: 1px;
-$border-width-base: 1px;
-$border-width-thick: 2px;
 
-// 阴影变体
-$box-shadow-xs: 0 1px 2px 0 $shadow-light;
-$box-shadow-sm: 0 1px 3px 0 $shadow-light, 0 1px 2px 0 $shadow-light;
-$box-shadow-base: 0 4px 6px -1px $shadow-light, 0 2px 4px -1px $shadow-light;
-$box-shadow-xl: 0 20px 25px -5px $shadow-base, 0 10px 10px -5px $shadow-light;
-
-// 主色调扩展（如果需要覆盖 shared 的默认值）
+// Admin 特有的扩展变量（避免与 shared 重复）
 $primary-hover: lighten($primary, 10%);
-$info-color: #13c2c2;
-
-// Header 高度变体
 $header-height-sm: 48px;
-
-// Sidebar 宽度（已在 shared 中定义，这里保留作为文档）
-// $sidebar-width-expanded: 256px;
-// $sidebar-width-expanded-collapsed: 80px;
-
-// Footer 高度
 $footer-height: 64px;
-
-// 间距扩展
-$spacing-2xl: 48px;
-$spacing-3xl: 64px;
-
-// 字体大小扩展
-$font-size-2xl: 20px;
-$font-size-3xl: 24px;
-
-// 容器宽度扩展
-$container-2xl: 1536px;
-
-// 断点扩展
-$breakpoint-xs: 480px;
-$breakpoint-2xl: 1600px;
-
-// 动画缓动函数扩展（如果需要不同的曲线）
-// $ease-in-out: cubic-bezier(0.12, 0.4, 0.29, 1.46);
-
-// Z-Index 扩展
 $z-index-notification: 1080;
 
 // 组件特定变量
@@ -85,5 +43,5 @@ $table-header-height: 54px;
 $table-cell-padding: $spacing-md;
 
 $card-padding: $spacing-lg;
-$card-shadow: $box-shadow-sm;
+$card-shadow: $shadow-sm;
 $card-radius: $radius-lg;

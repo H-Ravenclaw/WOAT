@@ -35,14 +35,6 @@
     0% { transform: translate(0, 0) rotate(0deg); }
     100% { transform: translate(-60px, -60px) rotate(360deg); }
   }
-  
-  @include mobile-only {
-    padding: $spacing-sm;
-    background: linear-gradient(180deg, 
-      #667eea 0%, 
-      #764ba2 100%
-    );
-  }
 }
 
 .login-card {
@@ -52,7 +44,7 @@
   max-width: 420px;
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(20px);
-  border-radius: $border-radius-2xl;
+  border-radius: $radius-xl;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   padding: $spacing-3xl $spacing-2xl;
   @include transition(all, $duration-slow);
@@ -78,11 +70,6 @@
     box-shadow: 0 35px 60px -12px rgba(0, 0, 0, 0.3);
     transform: translateY(-2px);
   }
-  
-  @include mobile-only {
-    padding: $spacing-2xl $spacing-lg;
-    border-radius: $radius-xl;
-  }
 }
 
 .login-header {
@@ -101,10 +88,6 @@
     
     // 发光效果
     text-shadow: 0 0 30px rgba($primary, 0.5);
-    
-    @include mobile-only {
-      font-size: 2.5rem;
-    }
   }
   
   .login-subtitle {
@@ -253,26 +236,6 @@
       padding: 2px $spacing-xs;
       border-radius: $radius-sm;
       font-size: 11px;
-    }
-  }
-}
-
-// 响应式适配
-@include mobile-only {
-  .login-card {
-    .login-header {
-      margin-bottom: $spacing-2xl;
-    }
-    
-    .login-form {
-      .ant-form-item {
-        margin-bottom: $spacing-md;
-      }
-    }
-    
-    .login-demo-info {
-      margin-top: $spacing-lg;
-      padding: $spacing-md;
     }
   }
 }

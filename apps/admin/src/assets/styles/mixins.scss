@@ -14,78 +14,13 @@
 // Admin 特有的扩展 Mixins
 // ===================================
 
-// 响应式设计混入（使用命名断点）
-@mixin media($breakpoint) {
-  @if $breakpoint == xs {
-    @media (min-width: $breakpoint-xs) { @content; }
-  }
-  @if $breakpoint == sm {
-    @media (min-width: $breakpoint-sm) { @content; }
-  }
-  @if $breakpoint == md {
-    @media (min-width: $breakpoint-md) { @content; }
-  }
-  @if $breakpoint == lg {
-    @media (min-width: $breakpoint-lg) { @content; }
-  }
-  @if $breakpoint == xl {
-    @media (min-width: $breakpoint-xl) { @content; }
-  }
-  @if $breakpoint == 2xl {
-    @media (min-width: $breakpoint-2xl) { @content; }
-  }
-}
+// 注意：基础响应式和 Flex mixins 现在由 @shared/styles/abstracts/mixins 提供
+// 这里只保留 Admin 特有的 mixins
 
-// 只在移动端显示
-@mixin mobile-only {
-  @media (max-width: #{$breakpoint-md - 1px}) {
-    @content;
-  }
-}
-
-// 只在桌面端显示
-@mixin desktop-only {
-  @media (min-width: $breakpoint-md) {
-    @content;
-  }
-}
-
-// Flex 垂直居中
-@mixin flex-v-center {
-  display: flex;
-  align-items: center;
-}
-
-// Flex 水平居中
-@mixin flex-h-center {
-  display: flex;
-  justify-content: center;
-}
-
-// Flex 空间分布
-@mixin flex-between {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-// 文本省略（admin 版本，支持多行）
-@mixin text-ellipsis($lines: 1) {
-  @if $lines == 1 {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  } @else {
-    display: -webkit-box;
-    -webkit-line-clamp: $lines;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
+// 注意：text-ellipsis 现在由 @shared/styles/abstracts/mixins 中的 text-clamp 提供
 
 // 盒子阴影
-@mixin box-shadow($shadow: $box-shadow-base) {
+@mixin box-shadow($shadow: $shadow-md) {
   box-shadow: $shadow;
 }
 
@@ -225,27 +160,7 @@
 // 实用工具混入（Admin 特有）
 // ===================================
 
-// 生成间距类
-@mixin generate-spacing($property, $prefix) {
-  .#{$prefix}-xs { #{$property}: $spacing-xs; }
-  .#{$prefix}-sm { #{$property}: $spacing-sm; }
-  .#{$prefix}-base { #{$property}: $spacing-md; }
-  .#{$prefix}-lg { #{$property}: $spacing-lg; }
-  .#{$prefix}-xl { #{$property}: $spacing-xl; }
-  .#{$prefix}-2xl { #{$property}: $spacing-2xl; }
-  .#{$prefix}-3xl { #{$property}: $spacing-3xl; }
-}
-
-// 生成文本大小类
-@mixin generate-text-sizes {
-  .text-xs { font-size: $font-size-xs; }
-  .text-sm { font-size: $font-size-sm; }
-  .text-base { font-size: $font-size-md; }
-  .text-lg { font-size: $font-size-lg; }
-  .text-xl { font-size: $font-size-xl; }
-  .text-2xl { font-size: $font-size-2xl; }
-  .text-3xl { font-size: $font-size-3xl; }
-}
+// 注意：间距和文本大小工具类现在由 @shared/styles/utilities 提供
 
 // Helper函数：首字母大写
 @function capitalize($string) {

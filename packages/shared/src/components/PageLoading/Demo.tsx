@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react'
 import { PageLoading, PageLoadingProps } from './index'
-import './Demo.scss'
+// import './Demo.scss'
 
 export const PageLoadingDemo: React.FC = () => {
   const [config, setConfig] = useState<PageLoadingProps>({

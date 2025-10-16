@@ -79,127 +79,9 @@ button {
 }
 
 // ===================================
-// 工具类生成
+// 注意：所有工具类现在由 @shared/styles 提供
+// 这里保留一些 Admin 特有的样式覆盖
 // ===================================
-
-// 文本对齐
-.text-left { text-align: left; }
-.text-center { text-align: center; }
-.text-right { text-align: right; }
-
-// 文本颜色
-.text-primary { color: $text-primary; }
-.text-secondary { color: $text-secondary; }
-.text-disabled { color: $text-disabled; }
-.text-light { color: $text-tertiary; }
-
-// 文本大小
-@include generate-text-sizes;
-
-// 字体重量
-.font-light { font-weight: $font-weight-light; }
-.font-normal { font-weight: $font-weight-normal; }
-.font-medium { font-weight: $font-weight-medium; }
-.font-semibold { font-weight: $font-weight-semibold; }
-.font-bold { font-weight: $font-weight-bold; }
-
-// Flex 布局
-.flex { display: flex; }
-.flex-col { display: flex; flex-direction: column; }
-.flex-row { display: flex; flex-direction: row; }
-
-.flex-center { @include flex-center; }
-.flex-v-center { @include flex-v-center; }
-.flex-h-center { @include flex-h-center; }
-.flex-between { @include flex-between; }
-
-.flex-wrap { flex-wrap: wrap; }
-.flex-nowrap { flex-wrap: nowrap; }
-
-.items-start { align-items: flex-start; }
-.items-center { align-items: center; }
-.items-end { align-items: flex-end; }
-
-.justify-start { justify-content: flex-start; }
-.justify-center { justify-content: center; }
-.justify-end { justify-content: flex-end; }
-.justify-between { justify-content: space-between; }
-
-// 尺寸
-.w-full { width: 100%; }
-.h-full { height: 100%; }
-.w-auto { width: auto; }
-.h-auto { height: auto; }
-
-// 间距 - Margin
-@include generate-spacing(margin, 'm');
-@include generate-spacing(margin-top, 'mt');
-@include generate-spacing(margin-right, 'mr');
-@include generate-spacing(margin-bottom, 'mb');
-@include generate-spacing(margin-left, 'ml');
-
-// 间距 - Padding
-@include generate-spacing(padding, 'p');
-@include generate-spacing(padding-top, 'pt');
-@include generate-spacing(padding-right, 'pr');
-@include generate-spacing(padding-bottom, 'pb');
-@include generate-spacing(padding-left, 'pl');
-
-// 显示状态
-.hidden { display: none; }
-.block { display: block; }
-.inline { display: inline; }
-.inline-block { display: inline-block; }
-
-// 位置
-.relative { position: relative; }
-.absolute { position: absolute; }
-.fixed { position: fixed; }
-.sticky { position: sticky; }
-
-// 圆角
-.rounded-xs { border-radius: $border-radius-xs; }
-.rounded-sm { border-radius: $radius-sm; }
-.rounded-base { border-radius: $radius-md; }
-.rounded-lg { border-radius: $radius-lg; }
-.rounded-xl { border-radius: $radius-xl; }
-.rounded-2xl { border-radius: $border-radius-2xl; }
-.rounded-full { border-radius: $border-radius-full; }
-
-// 阴影
-.shadow-xs { box-shadow: $box-shadow-xs; }
-.shadow-sm { box-shadow: $box-shadow-sm; }
-.shadow-base { box-shadow: $box-shadow-base; }
-.shadow-lg { box-shadow: $shadow-lg; }
-.shadow-xl { box-shadow: $box-shadow-xl; }
-
-// ===================================
-// 响应式工具类
-// ===================================
-
-@include mobile-only {
-  .mobile-hidden { display: none; }
-}
-
-@include desktop-only {
-  .desktop-hidden { display: none; }
-}
-
-// ===================================
-// 动画类
-// ===================================
-
-.transition { @include transition; }
-.transition-fast { @include transition(all, $duration-fast); }
-.transition-slow { @include transition(all, $duration-slow); }
-
-.hover-lift { @include hover-lift; }
-
-.fade-in { @include fade-in; }
-.slide-in-up { @include slide-in(up); }
-.slide-in-down { @include slide-in(down); }
-.slide-in-left { @include slide-in(left); }
-.slide-in-right { @include slide-in(right); }
 
 // ===================================
 // Ant Design 样式覆盖
@@ -237,12 +119,12 @@ button {
 // 卡片样式优化
 .ant-card {
   border-radius: $radius-lg;
-  box-shadow: $box-shadow-sm;
+  box-shadow: $shadow-sm;
   border: 1px solid $border-color-light;
   @include transition(box-shadow);
   
   &:hover {
-    box-shadow: $box-shadow-base;
+    box-shadow: $shadow-md;
   }
   
   .ant-card-head {

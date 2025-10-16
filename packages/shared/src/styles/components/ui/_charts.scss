@@ -1,0 +1,83 @@
+.chart {
+  width: 100%;
+  height: 100%;
+  // background: linear-gradient(135deg, rgba(22, 180, 255, 0.1) 0%, rgba(88, 217, 249, 0.05) 100%);
+  border-radius: 12px;
+  // border: 1px solid rgba(22, 180, 255, 0.2);
+  // backdrop-filter: blur(10px);
+  
+  .chartGrid {
+
+    h4 {
+      font-size: 16px;
+      font-weight: 600;
+      text-shadow: 0 0 10px rgba(22, 180, 255, 0.3);
+      color: rgb(22, 180, 255);
+      margin: 0 px2rem(35);
+      margin-bottom: px2rem(-12);
+    }
+
+    .chartSection {
+      border-radius: 8px;
+      background-image: url('/ui/block-bg.png');
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      background-position: center center;
+      padding-top: px2rem(22);
+      padding-left: px2rem(25);
+
+    }
+
+    .gaugeSection {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+
+      .gaugeItem {
+        flex: 1;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 8px;
+        padding: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+  }
+
+  // 响应式设计
+  @media (max-width: 768px) {
+    padding: 16px;
+    
+    .chartTitle {
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+
+    .chartGrid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+      
+      .gaugeSection {
+        flex-direction: row;
+        
+        .gaugeItem {
+          flex: 1;
+        }
+      }
+    }
+  }
+
+  @media (max-width: 480px) {
+    padding: 12px;
+    
+    .chartGrid {
+      gap: 12px;
+      
+      .gaugeSection {
+        flex-direction: column;
+      }
+    }
+  }
+}
