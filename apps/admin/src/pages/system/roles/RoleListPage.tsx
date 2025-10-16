@@ -44,7 +44,7 @@ const columns: TableColumn<Role>[] = [
     key: 'status',
     title: '状态',
     dataIndex: 'status',
-    width: 80,
+    width: 120,
     render: (status: string) => (
       <span className={`status-tag ${status === 'enabled' ? 'enabled' : 'disabled'}`}>
         {status === 'enabled' ? '启用' : '禁用'}

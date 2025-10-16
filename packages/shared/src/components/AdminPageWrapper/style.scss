@@ -1,22 +1,73 @@
 /**
- * AdminPageWrapper 组件专用样式
- * 集成完整的科技感背景和动画效果
+ * AdminPageWrapper 组件优化样式 - 精简版
+ * 移除重复代码，模块化结构，提升性能
  */
 
 // ===================================
-// 科技感色彩系统
+// 导入模块化样式
 // ===================================
-$tech-primary: rgba(59, 130, 246, 0.9);
-$tech-primary-light: rgba(59, 130, 246, 0.6);
-$tech-secondary: rgba(16, 185, 129, 0.8);
-$tech-accent: rgba(37, 99, 235, 1);
+@use 'backgrounds';
+@use 'modals';
+@use 'animations';
 
 // ===================================
-// Admin 科技感页面容器
+// Mixins（必须在使用前定义）
+// ===================================
+@mixin tech-button() {
+  position: relative;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &:not(.ant-btn-primary) {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.95) 100%);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: rgba(8, 10, 13, 0.8);
+    
+    &:hover {
+      transform: translateY(-2px);
+      border-color: rgba(96, 165, 250, 0.25);
+      color: rgba(96, 165, 250, 0.8);
+    }
+  }
+  
+  &.ant-btn-primary {
+    background: linear-gradient(135deg, rgba(96, 165, 250, 0.85) 0%, rgba(59, 130, 246, 0.9) 50%, rgba(37, 99, 235, 0.88) 100%);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    color: rgba(255, 255, 255, 0.95);
+    
+    &:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 4px 16px rgba(96, 165, 250, 0.25);
+    }
+  }
+}
+
+@mixin tech-glass-card() {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: 2px solid rgba(59, 130, 246, 0.2) !important;
+  border-radius: 15px !important;
+  box-shadow: 
+    0 0 40px rgba(59, 130, 246, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+  position: relative !important;
+  overflow: hidden;
+}
+
+// ===================================
+// 主容器样式
 // ===================================
 .admin-page-wrapper,
 .admin-tech-page {
   padding: 24px;
+  padding-top: 14px;
   position: relative;
   min-height: 100vh;
   overflow-y: auto;
@@ -24,209 +75,28 @@ $tech-accent: rgba(37, 99, 235, 1);
     radial-gradient(ellipse at top, rgba(240, 248, 255, 0.95), rgba(248, 250, 252, 1)),
     linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f1f5f9 100%);
   
-  // ===================================
-  // 电路板网格背景
-  // ===================================
-  &.grid-enabled::before {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-image: 
-      linear-gradient(rgba(0, 255, 150, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 255, 150, 0.05) 1px, transparent 1px),
-      linear-gradient(rgba(0, 200, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 200, 255, 0.03) 1px, transparent 1px);
-    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
-    background-position: 0 0, 0 0, 0 0, 0 0;
-    pointer-events: none;
-    z-index: 1;
-  }
+  // 应用背景效果
+  @extend .grid-background;
   
-  // 启用动画时的网格流动效果
-  &.animations-enabled.grid-enabled::before {
-    animation: circuitFlow 15s linear infinite;
+  // 动画控制
+  &.animations-enabled {
+    @extend .grid-background;
+    
+    &::before {
+      animation: circuitFlow 15s linear infinite;
+    }
+    
+    &::after {
+      animation: dataStreamMove 8s linear infinite;
+    }
+    
+    .page-title::before {
+      animation: titleIconRotate 4s linear infinite;
+    }
   }
   
   // ===================================
-  // 数据流动画线条
-  // ===================================
-  &.grid-enabled::after {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: 
-      radial-gradient(2px 2px at 30px 50px, rgba(0, 255, 150, 0.8) 1px, transparent 2px),
-      radial-gradient(2px 2px at 80px 120px, rgba(0, 200, 255, 0.6) 1px, transparent 2px),
-      radial-gradient(2px 2px at 180px 80px, rgba(100, 255, 200, 0.4) 1px, transparent 2px);
-    background-size: 200px 200px, 300px 300px, 250px 250px;
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  // 启用动画时的数据流动效果  
-  &.animations-enabled.grid-enabled::after {
-    animation: dataStreamMove 8s linear infinite;
-  }
-
-  // ===================================
-  // 粒子背景效果
-  // ===================================
-  .particle-background {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 1;
-    
-    .particle {
-      position: absolute;
-      background: rgba(59, 130, 246, 0.6);
-      border-radius: 50%;
-      pointer-events: none;
-      
-      // 不同大小的粒子
-      &.particle-1 {
-        width: 2px;
-        height: 2px;
-        top: 20%;
-        left: 10%;
-        animation: particleFloat1 12s ease-in-out infinite;
-      }
-      
-      &.particle-2 {
-        width: 3px;
-        height: 3px;
-        top: 60%;
-        left: 80%;
-        background: rgba(16, 185, 129, 0.5);
-        animation: particleFloat2 15s ease-in-out infinite;
-      }
-      
-      &.particle-3 {
-        width: 1px;
-        height: 1px;
-        top: 80%;
-        left: 30%;
-        background: rgba(100, 255, 200, 0.7);
-        animation: particleFloat3 10s ease-in-out infinite;
-      }
-      
-      &.particle-4 {
-        width: 2px;
-        height: 2px;
-        top: 40%;
-        left: 70%;
-        background: rgba(0, 200, 255, 0.6);
-        animation: particleFloat4 18s ease-in-out infinite;
-      }
-      
-      &.particle-5 {
-        width: 1px;
-        height: 1px;
-        top: 10%;
-        left: 50%;
-        background: rgba(255, 100, 150, 0.5);
-        animation: particleFloat5 14s ease-in-out infinite;
-      }
-    }
-  }
-
-  // 静态粒子效果（当动画禁用时）
-  &:not(.animations-enabled) .particle {
-    animation: none !important;
-    opacity: 0.3;
-  }
-
-  // ===================================
-  // 浮动光效
-  // ===================================
-  .floating-lights {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 1;
-    
-    .light {
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-      filter: blur(10px);
-      
-      &.light-1 {
-        width: 100px;
-        height: 100px;
-        top: 15%;
-        left: 20%;
-        background: radial-gradient(circle, rgba(0, 255, 150, 0.3) 0%, transparent 70%);
-        animation: lightFloat1 20s ease-in-out infinite;
-      }
-      
-      &.light-2 {
-        width: 80px;
-        height: 80px;
-        top: 70%;
-        left: 80%;
-        background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, transparent 70%);
-        animation: lightFloat2 25s ease-in-out infinite;
-      }
-      
-      &.light-3 {
-        width: 120px;
-        height: 120px;
-        top: 50%;
-        left: 10%;
-        background: radial-gradient(circle, rgba(100, 255, 200, 0.2) 0%, transparent 70%);
-        animation: lightFloat3 30s ease-in-out infinite;
-      }
-      
-      &.light-4 {
-        width: 60px;
-        height: 60px;
-        top: 30%;
-        left: 70%;
-        background: radial-gradient(circle, rgba(255, 100, 150, 0.3) 0%, transparent 70%);
-        animation: lightFloat4 18s ease-in-out infinite;
-      }
-      
-      &.light-5 {
-        width: 90px;
-        height: 90px;
-        top: 80%;
-        left: 30%;
-        background: radial-gradient(circle, rgba(200, 150, 255, 0.25) 0%, transparent 70%);
-        animation: lightFloat5 22s ease-in-out infinite;
-      }
-      
-      &.light-6 {
-        width: 70px;
-        height: 70px;
-        top: 10%;
-        left: 90%;
-        background: radial-gradient(circle, rgba(255, 200, 100, 0.25) 0%, transparent 70%);
-        animation: lightFloat6 28s ease-in-out infinite;
-      }
-    }
-  }
-
-  // 静态光效（当动画禁用时）
-  &:not(.animations-enabled) .light {
-    animation: none !important;
-    opacity: 0.1;
-  }
-
-  // ===================================
-  // 页面内容区域
+  // 页面头部样式
   // ===================================
   .page-content {
     position: relative;
@@ -241,21 +111,20 @@ $tech-accent: rgba(37, 99, 235, 1);
       
       .page-header__info {
         flex: 1;
-        min-width: 0; // 允许文本截断
+        min-width: 0;
         
         .page-title {
           font-size: 24px;
           font-weight: 700;
-          color: $tech-primary;
+          color: rgba(59, 130, 246, 0.9);
           text-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
-          font-family: inherit;
           margin: 0;
           padding: 16px 0;
           
           &::before {
             content: '◆';
             margin-right: 12px;
-            color: $tech-secondary;
+            color: rgba(16, 185, 129, 0.8);
             display: inline-block;
           }
         }
@@ -274,136 +143,16 @@ $tech-accent: rgba(37, 99, 235, 1);
         display: flex;
         align-items: center;
         gap: 8px;
-        padding-top: 55px; // 与title的padding对齐
+        padding-top: 55px;
         
-        // 科技感操作按钮样式增强
         .ant-btn {
-          position: relative;
-          height: 32px;
-          padding: 0 14px;
-          border-radius: 8px;
-          font-weight: 600;
-          font-size: 13px;
-          letter-spacing: 0.8px;
-          text-transform: uppercase;
-          font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
-          overflow: hidden;
-          transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-          
-          // 默认按钮（刷新等）
-          &:not(.ant-btn-primary) {
-            background: 
-              linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.95) 100%);
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            color: rgba(8, 10, 13, 0.8);
-            box-shadow: 
-              0 0 0 1px rgba(148, 163, 184, 0.03) inset,
-              0 1px 6px rgba(148, 163, 184, 0.08),
-              0 0 15px rgba(148, 163, 184, 0.03);
-            
-            // 顶部高光
-            &::before {
-              content: '';
-              position: absolute;
-              top: 0;
-              left: 0;
-              right: 0;
-              height: 1px;
-              background: linear-gradient(90deg, 
-                transparent 0%, 
-                rgba(203, 213, 225, 0.6) 50%, 
-                transparent 100%
-              );
-            }
-            
-            &:hover {
-              transform: translateY(-2px);
-              background: 
-                linear-gradient(135deg, rgba(248, 250, 252, 0.95) 0%, rgba(241, 245, 249, 0.98) 100%);
-              border-color: rgba(96, 165, 250, 0.25);
-              color: rgba(96, 165, 250, 0.8);
-              box-shadow: 
-                0 0 0 1px rgba(96, 165, 250, 0.05) inset,
-                0 3px 12px rgba(96, 165, 250, 0.1),
-                0 0 20px rgba(96, 165, 250, 0.05);
-            }
-          }
-          
-          // 主按钮（新增等）
-          &.ant-btn-primary {
-            background: 
-              linear-gradient(135deg, rgba(96, 165, 250, 0.85) 0%, rgba(59, 130, 246, 0.9) 50%, rgba(37, 99, 235, 0.88) 100%),
-              radial-gradient(ellipse at top left, rgba(186, 230, 253, 0.12) 0%, transparent 60%);
-            border: 1px solid rgba(59, 130, 246, 0.4);
-            color: rgba(255, 255, 255, 0.95);
-            box-shadow: 
-              0 0 0 1px rgba(186, 230, 253, 0.2) inset,
-              0 2px 10px rgba(96, 165, 250, 0.18),
-              0 0 20px rgba(96, 165, 250, 0.1);
-            
-            // 顶部高光
-            &::before {
-              content: '';
-              position: absolute;
-              top: 0;
-              left: 0;
-              right: 0;
-              height: 1px;
-              background: linear-gradient(90deg, 
-                transparent 0%, 
-                rgba(219, 234, 254, 0.7) 50%, 
-                transparent 100%
-              );
-            }
-            
-            // 左侧科技指示条
-            &::after {
-              content: '';
-              position: absolute;
-              left: 2px;
-              top: 50%;
-              transform: translateY(-50%);
-              width: 2px;
-              height: 60%;
-              background: linear-gradient(to bottom, 
-                rgba(219, 234, 254, 0.7), 
-                rgba(186, 230, 253, 0.5), 
-                rgba(219, 234, 254, 0.7)
-              );
-              border-radius: 1px;
-            }
-            
-            &:hover {
-              transform: translateY(-2px) scale(1.02);
-              background: 
-                linear-gradient(135deg, rgba(59, 130, 246, 0.9) 0%, rgba(96, 165, 250, 0.88) 50%, rgba(37, 99, 235, 0.85) 100%),
-                radial-gradient(ellipse at top left, rgba(186, 230, 253, 0.18) 0%, transparent 60%);
-              border-color: rgba(96, 165, 250, 0.6);
-              box-shadow: 
-                0 0 0 1px rgba(186, 230, 253, 0.3) inset,
-                0 4px 16px rgba(96, 165, 250, 0.25),
-                0 0 30px rgba(96, 165, 250, 0.15);
-            }
-            
-            &:active {
-              transform: translateY(-1px) scale(1.01);
-            }
-          }
-          
-          // 图标样式
-          .anticon {
-            font-size: 14px;
-            margin-right: 6px;
-          }
+          @include tech-button();
         }
       }
     }
     
-    // ===================================
-    // 表格操作按钮样式统一
-    // ===================================
+    // 表格操作按钮统一样式
     .page-main {
-      // 表格中的链接按钮样式
       .ant-table-tbody .ant-btn-link {
         color: rgba(59, 130, 246, 0.9) !important;
         font-weight: 500;
@@ -415,515 +164,228 @@ $tech-accent: rgba(37, 99, 235, 1);
           background: rgba(59, 130, 246, 0.1) !important;
           transform: translateY(-1px);
         }
-        
-        &:active {
-          transform: translateY(0);
-        }
-        
-        // 图标颜色同步
-        .anticon {
-          color: inherit;
-        }
       }
-      
-      // 表格操作按钮容器
-      .ant-table-tbody .ant-space {
-        .ant-space-item .ant-btn-link {
-          position: relative;
-          padding: 4px 8px;
-          border-radius: 4px;
-          letter-spacing: 0.3px;
-          
-          // 为操作按钮添加微妙的边框
-          &::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border: 1px solid transparent;
-            border-radius: inherit;
-            transition: border-color 0.3s ease;
-          }
-          
-          &:hover::after {
-            border-color: rgba(59, 130, 246, 0.25);
-          }
-        }
-    }
-  }
-
-  // ===================================
-  // 启用动画时的标题图标旋转
-  // ===================================
-  &.animations-enabled .page-title::before {
-    animation: titleIconRotate 4s linear infinite;
-  }
-
-  // ===================================
-  // 装饰元素（兼容原有实现）
-  // ===================================
-  .circuit-board-overlay,
-  .data-stream-lines {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .circuit-board-overlay {
-    background-image: 
-      linear-gradient(rgba(0, 255, 150, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 255, 150, 0.05) 1px, transparent 1px),
-      linear-gradient(rgba(0, 200, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 200, 255, 0.03) 1px, transparent 1px);
-    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
-    background-position: 0 0, 0 0, 0 0, 0 0;
-  }
-
-  .data-stream-lines {
-    background: 
-      radial-gradient(2px 2px at 30px 50px, rgba(0, 255, 150, 0.8) 1px, transparent 2px),
-      radial-gradient(2px 2px at 80px 120px, rgba(0, 200, 255, 0.6) 1px, transparent 2px),
-      radial-gradient(2px 2px at 180px 80px, rgba(100, 255, 200, 0.4) 1px, transparent 2px);
-    background-size: 200px 200px, 300px 300px, 250px 250px;
-    z-index: 2;
-  }
-
-  // 启用动画时的装饰元素动画
-  &.animations-enabled {
-    .circuit-board-overlay {
-      animation: circuitFlow 15s linear infinite;
-    }
-    
-    .data-stream-lines {
-      animation: dataStreamMove 8s linear infinite;
     }
   }
 
   // ===================================
   // SmartCrudPage 透明背景样式
   // ===================================
+  .page-main .smart-crud-page {
+    // 搜索区域
+    .smart-crud-page__search {
+      .ant-card {
+        @include tech-glass-card();
+        
+        .ant-card-body {
+          padding: $spacing-lg;
+          background: transparent !important;
+        }
+      }
+    }
+
+    // 表格区域
+    .smart-crud-page__table {
+      padding: 10px;
+
+      @include tech-glass-card();
+      
+      .ant-table-wrapper {
+        background: transparent !important;
+        
+        .ant-table {
+          background: transparent !important;
+          
+          .ant-table-thead > tr > th {
+            background: rgba(248, 250, 252, 0.8) !important;
+            border-bottom: 2px solid rgba(59, 130, 246, 0.2) !important;
+          }
+          
+          .ant-table-tbody > tr {
+            // background: rgba(255, 255, 255, 0.6) !important;
+            // border-bottom: 1px solid rgba(59, 130, 246, 0.15) !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            
+            &:hover {
+              background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(16, 185, 129, 0.04) 100%) !important;
+              box-shadow: 0 0 20px rgba(59, 130, 246, 0.1), inset 0 1px 0 rgba(59, 130, 246, 0.08);
+              transform: translateY(-1px);
+            }
+            
+            > td {
+              background: transparent !important;
+              // 表格单元格动画
+              animation: cellFadeIn 0.4s ease-out;
+              animation-fill-mode: both;
+              
+              @for $i from 1 through 10 {
+                &:nth-child(#{$i}) {
+                  animation-delay: #{$i * 0.05s};
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// ===================================
+// 状态标签样式（合并重复定义）
+// ===================================
+.status-tag {
+  position: relative;
+  padding: 6px 10px 6px 20px;
+  border-radius: 6px;
+  font-family: 'Courier New', monospace;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 12px;
+  overflow: hidden;
   
-  // 搜索区域透明背景（高优先级选择器）
-  .page-main .smart-crud-page .smart-crud-page__search,
-  :global(.page-main .smart-crud-page .smart-crud-page__search) {
-    .ant-card.ant-card-small,
-    .ant-card {
-      background: 
-        linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.98) 100%),
-        radial-gradient(circle at 30% 20%, rgba(59, 130, 246, 0.04) 0%, transparent 60%) !important;
-      backdrop-filter: blur(20px) !important;
-      border: 2px solid rgba(59, 130, 246, 0.2) !important;
-      border-radius: 15px !important;
-      box-shadow: 
-        0 0 30px rgba(59, 130, 246, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.8),
-        0 10px 40px rgba(0, 0, 0, 0.1) !important;
-      position: relative;
-      overflow: hidden;
-      
-      // 透明 ant-card-body
-      .ant-card-body {
-        background: transparent !important;
-        background-color: transparent !important;
-      }
-      
-      // HUD 装饰边框
-      &::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: 
-          linear-gradient(90deg, rgba(59, 130, 246, 0.6) 0%, transparent 20%, transparent 80%, rgba(59, 130, 246, 0.6) 100%),
-          linear-gradient(0deg, rgba(59, 130, 246, 0.6) 0%, transparent 20%, transparent 80%, rgba(59, 130, 246, 0.6) 100%);
-        background-size: 100% 2px, 2px 100%;
-        background-repeat: no-repeat;
-        background-position: top, left;
-        pointer-events: none;
-        z-index: 1;
-      }
-    }
-  }
-
-  // 启用动画时的搜索区域边框动画
-  &.animations-enabled .page-main .smart-crud-page .smart-crud-page__search .ant-card::before {
-    animation: hudBorderScan 4s ease-in-out infinite;
-  }
-
-  // 表格区域透明背景（高优先级选择器）
-  .page-main .smart-crud-page .smart-crud-page__table {
-    // 表格容器本身的透明背景
-    // background: 
-    //   linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.98) 100%),
-    //   radial-gradient(ellipse at 70% 30%, rgba(59, 130, 246, 0.04) 0%, transparent 70%) !important;
-    background: rgba(255, 255, 255, 0.2) !important;
-    // backdrop-filter: blur(25px) !important;
-    border: 2px solid rgba(59, 130, 246, 0.2) !important;
-    border-radius: 15px !important;
-    box-shadow: 
-      0 0 40px rgba(59, 130, 246, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.8),
-      0 20px 60px rgba(0, 0, 0, 0.1) !important;
-    position: relative !important;
-    overflow: hidden;
-    // padding: 16px;
-    
-    /*
-    // 全息投影边框效果
-    &::before {
-      content: '';
-      position: absolute;
-      top: -2px;
-      left: -2px;
-      right: -2px;
-      bottom: -2px;
-      background: linear-gradient(45deg, 
-        rgba(59, 130, 246, 0.4) 0%, 
-        transparent 25%, 
-        rgba(16, 185, 129, 0.3) 50%, 
-        transparent 75%, 
-        rgba(59, 130, 246, 0.4) 100%
-      );
-      background-size: 300% 300%;
-      border-radius: inherit;
-      z-index: -1;
-    }
-    */
-    
-    // 高优先级覆盖表格主体样式
-    .ant-table-wrapper {
-      background: transparent !important;
-      background-color: transparent !important;
-      
-      // 覆盖 Ant Design 5.x CSS-in-JS 样式
-      :where(&) .ant-table,
-      .ant-table {
-        background: transparent !important;
-        background-color: transparent !important;
-        
-        // 表格头透明
-        .ant-table-thead > tr > th {
-          background: rgba(248, 250, 252, 0.5) !important;
-          background-color: rgba(248, 250, 252, 0.5) !important;
-          border-bottom: 2px solid rgba(59, 130, 246, 0.2) !important;
-          // backdrop-filter: blur(10px) !important;
-        }
-        
-        // 表格行透明效果
-        .ant-table-tbody > tr {
-          background: rgba(255, 255, 255, 0) !important;
-          background-color: rgba(255, 255, 255, 0) !important;
-          border-bottom: 1px solid rgba(59, 130, 246, 0.15) !important;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          
-          &:hover {
-            background: 
-              linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(16, 185, 129, 0.04) 100%) !important;
-            background-color: transparent !important;
-            box-shadow: 
-              0 0 20px rgba(59, 130, 246, 0.1),
-              inset 0 1px 0 rgba(59, 130, 246, 0.08);
-            transform: translateY(-1px);
-          }
-          
-          > td {
-            background: transparent !important;
-            background-color: transparent !important;
-          }
-        }
-      }
-    }
-  }
-
-  // 启用动画时的表格区域边框动画
-  &.animations-enabled .page-main .smart-crud-page .smart-crud-page__table::before {
-    animation: holographicBorder 6s linear infinite;
-  }
-
-  // 状态标签科技感样式
-  .status-tag {
-    position: relative;
-    padding: 6px;
-    padding-left: 20px;
-    padding-right: 10px;
-    border-radius: 6px;
-    font-family: 'Courier New', monospace;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-size: 12px;
-    overflow: hidden;
-    
-    // 状态指示灯
-    &::before {
-      content: '';
-      position: absolute;
-      left: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-    }
-    
-    &.enabled {
-      background: 
-        linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(16, 185, 129, 0.2) 100%);
-      border: 1px solid rgba(34, 197, 94, 0.4);
-      color: rgba(21, 128, 61, 0.9);
-      box-shadow: 
-        0 0 15px rgba(34, 197, 94, 0.15),
-        inset 0 1px 0 rgba(34, 197, 94, 0.1);
-      
-      &::before {
-        background: rgba(34, 197, 94, 0.8);
-        box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
-      }
-    }
-    
-    &.disabled {
-      background: 
-        linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.2) 100%);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: rgba(185, 28, 28, 0.9);
-      box-shadow: 
-        0 0 15px rgba(239, 68, 68, 0.15),
-        inset 0 1px 0 rgba(239, 68, 68, 0.1);
-      
-      &::before {
-        background: rgba(239, 68, 68, 0.8);
-        box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
-      }
-    }
-  }
-
-  // 状态指示灯常态动画
-  .status-tag::before {
+  // 状态指示灯
+  &::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
     animation: statusPulse 2s ease-in-out infinite;
   }
-
-  // ===================================
-  // 角色标签科技感样式
-  // ===================================
-  .role-tag {
-    position: relative;
-    display: inline-block;
-    padding: 4px 14px;
-    border-radius: 4px;
-    font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
-    font-weight: 500;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    overflow: hidden;
+  
+  // 能量流动效果
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, 
+      transparent 0%, 
+      rgba(255, 255, 255, 0.3) 45%, 
+      rgba(255, 255, 255, 0.6) 50%, 
+      rgba(255, 255, 255, 0.3) 55%, 
+      transparent 100%
+    );
+    animation: energyFlow 3s ease-in-out infinite;
+  }
+  
+  &.enabled {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(16, 185, 129, 0.2) 100%);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: rgba(21, 128, 61, 0.9);
+    box-shadow: 0 0 15px rgba(34, 197, 94, 0.15), inset 0 1px 0 rgba(34, 197, 94, 0.1);
     
-    // 高级紫色渐变背景
-    background: 
-      linear-gradient(135deg, rgba(147, 51, 234, 0.12) 0%, rgba(126, 34, 206, 0.18) 50%, rgba(107, 33, 168, 0.15) 100%),
-      radial-gradient(ellipse at top left, rgba(139, 92, 246, 0.08) 0%, transparent 60%);
-    border: 1px solid rgba(147, 51, 234, 0.35);
-    color: rgba(88, 28, 135, 0.95);
-    
-    // 多层阴影效果 - 静态但有深度
-    box-shadow: 
-      0 0 0 1px rgba(147, 51, 234, 0.05) inset,
-      0 1px 3px rgba(147, 51, 234, 0.1),
-      0 4px 12px rgba(126, 34, 206, 0.08),
-      0 0 20px rgba(139, 92, 246, 0.04);
-    
-    // 内部高光效果
     &::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 1px;
-      background: linear-gradient(90deg, 
-        transparent 0%, 
-        rgba(199, 210, 254, 0.6) 20%, 
-        rgba(199, 210, 254, 0.9) 50%, 
-        rgba(199, 210, 254, 0.6) 80%, 
-        transparent 100%
-      );
+      background: rgba(34, 197, 94, 0.8);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
+    }
+  }
+  
+  &.disabled {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.2) 100%);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: rgba(185, 28, 28, 0.9);
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.15), inset 0 1px 0 rgba(239, 68, 68, 0.1);
+    
+    &::before {
+      background: rgba(239, 68, 68, 0.8);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+    }
+  }
+}
+
+// ===================================
+// 角色标签样式
+// ===================================
+.role-tag {
+  position: relative;
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 4px;
+  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+  font-weight: 500;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  overflow: hidden;
+  
+  background: 
+    linear-gradient(135deg, rgba(147, 51, 234, 0.12) 0%, rgba(126, 34, 206, 0.18) 50%, rgba(107, 33, 168, 0.15) 100%),
+    radial-gradient(ellipse at top left, rgba(139, 92, 246, 0.08) 0%, transparent 60%);
+  border: 1px solid rgba(147, 51, 234, 0.35);
+  color: rgba(88, 28, 135, 0.95);
+  
+  box-shadow: 
+    0 0 0 1px rgba(147, 51, 234, 0.05) inset,
+    0 1px 3px rgba(147, 51, 234, 0.1),
+    0 4px 12px rgba(126, 34, 206, 0.08);
+  
+  // 内部高光和指示条
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(199, 210, 254, 0.6) 50%, transparent 100%);
+  }
+}
+
+// ===================================
+// 极简用户信息单元格样式 - 最简单的对齐方案
+// ===================================
+.user-info-cell {
+  width: 80%;
+  border-radius: 6px;
+  padding: 4px 14px;
+  margin: auto;
+  // border: 1px solid #e2e8f0;
+  
+  // 统一的信息行样式
+  .user-account,
+  .user-name,
+  .user-phone {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+    
+    &:last-child {
+      border-bottom: none;
     }
     
-    // 左侧科技指示条
-    &::after {
-      content: '';
-      position: absolute;
-      left: 2px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 2px;
-      height: 60%;
-      background: linear-gradient(to bottom, 
-        rgba(147, 51, 234, 0.8), 
-        rgba(126, 34, 206, 0.6), 
-        rgba(147, 51, 234, 0.8)
-      );
-      border-radius: 1px;
+    .label {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 500;
+      min-width: 50px;
+    }
+    
+    .value {
+      font-size: 12px;
+      color: #1e293b;
+      font-weight: 500;
+      flex: 1;
+      text-align: right;
     }
   }
 }
-
-// ===================================
-// 动画关键帧
-// ===================================
-
-@keyframes circuitFlow {
-  0% { background-position: 0 0, 0 0, 0 0, 0 0; }
-  100% { background-position: 100px 100px, 100px 100px, 20px 20px, 20px 20px; }
-}
-
-@keyframes dataStreamMove {
-  0% { background-position: 0 0, 100px 100px, 50px 50px; }
-  100% { background-position: 200px 200px, 400px 400px, 300px 300px; }
-}
-
-@keyframes titleIconRotate {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-// 粒子浮动动画
-@keyframes particleFloat1 {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 0.6; }
-  25% { transform: translate(100px, -50px) rotate(90deg); opacity: 1; }
-  50% { transform: translate(-50px, -100px) rotate(180deg); opacity: 0.8; }
-  75% { transform: translate(-100px, 50px) rotate(270deg); opacity: 0.4; }
-}
-
-@keyframes particleFloat2 {
-  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
-  33% { transform: translate(-80px, 120px) scale(1.5); opacity: 0.8; }
-  66% { transform: translate(120px, -80px) scale(0.8); opacity: 0.3; }
-}
-
-@keyframes particleFloat3 {
-  0%, 100% { transform: translate(0, 0); opacity: 0.7; }
-  50% { transform: translate(200px, -150px); opacity: 0.2; }
-}
-
-@keyframes particleFloat4 {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 0.6; }
-  25% { transform: translate(-120px, 80px) rotate(-90deg); opacity: 0.9; }
-  50% { transform: translate(80px, -120px) rotate(-180deg); opacity: 0.4; }
-  75% { transform: translate(150px, 100px) rotate(-270deg); opacity: 0.7; }
-}
-
-@keyframes particleFloat5 {
-  0%, 100% { transform: translateY(0); opacity: 0.5; }
-  50% { transform: translateY(-300px); opacity: 1; }
-}
-
-// 光效浮动动画
-@keyframes lightFloat1 {
-  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
-  33% { transform: translate(50px, -100px) scale(1.2); opacity: 0.5; }
-  66% { transform: translate(-100px, 50px) scale(0.8); opacity: 0.2; }
-}
-
-@keyframes lightFloat2 {
-  0%, 100% { transform: translate(0, 0); opacity: 0.25; }
-  50% { transform: translate(-150px, -80px); opacity: 0.4; }
-}
-
-@keyframes lightFloat3 {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 0.2; }
-  25% { transform: translate(80px, -120px) rotate(90deg); opacity: 0.35; }
-  50% { transform: translate(-60px, 100px) rotate(180deg); opacity: 0.15; }
-  75% { transform: translate(-120px, -60px) rotate(270deg); opacity: 0.4; }
-}
-
-@keyframes lightFloat4 {
-  0%, 100% { transform: scale(1); opacity: 0.3; }
-  50% { transform: scale(1.5); opacity: 0.1; }
-}
-
-@keyframes lightFloat5 {
-  0%, 100% { transform: translate(0, 0); opacity: 0.25; }
-  20% { transform: translate(100px, -50px); opacity: 0.4; }
-  40% { transform: translate(-50px, -100px); opacity: 0.2; }
-  60% { transform: translate(-100px, 50px); opacity: 0.35; }
-  80% { transform: translate(50px, 100px); opacity: 0.15; }
-}
-
-@keyframes lightFloat6 {
-  0%, 100% { transform: translateX(0); opacity: 0.25; }
-  50% { transform: translateX(-200px); opacity: 0.4; }
-}
-
-// HUD 边框扫描动画
-@keyframes hudBorderScan {
-  0%, 100% { 
-    background-position: top, left; 
-    opacity: 0.8;
-  }
-  25% { 
-    background-position: top, right; 
-    opacity: 1;
-  }
-  50% { 
-    background-position: bottom, right; 
-    opacity: 0.8;
-  }
-  75% { 
-    background-position: bottom, left; 
-    opacity: 1;
-  }
-}
-
-// 全息投影边框动画
-@keyframes holographicBorder {
-  0% { background-position: 0% 0%; }
-  100% { background-position: 300% 300%; }
-}
-
-// 状态指示灯脉冲动画
-@keyframes statusPulse {
-  0%, 100% { 
-    opacity: 1; 
-    transform: translateY(-50%) scale(1);
-  }
-  50% { 
-    opacity: 0.5; 
-    transform: translateY(-50%) scale(1.5);
-  }
-}
-
 
 // ===================================
 // 响应式优化
 // ===================================
-
 @media (max-width: 768px) {
   .admin-page-wrapper,
   .admin-tech-page {
-    // 移动端减慢动画速度
-    &::before,
-    &::after,
-    .circuit-board-overlay,
-    .data-stream-lines {
-      animation-duration: 30s;
-    }
-    
-    // 减少粒子数量
-    .particle-background .particle:nth-child(n+4) {
-      display: none;
-    }
-    
-    // 减少光效数量
-    .floating-lights .light:nth-child(n+4) {
-      display: none;
-    }
-    
-    // 移动端页面头部布局调整
     .page-content .page-header {
       flex-direction: column;
       align-items: stretch;
@@ -944,11 +406,7 @@ $tech-accent: rgba(37, 99, 235, 1);
   }
 }
 
-// ===================================
-// 性能优化
-// ===================================
-
-// 禁用动画时的性能优化
+// 性能优化 - 减动效果
 @media (prefers-reduced-motion: reduce) {
   .admin-page-wrapper,
   .admin-tech-page {
@@ -957,67 +415,5 @@ $tech-accent: rgba(37, 99, 235, 1);
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
-    
-    .particle-background,
-    .floating-lights {
-      display: none;
-    }
   }
-}
-
-// ===================================
-// 最高优先级覆盖 - 针对 Ant Design 5.x CSS-in-JS
-// ===================================
-
-// 覆盖 CSS-in-JS 生成的高优先级选择器
-.admin-page-wrapper .page-main .smart-crud-page .smart-crud-page__table {
-  // 使用 :where() 选择器来提高优先级
-  :where(.ant-table-wrapper) .ant-table {
-    background: transparent !important;
-    background-color: transparent !important;
-  }
-  
-  // 表格头透明覆盖
-  :where(.ant-table-wrapper) .ant-table .ant-table-thead > tr > th {
-    background: rgba(248, 250, 252, 0.8) !important;
-    background-color: rgba(248, 250, 252, 0.8) !important;
-    // backdrop-filter: blur(10px) !important;
-  }
-  
-  // 表格行透明覆盖
-  :where(.ant-table-wrapper) .ant-table .ant-table-tbody > tr {
-    background: rgba(255, 255, 255, 0.6) !important;
-    background-color: rgba(255, 255, 255, 0.6) !important;
-    
-    > td {
-      background: transparent !important;
-      background-color: transparent !important;
-    }
-    
-    &:hover {
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(16, 185, 129, 0.04) 100%) !important;
-      background-color: transparent !important;
-    }
-  }
-}
-
-// 针对可能的动态类名覆盖
-.admin-page-wrapper [class*="ant-table-wrapper"],
-.admin-page-wrapper [class*="ant-table"]:not([class*="ant-table-row"]) {
-  background: transparent !important;
-  background-color: transparent !important;
-}
-
-// 搜索区域额外覆盖
-.admin-page-wrapper .page-main .smart-crud-page .smart-crud-page__search .ant-card.ant-card-small,
-.admin-page-wrapper .page-main .smart-crud-page .smart-crud-page__search .ant-card {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(248, 250, 252, 0.2) 100%) !important;
-  // backdrop-filter: blur(20px) !important;
-  
-  .ant-card-body {
-    background: transparent !important;
-    background-color: transparent !important;
-  }
-}
-
 }

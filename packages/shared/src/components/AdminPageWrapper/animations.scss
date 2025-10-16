@@ -1,0 +1,105 @@
+/**
+ * AdminPageWrapper 动画关键帧
+ * 分离动画定义，便于管理和复用
+ */
+
+// ===================================
+// 背景动画
+// ===================================
+
+@keyframes circuitFlow {
+  0% { background-position: 0 0, 0 0, 0 0, 0 0; }
+  100% { background-position: 100px 100px, 100px 100px, 20px 20px, 20px 20px; }
+}
+
+@keyframes dataStreamMove {
+  0% { background-position: 0 0, 100px 100px, 50px 50px; }
+  100% { background-position: 200px 200px, 400px 400px, 300px 300px; }
+}
+
+@keyframes titleIconRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+// ===================================
+// 粒子动画（合并相似的浮动效果）
+// ===================================
+
+@keyframes particleFloat {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 0.6; }
+  25% { transform: translate(100px, -50px) rotate(90deg); opacity: 1; }
+  50% { transform: translate(-50px, -100px) rotate(180deg); opacity: 0.8; }
+  75% { transform: translate(-100px, 50px) rotate(270deg); opacity: 0.4; }
+}
+
+@keyframes lightFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+  33% { transform: translate(50px, -100px) scale(1.2); opacity: 0.5; }
+  66% { transform: translate(-100px, 50px) scale(0.8); opacity: 0.2; }
+}
+
+// ===================================
+// UI元素动画
+// ===================================
+
+@keyframes statusPulse {
+  0%, 100% { 
+    opacity: 1; 
+    transform: translateY(-50%) scale(1);
+  }
+  50% { 
+    opacity: 0.5; 
+    transform: translateY(-50%) scale(1.5);
+  }
+}
+
+@keyframes energyFlow {
+  0% { left: -100%; opacity: 0; }
+  50% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+
+@keyframes cellFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ===================================
+// 模态框动画
+// ===================================
+
+@keyframes headerLightFlow {
+  0%, 100% { 
+    background-position: 0% 50%; 
+    opacity: 0.8;
+  }
+  50% { 
+    background-position: 100% 50%; 
+    opacity: 1;
+  }
+}
+
+@keyframes titleGradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes expandedRowSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 200px;
+  }
+}

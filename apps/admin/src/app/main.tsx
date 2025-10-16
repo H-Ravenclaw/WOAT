@@ -13,13 +13,6 @@ import { bootstrapAuthApp, fetchMe, config } from '@shared'
 import { useAuthStore } from '../services/store/authStore'
 import '../assets/styles/main.scss'
 import '../assets/styles/layouts/main-layout.scss'
-// import '../assets/styles/components/crud-page.backup.scss'
-import '../assets/styles/components/crud-page.scss'
-import '../assets/styles/components/breadcrumb.scss'
-import '../assets/styles/animations.scss'
-import '../assets/styles/enhancements.scss'
-import '../assets/styles/advanced-ui.scss'
-import '../assets/styles/premium-effects.scss'
 
 // 创建React Query客户端
 const queryClient = new QueryClient({

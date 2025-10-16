@@ -8,6 +8,7 @@ import { SmartCrudPage, AdminPageWrapper } from '@shared'
 import { Button, Space, Popconfirm, Drawer } from 'antd'
 import { MoreOutlined, EditOutlined, DeleteOutlined, BankOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
+import './style.scss'
 
 // ===================================
 // 用户数据类型
@@ -142,7 +143,7 @@ const columns: TableColumn<User>[] = [
     key: 'userInfo',
     title: '用户信息',
     dataIndex: 'account',
-    width: 300,
+    width: 340,
     align: 'center',
     render: (_, record: User) => (
       <div className="user-info-cell">
