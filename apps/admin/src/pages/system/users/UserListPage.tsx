@@ -78,7 +78,7 @@ const UserDetailDrawer: React.FC<{
           <div className="info-item">
             <span className="label">用户状态:</span>
             <span className="value">
-              <span className={`status-tag ${user.status}`}>
+              <span className={`status-tag ${user.status === 'enabled' ? 'enabled' : 'disabled'}`}>
                 {user.status === 'enabled' ? '启用' : '停用'}
               </span>
             </span>
@@ -168,7 +168,7 @@ const columns: TableColumn<User>[] = [
     width: 200,
     align: 'center',
     render: (status: string) => (
-      <span className={`status-tag ${status}`}>
+      <span className={`status-tag ${status === 'enabled' ? 'enabled' : 'disabled'}`}>
         {status === 'enabled' ? '启用' : '停用'}
       </span>
     )

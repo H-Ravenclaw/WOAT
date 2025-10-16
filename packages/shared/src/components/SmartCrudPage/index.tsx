@@ -292,7 +292,7 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
           editForm.resetFields()
         }}
         confirmLoading={crud.loading}
-        destroyOnClose
+        destroyOnHidden
         width={600}
       >
         <Form

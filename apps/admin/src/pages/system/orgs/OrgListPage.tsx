@@ -52,7 +52,7 @@ const columns: TableColumn<Organization>[] = [
     dataIndex: 'status',
     width: 80,
     render: (status: string) => (
-      <span className={`status-tag ${status}`}>
+      <span className={`status-tag ${status === 'enabled' ? 'enabled' : 'disabled'}`}>
         {status === 'enabled' ? '启用' : '禁用'}
       </span>
     )

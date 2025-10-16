@@ -138,7 +138,7 @@ export interface SmartModalProps {
   maskClosable?: boolean
   keyboard?: boolean
   closable?: boolean
-  destroyOnClose?: boolean
+  destroyOnHidden?: boolean
   forceRender?: boolean
   
   // 底部按钮
@@ -179,7 +179,7 @@ export interface SmartDrawerProps {
   maskClosable?: boolean
   keyboard?: boolean
   closable?: boolean
-  destroyOnClose?: boolean
+  destroyOnHidden?: boolean
   
   // 事件
   onClose?: () => void
