@@ -1,12 +1,21 @@
-/**
- * 业务Hooks入口
- */
-
-export * from './useSmartCrud'
-export * from './useDict'
-export * from './useWebSocket'
-export * from './usePermission'
+// 原有的通用hooks
 export * from './useAuth'
-export * from './useRequest'
-export * from './useTable'
+export * from './useDict'
 export * from './useForm'
+export * from './usePermission'
+export * from './useRequest'
+export * from './useSmartCrud'
+export * from './useTable'
+export * from './useWebSocket'
+
+// 新增的IoT相关hooks
+export { useIotDeviceManager } from './useIotDeviceManager'
+export { useIotRealtime } from './useIotRealtime'
+export { useIotChartsData, useRealtimeCompareDataInjector } from './useIotChartsData'
+export { useIotStatistics } from './useIotStatistics'
+export { useIotRecords, useHistoryRecordsController } from './useIotRecords'
+export { useRouteHttp } from './useRouteHttp'
+export { useWeatherData } from './useWeatherData'
+
+// 别名导出，兼容旧代码
+export { useWebSocket as useIotWebSocket } from './useWebSocket'

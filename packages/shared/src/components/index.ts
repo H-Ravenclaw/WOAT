@@ -6,6 +6,7 @@
 // 基础组件
 export { PageLoading } from './PageLoading'
 export type { PageLoadingProps } from './PageLoading'
+export { PageLoadingDemo } from './PageLoading/Demo'
 
 export { ProtectedRoute } from './ProtectedRoute'
 export type { ProtectedRouteProps } from './ProtectedRoute'

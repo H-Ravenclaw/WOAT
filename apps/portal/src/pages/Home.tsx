@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { logout as apiLogout, config } from '@shared'
+import { logout as apiLogout, config } from '@woat/shared'
 import { useAuthStore } from '@/stores/authStore'
 
 export default function Home() {
@@ -7,8 +7,10 @@ export default function Home() {
   const logout = useAuthStore((s) => s.logout)
 
   const handleLogout = async () => {
-    // 使用共享 cookie 版登出，传递状态清理函数
-    await apiLogout(undefined, logout);
+    // 使用共享 cookie 版登出
+    await apiLogout();
+    // 清理本地状态
+    logout();
   }
 
   return (

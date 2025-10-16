@@ -2,7 +2,7 @@ import React, { PropsWithChildren, Suspense } from 'react'
 import * as THREE from 'three'
 import { Canvas } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
-import { PageLoading } from '@shared'
+import { PageLoading } from '@woat/shared'
 
 type CanvasClear = {
   color?: THREE.ColorRepresentation

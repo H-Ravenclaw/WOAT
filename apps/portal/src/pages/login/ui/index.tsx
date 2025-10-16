@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChangeEvent } from "react";
 import { useAuthStore } from "@/stores/authStore";
-import { login as loginApi } from "@shared";
+import { login as loginApi } from "@woat/shared";
 import SpotLight from "./spotlight";
 import "./style.scss";
 

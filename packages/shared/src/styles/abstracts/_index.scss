@@ -17,4 +17,7 @@
 @forward 'variables';
 @forward 'mixins';
 
+// 注意：不能在abstracts中导入components，会形成循环依赖
+// 如需使用component mixins，请在具体文件中导入
+
 

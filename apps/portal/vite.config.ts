@@ -15,7 +15,6 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         '@': path.resolve(__dirname, 'src'),
-        '@shared': path.resolve(__dirname, '../../packages/shared/src'),
         '@r3f': path.resolve(__dirname, 'src/ArcaneKit'),
         '@scenes': path.resolve(__dirname, 'src/ArcaneKit/scenes'),
         '@assets': path.resolve(__dirname, 'src/assets')
@@ -41,7 +40,33 @@ export default defineConfig(({ mode }) => {
       preprocessorOptions: {
         scss: {
           // Inject shared abstracts once for every SCSS file using modern module system
-          additionalData: `@use "@shared/styles/abstracts" as *;`,
+          additionalData: `
+            @use "@woat/shared/styles/abstracts" as *;
+            @use "sass:color";
+            @use "sass:math";
+            
+            // Portal specific variable aliases (for legacy compatibility)
+            $font-size-xxl: $font-size-2xl;
+            $font-size-xxxl: $font-size-3xl;
+            $color-blue-light: $primary;
+            $gray-50: $gray-3;
+            
+            // Portal specific theme functions
+            @function get-theme-color($theme) {
+              @if $theme == 'blue' { @return #1890ff; }
+              @if $theme == 'cyan' { @return #13c2c2; }
+              @if $theme == 'orange' { @return #fa8c16; }
+              @if $theme == 'red' { @return #f5222d; }
+              @if $theme == 'green' { @return #52c41a; }
+              @if $theme == 'purple' { @return #722ed1; }
+              @return $primary; // fallback
+            }
+            
+            // Portal specific utility functions
+            @function px2rem($px) {
+              @return math.div($px, 16) * 1rem;
+            }
+          `,
         },
       },
     },

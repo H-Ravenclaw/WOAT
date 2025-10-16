@@ -86,41 +86,211 @@ export const gatewayApi = {
 }
 
 // ========================================
-// 数据采集
+// 采集任务管理
 // ========================================
 
-export const collectApi = {
-  // 采集任务
-  listTasks: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/collectTask/view', { params }),
-  createTask: (data: any) => apiClient.post<any>('/iot/collectTask/add', data),
-  updateTask: (data: any) => apiClient.post<any>('/iot/collectTask/edit', data),
-  deleteTask: (id: string | number) => apiClient.post<void>('/iot/collectTask/del', { id }),
-  startTask: (id: string | number) => apiClient.post<void>('/iot/collectTask/start', { id }),
-  stopTask: (id: string | number) => apiClient.post<void>('/iot/collectTask/stop', { id }),
-  
-  // 采集数据
-  listData: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/collectData/view', { params }),
-  exportData: (params: any) => apiClient.download('/iot/collectData/export', 'collect_data.xlsx', { params })
+export const collectTaskApi = {
+  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/collectTask/view', { params }),
+  create: (data: any) => apiClient.post<any>('/iot/collectTask/add', data),
+  update: (data: any) => apiClient.post<any>('/iot/collectTask/edit', data),
+  delete: (id: string | number) => apiClient.post<void>('/iot/collectTask/del', { id }),
+  start: (id: string | number) => apiClient.post<void>('/iot/collectTask/start', { id }),
+  stop: (id: string | number) => apiClient.post<void>('/iot/collectTask/stop', { id })
 }
 
 // ========================================
-// 告警管理
+// 采集数据管理
 // ========================================
 
-export const alarmApi = {
-  // 告警配置
-  listConfigs: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/warnConfig/view', { params }),
-  createConfig: (data: any) => apiClient.post<any>('/iot/warnConfig/add', data),
-  updateConfig: (data: any) => apiClient.post<any>('/iot/warnConfig/edit', data),
-  deleteConfig: (id: string | number) => apiClient.post<void>('/iot/warnConfig/del', { id }),
-  enableConfig: (id: string | number) => apiClient.post<void>('/iot/warnConfig/enable', { id }),
-  disableConfig: (id: string | number) => apiClient.post<void>('/iot/warnConfig/disable', { id }),
-  
-  // 告警记录
-  listRecords: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/warnRecord/view', { params }),
-  confirmRecord: (id: string | number) => apiClient.post<void>('/iot/warnRecord/confirm', { id }),
+export const collectDataApi = {
+  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/collectData/view', { params }),
+  getPageList: (params: any) => apiClient.get<any>('/iot/collectData/pageList', { params }),
+  export: (params: any) => apiClient.download('/iot/collectData/export', 'collect_data.xlsx', { params })
+}
+
+// ========================================
+// 告警配置管理
+// ========================================
+
+export const alarmConfigApi = {
+  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/warnConfig/view', { params }),
+  create: (data: any) => apiClient.post<any>('/iot/warnConfig/add', data),
+  update: (data: any) => apiClient.post<any>('/iot/warnConfig/edit', data),
+  delete: (id: string | number) => apiClient.post<void>('/iot/warnConfig/del', { id }),
+  enable: (id: string | number) => apiClient.post<void>('/iot/warnConfig/enable', { id }),
+  disable: (id: string | number) => apiClient.post<void>('/iot/warnConfig/disable', { id })
+}
+
+// ========================================
+// 告警记录管理
+// ========================================
+
+export const alarmRecordApi = {
+  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/warnRecord/view', { params }),
+  confirm: (id: string | number) => apiClient.post<void>('/iot/warnRecord/confirm', { id }),
   batchConfirm: (ids: (string | number)[]) => apiClient.post<void>('/iot/warnRecord/batchConfirm', { ids }),
-  
-  // 告警统计
   statistics: (params: any) => apiClient.get<any>('/iot/warnRecord/statistics', { params })
 }
+
+// ========================================
+// 面板管理
+// ========================================
+
+export const panelApi = {
+  getDevices: () => apiClient.get<any>('/iot/panels/devices'),
+  getDetail: (deviceId: string | number) => 
+    apiClient.get<any>('/iot/panels/detail', { params: { deviceId } })
+}
+
+// ========================================
+// 统计分析
+// ========================================
+
+export const statisticsApi = {
+  getChartsStatisticsData: (params: any) => 
+    apiClient.get<any>('/iot/collectData/statistics', { params }),
+  getCountData: (params: any) => 
+    apiClient.post<any>('/iot/common/count/data', params),
+  getModelKeyPoint: (uid: string) => 
+    apiClient.get<any>('/iot/modelApi/getSize', { params: { uid } })
+}
+
+// ========================================
+// 类型定义（向后兼容）
+// ========================================
+
+export interface DeviceAttr {
+  field: string
+  name: string
+  value: any
+  unit?: string
+  type?: string
+}
+
+export interface DeviceData {
+  id: string | number
+  name: string
+  uid: string
+  status: string
+  attrs: DeviceAttr[]
+  [key: string]: any
+}
+
+export interface StatisticsData {
+  field: string
+  fieldName: string
+  fileName?: string
+  unit: string
+  time: string
+  averValue: number
+  deviceName?: string
+  address?: string
+  [key: string]: any
+}
+
+export interface RecordEntry {
+  collectTime: string
+  record?: any[]
+  records?: any[]
+  timestamp?: string | number
+  [field: string]: any
+}
+
+export interface RecordsResponse {
+  records: RecordEntry[]
+  total: number
+  current?: number
+  size?: number
+  pages?: number
+}
+
+export interface RequestRecordsParams {
+  uid: string
+  startTime: string | number
+  endTime: string | number
+  fields?: string[]
+  pageSize?: number
+  pageNum?: number
+  keyPoint?: string
+  startTimestamp?: string | number
+  endTimestamp?: string | number
+  order?: 'asc' | 'desc'
+  current?: number
+  size?: number
+}
+
+export interface RequestStatisticsParams {
+  uid: string
+  field: string
+  startTime?: string | number
+  endTime?: string | number
+  beginTime?: string | number
+  interval?: string
+  order?: 'asc' | 'desc'
+}
+
+// ========================================
+// 向后兼容的统一接口
+// ========================================
+
+export const iotService = {
+  // 设备相关方法
+  getDeviceInfo: () => 
+    deviceApi.list().then(response => {
+      const devices = response.data?.records || []
+      if (devices.length === 0) {
+        throw new Error('没有可用的设备')
+      }
+      
+      // 从URL参数中解析设备名
+      const urlParams = new URLSearchParams(window.location.search)
+      const params = urlParams.get('params')
+      
+      if (params) {
+        try {
+          // 解码设备名：decodeURIComponent -> atob (Base64解码)
+          const deviceName = atob(decodeURIComponent(params))
+          console.log('解析到的设备名:', deviceName)
+          
+          // 在设备列表中查找匹配的设备
+          const targetDevice = devices.find(device => 
+            device.name === deviceName
+          )
+          
+          if (targetDevice) {
+            console.log('找到目标设备:', targetDevice.name)
+            return { ...response, data: targetDevice }
+          } else {
+            console.warn('未找到匹配的设备，使用第一个设备作为默认值')
+          }
+        } catch (error) {
+          console.error('解析URL参数失败:', error)
+          console.warn('解析失败，使用第一个设备作为默认值')
+        }
+      }
+      
+      // 如果没有URL参数或解析失败，返回第一个设备作为默认值
+      return { ...response, data: devices[0] }
+    }),
+  getPanelDetail: (deviceId: string | number) => 
+    panelApi.getDetail(deviceId),
+  getModelKeyPoint: (uid: string) => 
+    statisticsApi.getModelKeyPoint(uid),
+  
+  // 图表统计数据  
+  getStatistics: (params: RequestStatisticsParams) => 
+    statisticsApi.getChartsStatisticsData(params),
+  
+  // 历史记录
+  getCollectDataPageList: (params: RequestRecordsParams) => 
+    collectDataApi.getPageList(params),
+  
+  // 导出数据
+  exportCollectData: (params: any) => 
+    collectDataApi.export(params)
+}
+
+// 别名导出，兼容旧代码
+export const iotApi = iotService
+
+

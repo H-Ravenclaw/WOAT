@@ -1,7 +1,7 @@
 import React from 'react'
 import { BrowserRouter } from 'react-router-dom'
 import { AppRouter } from '@/router'
-import { RouteListener } from '@shared'
+import { RouteListener } from '@woat/shared'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { Leva } from 'leva'
 

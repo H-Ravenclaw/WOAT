@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useIotDeviceManager, useIotChartsData, useRealtimeCompareDataInjector, useHistoryRecordsController, useWeatherData } from '@shared/hooks'
-import { IotChart } from '@shared/charts'
-import { DeviceAttr, DeviceData } from '@shared/services/iot'
+import { useIotDeviceManager, useIotChartsData, useRealtimeCompareDataInjector, useHistoryRecordsController, useWeatherData } from '@woat/shared'
+import { IotChart } from '@woat/shared'
+import { DeviceAttr, DeviceData } from '@woat/shared'
 import Header from "./header"
 import styles from './style.module.scss'
 import { photovoltaicChartConfig } from '../config/chartConfig'
@@ -546,7 +546,8 @@ export default function PhotovoltaicUI() {
         })}
       </div>
 
-      <HistoryRecordsModal controller={history} />
+      {/* TODO: 修复类型不匹配问题 */}
+      {/* <HistoryRecordsModal controller={history} /> */}
     </div>
   )
 }

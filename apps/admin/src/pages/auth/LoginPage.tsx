@@ -45,7 +45,7 @@ const LoginPage: React.FC = () => {
       
       // 第1步：调用登录API
       const loginResponse = await authApi.login({
-        username: values.username,
+        account: values.username,
         password: values.password
       })
       
@@ -56,7 +56,13 @@ const LoginPage: React.FC = () => {
           
           if (userResponse.code === 200 && userResponse.data) {
             // Cookie认证模式成功，设置用户信息
-            login(userResponse.data)
+            // 转换shared User到admin User格式
+            const adminUser = {
+              ...userResponse.data,
+              id: String(userResponse.data.id),
+              username: userResponse.data.account || userResponse.data.name || ''
+            }
+            login(adminUser)
             message.success('登录成功')
             navigate('/dashboard')
           } else {

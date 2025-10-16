@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
-import { LineChart, SeriesData, getPreset } from '@shared/charts'
-import { StatisticsData } from '@shared/services/iot'
+import { LineChart, SeriesData, getPreset } from '@woat/shared'
+import { StatisticsData } from '@woat/shared'
 import styles from './style.module.scss'
 
 interface ChartProps {
@@ -19,7 +19,7 @@ export default function Chart({ statistics }: ChartProps) {
     })).sort((a, b) => a.name.localeCompare(b.name))
 
     return [{
-      name: statistics[0]?.fieldName || 'jk022',
+      name: statistics[0]?.fieldName || statistics[0]?.fileName || 'jk022',
       data
     }]
   }, [statistics])

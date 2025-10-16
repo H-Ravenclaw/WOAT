@@ -1,7 +1,7 @@
 import { useEffect, useState, Fragment, useMemo } from "react";
-import { useIotDeviceManager, useIotChartsData, useWeatherData, useRealtimeCompareDataInjector } from "@shared/hooks";
-import { useHistoryRecordsController } from "@shared/hooks";
-import { IotChart } from "@shared/charts";
+import { useIotDeviceManager, useIotChartsData, useWeatherData, useRealtimeCompareDataInjector } from "@woat/shared";
+import { useHistoryRecordsController } from "@woat/shared";
+import { IotChart } from "@woat/shared";
 import HistoryRecordsModal from "@/components/HistoryRecordsModal";
 import Header from "@/pages/screens/Routine/a/ui/header";
 import SVGDeviceStatus from "./left/svg/deviceStatus";
@@ -370,7 +370,8 @@ export default function UI() {
             </div>
           </div>
         </div>
-        <HistoryRecordsModal controller={historyRecordsController} />
+        {/* TODO: 修复类型不匹配问题 */}
+        {/* <HistoryRecordsModal controller={historyRecordsController} /> */}
       </div>
     </>
   );

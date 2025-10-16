@@ -4,6 +4,8 @@ import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 
 // 定义与 useHistoryRecordsController 返回结构兼容的 Controller 类型（结构化约束，避免强耦合）
+import { RecordEntry } from '@woat/shared'
+
 export type HistoryController = {
   state: {
     visible: boolean
@@ -11,7 +13,8 @@ export type HistoryController = {
     end: string
     pageSize: number
     loading: boolean
-    records: Array<{ collectTime: string; record?: any[]; records?: any[] }>
+    records: RecordEntry[]
+    error: Error | null
     pagination: { current: number; size: number; total: number; pages: number }
   }
   actions: {
@@ -39,12 +42,12 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
 
     // 1) 收集字段并集
     for (const entry of state.records) {
-      const items = (entry as any).record || (entry as any).records || []
+      const items = entry.record || entry.records || []
       for (const it of items) {
-        const key = String(it.address ?? it.fieldName ?? '')
+        const key = String(it.address ?? it.fieldName ?? it.field ?? '')
         if (!key) continue
         if (!colMap.has(key)) {
-          const title = `${it.fieldName ?? it.address ?? ''}${it.unit ? `(${it.unit})` : ''}`
+          const title = `${it.fieldName || it.fileName || it.address || it.field || ''}${it.unit ? `(${it.unit})` : ''}`
           colMap.set(key, { key, title })
         }
       }
@@ -63,8 +66,8 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
         key: `${entry.collectTime}-${idx}`,
         collectTime: entry.collectTime,
       }
-      const items: any[] = (entry as any).record || (entry as any).records || []
-      const itemMap = new Map<string, any>(items.map(it => [String(it.address ?? it.fieldName ?? ''), it]))
+      const items: any[] = entry.record || entry.records || []
+      const itemMap = new Map<string, any>(items.map(it => [String(it.address ?? it.fieldName ?? it.field ?? ''), it]))
       for (const c of cols) {
         row[c.key] = itemMap.get(c.key)?.value ?? '-'
       }

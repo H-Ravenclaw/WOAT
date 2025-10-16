@@ -1,5 +1,3 @@
-@use "@shared/styles/abstracts" as *;
-@use 'sass:color';
 
 // 主题色配置 - 复用 SurroundFrame 的主题色系统
 @mixin data-point-theme($theme) {
@@ -43,7 +41,7 @@
   .label {
     font-size: $font-size-sm;
     font-weight: 500;
-    color: $gray-50;
+    color: $gray-3;
     background: rgba(0, 0, 0, 0.5);
     padding: px2rem(4) px2rem(8);
     border-radius: px2rem(4);

@@ -1,4 +1,4 @@
-import { IotDataFormatConfig } from '@shared/charts/utils'
+import { IotDataFormatConfig } from '@woat/shared'
 
 /**
  * Routine/b 页面的字段格式化配置

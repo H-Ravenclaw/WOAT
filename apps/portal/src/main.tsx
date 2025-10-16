@@ -4,9 +4,9 @@ import { ConfigProvider, theme } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
 import App from './App'
 import { useAuthStore } from './stores/authStore'
-import { bootstrapAuthApp } from '@shared'
-import { fetchMe } from '@shared'
-import { enableMswIfNeeded } from '@shared'
+import { bootstrapAuthApp } from '@woat/shared'
+import { fetchMe } from '@woat/shared'
+import { enableMswIfNeeded } from '@woat/shared'
 import './styles/global.scss'
 
 async function startMswIfNeeded() {

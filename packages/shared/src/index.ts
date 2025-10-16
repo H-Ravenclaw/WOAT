@@ -19,6 +19,9 @@ export * from './hooks'
 // 组件系统
 export * from './components'
 
+// 图表系统
+export * from './charts'
+
 // 工具函数
 export * from './utils'
 

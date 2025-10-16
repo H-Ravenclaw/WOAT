@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useAuthStore } from '@/stores/authStore'
-import { config, getAdminHomeUrl } from '@shared'
+import { config, getAdminHomeUrl } from '@woat/shared'
 import Experience from '@/ArcaneKit/scenes/Login'
 import UI from "./ui"
 

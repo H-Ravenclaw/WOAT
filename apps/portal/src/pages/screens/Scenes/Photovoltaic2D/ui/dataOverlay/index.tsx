@@ -1,5 +1,5 @@
 import React from 'react'
-import { DeviceAttr } from '@shared/services/iot'
+import { DeviceAttr } from '@woat/shared'
 import styles from './style.module.scss'
 
 interface DataPoint {

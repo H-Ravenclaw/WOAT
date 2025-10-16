@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useIotDeviceManager, useIotChartsData, useRealtimeCompareDataInjector, useHistoryRecordsController, useWeatherData } from '@shared/hooks'
-import { IotChart } from '@shared/charts'
-import { DeviceAttr, DeviceData } from '@shared/services/iot'
+import { useIotDeviceManager, useIotChartsData, useRealtimeCompareDataInjector, useHistoryRecordsController, useWeatherData } from '@woat/shared'
+import { IotChart } from '@woat/shared'
+import { DeviceAttr, DeviceData } from '@woat/shared'
 import Header from "./header"
 import styles from './style.module.scss'
 import { photovoltaicChartConfig } from '../config/chartConfig'
@@ -50,6 +50,7 @@ export default function PhotovoltaicUI() {
   ], [])
 
   // 统一获取所有图表数据
+  console.log("deviceData", deviceData)
   const {
     chartsData,
     loading: chartsLoading,
