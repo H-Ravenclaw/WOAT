@@ -6,6 +6,8 @@ export interface AdminPageWrapperProps {
   title?: string
   description?: string
   className?: string
+  /** 页面头部右侧的操作区域 */
+  headerActions?: React.ReactNode
   /** 是否启用科技感动画效果，默认为 true */
   enableAnimations?: boolean
   /** 是否启用粒子背景效果，默认为 true */
@@ -19,6 +21,7 @@ export const AdminPageWrapper: React.FC<AdminPageWrapperProps> = ({
   title,
   description,
   className = '',
+  headerActions,
   enableAnimations = true,
   enableParticles = true,
   enableGrid = true
@@ -62,10 +65,17 @@ export const AdminPageWrapper: React.FC<AdminPageWrapperProps> = ({
 
       {/* 页面内容 */}
       <div className="page-content">
-        {(title || description) && (
+        {(title || description || headerActions) && (
           <div className="page-header">
-            {title && <h1 className="page-title">{title}</h1>}
-            {description && <p className="page-description">{description}</p>}
+            <div className="page-header__info">
+              {title && <h1 className="page-title">{title}</h1>}
+              {description && <p className="page-description">{description}</p>}
+            </div>
+            {headerActions && (
+              <div className="page-header__actions">
+                {headerActions}
+              </div>
+            )}
           </div>
         )}
         

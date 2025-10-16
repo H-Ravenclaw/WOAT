@@ -231,30 +231,6 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
     <div className={`smart-crud-page ${className || ''}`} style={style}>
       {renderHeader && renderHeader()}
       
-      {/* 页面标题和操作区 */}
-      <div className="smart-crud-page__header">
-        <h2>{title}</h2>
-        <Space>
-          {renderExtra && renderExtra()}
-          {permissions.create && (
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => handleEdit()}
-            >
-              新增
-            </Button>
-          )}
-          <Button
-            icon={<ReloadOutlined />}
-            onClick={() => crud.refresh()}
-            loading={crud.loading}
-          >
-            刷新
-          </Button>
-        </Space>
-      </div>
-
       {/* 搜索表单 */}
       <div className="smart-crud-page__search">
         {renderSearchForm()}

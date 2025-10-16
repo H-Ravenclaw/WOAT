@@ -104,7 +104,7 @@ $tech-card-shadow: 0 0 40px rgba(59, 130, 246, 0.08),
   .ant-card {
     background: $tech-card-bg,
                 radial-gradient(circle at 30% 20%, rgba(59, 130, 246, 0.04) 0%, transparent 60%);
-    backdrop-filter: blur(20px);
+    // backdrop-filter: blur(20px);
     border: 2px solid $tech-card-border;
     border-radius: 15px;
     box-shadow: $tech-card-shadow;

@@ -6,7 +6,7 @@
 import React, { useState } from 'react'
 import { SmartCrudPage, AdminPageWrapper } from '@shared'
 import { Button, Space, Popconfirm, Drawer } from 'antd'
-import { MoreOutlined, EditOutlined, DeleteOutlined, BankOutlined } from '@ant-design/icons'
+import { MoreOutlined, EditOutlined, DeleteOutlined, BankOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 
 // ===================================
@@ -349,10 +349,28 @@ const UserListPage: React.FC = () => {
     setSelectedUser(null)
   }
 
+  // 页面头部操作按钮
+  const headerActions = (
+    <Space>
+      <Button
+        type="primary"
+        icon={<PlusOutlined />}
+      >
+        新增
+      </Button>
+      <Button
+        icon={<ReloadOutlined />}
+      >
+        刷新
+      </Button>
+    </Space>
+  )
+
   return (
     <AdminPageWrapper 
       title="用户管理" 
-      description="系统用户账户与权限管理控制台"
+      description="管理用户信息与角色、所属机构"
+      headerActions={headerActions}
     >
       <SmartCrudPage<User>
         title=""
