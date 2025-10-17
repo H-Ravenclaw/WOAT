@@ -3,10 +3,8 @@
  * 利用 shared 包的样式系统，实现明亮主题的科技感设计
  */
 
-@use '@shared/styles/abstracts/variables' as *;
-@use '@shared/styles/abstracts/mixins' as *;
-@use '../../assets/styles/variables' as admin-vars;
-@use '../../assets/styles/mixins' as admin-mixins;
+// Vite 配置已通过 additionalData 自动注入 @woat/shared/styles/abstracts
+// 无需手动导入，所有变量和 mixins 已可用
 
 // ===================================
 // 科技风格色彩定义（明亮主题）

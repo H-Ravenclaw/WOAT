@@ -6,9 +6,9 @@
 // ===================================
 // 导入模块化样式
 // ===================================
-@use 'backgrounds';
-@use 'modals';
-@use 'animations';
+@import 'backgrounds';
+@import 'modals';
+@import 'animations';
 
 // ===================================
 // Mixins（必须在使用前定义）
@@ -308,6 +308,7 @@
   position: relative;
   display: inline-block;
   padding: 4px 14px;
+  margin-top: 7px;
   border-radius: 4px;
   font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
   font-weight: 500;

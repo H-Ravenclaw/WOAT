@@ -215,7 +215,7 @@ const DashboardPage: React.FC = () => {
           <Col xs={24} sm={12} lg={6} key={index}>
             <Card 
               className={`stat-card stat-card-${index + 1}`}
-              bodyStyle={{ padding: '24px' }}
+              styles={{ body: { padding: '24px' } }}
             >
               <div className="stat-content">
                 <div className="stat-icon" style={{ color: stat.color }}>
@@ -279,7 +279,7 @@ const DashboardPage: React.FC = () => {
                         '100%': `${item.color}80`
                       }}
                       trailColor="rgba(255,255,255,0.1)"
-                      strokeWidth={8}
+                      size={8}
                       className="performance-progress"
                     />
                   </div>

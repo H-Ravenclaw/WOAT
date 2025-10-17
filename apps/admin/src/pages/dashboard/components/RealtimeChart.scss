@@ -2,9 +2,6 @@
  * 实时图表组件样式
  */
 
-@use '@shared/styles/abstracts/variables' as *;
-@use '../../../assets/styles/variables' as admin-vars;
-
 .realtime-chart {
   position: relative;
   background: rgba(255, 255, 255, 0.03);
