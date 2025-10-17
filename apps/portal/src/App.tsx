@@ -4,6 +4,7 @@ import { AppRouter } from '@/router'
 import { RouteListener } from '@woat/shared'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { Leva } from 'leva'
+import { routeTitles, titleConfig } from '@/config/routeTitles'
 
 export default function App() {
   return (
@@ -14,7 +15,11 @@ export default function App() {
           v7_relativeSplatPath: true,
         }}
       >
-        <RouteListener />
+        <RouteListener 
+          routeTitles={routeTitles}
+          titlePrefix={titleConfig.prefix}
+          titleSuffix={titleConfig.suffix}
+        />
         <AppRouter />
         {/* Mount a single Leva panel globally */}
         <Leva collapsed />

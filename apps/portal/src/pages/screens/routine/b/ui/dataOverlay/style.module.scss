@@ -24,7 +24,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: px2rem(4);
+  gap: torem(4);
   pointer-events: auto; // 数据点本身可以交互
   
   // 默认主题色
@@ -33,8 +33,8 @@
   // 主题色变体
   &[data-theme="blue"] { @include data-point-theme('blue'); }
   &[data-theme="cyan"] { @include data-point-theme('cyan'); }
+  &[data-theme="yellow"] { @include data-point-theme('yellow'); }
   &[data-theme="orange"] { @include data-point-theme('orange'); }
-  &[data-theme="red"] { @include data-point-theme('red'); }
   &[data-theme="green"] { @include data-point-theme('green'); }
   &[data-theme="purple"] { @include data-point-theme('purple'); }
 
@@ -43,8 +43,8 @@
     font-weight: 500;
     color: $gray-3;
     background: rgba(0, 0, 0, 0.5);
-    padding: px2rem(4) px2rem(8);
-    border-radius: px2rem(4);
+    padding: torem(4) torem(8);
+    border-radius: torem(4);
     white-space: nowrap;
     border: 1px solid var(--theme-color-light);
     backdrop-filter: blur(4px);
@@ -56,8 +56,8 @@
     color: var(--theme-color);
     text-shadow: 0 0 8px rgba(var(--theme-color-rgb), 0.8);
     background: rgba(0, 0, 0, 0.5);
-    padding: px2rem(6) px2rem(12);
-    border-radius: px2rem(6);
+    padding: torem(6) torem(12);
+    border-radius: torem(6);
     border: 2px solid var(--theme-color);
     backdrop-filter: blur(6px);
     box-shadow: 0 0 12px rgba(var(--theme-color-rgb), 0.4);
@@ -65,7 +65,7 @@
 
     .unit {
       font-size: $font-size-sm;
-      margin-left: px2rem(2);
+      margin-left: torem(2);
       opacity: 0.9;
     }
   }
@@ -75,8 +75,8 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: px2rem(8);
-    height: px2rem(8);
+    width: torem(8);
+    height: torem(8);
     background: var(--theme-color);
     border-radius: 50%;
     z-index: -1;

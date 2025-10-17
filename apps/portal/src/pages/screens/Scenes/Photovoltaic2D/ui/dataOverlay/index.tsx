@@ -7,7 +7,7 @@ interface DataPoint {
   field: string
   x: number // 百分比位置 0-100
   y: number // 百分比位置 0-100
-  theme?: 'purple' | 'blue' | 'cyan' | 'orange' | 'red' | 'green'
+  theme?: 'blue' | 'cyan' | 'yellow' | 'orange' | 'green' | 'purple'
 }
 
 interface DataOverlayProps {
@@ -37,7 +37,7 @@ export default function DataOverlay({ realtimeMap, dataPoints }: DataOverlayProp
             }}
           >
             <div className={styles.value}>
-              {data.value || '--'}
+              {data.value ?? '--'}
               {data.unit && <span className={styles.unit}>{data.unit}</span>}
             </div>
             <div className={styles.label}>

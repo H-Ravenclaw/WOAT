@@ -1,5 +1,5 @@
 .header {
-  height: px2rem(70);
+  height: torem(70);
   background-image: url('/ui/header.png');
   background-repeat: no-repeat;
   background-size: 100% 1070px;
@@ -17,7 +17,7 @@
   // 移动端响应式
   @include mobile {
     background-size: 100% 720px;
-    height: px2rem(48);
+    height: torem(48);
   }
 
   .headerTitle

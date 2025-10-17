@@ -13,7 +13,7 @@
   {
     display: grid;
     grid-template-columns: 1fr 2fr 1fr;
-    grid-column-gap: px2rem(40);
+    grid-column-gap: torem(40);
 
     h1, h2, h3, h4, h5, h6
     {
@@ -25,8 +25,8 @@
       font-weight: 600;
       text-shadow: 0 0 10px rgba(22, 180, 255, 0.3);
       color: rgb(22, 180, 255);
-      margin: 0 px2rem(35);
-      margin-bottom: px2rem(-12);
+      margin: 0 torem(35);
+      margin-bottom: torem(-12);
     }
 
     .sectionMiddleLeft, .sectionMiddleRight
@@ -34,7 +34,7 @@
       padding: 0 20px;
       display: grid;
       grid-template-rows: 1fr 1fr 1fr;
-      grid-row-gap: px2rem(20);
+      grid-row-gap: torem(20);
 
       .sectionBlock {
       }
@@ -44,8 +44,8 @@
         background-image: url('/ui/block-bg.png');
         background-repeat: no-repeat;
         background-size: 100% 100%;
-        padding-top: px2rem(20);
-        padding-left: px2rem(20);
+        padding-top: torem(20);
+        padding-left: torem(20);
         display: flex;
         justify-content: center;
 
@@ -116,13 +116,13 @@
   .sectionBottom {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr 1fr;
-    grid-column-gap: px2rem(20);
-    padding: px2rem(20);
+    grid-column-gap: torem(20);
+    padding: torem(20);
 
     .extraHead
     {
       border-bottom: 1px solid color.adjust(#00d0ff, $lightness: -20%);
-      padding: px2rem(10);
+      padding: torem(10);
       display: flex;
       align-items: center;
 
@@ -175,7 +175,7 @@
 
     .deviceStatus
     {
-      padding: px2rem(24);
+      padding: torem(24);
       display: grid;
       grid-template-columns: 1fr 1fr;
 
@@ -244,12 +244,12 @@
 
     // 场站及设备信息样式
     .stationInfo {
-      padding: px2rem(16);
+      padding: torem(16);
       
       .staffInfo {
         display: flex;
         justify-content: space-between;
-        margin-bottom: px2rem(12);
+        margin-bottom: torem(12);
         
         .staffItem {
           text-align: center;
@@ -260,7 +260,7 @@
             font-weight: 500;
             color: #0FEAE0;
             // color: $primary;
-            margin-bottom: px2rem(2);
+            margin-bottom: torem(2);
           }
           
           .staffName {
@@ -274,8 +274,8 @@
       .locationInfo {
         display: flex;
         justify-content: center;
-        gap: px2rem(40);
-        margin-bottom: px2rem(12);
+        gap: torem(40);
+        margin-bottom: torem(12);
         
         .locationItem {
           text-align: center;
@@ -283,7 +283,7 @@
           .locationLabel {
             font-size: $font-size-md;
             color: #FFFFFF;
-            margin-right: px2rem(8);
+            margin-right: torem(8);
           }
           
           .locationValue {
@@ -297,7 +297,7 @@
       .contactInfo {
         display: flex;
         justify-content: space-between;
-        gap: px2rem(20);
+        gap: torem(20);
         
         .contactSection {
           flex: 1;
@@ -305,13 +305,13 @@
           .contactTitle {
             font-size: $font-size-xs;
             color: #CCCCCC;
-            margin-bottom: px2rem(2);
+            margin-bottom: torem(2);
           }
           
           .contactValue {
             font-size: $font-size-sm;
             color: #FFFFFF;
-            margin-bottom: px2rem(8);
+            margin-bottom: torem(8);
           }
         }
       }
@@ -319,7 +319,7 @@
 
     // 天气组件样式
     .weatherContent {
-      padding: px2rem(12) px2rem(16);
+      padding: torem(12) torem(16);
       height: calc(300px - 90px); // 减去 extraHead 的高度
       display: flex;
       flex-direction: column;
@@ -364,9 +364,9 @@
           display: grid;
           grid-template-columns: 50px 30px 80px 40px 80px;
           align-items: center;
-          gap: px2rem(6);
-          padding: px2rem(6) px2rem(8);
-          margin-bottom: px2rem(4);
+          gap: torem(6);
+          padding: torem(6) torem(8);
+          margin-bottom: torem(4);
           border-radius: 4px;
           border: 1px solid rgba(0, 255, 255, 0.2);
           background: rgba(0, 0, 0, 0.3);
@@ -432,7 +432,7 @@
             display: flex;
             flex-direction: row;
             align-items: center;
-            gap: px2rem(4);
+            gap: torem(4);
             font-size: $font-size-xs;
             
             span {
@@ -455,30 +455,30 @@
       font-size: $font-size-xs;
       color: #ffffff !important;
       text-align: center;
-      padding-top: px2rem(8);
+      padding-top: torem(8);
       border-top: 1px solid rgba(0, 208, 255, 0.2);
       opacity: 0.8;
       text-shadow: 0 0 4px rgba(255, 255, 255, 0.3);
-      margin-top: px2rem(8);
+      margin-top: torem(8);
     }
 
     // GPS 报警信息样式
     .gpsAlarmInfo {
-      padding: px2rem(16);
+      padding: torem(16);
       
       .gpsStatus {
         text-align: center;
-        margin-bottom: px2rem(14);
-        padding: px2rem(12);
+        margin-bottom: torem(14);
+        padding: torem(12);
         background: linear-gradient(135deg, rgba(255, 206, 0, 0.1) 0%, rgba(255, 206, 0, 0.05) 100%);
         border: 1px solid rgba(255, 206, 0, 0.3);
-        border-radius: px2rem(8);
+        border-radius: torem(8);
         
         .gpsStatusItem {
           display: flex;
           justify-content: center;
           align-items: center;
-          gap: px2rem(16);
+          gap: torem(16);
           
           .gpsLabel {
             font-size: $font-size-lg;
@@ -499,16 +499,16 @@
       .alarmGrid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: px2rem(16);
+        gap: torem(16);
         
         .alarmItem {
           display: flex;
           align-items: center;
-          gap: px2rem(12);
-          padding: px2rem(4) px2rem(12);
+          gap: torem(12);
+          padding: torem(4) torem(12);
           background: linear-gradient(135deg, rgba(0, 170, 255, 0.08) 0%, rgba(0, 170, 255, 0.03) 100%);
           border: 1px solid rgba(0, 170, 255, 0.2);
-          border-radius: px2rem(8);
+          border-radius: torem(8);
           transition: all 0.3s ease;
           
           &:hover {
@@ -519,17 +519,17 @@
           }
           
           .alarmIcon {
-            width: px2rem(40);
-            height: px2rem(40);
+            width: torem(40);
+            height: torem(40);
             display: flex;
             align-items: center;
             justify-content: center;
             background: linear-gradient(135deg, rgba(255, 105, 85, 0.2) 0%, rgba(255, 105, 85, 0.1) 100%);
             border: 1px solid rgba(255, 105, 85, 0.3);
-            border-radius: px2rem(8);
+            border-radius: torem(8);
             
             .iconPlaceholder {
-              font-size: px2rem(20);
+              font-size: torem(20);
               filter: drop-shadow(0 0 4px rgba(255, 105, 85, 0.5));
             }
           }
@@ -540,12 +540,12 @@
             .alarmTitle {
               font-size: $font-size-xs;
               color: #E0E0E0;
-              margin-bottom: px2rem(4);
+              margin-bottom: torem(4);
               text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
               
               .alarmUnit {
                 color: #B0B0B0;
-                font-size: px2rem(10);
+                font-size: torem(10);
               }
             }
             
@@ -562,14 +562,14 @@
     }
 
     .timeInfo {
-      padding: px2rem(16) px2rem(20);
+      padding: torem(16) torem(20);
       border-top: 1px solid rgba(0, 208, 255, 0.2);
 
       .timeItem {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: px2rem(8);
+        margin-bottom: torem(8);
         font-size: $font-size-sm;
 
         &:last-child {

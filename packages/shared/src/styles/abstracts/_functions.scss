@@ -14,7 +14,7 @@
 // ========================================
 
 // px转rem
-@function rem($px, $base: 16px) {
+@function torem($px, $base: 16px) {
   @if math.is-unitless($px) {
     @return math.div($px, 16) * 1rem;
   }

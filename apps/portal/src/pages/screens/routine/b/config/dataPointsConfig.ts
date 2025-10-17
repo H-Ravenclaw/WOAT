@@ -4,7 +4,7 @@ export interface DataPoint {
   x: number // 百分比位置 0-100
   y: number // 百分比位置 0-100
   label?: string
-  theme?: 'blue' | 'cyan' | 'orange' | 'red' | 'green' | 'purple'
+  theme?: 'blue' | 'cyan' | 'orange' | 'yellow' | 'green' | 'purple'
 }
 
 // 中间图片上的数据点配置
@@ -40,7 +40,7 @@ export const centerImageDataPoints: DataPoint[] = [
     x: 50.5,
     y: 61,
     label: '水平总辐射',
-    theme: 'orange'
+    theme: 'yellow'
   },
 ]
 

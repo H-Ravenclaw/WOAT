@@ -536,7 +536,7 @@ export default function PhotovoltaicUI() {
       <div className={ styles.sectionBottom }>
         {realtimeGroups.map((group, index: number) => {
           // 为每个 SurroundFrame 分配不同的主题色
-          const themes = ["blue", "cyan", "orange", "red", "green", "purple"] as const
+          const themes = ["blue", "cyan", "yellow", "orange", "green", "purple"] as const
           const theme = themes[index % themes.length]
           
           // 为每个组定义不同的 extra 内容

@@ -55,16 +55,13 @@ export default defineConfig(({ mode }) => {
             @function get-theme-color($theme) {
               @if $theme == 'blue' { @return #1890ff; }
               @if $theme == 'cyan' { @return #13c2c2; }
-              @if $theme == 'orange' { @return #fa8c16; }
-              @if $theme == 'red' { @return #f5222d; }
+              @if $theme == 'yellow' { @return #ffce00; }
+              @if $theme == 'orange' { @return #d55413; }
+              // @if $theme == 'orange' { @return #fa8c16; }
+              // @if $theme == 'orange' { @return #f5222d; }
               @if $theme == 'green' { @return #52c41a; }
               @if $theme == 'purple' { @return #722ed1; }
               @return $primary; // fallback
-            }
-            
-            // Portal specific utility functions
-            @function px2rem($px) {
-              @return math.div($px, 16) * 1rem;
             }
           `,
         },

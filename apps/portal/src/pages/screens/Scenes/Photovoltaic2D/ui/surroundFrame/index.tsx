@@ -12,7 +12,7 @@ interface DeviceAttr {
 interface SurroundFrameProps {
   data: Record<string, DeviceAttr>
   title?: string
-  theme: "blue" | "cyan" | "orange" | "red" | "green" | "purple"
+  theme: "blue" | "cyan" | "yellow" | "orange" | "green" | "purple"
   children?: ReactNode
 }
 
@@ -30,7 +30,7 @@ export default function SurroundFrame({ data, title, theme, children }: Surround
                   {attr.name || fieldName}
                 </span>
                 <span className={Styles.value}>
-                  {attr.value || '--'}
+                  {attr.value ?? '--'}
                   {attr.unit && <span className={Styles.unit}>{attr.unit}</span>}
                 </span>
               </div>

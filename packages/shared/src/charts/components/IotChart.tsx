@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
 import { BaseChart, SeriesData, ChartType, getPreset } from '../index'
-// import Styles from "./style.module.scss" // TODO: 迁移样式到主样式系统
+import Styles from "./style.module.scss" // TODO: 迁移样式到主样式系统
 
 export interface IotChartConfig {
   field: string
@@ -217,7 +217,7 @@ export const IotChart: React.FC<IotChartProps> = ({
   return (
     <div style={style}>
       {showTitle && <h4>{uiTitle}</h4>}
-      <div className="woat-chart">
+      <div className={ Styles.chart}>
         <BaseChart 
           type={getChartType(chartType)} 
           data={chartData} 

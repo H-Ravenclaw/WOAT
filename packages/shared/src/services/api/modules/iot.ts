@@ -236,7 +236,7 @@ export interface RequestStatisticsParams {
 export const iotService = {
   // 设备相关方法
   getDeviceInfo: () => 
-    deviceApi.list().then(response => {
+    deviceApi.list({ size: 99999, current: 1 }).then(response => {
       const devices = response.data?.records || []
       if (devices.length === 0) {
         throw new Error('没有可用的设备')
