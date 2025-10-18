@@ -158,7 +158,7 @@ export function useHistoryRecordsController(params: {
     const { s, e } = initRange()
     setVisible(true)
     queryImpl(s, e, 1, pageSize)
-  }, [uid, initRange, queryImpl, pageSize])
+  }, [uid, keyPoint, initRange, queryImpl, pageSize])
 
   const close = useCallback(() => {
     setVisible(false)

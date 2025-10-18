@@ -47,8 +47,14 @@ export const IotChart: React.FC<IotChartProps> = ({
   style
 }) => {
   const { chartType = 'line', preset, compareFields, displayOptions, fields } = config
-  const { name, unit, statistics, compareData } = data
   const decimalPlaces = config.decimalPlaces ?? 1
+  
+  // 数据加载检查
+  if (!data) {
+    return <div style={{ padding: '20px', textAlign: 'center', color: '#999' }}>加载中...</div>
+  }
+  
+  const { name, unit, statistics, compareData } = data
 
   // 获取图表标题
   const chartTitle = useMemo(() => {

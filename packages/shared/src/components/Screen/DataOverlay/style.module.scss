@@ -1,7 +1,16 @@
+// 主题色映射（与 SurroundFrame 保持一致）
+$theme-colors: (
+  'blue': #1890ff,
+  'cyan': #13c2c2,
+  'yellow': #ffce00,
+  'orange': #d55413,
+  'green': #52c41a,
+  'purple': #722ed1,
+);
 
 // 主题色配置 - 复用 SurroundFrame 的主题色系统
 @mixin data-point-theme($theme) {
-  $color: get-theme-color($theme);
+  $color: map.get($theme-colors, $theme);
   --theme-color: #{$color};
   --theme-color-rgb: #{color.channel($color, "red", $space: rgb)}, #{color.channel($color, "green", $space: rgb)}, #{color.channel($color, "blue", $space: rgb)};
   --theme-color-light: #{color.adjust($color, $alpha: -0.8)};

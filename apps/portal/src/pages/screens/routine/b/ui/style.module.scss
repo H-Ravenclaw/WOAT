@@ -36,8 +36,6 @@
       grid-template-rows: 1fr 1fr 1fr;
       grid-row-gap: torem(20);
 
-      .sectionBlock {
-      }
       .videoContainer
       {
         height: 160px;
@@ -73,10 +71,19 @@
         }
       }
 
-      .buttonBarLeft
-      {
-
+      .buttonBar {
+        position: relative;
+        width: 100%;
+        height: 40px;
+        margin-bottom: torem(10);
       }
+
+      .buttonBarLeft {
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+
       .buttonBarRight
       {
         position: absolute;
@@ -121,707 +128,87 @@
     }
   }
 
-  .sectionBottom {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
-    grid-column-gap: torem(20);
-    padding: torem(20);
+}
 
-    .extraHead
-    {
-      border-bottom: 1px solid color.adjust(#00d0ff, $lightness: -20%);
-      padding: torem(10);
-      display: flex;
-      align-items: center;
+// ========================================
+// 独立按钮和容器样式（用于 centerContent）
+// ========================================
 
-      svg
-      {
-        width: 40px;
-      }
-      .extraHeadTitle {
-        font-size: $font-size-lg;
-        font-weight: bold;
-        border-bottom: 1px solid rgb(4, 85, 210);
-        color: $primary;
-        margin-left: 20px;
-        
-        // 场站信息专用样式
-        &.gpsAlarmInfoTitle {
-          font-size: $font-size-lg;
-          border-bottom: 1px solid rgb(155, 136, 2);
-          color: #ffce00 !important;
-          text-shadow: 0 0 6px rgba(213, 84, 19, 0.6);
-          margin-left: 20px;
-        }
+.buttonBar {
+  position: relative;
+  width: 100%;
+  height: 40px;
+  margin-bottom: torem(10);
+}
 
-        // 场站信息专用样式
-        &.weatherTitle {
-          font-size: $font-size-lg;
-          border-bottom: 1px solid rgb(155, 79, 2);
-          color: #d55413 !important;
-          text-shadow: 0 0 6px rgba(213, 84, 19, 0.6);
-          margin-left: 20px;
-        }
+.buttonBarLeft {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
 
-        // 场站信息专用样式
-        &.stationInfoTitle {
-          font-size: $font-size-lg;
-          border-bottom: 1px solid rgb(2, 146, 134);
-          color: #0feae0 !important;
-          text-shadow: 0 0 6px rgba(213, 84, 19, 0.6);
-          margin-left: 20px;
-        }
-      }
-    }
-    .deviceName
-    {
-      font-size: $font-size-md;
-      font-family: monospace;
-      font-weight: bold;
-      color: cyan;
-    }
+.buttonBarRight {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
 
-    .deviceStatus
-    {
-      padding: torem(24);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+.imageContainer {
+  width: 900px;
+  height: auto;
+  margin: 0 auto;
 
-      // 设备状态指示器
-      .statusIndicator {
-        font-size: $font-size-xl;
-        font-family: serif;
-        margin: 4px;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
+  img {
+    width: 100%;
+    height: auto;
+    transform: translateY(30px);
+  }
+}
 
-        .statusDot {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          position: relative;
-          margin-right: 12px;
+// 按钮基础样式（限定在 buttonBar 下）
+.buttonBarLeft,
+.buttonBarRight {
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 20px;
+    height: 32px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    border: 2px solid $primary;
+    border-radius: 16px;
+    background-color: transparent;
+    color: $gray-3;
+    margin: $spacing-sm;
+    transition: all 0.2s ease-in-out;
 
-          &.online {
-            background-color: #00ff88;
-            animation: pulseOnline 2s ease-in-out infinite;
-          }
-
-          &.offline {
-            background-color: #ff6666;
-            animation: pulseOffline 2s ease-in-out infinite;
-          }
-
-          // 脉冲环效果
-          &::before {
-            content: '';
-            position: absolute;
-            top: -4px;
-            left: -4px;
-            right: -4px;
-            bottom: -4px;
-            border-radius: 50%;
-            opacity: 0;
-          }
-
-          &.online::before {
-            border: 2px solid #00ff88;
-            animation: pulseRingOnline 2s ease-in-out infinite;
-          }
-
-          &.offline::before {
-            border: 2px solid #ff6666;
-            animation: pulseRingOffline 2s ease-in-out infinite;
-          }
-        }
-      }
-
-      .deviceCount
-      {
-        font-size: $font-size-lg;
-        font-weight: bold;
-        border: 1px dashed color.adjust(cyan, $lightness: -30%);
-        border-radius: 8px;
-        color: $primary;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-      }
+    &:hover {
+      background-color: #4d4d4d;
     }
 
-    // 场站及设备信息样式
-    .stationInfo {
-      padding: torem(16);
-      
-      .alarmGrid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: torem(24);
-        
-        .alarmItem {
-          display: flex;
-          align-items: center;
-          gap: torem(12);
-          padding: torem(14) torem(12);
-          background: linear-gradient(135deg, rgba(0, 170, 255, 0.08) 0%, rgba(0, 170, 255, 0.03) 100%);
-          border: 1px solid rgba(0, 170, 255, 0.2);
-          border-radius: torem(8);
-          transition: all 0.3s ease;
-          
-          &:hover {
-            background: linear-gradient(135deg, rgba(0, 170, 255, 0.15) 0%, rgba(0, 170, 255, 0.08) 100%);
-            border-color: rgba(0, 170, 255, 0.4);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 170, 255, 0.2);
-          }
-          
-          .alarmIcon {
-            width: torem(45);
-            height: torem(45);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, rgb(85 255 245 / 20%) 0%, rgb(22 238 255 / 10%) 100%);
-            border: 1px solid rgba(15, 234, 224, 0.3);
-            border-radius: torem(8);
-            padding: torem(5);
-            
-            .iconPlaceholder {
-              font-size: torem(20);
-              filter: drop-shadow(0 0 4px rgba(15, 234, 224, 0.5));
-
-              svg {
-                width: 40px;
-                height: 40px;
-              }
-            }
-          }
-          
-          .alarmContent {
-            flex: 1;
-            
-            .alarmTitle {
-              font-size: $font-size-md;
-              color: #E0E0E0;
-              margin-bottom: torem(4);
-              text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-              
-            }
-            .alarmCount {
-              font-size: $font-size-xl;
-              color: #0feae0;
-              font-weight: bold;
-              text-shadow: 0 0 8px rgba(15, 234, 224, 0.6);
-              filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
-            }
-            .alarmUnit {
-              color: #0feae0;
-              font-size: $font-size-md;
-              margin-left: torem(4);
-            }
-          }
-        }
-      }
-    }
-
-    // 天气组件样式
-    .weatherContent {
-      padding: torem(12) torem(16);
-      height: calc(300px - 90px); // 减去 extraHead 的高度
-      display: flex;
-      flex-direction: column;
-
-      .weatherList {
-        flex: 1;
-        min-height: 0;
-        overflow-y: hidden;
-        overflow-x: hidden;
-        position: relative;
-        
-        // 创建滚动容器
-        .weatherScrollContainer {
-          animation: autoScroll 14s linear infinite;
-          
-          // 暂停动画当鼠标悬停
-          &:hover {
-            animation-play-state: paused;
-          }
-        }
-        
-        // 自定义滚动条样式（备用）
-        &::-webkit-scrollbar {
-          width: 4px;
-        }
-        
-        &::-webkit-scrollbar-track {
-          background: rgba(0, 0, 0, 0.2);
-          border-radius: 2px;
-        }
-        
-        &::-webkit-scrollbar-thumb {
-          background: rgba(0, 255, 255, 0.4);
-          border-radius: 2px;
-          
-          &:hover {
-            background: rgba(0, 255, 255, 0.6);
-          }
-        }
-        
-        .weatherDay {
-          display: grid;
-          grid-template-columns: 50px 30px 80px 40px 80px;
-          align-items: center;
-          gap: torem(6);
-          padding: torem(6) torem(8);
-          margin-bottom: torem(4);
-          border-radius: 4px;
-          border: 1px solid rgba(0, 255, 255, 0.2);
-          background: rgba(0, 0, 0, 0.3);
-          transition: all 0.2s ease;
-          
-          &:hover {
-            background: rgba(0, 255, 255, 0.08);
-            border-color: rgba(0, 255, 255, 0.4);
-          }
-          
-          &.today {
-            border-color: rgba(0, 255, 255, 0.6);
-            background: rgba(0, 255, 255, 0.12);
-            box-shadow: 0 0 8px rgba(0, 255, 255, 0.2);
-          }
-          
-          .weatherDate {
-            font-size: $font-size-xs;
-            color: #ffffff !important;
-            font-weight: bold;
-            text-shadow: 0 0 4px rgba(255, 255, 255, 0.3);
-            text-align: center;
-          }
-          
-          .weatherIcon {
-            font-size: 18px;
-            text-align: center;
-            filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.3));
-          }
-          
-          .weatherDesc {
-            font-size: $font-size-xs;
-            color: #00ff88 !important;
-            font-weight: 500;
-            text-shadow: 0 0 4px rgba(0, 255, 136, 0.4);
-          }
-          
-          .weatherTemp {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1px;
-            
-            .tempHigh {
-              font-size: $font-size-xs;
-              font-weight: bold;
-              color: #ff6b35 !important;
-              font-family: 'Courier New', Courier, monospace;
-              text-shadow: 0 0 4px rgba(255, 107, 53, 0.4);
-              line-height: 1.2;
-            }
-            
-            .tempLow {
-              font-size: $font-size-xs;
-              color: #4fc3f7 !important;
-              font-family: 'Courier New', Courier, monospace;
-              text-shadow: 0 0 4px rgba(79, 195, 247, 0.4);
-              line-height: 1.2;
-            }
-          }
-          
-          .weatherWind {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            gap: torem(4);
-            font-size: $font-size-xs;
-            
-            span {
-              color: #ffffff !important;
-              background: rgba(0, 0, 0, 0.4);
-              padding: 1px 4px;
-              border-radius: 2px;
-              border: 1px solid rgba(0, 255, 255, 0.3);
-              text-align: center;
-              text-shadow: 0 0 2px rgba(0, 255, 255, 0.3);
-              white-space: nowrap;
-              line-height: 1.2;
-            }
-          }
-        }
-      }
-    }
-
-    .weatherUpdate {
-      font-size: $font-size-xs;
-      color: #ffffff !important;
-      text-align: center;
-      padding-top: torem(8);
-      border-top: 1px solid rgba(0, 208, 255, 0.2);
-      opacity: 0.8;
-      text-shadow: 0 0 4px rgba(255, 255, 255, 0.3);
-      margin-top: torem(8);
-    }
-
-    // GPS 报警信息样式
-    .gpsAlarmInfo {
-      padding: torem(16);
-      
-      .gpsStatus {
-        text-align: center;
-        margin-bottom: torem(14);
-        padding: torem(8);
-        background: linear-gradient(135deg, rgba(255, 206, 0, 0.1) 0%, rgba(255, 206, 0, 0.05) 100%);
-        border: 1px solid rgba(255, 206, 0, 0.3);
-        border-radius: torem(8);
-        
-        .gpsStatusItem {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          gap: torem(20);
-          
-          .gpsLabel {
-            font-size: $font-size-md;
-            color: #FFCE00;
-            font-weight: bold;
-            text-shadow: 0 0 8px rgba(255, 206, 0, 0.5);
-          }
-          
-          .gpsValue {
-            font-size: $font-size-xl;
-            color: #FFCE00;
-            font-weight: bold;
-            text-shadow: 0 0 8px rgba(255, 206, 0, 0.5);
-          }
-        }
-      }
-
-      .gpsTime {
-        display: flex;
-        align-items: center;
-        background: linear-gradient(135deg, rgba(205, 88, 37, 0.1) 0%, rgba(255, 206, 0, 0.1) 100%);
-        border-radius: torem(12);
-        padding: torem(10) torem(20);
-        margin: torem(10) 0;
-        border: 1px solid rgba(205, 88, 37, 0.3);
-        box-shadow: 
-          0 4px 12px rgba(205, 88, 37, 0.2),
-          inset 0 1px 0 rgba(255, 255, 255, 0.1);
-        position: relative;
-        overflow: hidden;
-
-        &::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          height: 2px;
-          background: linear-gradient(90deg, #cd5825, #ffce00, #cd5825);
-          animation: shimmer 2s ease-in-out infinite;
-        }
-
-        .gpsTimeLabel {
-          font-size: $font-size-md;
-          color: #FFFFFF;
-          font-weight: 500;
-          text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-        }
-        .gpsTimeValue {
-          font-size: $font-size-xl;
-          color: #cd5825;
-          font-weight: bold;
-          text-shadow: 
-            0 0 10px rgba(205, 88, 37, 0.6),
-            0 2px 4px rgba(0, 0, 0, 0.3);
-          letter-spacing: 1px;
-        }
-      }
-
-      .locationInfo {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: torem(16);
-        margin-bottom: torem(12);
-        
-        .locationItem {
-          background: linear-gradient(135deg, rgba(0, 255, 255, 0.05) 0%, rgba(255, 206, 0, 0.05) 100%);
-          border-radius: torem(10);
-          padding: torem(12) torem(16);
-          text-align: center;
-          border: 1px solid rgba(0, 255, 255, 0.2);
-          transition: all 0.3s ease;
-          position: relative;
-          overflow: hidden;
-
-          &::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-            transition: left 0.5s ease;
-          }
-
-          &:hover {
-            transform: translateY(-2px);
-            box-shadow: 
-              0 6px 20px rgba(0, 255, 255, 0.3),
-              inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            border-color: rgba(0, 255, 255, 0.4);
-
-            &::before {
-              left: 100%;
-            }
-
-            .locationValue {
-              color: #00ffff;
-              text-shadow: 
-                0 0 15px rgba(0, 255, 255, 0.8),
-                0 2px 4px rgba(0, 0, 0, 0.3);
-            }
-          }
-          
-          .locationLabel {
-            font-size: $font-size-sm;
-            color: rgba(255, 255, 255, 0.8);
-            margin-bottom: torem(4);
-            display: block;
-            font-weight: 400;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-          }
-          
-          .locationValue {
-            font-size: $font-size-lg;
-            color: #ffce00;
-            font-weight: bold;
-            display: block;
-            text-shadow: 
-              0 0 8px rgba(255, 206, 0, 0.6),
-              0 2px 4px rgba(0, 0, 0, 0.3);
-            transition: all 0.3s ease;
-          }
-        }
-      }
-
-      // 添加闪烁动画
-      @keyframes shimmer {
-        0%, 100% {
-          opacity: 0.5;
-        }
-        50% {
-          opacity: 1;
-        }
-      }
-
-      // 添加脉冲动画
-      @keyframes pulse {
-        0%, 100% {
-          box-shadow: 0 0 5px rgba(255, 206, 0, 0.3);
-        }
-        50% {
-          box-shadow: 0 0 20px rgba(255, 206, 0, 0.6);
-        }
-      }
-    }
-
-    .timeInfo {
-      padding: torem(16) torem(20);
-      border-top: 1px solid rgba(0, 208, 255, 0.2);
-
-      .timeItem {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: torem(8);
-        font-size: $font-size-sm;
-
-        &:last-child {
-          margin-bottom: 0;
-        }
-
-        .timeLabel {
-          color: rgba(255, 255, 255, 0.7);
-          font-weight: 500;
-        }
-
-        .timeValue {
-          font-family: 'Courier New', Courier, monospace;
-          font-size: $font-size-lg;
-          font-weight: bold;
-          text-shadow: 
-            0 0 8px rgba(0, 255, 255, 0.8),
-            1px 1px 2px rgba(0, 0, 0, 0.8),
-            -1px -1px 2px rgba(0, 0, 0, 0.8);
-          // background: rgb(2, 98, 176);
-          border: 1px solid rgba(0, 255, 255, 0.5);
-          border-radius: 4px;
-          color: $primary;
-          padding: 4px 8px;
-        }
-      }
-    }
-
-    /* 历史数据：遮罩与模态框 */
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(2px);
-      z-index: 999;
-      /* 禁止穿透手势到背景 */
-      touch-action: none;
-      overscroll-behavior: contain;
-    }
-    .modal {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: min(1200px, 92vw);
-      height: min(720px, 86vh);
-      background: rgba(10, 16, 36, 0.92);
-      border: 1px solid rgba(22, 180, 255, 0.25);
-      box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 0 30px rgba(22, 180, 255, 0.1);
-      border-radius: 12px;
-      z-index: 1000;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      overscroll-behavior: contain; // 阻止滚动链到背景
-    }
-    .modalHeader {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      border-bottom: 1px solid rgba(22, 180, 255, 0.2);
-    }
-    .filters {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      label { color: #cfeeff; font-size: 13px; }
-      input[type="datetime-local"] {
-        background: rgba(255,255,255,0.04);
-        border: 1px solid rgba(22, 180, 255, 0.25);
-        color: #d9f5ff;
-        padding: 6px 8px;
-        border-radius: 6px;
-      }
-      button { /* Button base styles (inline to avoid circular dependency) */
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 14px;
-        line-height: 1;
-        cursor: pointer;
-        user-select: none;
-        border: 1px solid transparent;
-        border-radius: 6px;
-        transition: all 0.2s ease-in-out; }
-    }
-    .closeBtn {
-      background: transparent;
-      border: none;
-      color: #89d8ff;
-      font-size: 22px;
-      line-height: 1;
-      cursor: pointer;
-      padding: 6px 8px;
-    }
-    .modalBody {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding: 12px 16px 16px;
-      overflow: hidden;
-    }
-    .tableWrap {
-      flex: 1;
-      overflow: auto;
-      overflow-x: auto; 
-      border: 1px solid rgba(22, 180, 255, 0.15);
-      border-radius: 8px;
-      position: relative;
-      background: rgba(10,16,36,0.92);
-      overscroll-behavior: contain; // 内部滚动不传递到外层
-      -webkit-overflow-scrolling: touch; // iOS 平滑滚动
-    }
-    .table {
-      width: max-content;
-      border-collapse: collapse;
-      table-layout: fixed;
-      th, td {
-        border-bottom: 1px solid rgba(255,255,255,0.06);
-        padding: 10px 12px;
-        color: #e6f7ff;
-        font-size: 13px;
-        text-align: left;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        min-width: 140px; 
-      }
-      thead th:first-child, tbody td:first-child { min-width: 180px; }
-      thead { 
-        position: sticky; 
-        top: 0; 
-        z-index: 5; 
-      }
-      thead th { 
-        position: sticky; 
-        top: 0; 
-        background: rgba(10,16,36,0.98); 
-        color: #b9ecff; 
-        z-index: 6; 
-        box-shadow: 0 2px 0 rgba(22, 180, 255, 0.25);
-      }
-      tbody tr:hover { background: rgba(22, 180, 255, 0.05); }
-    }
-    .pagination {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-top: 10px;
-      .pageInfo { color: #9bd8ff; font-size: 12px; }
-      .pageControls {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        button { /* Button base styles (inline to avoid circular dependency) */
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 14px;
-        line-height: 1;
-        cursor: pointer;
-        user-select: none;
-        border: 1px solid transparent;
-        border-radius: 6px;
-        transition: all 0.2s ease-in-out; }
-        select {
-          background: rgba(255,255,255,0.04);
-          border: 1px solid rgba(22, 180, 255, 0.25);
-          color: #d9f5ff;
-          padding: 6px 8px;
-          border-radius: 6px;
-        }
-      }
+    &:active {
+      transform: scale(0.98);
     }
   }
+}
 
+// 旧布局中的样式（已废弃，保留兼容）
+.ui {
+  // 添加闪烁动画
+  @keyframes shimmer {
+    0%, 100% {
+      opacity: 0.5;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
   // 脉冲动画关键帧
   @keyframes pulseOnline {
     0%, 100% {
@@ -885,4 +272,464 @@
     }
   }
 
+}
+
+// ========================================
+// 独立组件样式（用于 ScreenLayout）
+// 这些样式不依赖父级选择器，可以在任何地方使用
+// ========================================
+
+.extraHead {
+  border-bottom: 1px solid color.adjust(#00d0ff, $lightness: -20%);
+  padding: torem(10);
+  display: flex;
+  align-items: center;
+
+  svg {
+    width: 40px;
+  }
+  
+  .extraHeadTitle {
+    font-size: $font-size-md;
+    font-weight: bold;
+    border-bottom: 1px solid rgb(4, 85, 210);
+    color: $primary;
+    margin-left: 20px;
+    
+    &.gpsAlarmInfoTitle {
+      font-size: $font-size-md;
+      border-bottom: 1px solid rgb(155, 136, 2);
+      color: #ffce00 !important;
+      text-shadow: 0 0 6px rgba(213, 84, 19, 0.6);
+      margin-left: 20px;
+    }
+
+    &.weatherTitle {
+      font-size: $font-size-md;
+      border-bottom: 1px solid rgb(155, 79, 2);
+      color: #d55413 !important;
+      text-shadow: 0 0 6px rgba(213, 84, 19, 0.6);
+      margin-left: 20px;
+    }
+
+    &.stationInfoTitle {
+      font-size: $font-size-md;
+      border-bottom: 1px solid rgb(2, 146, 134);
+      color: #0feae0 !important;
+      text-shadow: 0 0 6px rgba(213, 84, 19, 0.6);
+      margin-left: 20px;
+    }
+  }
+}
+
+.weatherContent {
+  padding: torem(12) torem(16);
+  height: calc(300px - 90px);
+  display: flex;
+  flex-direction: column;
+
+  .weatherList {
+    flex: 1;
+    min-height: 0;
+    overflow-y: hidden;
+    overflow-x: hidden;
+    position: relative;
+    
+    .weatherScrollContainer {
+      animation: autoScroll 14s linear infinite;
+      
+      &:hover {
+        animation-play-state: paused;
+      }
+    }
+    
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 2px;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: rgba(0, 255, 255, 0.4);
+      border-radius: 2px;
+      
+      &:hover {
+        background: rgba(0, 255, 255, 0.6);
+      }
+    }
+  }
+
+  .weatherDay {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    padding: torem(10) torem(8);
+    margin-bottom: torem(8);
+    border-radius: torem(8);
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.3);
+    transition: all 0.2s ease;
+    
+    &:hover {
+      background: rgba(0, 255, 255, 0.08);
+      border-color: rgba(0, 255, 255, 0.4);
+    }
+    
+    &.today {
+      border-color: rgba(0, 255, 255, 0.6);
+      background: rgba(0, 255, 255, 0.12);
+      box-shadow: 0 0 8px rgba(0, 255, 255, 0.2);
+    }
+    
+    .weatherDate {
+      font-size: $font-size-xs;
+      color: #ffffff !important;
+      font-weight: bold;
+      text-shadow: 0 0 4px rgba(255, 255, 255, 0.3);
+      text-align: center;
+    }
+    
+    .weatherIcon {
+      font-size: 18px;
+      text-align: center;
+      filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.3));
+    }
+    
+    .weatherDesc {
+      font-size: $font-size-xs;
+      color: #00ff88 !important;
+      font-weight: 500;
+      text-shadow: 0 0 4px rgba(0, 255, 136, 0.4);
+    }
+    
+    .weatherTemp {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      
+      .tempHigh {
+        font-size: $font-size-xs;
+        font-weight: bold;
+        color: #ff6b35 !important;
+        font-family: 'Courier New', Courier, monospace;
+        text-shadow: 0 0 4px rgba(255, 107, 53, 0.4);
+        line-height: 1.2;
+      }
+      
+      .tempLow {
+        font-size: $font-size-xs;
+        color: #4dd0e1 !important;
+        font-family: 'Courier New', Courier, monospace;
+        text-shadow: 0 0 4px rgba(77, 208, 225, 0.4);
+        line-height: 1.2;
+      }
+    }
+    
+    .weatherWind {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: $font-size-xs;
+      color: rgba(255, 255, 255, 0.7);
+      margin-top: torem(2);
+    }
+  }
+}
+
+.stationInfo {
+  padding: torem(16);
+  
+  .alarmGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: torem(24);
+    
+    .alarmItem {
+      display: flex;
+      align-items: center;
+      gap: torem(12);
+      padding: torem(14) torem(12);
+      background: linear-gradient(135deg, rgba(0, 170, 255, 0.08) 0%, rgba(0, 170, 255, 0.03) 100%);
+      border: 1px solid rgba(0, 170, 255, 0.2);
+      border-radius: torem(8);
+      transition: all 0.3s ease;
+      
+      &:hover {
+        background: linear-gradient(135deg, rgba(0, 170, 255, 0.15) 0%, rgba(0, 170, 255, 0.08) 100%);
+        border-color: rgba(0, 170, 255, 0.4);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 170, 255, 0.2);
+      }
+      
+      .alarmIcon {
+        width: torem(45);
+        height: torem(45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, rgb(85 255 245 / 20%) 0%, rgb(22 238 255 / 10%) 100%);
+        border: 1px solid rgba(15, 234, 224, 0.3);
+        border-radius: torem(8);
+        padding: torem(5);
+        
+        .iconPlaceholder {
+          font-size: torem(20);
+          filter: drop-shadow(0 0 4px rgba(15, 234, 224, 0.5));
+
+          svg {
+            width: 40px;
+            height: 40px;
+          }
+        }
+      }
+      
+      .alarmContent {
+        flex: 1;
+        
+        .alarmTitle {
+          font-size: $font-size-sm;
+          color: #E0E0E0;
+          margin-bottom: torem(4);
+          text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        .alarmCount {
+          font-size: $font-size-xl;
+          color: #0feae0;
+          font-weight: bold;
+          text-shadow: 0 0 8px rgba(15, 234, 224, 0.6);
+          filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+        
+        .alarmUnit {
+          color: #0feae0;
+          font-size: $font-size-md;
+          margin-left: torem(4);
+        }
+      }
+    }
+  }
+}
+
+.deviceStatus {
+  padding: torem(24);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  .statusIndicator {
+    font-size: $font-size-xl;
+    font-family: serif;
+    margin: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    .statusDot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      position: relative;
+      margin-right: 12px;
+
+      &.online {
+        background-color: #00ff88;
+        animation: pulseOnline 2s ease-in-out infinite;
+      }
+
+      &.offline {
+        background-color: #ff6666;
+        animation: pulseOffline 2s ease-in-out infinite;
+      }
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: -4px;
+        left: -4px;
+        right: -4px;
+        bottom: -4px;
+        border-radius: 50%;
+        opacity: 0;
+      }
+
+      &.online::before {
+        border: 2px solid #00ff88;
+        animation: pulseRingOnline 2s ease-in-out infinite;
+      }
+
+      &.offline::before {
+        border: 2px solid #ff6666;
+        animation: pulseRingOffline 2s ease-in-out infinite;
+      }
+    }
+  }
+
+  .deviceCount {
+    font-size: $font-size-md;
+    font-weight: bold;
+    border: 1px dashed color.adjust(cyan, $lightness: -30%);
+    border-radius: 8px;
+    color: $primary;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+}
+
+.deviceName {
+  font-size: $font-size-sm;
+  font-family: monospace;
+  font-weight: bold;
+  padding: $spacing-xs;
+  color: cyan;
+}
+
+.timeInfo {
+  padding: torem(16) torem(20);
+  border-top: 1px solid rgba(0, 208, 255, 0.2);
+
+  .timeItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: torem(8);
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeLabel {
+      font-size: $font-size-xs;
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 500;
+    }
+
+    .timeValue {
+      font-family: Courier New, Courier, monospace;
+      font-size: $font-size-md;
+      font-weight: 700;
+      text-shadow: 0 0 8px rgba(0, 255, 255, .8), 1px 1px 2px rgba(0, 0, 0, .8), -1px -1px 2px rgba(0, 0, 0, .8);
+      border: 1px solid rgba(0, 255, 255, .5);
+      border-radius: 4px;
+      color: #1393ff;
+      padding: 8px;
+    }
+  }
+}
+
+// GPS报警信息样式
+.gpsAlarmInfo {
+  padding: torem(16) torem(20);
+  
+  .gpsStatus {
+    margin-bottom: torem(16);
+    
+    .gpsStatusItem {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.25rem;
+      padding: torem(12);
+      background: linear-gradient(135deg, rgba(255, 206, 0, 0.08) 0%, rgba(255, 206, 0, 0.03) 100%);
+      border: 1px solid rgba(255, 206, 0, 0.2);
+      border-radius: torem(8);
+      
+      .gpsLabel {
+        font-size: $font-size-md;
+        color: rgba(255, 255, 255, 0.8);
+      }
+      
+      .gpsValue {
+        font-size: $font-size-md;
+        color: #ffce00;
+        font-weight: bold;
+        text-shadow: 0 0 8px rgba(255, 206, 0, 0.6);
+      }
+    }
+  }
+  
+  .gpsTime {
+    display: flex ;
+    align-items: center;
+    background: linear-gradient(135deg, #cd58251a, #ffce001a);
+    border-radius: .75rem;
+    padding: .625rem 1.25rem;
+    margin: .625rem 0;
+    border: 1px solid rgba(205, 88, 37, .3);
+    box-shadow: 0 4px 12px #cd582533, inset 0 1px #ffffff1a;
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #cd5825, #ffce00, #cd5825);
+      animation: shimmer 2s ease-in-out infinite;
+    }
+
+    
+    .gpsTimeLabel {
+      font-size: $font-size-sm;
+      color: rgba(255, 255, 255, 0.7);
+    }
+    
+    .gpsTimeValue {
+      font-size: $font-size-md;
+      color: #cd5825;
+      font-weight: bold;
+      font-family: 'Courier New', Courier, monospace;
+      text-shadow: 0 0 6px rgba(255, 206, 0, 0.5);
+    }
+  }
+  
+  .locationInfo {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: torem(12);
+    
+    .locationItem {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: torem(10);
+      padding: torem(10);
+      margin-top: torem(5);
+      background: rgba(255, 206, 0, 0.05);
+      border: 1px solid rgba(255, 206, 0, 0.15);
+      // border: 1px solid rgba(0,255,255,.2);
+      border-radius: torem(6);
+      transition: all 0.3s ease;
+      
+      &:hover {
+        background: rgba(255, 206, 0, 0.1);
+        border-color: rgba(255, 206, 0, 0.3);
+        transform: translateY(-1px);
+      }
+      
+      .locationLabel {
+        font-size: $font-size-sm;
+        color: rgba(255, 255, 255, 0.8);
+      }
+      
+      .locationValue {
+        font-size: $font-size-md;
+        color: #ffce00;
+        font-weight: bold;
+        font-family: 'Courier New', Courier, monospace;
+        text-shadow: 0 0 6px rgba(255, 206, 0, 0.5);
+      }
+    }
+  }
 }

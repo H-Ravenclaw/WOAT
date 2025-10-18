@@ -1,0 +1,33 @@
+/* 历史记录弹窗透明背景样式 */
+
+/* Table 透明背景 */
+.transparent-table .ant-table {
+  background: transparent !important;
+}
+
+.transparent-table .ant-table-container {
+  background: transparent !important;
+}
+
+.transparent-table .ant-table-header {
+  background: transparent !important;
+}
+
+.transparent-table .ant-table-thead > tr > th {
+  background: rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: blur(5px);
+  border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+.transparent-table .ant-table-tbody > tr > td {
+  background: transparent !important;
+  border-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+.transparent-table .ant-table-tbody > tr:hover > td {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.transparent-table .ant-table-tbody > tr.ant-table-row-selected > td {
+  background: rgba(24, 144, 255, 0.1) !important;
+}

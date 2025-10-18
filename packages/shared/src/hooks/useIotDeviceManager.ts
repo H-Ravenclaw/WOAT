@@ -102,7 +102,10 @@ export function useIotDeviceManager(
       // 4. 获取关键点
       const keyPointResponse = await iotService.getModelKeyPoint(device.uid)
       const keyPointData = keyPointResponse.data
-      setKeyPoint(keyPointData)
+      
+      // 如果 API 返回空，使用 product.id 作为后备
+      const finalKeyPoint = keyPointData || device.product?.id || ''
+      setKeyPoint(finalKeyPoint)
       
       // 5. 自动连接 WebSocket（如果启用）
       if (autoConnect && device.uid) {

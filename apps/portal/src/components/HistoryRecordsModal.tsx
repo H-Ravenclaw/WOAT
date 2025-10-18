@@ -1,10 +1,11 @@
 import React, { useMemo } from 'react'
-import { Modal, DatePicker, Table, Pagination, Button, Space } from 'antd'
+import { Modal, DatePicker, Table, Pagination, Button, Space, ConfigProvider, theme } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 
 // 定义与 useHistoryRecordsController 返回结构兼容的 Controller 类型（结构化约束，避免强耦合）
 import { RecordEntry } from '@woat/shared'
+import './HistoryRecordsModal.css'
 
 export type HistoryController = {
   state: {
@@ -78,15 +79,33 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
   }, [state.records])
 
   return (
-    <Modal
-      open={state.visible}
-      onCancel={actions.close}
-      footer={null}
-      centered
-      maskClosable={false}
-      width="calc(100vw - 140px)"
-      style={{ height: '90vh', maxWidth: 'none' }}
-      title={
+    <ConfigProvider
+      // theme={{
+      //   algorithm: theme.defaultAlgorithm, // 明确使用 light 主题，覆盖全局暗色
+      // }}
+    >
+      <Modal
+        open={state.visible}
+        onCancel={actions.close}
+        footer={null}
+        centered
+        maskClosable={false}
+        width="calc(100vw - 140px)"
+        style={{ height: '90vh', maxWidth: 'none' }}
+        styles={{
+          content: {
+            background: 'rgba(255, 255, 255, 0.1)',
+            backdropFilter: 'blur(10px)',
+          },
+          header: {
+            background: 'transparent',
+            borderBottom: '1px solid rgba(0, 0, 0, 0.1)',
+          },
+          body: {
+            background: 'transparent',
+          },
+        }}
+        title={
         <Space size={12}>
           <DatePicker.RangePicker
             showTime
@@ -115,7 +134,7 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
       }
     >
       <div style={{ height: 'calc(90vh - 120px)', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
+        <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }} className="transparent-table">
           <Table
             size="small"
             columns={columns}
@@ -142,6 +161,7 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
         </div>
       </div>
     </Modal>
+    </ConfigProvider>
   )
 }
 

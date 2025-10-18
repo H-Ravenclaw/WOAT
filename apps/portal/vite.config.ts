@@ -40,14 +40,20 @@ export default defineConfig(({ mode }) => {
       preprocessorOptions: {
         scss: {
           // Inject shared abstracts once for every SCSS file using modern module system
-          additionalData: `
-            @use "@woat/shared/styles/abstracts" as *;
+          additionalData: (content: string, filePath: string) => {
+            const abstractsPath = filePath.includes('packages/shared/src')
+              ? path.relative(path.dirname(filePath), path.resolve(__dirname, '../../packages/shared/src/styles/abstracts')).replace(/\\/g, '/')
+              : '@woat/shared/styles/abstracts';
+            
+            return `
+            @use "${abstractsPath}" as *;
             @use "sass:color";
             @use "sass:math";
+            @use "sass:map";
             
             // Portal specific variable aliases (for legacy compatibility)
             $font-size-xxl: $font-size-2xl;
-            $font-size-xxxl: $font-size-3xl;
+            $font-size-3xl: $font-size-3xl;
             $color-blue-light: $primary;
             $gray-50: $gray-3;
             
@@ -63,7 +69,8 @@ export default defineConfig(({ mode }) => {
               @if $theme == 'purple' { @return #722ed1; }
               @return $primary; // fallback
             }
-          `,
+          ` + content;
+          },
         },
       },
     },

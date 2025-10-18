@@ -16,9 +16,18 @@ export default defineConfig({
     preprocessorOptions: {
       scss: {
         // 👈 自动导入全局 SASS 变量、函数和混入
-        // admin 本地的优先（包含 admin 特有的 mixins 如 slide-in）
-        // additionalData: `@use "@/assets/styles/variables" as *; @use "@/assets/styles/mixins" as *;`,
-        additionalData: `@use "@woat/shared/styles/abstracts" as *;`,
+        additionalData: (content: string, filePath: string) => {
+          const abstractsPath = filePath.includes('packages/shared/src')
+            ? path.relative(path.dirname(filePath), path.resolve(__dirname, '../../packages/shared/src/styles/abstracts')).replace(/\\/g, '/')
+            : '@woat/shared/styles/abstracts';
+          
+          return `
+          @use "${abstractsPath}" as *;
+          @use "sass:color";
+          @use "sass:math";
+          @use "sass:map";
+        ` + content;
+        },
         // 👈 使用现代编译器 API
         api: 'modern-compiler'
       }

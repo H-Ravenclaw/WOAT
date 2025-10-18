@@ -19,6 +19,22 @@ export type { RouteListenerProps } from './RouteListener'
 export { AdminPageWrapper } from './AdminPageWrapper'
 export type { AdminPageWrapperProps } from './AdminPageWrapper'
 
+// 大屏组件
+export { SurroundFrame, DataOverlay, ScreenLayout } from './Screen'
+export type { 
+  SurroundFrameProps, 
+  ThemeColor,
+  DataOverlayProps, 
+  DataPoint, 
+  DataPointTheme,
+  ScreenLayoutProps,
+  RealtimeGroupConfig,
+  ChartConfigItem,
+  PageChartLayout,
+  ExtraContentRenderer
+} from './Screen'
+// DeviceAttr 类型从 services 模块导出
+
 export { SmartCrudPage } from './SmartCrudPage'
 export const SmartForm = () => null
 export const SmartTable = () => null

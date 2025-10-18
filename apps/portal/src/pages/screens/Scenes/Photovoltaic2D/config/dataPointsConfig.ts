@@ -1,11 +1,4 @@
-export interface DataPoint {
-  id: string
-  field: string
-  x: number // 百分比位置 0-100
-  y: number // 百分比位置 0-100
-  label?: string
-  theme?: 'blue' | 'cyan' | 'orange' | 'red' | 'green' | 'purple'
-}
+import type { DataPoint } from '@woat/shared'
 
 // 中间图片上的数据点配置
 // 请根据控制台输出的实际字段名更新 field 值

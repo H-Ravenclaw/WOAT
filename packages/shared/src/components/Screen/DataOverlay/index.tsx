@@ -1,21 +1,12 @@
 import React from 'react'
-import { DeviceAttr } from '@woat/shared'
 import styles from './style.module.scss'
+import type { DataOverlayProps } from './types'
 
-interface DataPoint {
-  id: string
-  field: string
-  x: number // 百分比位置 0-100
-  y: number // 百分比位置 0-100
-  theme?: 'blue' | 'cyan' | 'yellow' | 'orange' | 'green' | 'purple'
-}
-
-interface DataOverlayProps {
-  realtimeMap?: Record<string, DeviceAttr>
-  dataPoints: DataPoint[]
-}
-
-export default function DataOverlay({ realtimeMap, dataPoints }: DataOverlayProps) {
+/**
+ * 数据点覆盖层组件
+ * 用于在图片或背景上叠加显示实时数据点
+ */
+export function DataOverlay({ realtimeMap, dataPoints }: DataOverlayProps) {
   if (!realtimeMap) {
     return null
   }
@@ -50,3 +41,5 @@ export default function DataOverlay({ realtimeMap, dataPoints }: DataOverlayProp
     </div>
   )
 }
+
+export default DataOverlay

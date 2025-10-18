@@ -56,7 +56,7 @@ async function bootstrap() {
       <ConfigProvider
         locale={zhCN}
         theme={{
-          algorithm: theme.darkAlgorithm,
+          // algorithm: theme.darkAlgorithm,
         }}
         button={{ autoInsertSpace: false }}
       >

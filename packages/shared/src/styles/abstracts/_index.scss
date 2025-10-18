@@ -8,11 +8,19 @@
  * 注意：此文件不会产生任何CSS输出，仅提供设计标记和工具
  */
 
+// 导入 Sass 内置模块（仅供内部使用，不对外转发以避免冲突）
+// Portal 和 Admin 的 vite.config 已通过 additionalData 注入这些模块
+@use 'sass:color';
+@use 'sass:math';
+@use 'sass:string';
+@use 'sass:list';
+@use 'sass:map';
+
 // 先加载变量和函数，供 mixins 使用
 @use 'functions' as *;
 @use 'variables' as *;
 
-// 然后导出所有内容
+// 只导出我们自己的函数、变量和 mixins
 @forward 'functions';
 @forward 'variables';
 @forward 'mixins';
