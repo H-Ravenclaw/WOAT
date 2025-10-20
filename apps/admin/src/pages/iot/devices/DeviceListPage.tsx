@@ -4,7 +4,9 @@
  */
 
 import React from 'react'
-import { SmartCrudPage } from '@shared'
+import { SmartCrudPage, AdminPageWrapper } from '@shared'
+import { Button, Space } from 'antd'
+import { PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 
 interface Device extends BaseEntity {
@@ -128,14 +130,37 @@ const formFields: FormFieldConfig[] = [
 ]
 
 const DeviceListPage: React.FC = () => {
+  // 页面头部操作按钮
+  const headerActions = (
+    <Space>
+      <Button
+        type="primary"
+        icon={<PlusOutlined />}
+      >
+        新增
+      </Button>
+      <Button
+        icon={<ReloadOutlined />}
+      >
+        刷新
+      </Button>
+    </Space>
+  )
+
   return (
-    <SmartCrudPage<Device>
-      title="设备管理"
-      endpoint="/iot/device"
-      columns={columns}
-      searchFields={searchFields}
-      formFields={formFields}
-    />
+    <AdminPageWrapper 
+      title="设备管理" 
+      description="管理IoT设备信息、状态监控与配置"
+      headerActions={headerActions}
+    >
+      <SmartCrudPage<Device>
+        title=""
+        endpoint="/iot/device"
+        columns={columns}
+        searchFields={searchFields}
+        formFields={formFields}
+      />
+    </AdminPageWrapper>
   )
 }
 

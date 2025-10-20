@@ -4,7 +4,7 @@ import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 
 // 定义与 useHistoryRecordsController 返回结构兼容的 Controller 类型（结构化约束，避免强耦合）
-import { RecordEntry } from '@woat/shared'
+import { RecordEntry, createModalTitle } from '@woat/shared'
 import './HistoryRecordsModal.css'
 
 export type HistoryController = {
@@ -35,6 +35,44 @@ interface HistoryRecordsModalProps {
 
 const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller }) => {
   const { state, actions } = controller
+  const topScrollRef = React.useRef<HTMLDivElement>(null)
+  const tableRef = React.useRef<HTMLDivElement>(null)
+
+  // 同步顶部滚动条
+  React.useEffect(() => {
+    const topScroll = topScrollRef.current
+    const tableContainer = tableRef.current
+    const tableBody = tableContainer?.querySelector('.ant-table-body') as HTMLElement
+    
+    if (!topScroll || !tableBody) return
+
+    // 更新顶部滚动条宽度
+    const updateWidth = () => {
+      const scrollContent = topScroll.querySelector('.top-scrollbar-content') as HTMLElement
+      if (scrollContent) {
+        scrollContent.style.width = `${tableBody.scrollWidth}px`
+      }
+    }
+
+    // 表格滚动时更新顶部滚动条
+    const handleTableScroll = () => {
+      topScroll.scrollLeft = tableBody.scrollLeft
+    }
+
+    // 顶部滚动条滚动时更新表格
+    const handleTopScroll = () => {
+      tableBody.scrollLeft = topScroll.scrollLeft
+    }
+
+    updateWidth()
+    tableBody.addEventListener('scroll', handleTableScroll)
+    topScroll.addEventListener('scroll', handleTopScroll)
+
+    return () => {
+      tableBody.removeEventListener('scroll', handleTableScroll)
+      topScroll.removeEventListener('scroll', handleTopScroll)
+    }
+  }, [state.records])
 
   // 动态列：对所有记录做字段并集，key 使用 address 或 fieldName，title 使用 fieldName(+unit)
   const { columns, dataSource } = useMemo(() => {
@@ -58,7 +96,7 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
     // 2) 生成 antd 列定义
     const tableCols: ColumnsType<any> = [
       { title: '采集时间', dataIndex: 'collectTime', fixed: 'left', width: 170 },
-      ...cols.map((c) => ({ title: c.title, dataIndex: c.key as string }))
+      ...cols.map((c) => ({ title: c.title, dataIndex: c.key as string, width: 100 }))
     ]
 
     // 3) 行数据映射
@@ -80,9 +118,9 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
 
   return (
     <ConfigProvider
-      // theme={{
-      //   algorithm: theme.defaultAlgorithm, // 明确使用 light 主题，覆盖全局暗色
-      // }}
+      theme={{
+        algorithm: theme.defaultAlgorithm, // 明确使用 light 主题，覆盖全局暗色
+      }}
     >
       <Modal
         open={state.visible}
@@ -94,7 +132,7 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
         style={{ height: '90vh', maxWidth: 'none' }}
         styles={{
           content: {
-            background: 'rgba(255, 255, 255, 0.1)',
+            background: 'rgba(255, 255, 255, 0.5)',
             backdropFilter: 'blur(10px)',
           },
           header: {
@@ -106,7 +144,9 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
           },
         }}
         title={
-        <Space size={12}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          {createModalTitle('历史记录查询', 'barchart')}
+          <Space size={12}>
           <DatePicker.RangePicker
             showTime
             value={[
@@ -122,7 +162,6 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
             }}
             format="YYYY-MM-DD HH:mm:ss"
             allowClear={false}
-            getPopupContainer={(trigger) => trigger.parentElement || document.body}
           />
           <Button type="primary" onClick={actions.query} loading={state.loading}>
             查询
@@ -131,22 +170,28 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
             导出
           </Button>
         </Space>
+        </div>
       }
     >
       <div style={{ height: 'calc(90vh - 120px)', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }} className="transparent-table">
+        {/* 顶部横向滚动条 */}
+        <div ref={topScrollRef} className="top-scrollbar-wrapper">
+          <div className="top-scrollbar-content" />
+        </div>
+        
+        <div ref={tableRef} style={{ flex: 1, minHeight: 0 }} className="transparent-table">
           <Table
             size="small"
             columns={columns}
             dataSource={dataSource}
             loading={state.loading}
             pagination={false}
-            scroll={{ x: 'max-content', y: 'calc(90vh - 200px)' }}
+            scroll={{ x: 'max-content', y: 'calc(90vh - 250px)' }}
             bordered
           />
         </div>
 
-        <div style={{ marginTop: 8, textAlign: 'right', flexShrink: 0 }}>
+        <div className="pagination-wrapper">
           <Pagination
             size="small"
             current={state.pagination.current}

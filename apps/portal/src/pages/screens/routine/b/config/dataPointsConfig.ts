@@ -6,7 +6,7 @@ export const centerImageDataPoints: DataPoint[] = [
   {
     id: 'data-point-1',
     field: 'hj007', // 替换为实际字段名
-    x: 24.3,
+    x: 24.7,
     y: 20,
     label: '水平散辐射',
     theme: 'blue'
@@ -14,7 +14,7 @@ export const centerImageDataPoints: DataPoint[] = [
   {
     id: 'data-point-2',
     field: 'hj006', // 替换为实际字段名
-    x: 50.5,
+    x: 51.3,
     y: 20,
     label: '倾斜总辐射',
     theme: 'cyan'
@@ -22,7 +22,7 @@ export const centerImageDataPoints: DataPoint[] = [
   {
     id: 'data-point-3',
     field: 'hj008', // 替换为实际字段名
-    x: 76.5,
+    x: 78,
     y: 20,
     label: '水平直辐射',
     theme: 'green'
@@ -30,7 +30,7 @@ export const centerImageDataPoints: DataPoint[] = [
   {
     id: 'data-point-4',
     field: 'hj009', // 替换为实际字段名
-    x: 50.5,
+    x: 51.4,
     y: 61,
     label: '水平总辐射',
     theme: 'yellow'

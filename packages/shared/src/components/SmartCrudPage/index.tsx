@@ -8,6 +8,7 @@ import './index.scss'
 import { Table, Button, Space, Card, Input, Select, Form, Modal, Popconfirm, message } from 'antd'
 import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, ReloadOutlined } from '@ant-design/icons'
 import { useSmartCrud } from '../../hooks/useSmartCrud'
+import { createModalTitle } from '../AdminPageWrapper'
 import type { SmartCrudPageProps } from '../../types/components'
 import type { BaseEntity } from '../../types/base'
 import type { SearchFieldConfig, FormFieldConfig } from '../../types/form'
@@ -259,7 +260,7 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
 
       {/* 编辑模态框 */}
       <Modal
-        title={editingRecord ? '编辑' : '新增'}
+        title={createModalTitle(editingRecord ? '编辑' : '新增', 'barchart')}
         open={modalVisible}
         onOk={handleSave}
         onCancel={() => {

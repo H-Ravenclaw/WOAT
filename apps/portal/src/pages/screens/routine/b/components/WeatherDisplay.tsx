@@ -1,5 +1,5 @@
 import { useWeatherData } from '@woat/shared'
-import styles from '../ui/style.module.scss'
+import styles from './styles.module.scss'
 
 /**
  * 天气信息组件

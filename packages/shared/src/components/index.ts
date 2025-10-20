@@ -16,8 +16,8 @@ export { ErrorBoundary } from './ErrorBoundary'
 export { RouteListener, getUserNavigationHistory, clearNavigationHistory } from './RouteListener'
 export type { RouteListenerProps } from './RouteListener'
 
-export { AdminPageWrapper } from './AdminPageWrapper'
-export type { AdminPageWrapperProps } from './AdminPageWrapper'
+export { AdminPageWrapper, ModalTitle, createModalTitle } from './AdminPageWrapper'
+export type { AdminPageWrapperProps, ModalTitleProps, ModalIconType } from './AdminPageWrapper'
 
 // 大屏组件
 export { SurroundFrame, DataOverlay, ScreenLayout } from './Screen'

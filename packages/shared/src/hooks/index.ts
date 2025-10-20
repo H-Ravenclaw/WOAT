@@ -17,5 +17,8 @@ export { useIotRecords, useHistoryRecordsController } from './useIotRecords'
 export { useRouteHttp } from './useRouteHttp'
 export { useWeatherData } from './useWeatherData'
 
+// 菜单相关hooks
+export { useMenus } from './useMenus'
+
 // 别名导出，兼容旧代码
 export { useWebSocket as useIotWebSocket } from './useWebSocket'

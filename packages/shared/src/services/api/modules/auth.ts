@@ -3,7 +3,7 @@
  */
 
 import { apiClient } from '../client'
-import type { ApiResponse, LoginCredentials, LoginResponse, User } from '../../../types'
+import type { ApiResponse, LoginCredentials, LoginResponse, User, Menu } from '../../../types'
 
 export const authApi = {
   /**
@@ -44,8 +44,8 @@ export const authApi = {
   /**
    * 获取菜单列表
    */
-  getMenus: () => {
-    return apiClient.get<any[]>('/core/menu/bars')
+  getMenus: (): Promise<Menu[]> => {
+    return apiClient.get<Menu[]>('/core/menu/bars').then(response => response.data)
   },
   
   /**

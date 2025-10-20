@@ -209,6 +209,27 @@ export function ScreenLayout({
         {/* 右侧图表 */}
         <div className={styles.rightSection}>
           {chartConfig.right.map((config, index) => {
+            // 视频内容渲染
+            if (config.contentType === 'video' && config.videoSrc) {
+              return (
+                <div key={config.field || index} className={styles.chartBlock}>
+                  <video
+                    src={config.videoSrc}
+                    autoPlay
+                    loop
+                    muted
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'contain',
+                      borderRadius: '8px'
+                    }}
+                  />
+                </div>
+              )
+            }
+            
+            // 图表内容渲染
             const chartData = effectiveDataMap?.[config.field]
             return (
               <div key={config.field || index} className={styles.chartBlock}>

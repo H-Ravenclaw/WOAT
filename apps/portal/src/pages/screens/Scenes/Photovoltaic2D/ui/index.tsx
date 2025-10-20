@@ -1,4 +1,5 @@
-import { ScreenLayout } from '@woat/shared'
+import { useState } from 'react'
+import { ScreenLayout, useHistoryRecordsController } from '@woat/shared'
 import type { ExtraContentRenderer } from '@woat/shared'
 import { photovoltaicChartConfig } from '../config/chartConfig'
 import { photovoltaicFormatConfig } from '../config/formatConfig'
@@ -8,12 +9,24 @@ import Header from './header'
 // 复用 Routine/b 的组件
 import {
   PowerGenerationStatus,
-  GPSAlarmInfo,
   WeatherDisplay,
-  StationDeviceInfo
 } from '../../../Routine/b/components'
+import { StationDeviceInfo, GPSAlarmInfo } from "../components"
+import HistoryRecordsModal from '../../../../../components/HistoryRecordsModal'
+import { Popover } from 'antd'
+import styles from './style.module.scss'
 
 export default function PhotovoltaicUI() {
+  // 用于存储从 ScreenLayout 获取的设备数据
+  const [deviceInfo, setDeviceInfo] = useState<{ uid?: string; keyPoint?: string }>({})
+
+  // 历史记录控制器
+  const history = useHistoryRecordsController({
+    uid: deviceInfo.uid,
+    keyPoint: deviceInfo.keyPoint,
+    defaultRangeHours: 24,
+  })
+
   // 渲染底部卡片额外内容
   const renderExtraContent: ExtraContentRenderer = (groupTitle, groupIndex, context) => {
     const { deviceData, realtimeMap, deviceUpdateTime, statusUpdateTime } = context
@@ -39,22 +52,73 @@ export default function PhotovoltaicUI() {
   }
 
   return (
-    <ScreenLayout
-      title="光伏智慧气象可视化大屏"
-      formatConfig={photovoltaicFormatConfig}
-      chartConfig={photovoltaicChartConfig}
-      realtimeGroupsConfig={realtimeGroupsConfig}
-      dataPointsConfig={centerImageDataPoints}
-      headerContent={<Header />}
-      centerContent={
-        <img
-          src="/ui/center-bg.png"
-          alt="设备图"
-          style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
-        />
-      }
-      renderExtraContent={renderExtraContent}
-      showHistoryButton={true}
-    />
+    <>
+      <ScreenLayout
+        title="光伏智慧气象可视化大屏"
+        formatConfig={photovoltaicFormatConfig}
+        chartConfig={photovoltaicChartConfig}
+        realtimeGroupsConfig={realtimeGroupsConfig}
+        dataPointsConfig={centerImageDataPoints}
+        headerContent={<Header />}
+        onDeviceDataReady={(data, keyPoint) => {
+          setDeviceInfo({
+            uid: data?.uid,
+            keyPoint: keyPoint
+          })
+        }}
+        centerContent={
+          <div>
+            <div className={styles.buttonBar}>
+              <div className={styles.buttonBarLeft}>
+                <Popover 
+                  content={
+                    <span style={{ 
+                      fontWeight: 'bolder', 
+                      letterSpacing: '2px', 
+                      color: '#0fab2f', 
+                      textShadow: '0px 0px #13c69e'
+                    }}>
+                      无报警信息
+                    </span>
+                  }
+                  styles={{
+                    body: {
+                      backgroundColor: '#e5e7e9',
+                      padding: '8px 12px',
+                      borderRadius: '2px'
+                    }
+                  }}
+                  overlayClassName="custom-popover"
+                  overlayStyle={{
+                    backgroundColor: '#f5f5f5',
+                    borderRadius: '2px',
+                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                    border: '1px solid rgb(164, 164, 164)'
+                  }}
+                >
+                  <button>报警信息</button>
+                </Popover>
+              </div>
+              <div className={styles.buttonBarRight}>
+                <button onClick={history.actions.open}>
+                  历史数据
+                </button>
+              </div>
+            </div>
+            <div className={styles.imageContainer}>
+              <img
+                src="/ui/center-bg.png"
+                alt="设备图"
+                style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+              />
+            </div>
+          </div>
+        }
+        renderExtraContent={renderExtraContent}
+        showHistoryButton={true}
+      />
+      
+      <HistoryRecordsModal controller={history} />
+    </>
   )
 }

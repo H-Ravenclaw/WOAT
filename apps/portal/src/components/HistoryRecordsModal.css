@@ -14,7 +14,7 @@
 }
 
 .transparent-table .ant-table-thead > tr > th {
-  background: rgba(255, 255, 255, 0.05) !important;
+  background: rgba(255, 255, 255, 0.00) !important;
   backdrop-filter: blur(5px);
   border-color: rgba(0, 0, 0, 0.1) !important;
 }
@@ -30,4 +30,166 @@
 
 .transparent-table .ant-table-tbody > tr.ant-table-row-selected > td {
   background: rgba(24, 144, 255, 0.1) !important;
+}
+
+/* 修复 Modal title 中控件的文字显示 */
+.ant-modal-title .ant-picker,
+.ant-modal-title .ant-btn {
+  -webkit-text-fill-color: initial !important;
+}
+
+.ant-modal-title .ant-picker input {
+  -webkit-text-fill-color: rgba(0, 0, 0, 0.88) !important;
+}
+
+.ant-modal-title .ant-btn-primary {
+  -webkit-text-fill-color: #fff !important;
+}
+
+.ant-modal-title .ant-btn-default {
+  -webkit-text-fill-color: rgba(0, 0, 0, 0.88) !important;
+}
+
+/* 顶部横向滚动条 */
+.top-scrollbar-wrapper {
+  overflow-x: auto;
+  overflow-y: hidden;
+  height: 12px;
+  margin-bottom: 4px;
+}
+
+.top-scrollbar-content {
+  height: 1px;
+}
+
+.transparent-table .ant-table-body {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(24, 144, 255, 0.8) rgba(0, 0, 0, 0.05);
+}
+
+.transparent-table .ant-table-body::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  -webkit-appearance: none;
+}
+
+.transparent-table .ant-table-body::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
+}
+
+.transparent-table .ant-table-body::-webkit-scrollbar-thumb {
+  background: rgba(24, 144, 255, 0.8);
+  border-radius: 4px;
+  transition: background 0.3s ease;
+}
+
+.transparent-table .ant-table-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(24, 144, 255, 1);
+}
+
+.transparent-table .ant-table-body::-webkit-scrollbar-corner {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.top-scrollbar-wrapper::-webkit-scrollbar {
+  height: 8px;
+}
+
+.top-scrollbar-wrapper::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
+}
+
+.top-scrollbar-wrapper::-webkit-scrollbar-thumb {
+  background: rgba(24, 144, 255, 0.8);
+  border-radius: 4px;
+  transition: background 0.3s ease;
+}
+
+.top-scrollbar-wrapper::-webkit-scrollbar-thumb:hover {
+  background: rgba(24, 144, 255, 1);
+}
+
+/* 左侧固定列不透明背景 */
+.transparent-table .ant-table-cell-fix-left {
+  background: rgba(172, 197, 227, 0.85) !important;
+}
+
+.transparent-table .ant-table-thead > tr > th.ant-table-cell-fix-left {
+  background: rgba(172, 197, 227, 0.85) !important;
+  backdrop-filter: blur(10px);
+}
+
+.transparent-table .ant-table-tbody > tr > td.ant-table-cell-fix-left {
+  background: rgba(172, 197, 227, 0.85) !important;
+}
+
+.transparent-table .ant-table-tbody > tr:hover > td.ant-table-cell-fix-left {
+  background: rgba(172, 197, 226, 0.85) !important;
+}
+
+/* 分页组件美化 */
+.pagination-wrapper {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.pagination-wrapper .ant-pagination-total-text {
+  color: rgba(24, 144, 255, 0.9);
+  font-weight: 500;
+}
+
+.pagination-wrapper .ant-pagination-item {
+  border: 1px solid rgba(24, 144, 255, 0.2);
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 4px;
+}
+
+.pagination-wrapper .ant-pagination-item:hover {
+  border-color: rgba(24, 144, 255, 0.6);
+  background: rgba(24, 144, 255, 0.1);
+}
+
+.pagination-wrapper .ant-pagination-item-active {
+  border-color: rgba(24, 144, 255, 0.8);
+  background: rgba(24, 144, 255, 0.15);
+}
+
+.pagination-wrapper .ant-pagination-item-active a {
+  color: rgba(24, 144, 255, 1);
+  font-weight: 600;
+}
+
+.pagination-wrapper .ant-select-selector {
+  border: 1px solid rgba(24, 144, 255, 0.2) !important;
+  background: rgba(255, 255, 255, 0.8) !important;
+}
+
+.pagination-wrapper .ant-select-selector:hover {
+  border-color: rgba(24, 144, 255, 0.6) !important;
+}
+
+.pagination-wrapper .ant-pagination-prev,
+.pagination-wrapper .ant-pagination-next {
+  border: 1px solid rgba(24, 144, 255, 0.2);
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 4px;
+}
+
+.pagination-wrapper .ant-pagination-prev:hover,
+.pagination-wrapper .ant-pagination-next:hover {
+  border-color: rgba(24, 144, 255, 0.6);
+  background: rgba(24, 144, 255, 0.1);
+}
+
+.pagination-wrapper .ant-pagination-disabled {
+  opacity: 0.4;
 }

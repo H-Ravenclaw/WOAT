@@ -88,3 +88,7 @@ export const AdminPageWrapper: React.FC<AdminPageWrapperProps> = ({
 }
 
 export default AdminPageWrapper
+
+// 导出 Modal 相关组件
+export { ModalTitle, createModalTitle } from './ModalTitle'
+export type { ModalTitleProps, ModalIconType } from './ModalTitle'

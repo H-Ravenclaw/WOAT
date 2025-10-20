@@ -74,15 +74,17 @@ export interface Menu {
   id: string | number
   name: string
   path?: string
+  url?: string // demo项目中使用url字段
   component?: string
   icon?: string
   parentId?: string | number
+  pid?: string | number // demo项目中使用pid字段
   sort?: number
   visible?: boolean
   cache?: boolean
   target?: '_self' | '_blank' | '_parent' | '_top'
   permission?: string
-  type: 'menu' | 'catalog' | 'button'
+  type: 'menu' | 'catalog' | 'button' | 'V' // 支持demo项目的V类型（视图类型）
   status: 'enabled' | 'disabled'
   children?: Menu[]
   [key: string]: any

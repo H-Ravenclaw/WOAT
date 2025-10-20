@@ -1,5 +1,5 @@
 import type { DeviceAttr } from '@woat/shared'
-import styles from '../ui/style.module.scss'
+import styles from './styles.module.scss'
 
 interface GPSAlarmInfoProps {
   realtimeMap: Record<string, DeviceAttr>

@@ -2,6 +2,10 @@ export interface ChartConfig {
   field: string
   chartType?: 'line' | 'area' | 'bar' | 'pie' | 'rose' | 'graph' | 'mixed'
   preset?: string
+  // 内容类型：'chart' 图表（默认）| 'video' 视频
+  contentType?: 'chart' | 'video'
+  // 视频源路径（当 contentType 为 'video' 时使用）
+  videoSrc?: string
   // 混合图表的对比字段配置
   compareFields?: {
     upper: string  // 上方坐标系的字段
@@ -90,6 +94,11 @@ export const photovoltaicChartConfig: PageChartLayout = {
     }
   ],
   right: [
+    {
+      field: "cloud_video", // 云量图视频
+      contentType: "video",
+      videoSrc: "/ui/6月8日云量图.mp4"
+    },
     {
       field: "mixed_hj001_hj002", // 混合图表的唯一标识
       chartType: "mixed",

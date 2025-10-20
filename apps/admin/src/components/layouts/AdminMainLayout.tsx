@@ -5,112 +5,48 @@
 
 import React, { useState, useEffect } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { 
-  Layout, 
-  Menu, 
-  Avatar, 
-  Dropdown, 
-  Button, 
-  Breadcrumb, 
-  Input, 
-  Badge, 
+import {
+  Layout,
+  Menu,
+  Avatar,
+  Dropdown,
+  Button,
+  Breadcrumb,
+  Badge,
   Space,
   Tooltip
 } from 'antd'
-import type { MenuProps } from 'antd'
 import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
-  DashboardOutlined,
   UserOutlined,
-  TeamOutlined,
-  ApartmentOutlined,
   SettingOutlined,
-  ApiOutlined,
-  AppstoreOutlined,
-  MonitorOutlined,
-  VideoCameraOutlined,
-  SearchOutlined,
-  BellOutlined,
   LogoutOutlined,
   SkinOutlined,
-  SafetyCertificateOutlined,
-  BarChartOutlined
+  BellOutlined,
 } from '@ant-design/icons'
 import { useAuthStore } from '@/services/store/authStore'
 import { useAppStore } from '@/services/store/appStore'
+// import { useMenus } from '@shared/hooks/useMenus' // 注释掉，不再使用动态菜单
 
 const { Header, Sider, Content } = Layout
-const { Search } = Input
 
-interface MenuItem {
-  key: string
-  icon: React.ReactNode
-  label: string
-  path?: string
-  children?: MenuItem[]
-  type?: 'group' | 'divider'
-}
-
-const menuItems: MenuProps['items'] = [
-  {
-    key: 'dashboard',
-    icon: <DashboardOutlined />,
-    label: '仪表板'
-  },
-  {
-    key: 'system',
-    icon: <SettingOutlined />,
-    label: '系统管理',
-    children: [
-      { key: 'users', icon: <UserOutlined />, label: '用户管理' },
-      { key: 'roles', icon: <SafetyCertificateOutlined />, label: '角色管理' },
-      { key: 'orgs', icon: <ApartmentOutlined />, label: '组织管理' },
-      { key: 'configs', icon: <SettingOutlined />, label: '系统配置' }
-    ]
-  },
-  {
-    key: 'iot',
-    icon: <ApiOutlined />,
-    label: 'IoT管理',
-    children: [
-      { key: 'devices', icon: <MonitorOutlined />, label: '设备管理' },
-      { key: 'products', icon: <AppstoreOutlined />, label: '产品管理' },
-      { key: 'monitor', icon: <BarChartOutlined />, label: '实时监控' }
-    ]
-  },
-  {
-    key: 'video',
-    icon: <VideoCameraOutlined />,
-    label: '视频管理',
-    children: [
-      { key: 'video-monitor', icon: <MonitorOutlined />, label: '视频监控' },
-      { key: 'cameras', icon: <VideoCameraOutlined />, label: '摄像头管理' }
-    ]
-  }
-]
-
-// 路由映射
-const routeMap: Record<string, string> = {
-  dashboard: '/dashboard',
-  users: '/system/users',
-  roles: '/system/roles',
-  orgs: '/system/orgs',
-  configs: '/system/configs',
-  devices: '/iot/devices',
-  products: '/iot/products',
-  monitor: '/iot/monitor',
-  'video-monitor': '/video/monitor',
-  cameras: '/video/cameras'
-}
+import { menuItems, routeMap, breadcrumbMap } from './menuConfig'
 
 export const AdminMainLayout: React.FC = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const { user, logout } = useAuthStore()
   const { sidebarCollapsed, setSidebarCollapsed } = useAppStore()
-  const [currentTime, setCurrentTime] = useState(new Date())
   const [openKeys, setOpenKeys] = useState<string[]>([])
+
+  // 注释掉动态菜单代码，保留以备将来使用
+  // const { menuItems, handleMenuClick, breadcrumbRoutes, loading: menusLoading } = useMenus({
+  //   autoFetch: true,
+  //   onMenusLoaded: (menus: any[]) => {
+  //     console.log('菜单加载完成:', menus)
+  //   }
+  // })
 
   // 更新当前时间
   useEffect(() => {
@@ -124,7 +60,7 @@ export const AdminMainLayout: React.FC = () => {
   const getSelectedKeys = () => {
     const path = location.pathname
     if (path === '/' || path === '/dashboard') return ['dashboard']
-    
+
     // 处理子菜单
     if (path.startsWith('/system/')) {
       const subPath = path.split('/')[2]
@@ -139,7 +75,7 @@ export const AdminMainLayout: React.FC = () => {
       if (subPath === 'monitor') return ['video-monitor']
       return [subPath]
     }
-    
+
     return []
   }
 
@@ -154,44 +90,33 @@ export const AdminMainLayout: React.FC = () => {
 
   // 处理菜单展开/收起
   const handleOpenChange = (keys: string[]) => {
-    setOpenKeys(keys)
+    // 当侧边栏折叠时，不更新openKeys
+    if (!sidebarCollapsed) {
+      setOpenKeys(keys)
+    }
   }
 
-  // 生成面包屑
+  // 生成面包屑（使用配置文件中的面包屑映射）
   const getBreadcrumbItems = () => {
     const path = location.pathname
     const items = [{ title: '首页' }]
-    
-    // 简化的面包屑生成逻辑，使用路由映射
-    const breadcrumbMap: Record<string, string[]> = {
-      '/dashboard': ['仪表板'],
-      '/system/users': ['系统管理', '用户管理'],
-      '/system/roles': ['系统管理', '角色管理'],
-      '/system/orgs': ['系统管理', '组织管理'],
-      '/system/configs': ['系统管理', '系统配置'],
-      '/iot/devices': ['IoT管理', '设备管理'],
-      '/iot/products': ['IoT管理', '产品管理'],
-      '/iot/monitor': ['IoT管理', '实时监控'],
-      '/video/monitor': ['视频管理', '视频监控'],
-      '/video/cameras': ['视频管理', '摄像头管理']
-    }
-    
+
     const breadcrumbs = breadcrumbMap[path]
     if (breadcrumbs) {
       breadcrumbs.forEach(crumb => items.push({ title: crumb }))
     }
-    
+
     return items
   }
 
-  // 处理菜单点击
+  // 处理菜单点击（恢复硬编码版本）
   const handleMenuClick = ({ key }: { key: string }) => {
     // 只有叶子菜单项才跳转，顶级菜单项只负责展开/收起
     const topLevelKeys = ['system', 'iot', 'video']
     if (topLevelKeys.includes(key)) {
       return // 顶级菜单不跳转，只展开/收起
     }
-    
+
     const path = routeMap[key]
     if (path) {
       navigate(path)
