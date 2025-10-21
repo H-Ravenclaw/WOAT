@@ -15,6 +15,17 @@ import {
   AppstoreOutlined,
   VideoCameraOutlined,
   BarChartOutlined,
+  BellOutlined,
+  WarningOutlined,
+  FileTextOutlined,
+  MailOutlined,
+  HistoryOutlined,
+  MessageOutlined,
+  SendOutlined,
+  AlertOutlined,
+  UnorderedListOutlined,
+  ClusterOutlined,
+  FolderOutlined,
 } from '@ant-design/icons'
 import type { MenuProps } from 'antd'
 
@@ -40,9 +51,30 @@ export const menuItems: MenuProps['items'] = [
     icon: React.createElement(ApiOutlined),
     label: 'IoT管理',
     children: [
-      { key: 'devices', icon: React.createElement(MonitorOutlined), label: '设备管理' },
       { key: 'products', icon: React.createElement(AppstoreOutlined), label: '产品管理' },
+      { key: 'gateways', icon: React.createElement(ClusterOutlined), label: '网关管理' },
+      { key: 'device-groups', icon: React.createElement(FolderOutlined), label: '设备分组' },
+      { key: 'devices', icon: React.createElement(MonitorOutlined), label: '设备管理' },
       // { key: 'monitor', icon: React.createElement(BarChartOutlined), label: '实时监控' }
+    ]
+  },
+  {
+    key: 'alarm',
+    icon: React.createElement(AlertOutlined),
+    label: '告警管理',
+    children: [
+      { key: 'alarm-config', icon: React.createElement(WarningOutlined), label: '告警配置' },
+      { key: 'alarm-record', icon: React.createElement(UnorderedListOutlined), label: '告警记录' }
+    ]
+  },
+  {
+    key: 'delivery',
+    icon: React.createElement(SendOutlined),
+    label: '告警送达',
+    children: [
+      { key: 'message-config', icon: React.createElement(MessageOutlined), label: '消息配置' },
+      { key: 'delivery-target', icon: React.createElement(MailOutlined), label: '送达目标' },
+      { key: 'delivery-record', icon: React.createElement(HistoryOutlined), label: '送达记录' }
     ]
   },
   {
@@ -78,7 +110,14 @@ export const routeMap: Record<string, string> = {
   configs: '/system/configs',
   devices: '/iot/devices',
   products: '/iot/products',
+  gateways: '/iot/gateways',
+  'device-groups': '/iot/device-groups',
   monitor: '/iot/monitor',
+  'message-config': '/delivery/message-config',
+  'delivery-target': '/delivery/target',
+  'delivery-record': '/delivery/record',
+  'alarm-config': '/alarm/config',
+  'alarm-record': '/alarm/record',
   'video-monitor': '/video/monitor',
   cameras: '/video/cameras'
 }
@@ -92,7 +131,14 @@ export const breadcrumbMap: Record<string, string[]> = {
   '/system/configs': ['系统管理', '系统配置'],
   '/iot/devices': ['IoT管理', '设备管理'],
   '/iot/products': ['IoT管理', '产品管理'],
+  '/iot/gateways': ['IoT管理', '网关管理'],
+  '/iot/device-groups': ['IoT管理', '设备分组'],
   '/iot/monitor': ['IoT管理', '实时监控'],
+  '/delivery/message-config': ['告警送达', '消息配置'],
+  '/delivery/target': ['告警送达', '送达目标'],
+  '/delivery/record': ['告警送达', '送达记录'],
+  '/alarm/config': ['告警管理', '告警配置'],
+  '/alarm/record': ['告警管理', '告警记录'],
   '/video/monitor': ['视频管理', '视频监控'],
   '/video/cameras': ['视频管理', '摄像头管理']
 }
