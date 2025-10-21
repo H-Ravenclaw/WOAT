@@ -3,10 +3,21 @@
  * 使用shared包的SmartCrudPage组件，展示配置驱动开发的威力
  */
 
-import React, { useState } from 'react'
-import { SmartCrudPage, AdminPageWrapper } from '@shared'
-import { Button, Space, Popconfirm, Drawer } from 'antd'
-import { MoreOutlined, EditOutlined, DeleteOutlined, BankOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
+import React, { useState, useRef, useEffect, useCallback } from 'react'
+import { SmartCrudPage, AdminPageWrapper, userApi, roleApi, orgApi } from '@shared'
+import type { Role } from '@shared'
+import { Button, Space, Popconfirm, Drawer, Modal, Form, Input, Select, TreeSelect, message } from 'antd'
+import { 
+  MoreOutlined, 
+  EditOutlined, 
+  DeleteOutlined, 
+  BankOutlined, 
+  PlusOutlined, 
+  ReloadOutlined,
+  KeyOutlined,
+  UserAddOutlined,
+  TeamOutlined
+} from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 import './style.scss'
 
@@ -19,13 +30,16 @@ interface User extends BaseEntity {
   name: string          // 昵称
   phone?: string        // 电话号码
   status: 'enabled' | 'disabled'
+  roleIds?: string[]    // 角色ID列表
   roleName?: string     // 角色名称
   roleNames?: string    // 角色名称列表
+  orgId?: string        // 机构ID
   orgName?: string      // 机构名称
-  postName?: string     // 岗位名称
   email?: string        // 邮箱
   sex?: string          // 性别
+  remark?: string       // 备注
   createdAt?: string
+  createTime?: string   // 创建时间
   lastLoginTime?: string // 最后登录时间
   
   // 👈 保留旧字段名以便兼容
@@ -41,7 +55,12 @@ const UserDetailDrawer: React.FC<{
   visible: boolean;
   onClose: () => void;
   user: User | null;
-}> = ({ visible, onClose, user }) => {
+  onResetPassword: (user: User) => void;
+  onAssignOrg: (user: User) => void;
+  onAssignRole: (user: User) => void;
+  onDelete: (id: string | number) => void;
+  roleMap: Record<string, string>;
+}> = ({ visible, onClose, user, onResetPassword, onAssignOrg, onAssignRole, onDelete, roleMap }) => {
   if (!user) return null;
 
   return (
@@ -85,16 +104,35 @@ const UserDetailDrawer: React.FC<{
             </span>
           </div>
           <div className="info-item">
+            <span className="label">性别:</span>
+            <span className="value">{user.sex === '1' ? '男' : user.sex === '2' ? '女' : '保密'}</span>
+          </div>
+          <div className="info-item">
             <span className="label">所属角色:</span>
             <span className="value">
-              <span className="role-tag">
-                {user.roleNames || user.roleName || '未分配'}
-              </span>
+              {user.roleIds && user.roleIds.length > 0 ? (
+                <Space size={4} wrap>
+                  {user.roleIds.map(id => {
+                    const roleName = roleMap[String(id)]
+                    return roleName ? (
+                      <span key={id} className="role-tag">
+                        {roleName}
+                      </span>
+                    ) : null
+                  })}
+                </Space>
+              ) : (
+                <span className="role-tag">未分配</span>
+              )}
             </span>
           </div>
           <div className="info-item">
             <span className="label">所属机构:</span>
             <span className="value">{user.orgName || '未分配'}</span>
+          </div>
+          <div className="info-item">
+            <span className="label">备注:</span>
+            <span className="value">{user.remark || '无'}</span>
           </div>
           <div className="info-item">
             <span className="label">最后登录:</span>
@@ -106,30 +144,43 @@ const UserDetailDrawer: React.FC<{
           </div>
           
           <div className="info-actions" style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid #f0f0f0' }}>
-            <Space>
-              <Button
-                type="primary"
-                icon={<BankOutlined />}
-                onClick={() => console.log('分配机构:', user.id)}
-              >
-                分配机构
-              </Button>
-              <Popconfirm
-                title="确定要删除这个用户吗？"
-                onConfirm={() => {
-                  console.log('删除用户:', user.id)
-                  onClose()
-                }}
-                okText="确定"
-                cancelText="取消"
-              >
+            <Space direction="vertical" style={{ width: '100%' }}>
+              <Space>
                 <Button
-                  danger
-                  icon={<DeleteOutlined />}
+                  icon={<BankOutlined />}
+                  onClick={() => onAssignOrg(user)}
                 >
-                  删除用户
+                  分配机构
                 </Button>
-              </Popconfirm>
+                <Button
+                  icon={<TeamOutlined />}
+                  onClick={() => onAssignRole(user)}
+                >
+                  分配角色
+                </Button>
+              </Space>
+              <Space>
+                <Button
+                  type="primary"
+                  icon={<KeyOutlined />}
+                  onClick={() => onResetPassword(user)}
+                >
+                  重置密码
+                </Button>
+                <Popconfirm
+                  title="确定要删除这个用户吗？"
+                  onConfirm={() => onDelete(user.id)}
+                  okText="确定"
+                  cancelText="取消"
+                >
+                  <Button
+                    danger
+                    icon={<DeleteOutlined />}
+                  >
+                    删除用户
+                  </Button>
+                </Popconfirm>
+              </Space>
             </Space>
           </div>
         </div>
@@ -138,7 +189,8 @@ const UserDetailDrawer: React.FC<{
   )
 }
 
-const columns: TableColumn<User>[] = [
+// 将columns移到组件内部以使用roleMap
+const getColumns = (roleMap: Record<string, string>): TableColumn<User>[] => [
   {
     key: 'userInfo',
     title: '用户信息',
@@ -177,16 +229,44 @@ const columns: TableColumn<User>[] = [
   {
     key: 'roleName',
     title: '角色',
-    dataIndex: 'roleNames',
-    width: 300,
-    render: (roleNames: string, record: User) => {
-      // 处理角色名称显示，可能是逗号分隔的字符串
-      const displayRole = roleNames || record.roleName || '未分配'
-      return (
-        <span className="role-tag">
-          {displayRole}
-        </span>
-      )
+    dataIndex: 'roleIds',
+    width: 240,
+    align: 'center',
+    render: (roleIds: (string | number)[] | undefined, record: User) => {
+      // 根据roleIds获取对应的角色名称
+      if (roleIds && roleIds.length > 0) {
+        const roleNameList = roleIds
+          .map(id => roleMap[String(id)])
+          .filter(Boolean)
+        if (roleNameList.length > 0) {
+          return (
+            <Space size={4} wrap>
+              {roleNameList.map((roleName, index) => (
+                <span key={index} className="role-tag">
+                  {roleName}
+                </span>
+              ))}
+            </Space>
+          )
+        }
+      } else if (record.roleNames || record.roleName) {
+        // 如果没有roleIds，但有roleNames或roleName字段，使用它们作为后备
+        const roleNames = record.roleNames || record.roleName || ''
+        const roleList = roleNames.split(/[,，]/).map(s => s.trim()).filter(Boolean)
+        if (roleList.length > 0) {
+          return (
+            <Space size={4} wrap>
+              {roleList.map((roleName, index) => (
+                <span key={index} className="role-tag">
+                  {roleName}
+                </span>
+              ))}
+            </Space>
+          )
+        }
+      }
+      
+      return <span className="role-tag">未分配</span>
     }
   },
   {
@@ -203,13 +283,8 @@ const columns: TableColumn<User>[] = [
 // 搜索表单配置
 // ===================================
 
-const searchFields: SearchFieldConfig[] = [
-  {
-    name: 'account',
-    label: '用户名',
-    type: 'input',
-    placeholder: '请输入用户名'
-  },
+// 将searchFields移到组件内部以使用orgTreeData
+const getSearchFields = (orgTreeData: any[]): SearchFieldConfig[] => [
   {
     name: 'phone',
     label: '电话号码',
@@ -217,30 +292,13 @@ const searchFields: SearchFieldConfig[] = [
     placeholder: '请输入电话号码'
   },
   {
-    name: 'roleName',
-    label: '角色',
-    type: 'select',
-    placeholder: '请选择角色',
-    url: '/core/role/list',
-    labelField: 'name',
-    valueField: 'name',
-    options: [
-      { label: '管理员', value: 'admin' },
-      { label: '普通用户', value: 'user' }
-    ]
-  },
-  {
-    name: 'orgName', 
+    name: 'orgId', 
     label: '机构',
     type: 'treeSelect',
     placeholder: '请选择机构',
-    url: '/core/org/parent',
+    treeData: orgTreeData,
     labelField: 'name', 
-    valueField: 'name',
-    options: [
-      { label: '技术部', value: '技术部' },
-      { label: '市场部', value: '市场部' }
-    ]
+    valueField: 'id'
   },
   {
     name: 'status',
@@ -258,7 +316,8 @@ const searchFields: SearchFieldConfig[] = [
 // 表单字段配置
 // ===================================
 
-const formFields: FormFieldConfig[] = [
+// 将formFields移到组件内部以使用roleList
+const getFormFields = (roleList: Role[]): FormFieldConfig[] => [
   {
     name: 'account',
     label: '用户名',
@@ -300,22 +359,52 @@ const formFields: FormFieldConfig[] = [
     ]
   },
   {
-    name: 'orgName',
+    name: 'password',
+    label: '登录密码',
+    type: 'password',
+    placeholder: '请输入登录密码',
+    rules: [
+      { required: true, message: '新用户必须设置密码', whitespace: true },
+      { min: 6, message: '密码最少6位' }
+    ]
+  },
+  {
+    name: 'orgId',
     label: '所属机构',
     type: 'treeSelect',
+    required: true,
     placeholder: '请选择机构',
     url: '/core/org/parent',
     labelField: 'name',
-    valueField: 'name'
+    valueField: 'id',
+    rules: [
+      { required: true, message: '请选择所属机构' }
+    ]
   },
   {
-    name: 'roleNames',
+    name: 'roleIds',
     label: '用户角色',
     type: 'select',
-    placeholder: '请选择角色',
-    url: '/core/role/list',
-    labelField: 'name',
-    valueField: 'name'
+    mode: 'multiple',
+    required: true,
+    placeholder: '请选择角色（可多选）',
+    options: roleList.map(role => ({
+      label: role.name,
+      value: String(role.id)
+    })),
+    rules: [
+      { required: true, message: '请至少选择一个角色' }
+    ]
+  },
+  {
+    name: 'sex',
+    label: '性别',
+    type: 'select',
+    options: [
+      { label: '男', value: '1' },
+      { label: '女', value: '2' },
+      { label: '保密', value: '3' }
+    ]
   },
   {
     name: 'status',
@@ -329,6 +418,15 @@ const formFields: FormFieldConfig[] = [
     rules: [
       { required: true, message: '请选择状态' }
     ]
+  },
+  {
+    name: 'remark',
+    label: '备注',
+    type: 'textarea',
+    placeholder: '请输入备注信息',
+    rules: [
+      { max: 256, message: '备注不能超过256个字符' }
+    ]
   }
 ]
 
@@ -339,6 +437,70 @@ const formFields: FormFieldConfig[] = [
 const UserListPage: React.FC = () => {
   const [drawerVisible, setDrawerVisible] = useState(false)
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
+  const [passwordModal, setPasswordModal] = useState(false)
+  const [orgModal, setOrgModal] = useState(false)
+  const [roleModal, setRoleModal] = useState(false)
+  const [editingUser, setEditingUser] = useState<User | null>(null)
+  const [passwordForm] = Form.useForm()
+  const [orgForm] = Form.useForm()
+  const [roleForm] = Form.useForm()
+  const [refreshKey, setRefreshKey] = useState(0)
+  const [roleList, setRoleList] = useState<Role[]>([])
+  const [roleMap, setRoleMap] = useState<Record<string, string>>({})
+  const [createModalVisible, setCreateModalVisible] = useState(false)
+  const [editModalVisible, setEditModalVisible] = useState(false)
+  const [currentUser, setCurrentUser] = useState<User | null>(null)
+  const [createForm] = Form.useForm()
+  const [editForm] = Form.useForm()
+  const [orgTreeData, setOrgTreeData] = useState<any[]>([])
+
+  // 获取角色列表
+  useEffect(() => {
+    const fetchRoles = async () => {
+      try {
+        const response = await roleApi.getAll()
+        const roles: Role[] = response.data || response
+        setRoleList(roles)
+        // 创建角色ID到名称的映射
+        const map: Record<string, string> = {}
+        roles.forEach((role) => {
+          map[String(role.id)] = role.name
+        })
+        setRoleMap(map)
+      } catch (error) {
+        console.error('获取角色列表失败:', error)
+      }
+    }
+    fetchRoles()
+  }, [refreshKey])
+
+  // 获取机构树数据
+  useEffect(() => {
+    const fetchOrgTree = async () => {
+      try {
+        const response = await orgApi.tree()
+        const orgData = response.data || response
+        setOrgTreeData(orgData)
+      } catch (error) {
+        console.error('获取机构树失败:', error)
+      }
+    }
+    fetchOrgTree()
+  }, [])
+
+  // 递归查找机构
+  const findOrgById = (orgId: string | number, orgList: any[]): any => {
+    for (const org of orgList) {
+      if (org.id === orgId || String(org.id) === String(orgId)) {
+        return org
+      }
+      if (org.children && org.children.length > 0) {
+        const found = findOrgById(orgId, org.children)
+        if (found) return found
+      }
+    }
+    return null
+  }
 
   const handleShowMore = (record: User) => {
     setSelectedUser(record)
@@ -350,22 +512,177 @@ const UserListPage: React.FC = () => {
     setSelectedUser(null)
   }
 
+  // 重置密码
+  const handleResetPassword = (user: User) => {
+    setEditingUser(user)
+    setPasswordModal(true)
+    passwordForm.resetFields()
+  }
+
+  // 分配机构
+  const handleAssignOrg = (user: User) => {
+    setEditingUser(user)
+    setOrgModal(true)
+    orgForm.setFieldsValue({ orgId: user.orgId })
+  }
+
+  // 分配角色
+  const handleAssignRole = (user: User) => {
+    setEditingUser(user)
+    setRoleModal(true)
+    // 将 roleIds 转换为字符串数组，以匹配 Select 组件的 value 类型
+    roleForm.setFieldsValue({ 
+      roleIds: user.roleIds?.map(id => String(id)) 
+    })
+  }
+
+  // 删除用户
+  const handleDelete = async (id: string | number) => {
+    try {
+      await userApi.delete(id)
+      message.success('删除成功')
+      handleCloseDrawer()
+      setRefreshKey(prev => prev + 1)
+    } catch (error) {
+      message.error('删除失败')
+    }
+  }
+
+  // 提交密码重置
+  const handlePasswordSubmit = async () => {
+    try {
+      const values = await passwordForm.validateFields()
+      await userApi.resetPassword(editingUser!.id, values.password)
+      message.success('密码重置成功')
+      setPasswordModal(false)
+      passwordForm.resetFields()
+    } catch (error) {
+      message.error('密码重置失败')
+    }
+  }
+
+  // 提交机构分配
+  const handleOrgSubmit = async () => {
+    try {
+      const values = await orgForm.validateFields()
+      await userApi.update({ id: editingUser!.id, orgId: values.orgId })
+      message.success('机构分配成功')
+      setOrgModal(false)
+      orgForm.resetFields()
+      setEditingUser(null)
+      // 更新 selectedUser 的机构信息
+      if (selectedUser && selectedUser.id === editingUser!.id) {
+        const selectedOrg = findOrgById(values.orgId, orgTreeData)
+        setSelectedUser({ 
+          ...selectedUser, 
+          orgId: values.orgId,
+          orgName: selectedOrg?.name || ''
+        })
+      }
+      setRefreshKey(prev => prev + 1)
+    } catch (error) {
+      message.error('机构分配失败')
+    }
+  }
+
+  // 提交角色分配
+  const handleRoleSubmit = async () => {
+    try {
+      const values = await roleForm.validateFields()
+      await userApi.update({ id: editingUser!.id, roleIds: values.roleIds })
+      message.success('角色分配成功')
+      setRoleModal(false)
+      roleForm.resetFields()
+      setEditingUser(null)
+      // 更新 selectedUser 的角色信息
+      if (selectedUser && selectedUser.id === editingUser!.id) {
+        setSelectedUser({ 
+          ...selectedUser, 
+          roleIds: values.roleIds
+        })
+      }
+      setRefreshKey(prev => prev + 1)
+    } catch (error) {
+      message.error('角色分配失败')
+    }
+  }
+
+  // 刷新列表
+  const handleRefresh = () => {
+    setRefreshKey(prev => prev + 1)
+    message.success('刷新成功')
+  }
+
+  // 打开新增用户弹窗
+  const handleCreate = () => {
+    createForm.resetFields()
+    // 设置默认值
+    createForm.setFieldsValue({
+      status: 'enabled'
+    })
+    setCreateModalVisible(true)
+  }
+
   // 页面头部操作按钮
   const headerActions = (
     <Space>
       <Button
         type="primary"
-        icon={<PlusOutlined />}
+        icon={<UserAddOutlined />}
+        onClick={handleCreate}
       >
-        新增
+        新增用户
       </Button>
       <Button
         icon={<ReloadOutlined />}
+        onClick={handleRefresh}
       >
         刷新
       </Button>
     </Space>
   )
+
+  // 提交新增用户
+  const handleCreateSubmit = async () => {
+    try {
+      const values = await createForm.validateFields()
+      await userApi.create(values)
+      message.success('新增用户成功')
+      setCreateModalVisible(false)
+      createForm.resetFields()
+      setRefreshKey(prev => prev + 1)
+    } catch (error) {
+      console.error('新增用户失败:', error)
+      message.error('新增用户失败')
+    }
+  }
+
+  // 打开编辑用户弹窗
+  const handleEdit = (user: User) => {
+    setCurrentUser(user)
+    // 填充表单数据
+    editForm.setFieldsValue({
+      ...user,
+      roleIds: user.roleIds?.map(id => String(id))
+    })
+    setEditModalVisible(true)
+  }
+
+  // 提交编辑用户
+  const handleEditSubmit = async () => {
+    try {
+      const values = await editForm.validateFields()
+      await userApi.update({ ...values, id: currentUser!.id })
+      message.success('编辑用户成功')
+      setEditModalVisible(false)
+      setCurrentUser(null)
+      editForm.resetFields()
+      setRefreshKey(prev => prev + 1)
+    } catch (error) {
+      console.error('编辑用户失败:', error)
+      message.error('编辑用户失败')
+    }
+  }
 
   return (
     <AdminPageWrapper 
@@ -374,17 +691,18 @@ const UserListPage: React.FC = () => {
       headerActions={headerActions}
     >
       <SmartCrudPage<User>
+        key={refreshKey}
         title=""
         endpoint="/core/admin"
-        columns={columns}
-        searchFields={searchFields}
-        formFields={formFields}
+        columns={getColumns(roleMap)}
+        searchFields={getSearchFields(orgTreeData)}
+        formFields={getFormFields(roleList)}
         actionColumnWidth={180}
         permissions={{
-          create: true,
+          create: false, // 使用自定义新增功能
           read: true,
-          update: true,
-          delete: true,
+          update: false, // 使用自定义编辑功能
+          delete: false, // 使用自定义删除功能
           export: true,
           import: true
         }}
@@ -393,13 +711,13 @@ const UserListPage: React.FC = () => {
             { name: "", ...params }
           )
         }}
-        customActionRender={(record: User, { onEdit }) => (
+        customActionRender={(record: User) => (
           <Space>
             <Button
               type="link"
               size="small"
               icon={<EditOutlined />}
-              onClick={() => onEdit(record)}
+              onClick={() => handleEdit(record)}
             >
               编辑
             </Button>
@@ -420,7 +738,237 @@ const UserListPage: React.FC = () => {
         visible={drawerVisible}
         onClose={handleCloseDrawer}
         user={selectedUser}
+        onResetPassword={handleResetPassword}
+        onAssignOrg={handleAssignOrg}
+        onAssignRole={handleAssignRole}
+        onDelete={handleDelete}
+        roleMap={roleMap}
       />
+
+      {/* 重置密码弹窗 */}
+      <Modal
+        title="重置密码"
+        open={passwordModal}
+        onOk={handlePasswordSubmit}
+        onCancel={() => setPasswordModal(false)}
+        okText="确定"
+        cancelText="取消"
+      >
+        <Form
+          form={passwordForm}
+          layout="vertical"
+        >
+          <Form.Item
+            name="password"
+            label="新密码"
+            rules={[
+              { required: true, message: '请输入新密码' },
+              { min: 6, message: '密码最少6位' }
+            ]}
+          >
+            <Input.Password placeholder="请输入新密码" />
+          </Form.Item>
+          <Form.Item
+            name="confirmPassword"
+            label="确认密码"
+            dependencies={['password']}
+            rules={[
+              { required: true, message: '请确认密码' },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value || getFieldValue('password') === value) {
+                    return Promise.resolve()
+                  }
+                  return Promise.reject(new Error('两次密码不一致'))
+                }
+              })
+            ]}
+          >
+            <Input.Password placeholder="请再次输入密码" />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* 分配机构弹窗 */}
+      <Modal
+        title="分配机构"
+        open={orgModal}
+        onOk={handleOrgSubmit}
+        onCancel={() => setOrgModal(false)}
+        okText="确定"
+        cancelText="取消"
+      >
+        <Form
+          form={orgForm}
+          layout="vertical"
+        >
+          <Form.Item
+            name="orgId"
+            label="所属机构"
+            rules={[
+              { required: true, message: '请选择机构' }
+            ]}
+          >
+            <TreeSelect
+              placeholder="请选择机构"
+              allowClear
+              treeDefaultExpandAll
+              treeData={orgTreeData}
+              fieldNames={{ label: 'name', value: 'id', children: 'children' }}
+            />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* 分配角色弹窗 */}
+      <Modal
+        title="分配角色"
+        open={roleModal}
+        onOk={handleRoleSubmit}
+        onCancel={() => setRoleModal(false)}
+        okText="确定"
+        cancelText="取消"
+      >
+        <Form
+          form={roleForm}
+          layout="vertical"
+        >
+          <Form.Item
+            name="roleIds"
+            label="用户角色"
+            rules={[
+              { required: true, message: '请选择角色' }
+            ]}
+          >
+            <Select
+              mode="multiple"
+              placeholder="请选择角色（可多选）"
+              allowClear
+            >
+              {roleList.map(role => (
+                <Select.Option key={role.id} value={String(role.id)}>
+                  {role.name}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* 新增用户弹窗 */}
+      <Modal
+        title="新增用户"
+        open={createModalVisible}
+        onOk={handleCreateSubmit}
+        onCancel={() => {
+          setCreateModalVisible(false)
+          createForm.resetFields()
+        }}
+        okText="确定"
+        cancelText="取消"
+        width={600}
+        destroyOnClose
+      >
+        <Form
+          form={createForm}
+          layout="vertical"
+        >
+          {getFormFields(roleList).map(field => (
+            <Form.Item
+              key={field.name}
+              name={field.name}
+              label={field.label}
+              rules={field.rules}
+              required={field.required}
+            >
+              {field.type === 'input' && <Input placeholder={field.placeholder} />}
+              {field.type === 'password' && <Input.Password placeholder={field.placeholder} />}
+              {field.type === 'textarea' && <Input.TextArea placeholder={field.placeholder} rows={4} />}
+              {field.type === 'select' && field.mode === 'multiple' ? (
+                <Select
+                  mode="multiple"
+                  placeholder={field.placeholder}
+                  options={field.options}
+                  allowClear
+                />
+              ) : field.type === 'select' ? (
+                <Select
+                  placeholder={field.placeholder}
+                  options={field.options}
+                  allowClear
+                />
+              ) : null}
+              {field.type === 'treeSelect' && (
+                <TreeSelect
+                  placeholder={field.placeholder}
+                  allowClear
+                  treeDefaultExpandAll
+                  treeData={orgTreeData}
+                  fieldNames={{ label: 'name', value: 'id', children: 'children' }}
+                />
+              )}
+            </Form.Item>
+          ))}
+        </Form>
+      </Modal>
+
+      {/* 编辑用户弹窗 */}
+      <Modal
+        title="编辑用户"
+        open={editModalVisible}
+        onOk={handleEditSubmit}
+        onCancel={() => {
+          setEditModalVisible(false)
+          setCurrentUser(null)
+          editForm.resetFields()
+        }}
+        okText="确定"
+        cancelText="取消"
+        width={600}
+        destroyOnClose
+      >
+        <Form
+          form={editForm}
+          layout="vertical"
+        >
+          {getFormFields(roleList).filter(field => field.name !== 'password').map(field => (
+            <Form.Item
+              key={field.name}
+              name={field.name}
+              label={field.label}
+              rules={field.name === 'password' ? [] : field.rules}
+              required={field.name === 'password' ? false : field.required}
+            >
+              {field.type === 'input' && <Input placeholder={field.placeholder} disabled={field.name === 'account'} />}
+              {field.type === 'password' && <Input.Password placeholder={field.placeholder} />}
+              {field.type === 'textarea' && <Input.TextArea placeholder={field.placeholder} rows={4} />}
+              {field.type === 'select' && field.mode === 'multiple' ? (
+                <Select
+                  mode="multiple"
+                  placeholder={field.placeholder}
+                  options={field.options}
+                  allowClear
+                />
+              ) : field.type === 'select' ? (
+                <Select
+                  placeholder={field.placeholder}
+                  options={field.options}
+                  allowClear
+                />
+              ) : null}
+              {field.type === 'treeSelect' && (
+                <TreeSelect
+                  placeholder={field.placeholder}
+                  allowClear
+                  treeDefaultExpandAll
+                  treeData={orgTreeData}
+                  fieldNames={{ label: 'name', value: 'id', children: 'children' }}
+                />
+              )}
+            </Form.Item>
+          ))}
+        </Form>
+      </Modal>
     </AdminPageWrapper>
   )
 }

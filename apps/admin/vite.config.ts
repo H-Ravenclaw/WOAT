@@ -37,7 +37,8 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '^/api/*': {
-        target: 'https://cmiots.cn',
+        target: 'http://192.168.0.88',
+        // target: 'https://cmiots.cn',
         changeOrigin: true,
         secure: true,
       }

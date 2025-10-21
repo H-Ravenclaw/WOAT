@@ -1,62 +1,89 @@
 /**
  * 组织管理页面
  * 对应demo项目的 core/org 功能
+ * 实现机构的树形结构管理、上下级关系维护
  */
 
-import React from 'react'
-import { SmartCrudPage, AdminPageWrapper } from '@shared'
+import React, { useState } from 'react'
+import { SmartCrudPage, AdminPageWrapper, orgApi } from '@shared'
+import { Button, Space, Tag, TreeSelect, message, Tree, Card, Popconfirm } from 'antd'
+import { 
+  EditOutlined, 
+  DeleteOutlined, 
+  ApartmentOutlined, 
+  TeamOutlined,
+  PlusOutlined,
+  ReloadOutlined
+} from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
+import type { DataNode } from 'antd/es/tree'
 
 interface Organization extends BaseEntity {
   name: string
   code: string
   leader?: string
   phone?: string
+  email?: string
+  sort?: number
+  pid?: string
   parentName?: string
+  children?: Organization[]
   status: 'enabled' | 'disabled'
+  createTime?: string
+  remark?: string
+}
+
+// 递归统计所有下级机构数量
+const countAllChildren = (org: Organization): number => {
+  if (!org.children || org.children.length === 0) {
+    return 0
+  }
+  let count = org.children.length
+  org.children.forEach(child => {
+    count += countAllChildren(child)
+  })
+  return count
 }
 
 const columns: TableColumn<Organization>[] = [
   {
     key: 'name',
     title: '机构名称',
-    dataIndex: 'name'
-  },
-  {
-    key: 'code',
-    title: '机构编码',
-    dataIndex: 'code',
-    width: 120
+    dataIndex: 'name',
+    align: 'left',
+    render: (text, record) => {
+      const totalChildren = countAllChildren(record)
+      return (
+        <Space>
+          <ApartmentOutlined />
+          <span>{text}</span>
+          {totalChildren > 0 && (
+            <Tag color="blue">{totalChildren} 个下级</Tag>
+          )}
+        </Space>
+      )
+    }
   },
   {
     key: 'leader',
     title: '负责人',
     dataIndex: 'leader',
-    width: 100
+    width: 100,
+    render: (text) => text || '-'
   },
   {
     key: 'phone',
     title: '联系电话',
     dataIndex: 'phone',
-    width: 120
+    width: 120,
+    render: (text) => text || '-'
   },
   {
-    key: 'parentName',
-    title: '上级机构',
-    dataIndex: 'parentName',
-    width: 120
+    key: 'sort',
+    title: '排序',
+    dataIndex: 'sort',
+    width: 60
   },
-  {
-    key: 'status',
-    title: '状态',
-    dataIndex: 'status',
-    width: 80,
-    render: (status: string) => (
-      <span className={`status-tag ${status === 'enabled' ? 'enabled' : 'disabled'}`}>
-        {status === 'enabled' ? '启用' : '禁用'}
-      </span>
-    )
-  }
 ]
 
 const searchFields: SearchFieldConfig[] = [
@@ -76,20 +103,22 @@ const searchFields: SearchFieldConfig[] = [
   }
 ]
 
-const formFields: FormFieldConfig[] = [
+const getFormFields = (treeData: any[]): FormFieldConfig[] => [
+  {
+    name: 'pid',
+    label: '上级机构',
+    type: 'treeSelect',
+    placeholder: '请选择上级机构（留空为顶级机构）',
+    treeData: treeData,
+    labelField: 'name',
+    valueField: 'id'
+  },
   {
     name: 'name',
     label: '机构名称',
     type: 'input',
     required: true,
     rules: [{ required: true, message: '请输入机构名称' }]
-  },
-  {
-    name: 'code',
-    label: '机构编码',
-    type: 'input',
-    required: true,
-    rules: [{ required: true, message: '请输入机构编码' }]
   },
   {
     name: 'leader',
@@ -103,29 +132,240 @@ const formFields: FormFieldConfig[] = [
     rules: [{ pattern: /^1[3-9]\d{9}$/, message: '请输入有效的手机号' }]
   },
   {
-    name: 'status',
-    label: '状态',
-    type: 'select',
-    required: true,
-    options: [
-      { label: '启用', value: 'enabled' },
-      { label: '禁用', value: 'disabled' }
-    ]
+    name: 'sort',
+    label: '显示排序',
+    type: 'number',
+    placeholder: '请输入排序号'
+  },
+  {
+    name: 'remark',
+    label: '备注',
+    type: 'textarea',
+    placeholder: '请输入备注信息',
+    rules: [{ max: 256, message: '备注不能超过256个字符' }]
   }
 ]
 
 const OrgListPage: React.FC = () => {
+  const [orgTree, setOrgTree] = useState<DataNode[]>([])
+  const [orgRawData, setOrgRawData] = useState<Organization[]>([])
+  const [tableData, setTableData] = useState<Organization[]>([])
+  const [treeViewVisible, setTreeViewVisible] = useState(false)
+  const [refreshKey, setRefreshKey] = useState(0)
+  const [addChildParentId, setAddChildParentId] = useState<string | number | null>(null)
+  const [createTrigger, setCreateTrigger] = useState(0)
+
+  // 转换机构数据为Tree组件需要的格式
+  const convertToTreeData = (data: any[]): DataNode[] => {
+    return data.map(item => ({
+      title: (
+        <Space>
+          <span>{item.name}</span>
+          <Tag color={item.status === 'enabled' ? 'success' : 'error'} style={{ fontSize: 12 }}>
+            {item.status === 'enabled' ? '启用' : '禁用'}
+          </Tag>
+        </Space>
+      ),
+      key: item.id || item.key,
+      children: item.children ? convertToTreeData(item.children) : undefined
+    }))
+  }
+
+  // 递归收集机构及其所有子机构的ID
+  const collectOrgIds = (org: Organization): (string | number)[] => {
+    const ids: (string | number)[] = [org.id]
+    if (org.children && org.children.length > 0) {
+      org.children.forEach(child => {
+        ids.push(...collectOrgIds(child))
+      })
+    }
+    return ids
+  }
+
+  // 从树形数据中查找机构
+  const findOrgInTree = (data: Organization[], id: string | number): Organization | null => {
+    for (const org of data) {
+      if (org.id === id) {
+        return org
+      }
+      if (org.children) {
+        const found = findOrgInTree(org.children, id)
+        if (found) return found
+      }
+    }
+    return null
+  }
+
+  // 添加子机构
+  const handleAddChild = (record: Organization) => {
+    // 设置父机构ID
+    setAddChildParentId(record.id)
+    // 触发新增
+    setCreateTrigger(prev => prev + 1)
+  }
+
+  // 删除机构
+  const handleDelete = async (id: string | number) => {
+    try {
+      // 从原始数据中查找该机构
+      const org = findOrgInTree(orgRawData, id)
+      if (!org) {
+        message.error('未找到该机构')
+        return
+      }
+      
+      // 收集该机构及所有子机构的ID
+      const idsToDelete = collectOrgIds(org)
+      
+      // 发送删除请求
+      await orgApi.delete(idsToDelete)
+      message.success(`删除成功，共删除 ${idsToDelete.length} 个机构`)
+      // 触发 SmartCrudPage 刷新
+      setRefreshKey(prev => prev + 1)
+    } catch (error) {
+      message.error('删除失败')
+    }
+  }
+
+  // 自定义操作按钮，包括默认的编辑删除和额外功能
+  const renderActions = (record: Organization, actions: any) => {
+    // 计算该机构包含的子机构数量
+    const totalCount = collectOrgIds(record).length
+    const hasChildren = totalCount > 1
+    
+    return (
+      <Space size="small">
+        <Button
+          type="link"
+          size="small"
+          icon={<EditOutlined />}
+          onClick={() => actions.onEdit(record)}
+        >
+          编辑
+        </Button>
+        <Popconfirm
+          title={hasChildren ? `确定要删除这个机构吗？\n将同时删除 ${totalCount - 1} 个子机构，共 ${totalCount} 个机构` : "确定要删除这个机构吗？"}
+          onConfirm={() => handleDelete(record.id)}
+          okText="确定"
+          cancelText="取消"
+        >
+          <Button
+            type="link"
+            size="small"
+            danger
+            icon={<DeleteOutlined />}
+          >
+            删除
+          </Button>
+        </Popconfirm>
+      <Button
+        type="link"
+        size="small"
+        onClick={() => handleAddChild(record)}
+      >
+        添加子机构
+      </Button>
+    </Space>
+  )
+}
+
+  // 刷新列表
+  const handleRefresh = () => {
+    setRefreshKey(prev => prev + 1)
+    message.success('刷新成功')
+  }
+
+  // 打开新增弹窗
+  const handleCreate = () => {
+    // 清除父机构ID（新增顶级机构）
+    setAddChildParentId(null)
+    // 触发新增
+    setCreateTrigger(prev => prev + 1)
+  }
+
+  // 页面头部操作按钮
+  const headerActions = (
+    <Space>
+      <Button
+        type="primary"
+        icon={<PlusOutlined />}
+        onClick={handleCreate}
+      >
+        新增机构
+      </Button>
+      <Button
+        icon={<ReloadOutlined />}
+        onClick={handleRefresh}
+      >
+        刷新
+      </Button>
+      <Button
+        icon={<ApartmentOutlined />}
+        onClick={() => setTreeViewVisible(!treeViewVisible)}
+      >
+        {treeViewVisible ? '隐藏' : '显示'}机构树
+      </Button>
+    </Space>
+  )
+
   return (
     <AdminPageWrapper 
-      title="组织管理" 
+      title="机构管理" 
       description="企业组织架构与层级管理控制台"
+      headerActions={headerActions}
     >
+
+      {/* 机构树视图 */}
+      {treeViewVisible && (
+        <Card style={{ marginBottom: 16 }}>
+          <Tree
+            treeData={orgTree}
+            defaultExpandAll
+            showLine={{ showLeafIcon: false }}
+            showIcon
+          />
+        </Card>
+      )}
+
+      {/* 表格视图 */}
       <SmartCrudPage<Organization>
+        key={refreshKey}
         title=""
         endpoint="/core/org"
         columns={columns}
         searchFields={searchFields}
-        formFields={formFields}
+        formFields={getFormFields(orgRawData)}
+        initialValues={addChildParentId ? { pid: addChildParentId } : undefined}
+        onModalClose={() => setAddChildParentId(null)}
+        triggerCreate={createTrigger}
+        renderActions={renderActions}
+        actionColumnWidth={280}
+        crudOptions={{
+          // 方案2：直接使用函数式 API
+          api: {
+            list: orgApi.tree  // 直接传入 API 函数
+          },
+          buildParams: () => ({}),  // tree 接口不需要分页参数
+          transformResponse: {
+            list: (data: any) => {
+              // 解析响应数据
+              const orgData = Array.isArray(data) ? data : (data.data || [])
+              // 同步更新本地状态
+              setOrgRawData(orgData)
+              setTableData(orgData)
+              const treeData = convertToTreeData(orgData)
+              setOrgTree(treeData)
+              // 返回格式化的数据
+              return { records: orgData, total: orgData.length }
+            }
+          }
+        }}
+        permissions={{
+          create: true,   // 保留新增功能
+          read: true,
+          update: false,  // 使用自定义编辑
+          delete: false   // 使用自定义删除
+        }}
       />
     </AdminPageWrapper>
   )

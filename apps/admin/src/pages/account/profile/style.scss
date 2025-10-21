@@ -1,0 +1,52 @@
+.user-profile {
+  padding: 24px;
+
+  .profile-card {
+    .profile-avatar {
+      text-align: center;
+      padding: 24px 0;
+
+      .user-name {
+        font-size: 24px;
+        font-weight: 500;
+        margin: 16px 0 8px;
+      }
+
+      .user-desc {
+        color: rgba(0, 0, 0, 0.45);
+        font-size: 14px;
+        margin-bottom: 24px;
+      }
+    }
+
+    .profile-info {
+      .ant-descriptions-item-content {
+        color: rgba(0, 0, 0, 0.65);
+        
+        .anticon {
+          color: rgba(0, 0, 0, 0.45);
+          margin-right: 8px;
+        }
+      }
+    }
+
+    .profile-tags {
+      padding-top: 16px;
+      border-top: 1px solid #f0f0f0;
+      margin-top: 16px;
+    }
+  }
+
+  .edit-card {
+    .form-text {
+      color: rgba(0, 0, 0, 0.85);
+      font-size: 14px;
+    }
+
+    .ant-form-item-has-feedback {
+      .ant-form-item-children-icon {
+        margin-right: 4px;
+      }
+    }
+  }
+}

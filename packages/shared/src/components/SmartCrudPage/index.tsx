@@ -3,9 +3,9 @@
  * 基于配置驱动的CRUD页面组件
  */
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import './index.scss'
-import { Table, Button, Space, Card, Input, Select, Form, Modal, Popconfirm, message } from 'antd'
+import { Table, Button, Space, Card, Input, Select, TreeSelect, Form, Modal, Popconfirm, message } from 'antd'
 import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, ReloadOutlined } from '@ant-design/icons'
 import { useSmartCrud } from '../../hooks/useSmartCrud'
 import { createModalTitle } from '../AdminPageWrapper'
@@ -31,6 +31,9 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
     crudOptions,
     actionColumnWidth = 180,
     rowKey = 'id',
+    initialValues,
+    onModalClose,
+    triggerCreate,
     ...restProps
   } = props
 
@@ -47,6 +50,14 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
     autoLoad: true,
     ...crudOptions
   })
+
+  // 监听外部触发新增
+  useEffect(() => {
+    if (triggerCreate && triggerCreate > 0) {
+      handleEdit()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [triggerCreate])
 
   // 搜索处理
   const handleSearch = (values: any) => {
@@ -67,6 +78,10 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
       editForm.setFieldsValue(record)
     } else {
       editForm.resetFields()
+      // 应用初始值（用于添加子项等场景）
+      if (initialValues) {
+        editForm.setFieldsValue(initialValues)
+      }
     }
   }
 
@@ -84,6 +99,7 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
       setModalVisible(false)
       setEditingRecord(null)
       editForm.resetFields()
+      onModalClose?.()
     } catch (error) {
       console.error('保存失败:', error)
     }
@@ -130,6 +146,24 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
                 </Form.Item>
               )
             }
+            if (field.type === 'treeSelect') {
+              return (
+                <Form.Item key={field.name} name={field.name} label={field.label}>
+                  <TreeSelect
+                    placeholder={field.placeholder}
+                    treeData={field.treeData || []}
+                    fieldNames={{
+                      label: field.labelField || 'label',
+                      value: field.valueField || 'value',
+                      children: 'children'
+                    }}
+                    allowClear
+                    treeDefaultExpandAll
+                    style={{ width: 200 }}
+                  />
+                </Form.Item>
+              )
+            }
             return null
           })}
           <Form.Item>
@@ -164,6 +198,21 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
           placeholder={field.placeholder}
           options={field.options}
           allowClear
+        />
+      )
+    }
+    if (field.type === 'treeSelect') {
+      return (
+        <TreeSelect
+          placeholder={field.placeholder}
+          treeData={field.treeData || []}
+          fieldNames={{
+            label: field.labelField || 'label',
+            value: field.valueField || 'value',
+            children: 'children'
+          }}
+          allowClear
+          treeDefaultExpandAll
         />
       )
     }
@@ -224,7 +273,8 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
 
   // 表格列配置
   const tableColumns = [...columns]
-  if (permissions.update || permissions.delete) {
+  // 只要有自定义操作或有编辑/删除权限，就显示操作列
+  if (customActionRender || renderActions || permissions.update || permissions.delete) {
     tableColumns.push(actionColumn)
   }
 
@@ -267,6 +317,7 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
           setModalVisible(false)
           setEditingRecord(null)
           editForm.resetFields()
+          onModalClose?.()
         }}
         confirmLoading={crud.loading}
         destroyOnHidden

@@ -107,16 +107,16 @@ export interface CrudPageConfig<T extends BaseEntity = any> {
   // 功能配置
   features?: CrudFeatures
   
-  // 请求配置
+  // 请求配置（支持字符串路径或函数）
   api?: {
-    list?: string
-    create?: string
-    update?: string
-    delete?: string
+    list?: string | (() => Promise<any>)
+    create?: string | ((data: any) => Promise<any>)
+    update?: string | ((data: any) => Promise<any>)
+    delete?: string | ((id: any) => Promise<any>)
     batchDelete?: string
     import?: string
     export?: string
-    [key: string]: string | undefined
+    [key: string]: string | Function | undefined
   }
   
   // 请求参数处理
@@ -157,6 +157,15 @@ export interface CrudPageConfig<T extends BaseEntity = any> {
     searchDefaultCollapsed?: boolean
     modalDestroyOnClose?: boolean
   }
+  
+  // 表单初始值
+  initialValues?: Record<string, any>
+  
+  // 模态框关闭回调
+  onModalClose?: () => void
+  
+  // 外部触发新增（通过改变这个值来触发）
+  triggerCreate?: number
 }
 
 // ========================================

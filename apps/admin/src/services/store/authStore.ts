@@ -5,6 +5,7 @@
 
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
+import { userApi } from '@shared'
 
 // ===================================
 // 类型定义
@@ -12,12 +13,19 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 
 export interface User {
   id: string
-  username: string
+  username?: string
+  account?: string // 用户账号
   name: string
   email?: string
+  phone?: string
+  sex?: string
+  remark?: string
   avatar?: string
   roleNames?: string
+  orgName?: string
+  postName?: string
   permissions?: string[]
+  [key: string]: any
 }
 
 export interface MenuItem {
@@ -53,6 +61,7 @@ interface AuthState {
   setMenus: (menus: MenuItem[]) => void
   setPermissions: (permissions: string[]) => void
   hasPermission: (permission: string) => boolean
+  refreshUserInfo: () => Promise<void>
 }
 
 // ===================================
@@ -129,6 +138,17 @@ export const useAuthStore = create<AuthState>()(
       hasPermission: (permission: string) => {
         const { permissions } = get()
         return permissions.includes(permission)
+      },
+      
+      // 刷新用户信息
+      refreshUserInfo: async () => {
+        try {
+          const response = await userApi.getCurrentUser()
+          const userData = (response as any).data || response
+          set({ user: userData })
+        } catch (error) {
+          console.error('刷新用户信息失败:', error)
+        }
       }
     }),
     {

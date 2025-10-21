@@ -14,7 +14,13 @@ export const userApi = {
   create: (data: Omit<User, 'id'>) => apiClient.post<User>('/core/admin/add', data),
   update: (data: Partial<User>) => apiClient.post<User>('/core/admin/edit', data),
   delete: (id: string | number) => apiClient.post<void>('/core/admin/del', { id }),
-  resetPassword: (id: string | number, password: string) => apiClient.post<void>('/core/admin/pwd', { id, password })
+  resetPassword: (id: string | number, password: string) => apiClient.post<void>('/core/admin/pwd', { id, password }),
+  
+  // 个人信息相关
+  updateProfile: (data: Partial<User>) => apiClient.post<User>('/core/admin/modUserInfo', data),
+  changePassword: (data: { id?: string | number; oldPwd: string; password: string }) => 
+    apiClient.post<void>('/core/admin/updateCurrentPwd', data),
+  getCurrentUser: () => apiClient.get<User>('/core/admin/current')
 }
 
 // ========================================
@@ -28,7 +34,9 @@ export const roleApi = {
   update: (data: Partial<Role>) => apiClient.post<Role>('/core/role/edit', data),
   delete: (id: string | number) => apiClient.post<void>('/core/role/del', { id }),
   assignPermissions: (roleId: string | number, permissionIds: (string | number)[]) => 
-    apiClient.post<void>('/core/role/permission', { roleId, permissionIds })
+    apiClient.post<void>('/core/role/permission', { roleId, permissionIds }),
+  menus: (params: { id: string | number }) => 
+    apiClient.get<any>('/core/role/func', { params }),
 }
 
 // ========================================
@@ -40,7 +48,7 @@ export const orgApi = {
   list: (params?: SearchParams) => apiClient.get<PaginatedData<Organization>>('/core/org/view', { params }),
   create: (data: Omit<Organization, 'id'>) => apiClient.post<Organization>('/core/org/add', data),
   update: (data: Partial<Organization>) => apiClient.post<Organization>('/core/org/edit', data),
-  delete: (id: string | number) => apiClient.post<void>('/core/org/del', { id })
+  delete: (ids: (string | number)[]) => apiClient.post<void>('/core/org/del', ids)
 }
 
 // ========================================

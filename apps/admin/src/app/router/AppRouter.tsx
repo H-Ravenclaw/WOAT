@@ -21,6 +21,8 @@ const ProductListPage = React.lazy(() => import('../../pages/iot/products/Produc
 const VideoMonitorPage = React.lazy(() => import('../../pages/video/monitor/VideoMonitorPage'))
 const CameraListPage = React.lazy(() => import('../../pages/video/cameras/CameraListPage'))
 const RealtimeDataPage = React.lazy(() => import('../../pages/iot/monitor/RealtimeDataPage'))
+const UserProfile = React.lazy(() => import('../../pages/account/profile/UserProfile'))
+const ChangePassword = React.lazy(() => import('../../pages/account/password/ChangePassword'))
 
 export const AppRouter: React.FC = () => {
   const isAuthenticated = useAuthStore(state => state.isAuthenticated)
@@ -54,6 +56,8 @@ export const AppRouter: React.FC = () => {
             <Route path="iot/monitor" element={<RealtimeDataPage />} />
             <Route path="video/monitor" element={<VideoMonitorPage />} />
             <Route path="video/cameras" element={<CameraListPage />} />
+            <Route path="account/profile" element={<UserProfile />} />
+            <Route path="account/password" element={<ChangePassword />} />
           </Route>
         ) : (
           <Route path="/*" element={<Navigate to="/login" replace />} />

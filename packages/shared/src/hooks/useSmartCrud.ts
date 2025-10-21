@@ -49,8 +49,14 @@ export function useSmartCrud<T extends BaseEntity>(
   const defaultParamsRef = useRef(defaultParams)
   defaultParamsRef.current = defaultParams
 
-  // API路径配置
-  const apiPaths = {
+  // API配置（支持字符串路径或函数）
+  const apiConfig: {
+    list: string | (() => Promise<any>)
+    create: string | ((data: any) => Promise<any>)
+    update: string | ((data: any) => Promise<any>)
+    delete: string | ((id: any) => Promise<any>)
+    batchDelete: string
+  } = {
     list: api.list || `${endpoint}/view`,
     create: api.create || `${endpoint}/add`,
     update: api.update || `${endpoint}/edit`,
@@ -80,8 +86,18 @@ export function useSmartCrud<T extends BaseEntity>(
         params = buildParamsRef.current(params)
       }
       
-      // 发送请求
-      const response = await apiClient.get<PaginatedData<T>>(apiPaths.list, { params })
+      // 发送请求（支持函数式 API）
+      let response: any
+      const listApi = apiConfig.list
+      if (typeof listApi === 'function') {
+        // 如果是函数，直接调用
+        const data = await listApi()
+        // 包装成统一格式
+        response = { success: true, data }
+      } else {
+        // 如果是字符串路径，使用 apiClient
+        response = await apiClient.get<PaginatedData<T>>(listApi, { params })
+      }
       
       // 处理响应
       if (response.success) {
@@ -96,8 +112,36 @@ export function useSmartCrud<T extends BaseEntity>(
           }
         }
         
-        setData(result.records || [])
-        setTotal(result.total || 0)
+        // 兼容不同的响应格式
+        let records: T[] = []
+        let total = 0
+        
+        const anyResult = result as any
+        
+        if (Array.isArray(result)) {
+          // 如果result直接是数组
+          records = result
+          total = result.length
+        } else if (anyResult.records) {
+          // 标准分页格式
+          records = anyResult.records
+          total = anyResult.total || 0
+        } else if (anyResult.list) {
+          // 有些后端用list字段
+          records = anyResult.list
+          total = anyResult.total || 0
+        } else if (anyResult.data && Array.isArray(anyResult.data)) {
+          // data字段是数组
+          records = anyResult.data
+          total = anyResult.total || anyResult.data.length
+        } else if (anyResult.rows) {
+          // 有些后端用rows字段
+          records = anyResult.rows
+          total = anyResult.total || 0
+        }
+        
+        setData(records)
+        setTotal(total)
         setCurrent(result.current || current)
       } else {
         throw new Error(response.message || '加载数据失败')
@@ -113,7 +157,7 @@ export function useSmartCrud<T extends BaseEntity>(
     } finally {
       setLoading(false)
     }
-  }, [current, size, searchParams, apiPaths.list])
+  }, [current, size, searchParams, apiConfig.list])
 
   // ========================================
   // CRUD操作
@@ -123,7 +167,7 @@ export function useSmartCrud<T extends BaseEntity>(
     try {
       setLoading(true)
       
-      const response = await apiClient.post<T>(apiPaths.create, createData)
+      const response = await apiClient.post<T>(apiConfig.create as string, createData)
       
       if (response.success) {
         message.success('创建成功')
@@ -143,13 +187,13 @@ export function useSmartCrud<T extends BaseEntity>(
     } finally {
       setLoading(false)
     }
-  }, [apiPaths.create, loadData, onError])
+  }, [apiConfig.create, loadData, onError])
 
   const update = useCallback(async (id: string | number, updateData: Partial<T>) => {
     try {
       setLoading(true)
       
-      const response = await apiClient.post<T>(apiPaths.update, { ...updateData, id })
+      const response = await apiClient.post<T>(apiConfig.update as string, { ...updateData, id })
       
       if (response.success) {
         message.success('更新成功')
@@ -169,13 +213,13 @@ export function useSmartCrud<T extends BaseEntity>(
     } finally {
       setLoading(false)
     }
-  }, [apiPaths.update, loadData, onError])
+  }, [apiConfig.update, loadData, onError])
 
   const remove = useCallback(async (id: string | number) => {
     try {
       setLoading(true)
       
-      const response = await apiClient.post<void>(apiPaths.delete, { id })
+      const response = await apiClient.post<void>(apiConfig.delete as string, { id })
       
       if (response.success) {
         message.success('删除成功')
@@ -202,13 +246,13 @@ export function useSmartCrud<T extends BaseEntity>(
     } finally {
       setLoading(false)
     }
-  }, [apiPaths.delete, loadData, selectedRowKeys, onError])
+  }, [apiConfig.delete, loadData, selectedRowKeys, onError])
 
   const batchRemove = useCallback(async (ids: (string | number)[]) => {
     try {
       setLoading(true)
       
-      const response = await apiClient.post<void>(apiPaths.batchDelete, { ids })
+      const response = await apiClient.post<void>(apiConfig.batchDelete as string, { ids })
       
       if (response.success) {
         message.success(`成功删除${ids.length}条记录`)
@@ -232,7 +276,7 @@ export function useSmartCrud<T extends BaseEntity>(
     } finally {
       setLoading(false)
     }
-  }, [apiPaths.batchDelete, loadData, onError])
+  }, [apiConfig.batchDelete, loadData, onError])
 
   // ========================================
   // 查询操作

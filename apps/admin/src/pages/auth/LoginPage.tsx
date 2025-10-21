@@ -10,7 +10,6 @@ import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../services/store/authStore'
 import { authApi } from '@shared'
 import type { User } from '../../services/store/authStore'
-import '../../assets/styles/pages/login.scss'
 
 // ===================================
 // 类型定义
