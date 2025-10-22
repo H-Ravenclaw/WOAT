@@ -27,19 +27,21 @@ import {
 } from '@ant-design/icons'
 import { useAuthStore } from '@/services/store/authStore'
 import { useAppStore } from '@/services/store/appStore'
+import { filterMenusByPermission } from '@/config/menuMapping'
 // import { useMenus } from '@shared/hooks/useMenus' // 注释掉，不再使用动态菜单
 
 const { Header, Sider, Content } = Layout
 
-import { menuItems, routeMap, breadcrumbMap } from './menuConfig'
+import { menuItems as allMenuItems, routeMap, breadcrumbMap } from './menuConfig'
 
 export const AdminMainLayout: React.FC = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const [currentTime, setCurrentTime] = useState(new Date())
-  const { user, logout } = useAuthStore()
+  const { user, logout, authMap } = useAuthStore()
   const { sidebarCollapsed, setSidebarCollapsed } = useAppStore()
   const [openKeys, setOpenKeys] = useState<string[]>([])
+  const [filteredMenuItems, setFilteredMenuItems] = useState<any[]>(allMenuItems || [])
 
   // 注释掉动态菜单代码，保留以备将来使用
   // const { menuItems, handleMenuClick, breadcrumbRoutes, loading: menusLoading } = useMenus({
@@ -48,6 +50,18 @@ export const AdminMainLayout: React.FC = () => {
   //     console.log('菜单加载完成:', menus)
   //   }
   // })
+
+  // 根据用户权限过滤菜单
+  useEffect(() => {
+    // 如果用户有 authMap，使用权限过滤菜单
+    if (authMap && Object.keys(authMap).length > 0) {
+      const filtered = filterMenusByPermission(allMenuItems || [], authMap)
+      setFilteredMenuItems(filtered)
+    } else {
+      // 如果没有 authMap，显示所有菜单（向后兼容）
+      setFilteredMenuItems(allMenuItems || [])
+    }
+  }, [authMap, allMenuItems])
 
   // 更新当前时间
   useEffect(() => {
@@ -189,7 +203,7 @@ export const AdminMainLayout: React.FC = () => {
           openKeys={sidebarCollapsed ? [] : openKeys}
           onOpenChange={handleOpenChange}
           onClick={handleMenuClick}
-          items={menuItems}
+          items={filteredMenuItems}
         />
       </Sider>
 

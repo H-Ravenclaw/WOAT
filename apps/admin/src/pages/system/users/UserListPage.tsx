@@ -6,7 +6,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { SmartCrudPage, AdminPageWrapper, userApi, roleApi, orgApi } from '@shared'
 import type { Role } from '@shared'
-import { Button, Space, Popconfirm, Drawer, Modal, Form, Input, Select, TreeSelect, message } from 'antd'
+import { Button, Space, Popconfirm, Drawer, Modal, Form, Input, Select, TreeSelect, message, Divider } from 'antd'
 import { 
   MoreOutlined, 
   EditOutlined, 
@@ -19,6 +19,7 @@ import {
   TeamOutlined
 } from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
+import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
 import './style.scss'
 
 // ===================================
@@ -145,41 +146,46 @@ const UserDetailDrawer: React.FC<{
           
           <div className="info-actions" style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid #f0f0f0' }}>
             <Space direction="vertical" style={{ width: '100%' }}>
-              <Space>
-                <Button
+              <Space split={<Divider type="vertical" />}>
+                <PermissionButton
+                  permission="users:assign-role"
                   icon={<BankOutlined />}
                   onClick={() => onAssignOrg(user)}
                 >
                   分配机构
-                </Button>
-                <Button
+                </PermissionButton>
+                <PermissionButton
+                  permission="users:assign-role"
                   icon={<TeamOutlined />}
                   onClick={() => onAssignRole(user)}
                 >
                   分配角色
-                </Button>
+                </PermissionButton>
               </Space>
-              <Space>
-                <Button
+              <Space split={<Divider type="vertical" />}>
+                <PermissionButton
+                  permission="users:reset-password"
                   type="primary"
                   icon={<KeyOutlined />}
                   onClick={() => onResetPassword(user)}
                 >
                   重置密码
-                </Button>
-                <Popconfirm
-                  title="确定要删除这个用户吗？"
-                  onConfirm={() => onDelete(user.id)}
-                  okText="确定"
-                  cancelText="取消"
-                >
-                  <Button
-                    danger
-                    icon={<DeleteOutlined />}
+                </PermissionButton>
+                <PermissionWrapper permissions="users:delete">
+                  <Popconfirm
+                    title="确定要删除这个用户吗？"
+                    onConfirm={() => onDelete(user.id)}
+                    okText="确定"
+                    cancelText="取消"
                   >
-                    删除用户
-                  </Button>
-                </Popconfirm>
+                    <Button
+                      danger
+                      icon={<DeleteOutlined />}
+                    >
+                      删除用户
+                    </Button>
+                  </Popconfirm>
+                </PermissionWrapper>
               </Space>
             </Space>
           </div>
@@ -195,7 +201,6 @@ const getColumns = (roleMap: Record<string, string>): TableColumn<User>[] => [
     key: 'userInfo',
     title: '用户信息',
     dataIndex: 'account',
-    width: 340,
     align: 'center',
     render: (_, record: User) => (
       <div className="user-info-cell">
@@ -218,7 +223,6 @@ const getColumns = (roleMap: Record<string, string>): TableColumn<User>[] => [
     key: 'status',
     title: '状态',
     dataIndex: 'status',
-    width: 200,
     align: 'center',
     render: (status: string) => (
       <span className={`status-tag ${status === 'enabled' ? 'enabled' : 'disabled'}`}>
@@ -230,7 +234,6 @@ const getColumns = (roleMap: Record<string, string>): TableColumn<User>[] => [
     key: 'roleName',
     title: '角色',
     dataIndex: 'roleIds',
-    width: 240,
     align: 'center',
     render: (roleIds: (string | number)[] | undefined, record: User) => {
       // 根据roleIds获取对应的角色名称
@@ -626,13 +629,14 @@ const UserListPage: React.FC = () => {
   // 页面头部操作按钮
   const headerActions = (
     <Space>
-      <Button
+      <PermissionButton
+        permission="users:add"
         type="primary"
         icon={<UserAddOutlined />}
         onClick={handleCreate}
       >
         新增用户
-      </Button>
+      </PermissionButton>
       <Button
         icon={<ReloadOutlined />}
         onClick={handleRefresh}
@@ -712,15 +716,16 @@ const UserListPage: React.FC = () => {
           )
         }}
         customActionRender={(record: User) => (
-          <Space>
-            <Button
+          <Space split={<Divider type="vertical" />}>
+            <PermissionButton
+              permission="users:edit"
               type="link"
               size="small"
               icon={<EditOutlined />}
               onClick={() => handleEdit(record)}
             >
               编辑
-            </Button>
+            </PermissionButton>
             <Button
               type="link"
               size="small"
@@ -867,7 +872,7 @@ const UserListPage: React.FC = () => {
         okText="确定"
         cancelText="取消"
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={createForm}
@@ -925,7 +930,7 @@ const UserListPage: React.FC = () => {
         okText="确定"
         cancelText="取消"
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={editForm}

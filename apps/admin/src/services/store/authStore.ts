@@ -24,7 +24,7 @@ export interface User {
   roleNames?: string
   orgName?: string
   postName?: string
-  permissions?: string[]
+  roleId?: string | number  // 用户的角色ID
   [key: string]: any
 }
 
@@ -49,7 +49,8 @@ interface AuthState {
   initialized: boolean
   loading: boolean
   menus: MenuItem[]
-  permissions: string[]
+  permissions: string[]  // 后端权限字符串数组
+  authMap: Record<string, boolean>  // 权限映射表，用于快速查找
   
   // 操作
   login: (user: User, token?: string) => void
@@ -79,6 +80,7 @@ export const useAuthStore = create<AuthState>()(
       loading: false,
       menus: [],
       permissions: [],
+      authMap: {},
       
       // 登录
       login: (user: User, token?: string) => {
@@ -97,7 +99,8 @@ export const useAuthStore = create<AuthState>()(
           token: null,
           isAuthenticated: false,
           menus: [],
-          permissions: []
+          permissions: [],
+          authMap: {}
         })
       },
       
@@ -131,13 +134,18 @@ export const useAuthStore = create<AuthState>()(
       
       // 设置权限
       setPermissions: (permissions: string[]) => {
-        set({ permissions })
+        // 构建权限映射表，用于快速查找
+        const authMap: Record<string, boolean> = {}
+        permissions.forEach(perm => {
+          authMap[perm] = true
+        })
+        set({ permissions, authMap })
       },
       
       // 权限检查
       hasPermission: (permission: string) => {
-        const { permissions } = get()
-        return permissions.includes(permission)
+        const { authMap } = get()
+        return authMap[permission] === true
       },
       
       // 刷新用户信息
@@ -160,7 +168,8 @@ export const useAuthStore = create<AuthState>()(
         isAuthenticated: state.isAuthenticated,
         initialized: state.initialized,
         menus: state.menus,
-        permissions: state.permissions
+        permissions: state.permissions,
+        authMap: state.authMap
       })
     }
   )

@@ -6,7 +6,7 @@
 
 import React, { useState } from 'react'
 import { SmartCrudPage, AdminPageWrapper, orgApi } from '@shared'
-import { Button, Space, Tag, TreeSelect, message, Tree, Card, Popconfirm } from 'antd'
+import { Button, Space, Tag, TreeSelect, message, Tree, Card, Popconfirm, Divider } from 'antd'
 import { 
   EditOutlined, 
   DeleteOutlined, 
@@ -68,21 +68,18 @@ const columns: TableColumn<Organization>[] = [
     key: 'leader',
     title: '负责人',
     dataIndex: 'leader',
-    width: 100,
     render: (text) => text || '-'
   },
   {
     key: 'phone',
     title: '联系电话',
     dataIndex: 'phone',
-    width: 120,
     render: (text) => text || '-'
   },
   {
     key: 'sort',
     title: '排序',
-    dataIndex: 'sort',
-    width: 60
+    dataIndex: 'sort'
   },
 ]
 
@@ -234,7 +231,7 @@ const OrgListPage: React.FC = () => {
     const hasChildren = totalCount > 1
     
     return (
-      <Space size="small">
+      <Space size="small" split={<Divider type="vertical" />}>
         <Button
           type="link"
           size="small"
@@ -243,6 +240,13 @@ const OrgListPage: React.FC = () => {
         >
           编辑
         </Button>
+        <Button
+          type="link"
+          size="small"
+          onClick={() => handleAddChild(record)}
+        >
+          添加子机构
+        </Button>
         <Popconfirm
           title={hasChildren ? `确定要删除这个机构吗？\n将同时删除 ${totalCount - 1} 个子机构，共 ${totalCount} 个机构` : "确定要删除这个机构吗？"}
           onConfirm={() => handleDelete(record.id)}
@@ -250,24 +254,15 @@ const OrgListPage: React.FC = () => {
           cancelText="取消"
         >
           <Button
-            type="link"
+            type="default"
             size="small"
             danger
             icon={<DeleteOutlined />}
-          >
-            删除
-          </Button>
+          />
         </Popconfirm>
-      <Button
-        type="link"
-        size="small"
-        onClick={() => handleAddChild(record)}
-      >
-        添加子机构
-      </Button>
-    </Space>
-  )
-}
+      </Space>
+    )
+  }
 
   // 刷新列表
   const handleRefresh = () => {

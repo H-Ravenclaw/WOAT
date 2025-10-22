@@ -9,7 +9,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ConfigProvider } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
 import { App } from './App'
-import { bootstrapAuthApp, fetchMe, config } from '@shared'
+import { bootstrapAuthApp, fetchMe, config, authApi } from '@shared'
 import { useAuthStore } from '../services/store/authStore'
 import '../assets/styles/main.scss'
 import '../assets/styles/layouts/main-layout.scss'
@@ -58,6 +58,25 @@ async function bootstrap() {
     
     if (ok) {
       console.log('✅ Admin 应用认证初始化成功')
+      
+      // 获取用户权限列表
+      try {
+        console.log('🔐 正在获取用户权限...')
+        const permsResponse = await authApi.getPermissions()
+        const permissions = (permsResponse as any).data || permsResponse || []
+        
+        if (Array.isArray(permissions)) {
+          store.setPermissions(permissions)
+          console.log(`✅ 权限获取成功，共 ${permissions.length} 项权限`)
+        } else {
+          console.warn('⚠️ 权限数据格式异常:', permissions)
+          store.setPermissions([])
+        }
+      } catch (error) {
+        console.error('❌ 获取权限失败:', error)
+        // 权限获取失败不阻塞应用，设置空权限
+        store.setPermissions([])
+      }
     } else {
       console.warn('⚠️ Admin 应用认证初始化失败')
     }

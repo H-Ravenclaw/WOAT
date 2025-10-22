@@ -127,7 +127,7 @@ export const breadcrumbMap: Record<string, string[]> = {
   '/dashboard': ['仪表板'],
   '/system/users': ['系统管理', '用户管理'],
   '/system/roles': ['系统管理', '角色管理'],
-  '/system/orgs': ['系统管理', '组织管理'],
+  '/system/orgs': ['系统管理', '机构管理'],
   '/system/configs': ['系统管理', '系统配置'],
   '/iot/devices': ['IoT管理', '设备管理'],
   '/iot/products': ['IoT管理', '产品管理'],

@@ -5,17 +5,19 @@
  */
 
 import React, { useState, useEffect, useCallback } from 'react'
-import { SmartCrudPage, AdminPageWrapper, roleApi, menuApi } from '@shared'
-import { Modal, Tree, Form, Select, Button, Space, Checkbox, message, Input, InputNumber, Popconfirm } from 'antd'
+import { SmartCrudPage, AdminPageWrapper, roleApi } from '@shared'
+import { Modal, Form, Select, Button, Space, message, Input, InputNumber, Popconfirm, Divider } from 'antd'
+import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
 import { 
   SettingOutlined, 
   SafetyCertificateOutlined, 
   MenuOutlined,
   PlusOutlined,
-  ReloadOutlined
+  ReloadOutlined,
+  DeleteOutlined
 } from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
-import type { DataNode } from 'antd/es/tree'
+import { MenuPermissionModal } from '@/components/MenuPermissionModal'
 
 interface Role extends BaseEntity {
   name: string
@@ -35,32 +37,6 @@ const dataScopeOptions = [
   { label: '本部门数据权限', value: '3' },
   { label: '本部门及以下数据权限', value: '4' },
   { label: '仅本人数据权限', value: '5' }
-]
-
-const columns: TableColumn<Role>[] = [
-  {
-    key: 'name',
-    title: '角色名称',
-    dataIndex: 'name',
-    align: 'center',
-  },
-  {
-    key: 'sort',
-    title: '排序',
-    dataIndex: 'sort',
-    align: 'center',
-  },
-  {
-    key: 'status',
-    title: '状态',
-    dataIndex: 'status',
-    align: 'center',
-    render: (status: string) => (
-      <span className={`status-tag ${status === 'enabled' ? 'enabled' : 'disabled'}`}>
-        {status === 'enabled' ? '启用' : '禁用'}
-      </span>
-    )
-  },
 ]
 
 const searchFields: SearchFieldConfig[] = [
@@ -111,66 +87,15 @@ const RoleListPage: React.FC = () => {
   const [menuModal, setMenuModal] = useState(false)
   const [dataModal, setDataModal] = useState(false)
   const [selectedRole, setSelectedRole] = useState<Role | null>(null)
-  const [menuTree, setMenuTree] = useState<DataNode[]>([])
-  const [checkedKeys, setCheckedKeys] = useState<React.Key[]>([])
-  const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([])
-  const [autoExpandParent, setAutoExpandParent] = useState(true)
   const [dataForm] = Form.useForm()
   const [refreshKey, setRefreshKey] = useState(0)
   const [modalVisible, setModalVisible] = useState(false)
   const [editingRole, setEditingRole] = useState<Role | null>(null)
   const [form] = Form.useForm()
 
-  // 加载完整的菜单树
-  const loadFullMenuTree = async () => {
-    try {
-      // 获取完整的菜单树结构
-      const response = await menuApi.tree()
-      const data = Array.isArray(response) ? response : (response as any).data || []
-      const treeData = convertToTreeData(data)
-      setMenuTree(treeData)
-    } catch (error) {
-      message.error('加载菜单树失败')
-    }
-  }
-
-  // 加载角色的菜单权限ID
-  const loadRoleMenuIds = async (roleId: string | number) => {
-    try {
-      const response = await roleApi.menus({ id: roleId })
-      // 处理API响应，从data对象中提取menuIds
-      // 根据API返回的结构：{ data: { tid, code, menuIds: [...] } }
-      const menuIds = (response as any)?.data?.menuIds || []
-      // 将数字ID转换为字符串，以匹配Tree组件的key类型
-      return menuIds.map((id: number | string) => String(id))
-    } catch (error) {
-      message.error('加载角色权限失败')
-      return []
-    }
-  }
-
-  // 转换菜单数据为Tree组件需要的格式
-  const convertToTreeData = (data: any[]): DataNode[] => {
-    return data.map(item => ({
-      title: item.name || item.label || item.title,
-      key: String(item.id || item.key), // 统一转换为字符串类型
-      children: item.children ? convertToTreeData(item.children) : undefined
-    }))
-  }
-
   // 打开菜单权限分配弹窗
-  const handleMenuPermission = async (record: Role) => {
+  const handleMenuPermission = (record: Role) => {
     setSelectedRole(record)
-    
-    // 1. 先加载完整的菜单树
-    await loadFullMenuTree()
-    
-    // 2. 再加载该角色已有的菜单权限ID
-    const roleMenuIds = await loadRoleMenuIds(record.id)
-    
-    // 3. 设置已选中的菜单ID
-    setCheckedKeys(roleMenuIds)
-    
     setMenuModal(true)
   }
 
@@ -181,18 +106,6 @@ const RoleListPage: React.FC = () => {
       dataScope: record.dataScope || '5'
     })
     setDataModal(true)
-  }
-
-  // 提交菜单权限
-  const handleMenuSubmit = async () => {
-    try {
-      await roleApi.assignPermissions(selectedRole!.id, checkedKeys as string[])
-      message.success('菜单权限分配成功')
-      setMenuModal(false)
-      setRefreshKey(prev => prev + 1)
-    } catch (error) {
-      message.error('菜单权限分配失败')
-    }
   }
 
   // 提交数据权限
@@ -211,37 +124,10 @@ const RoleListPage: React.FC = () => {
     }
   }
 
-  // Tree组件事件处理
-  const onCheck = (checkedKeys: any) => {
-    setCheckedKeys(checkedKeys)
-  }
-
-  const onExpand = (expandedKeys: React.Key[]) => {
-    setExpandedKeys(expandedKeys)
-    setAutoExpandParent(false)
-  }
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      const allKeys = getAllKeys(menuTree)
-      setCheckedKeys(allKeys)
-    } else {
-      setCheckedKeys([])
-    }
-  }
-
-  const getAllKeys = (data: DataNode[]): React.Key[] => {
-    const keys: React.Key[] = []
-    const traverse = (nodes: DataNode[]) => {
-      nodes.forEach(node => {
-        keys.push(node.key)
-        if (node.children) {
-          traverse(node.children)
-        }
-      })
-    }
-    traverse(data)
-    return keys
+  // 菜单权限分配成功回调
+  const handleMenuPermissionSuccess = () => {
+    setMenuModal(false)
+    setRefreshKey(prev => prev + 1)
   }
 
   // 刷新列表
@@ -296,49 +182,44 @@ const RoleListPage: React.FC = () => {
 
   // 自定义操作按钮
   const renderActions = (record: Role) => (
-    <Space size="small">
-      <Button
+    <Space size="small" split={<Divider type="vertical" />}>
+      <PermissionButton
+        permission="roles:edit"
         type="link"
         size="small"
         onClick={() => handleOpenModal(record)}
       >
         编辑
-      </Button>
-      <Popconfirm
-        title="确定要删除这个角色吗？"
-        onConfirm={() => handleDelete(record.id)}
-        okText="确定"
-        cancelText="取消"
-      >
-        <Button
-          type="link"
-          size="small"
-          danger
+      </PermissionButton>
+      <PermissionWrapper permissions="roles:delete">
+        <Popconfirm
+          title="确定要删除这个角色吗？"
+          onConfirm={() => handleDelete(record.id)}
+          okText="确定"
+          cancelText="取消"
         >
-          删除
-        </Button>
-      </Popconfirm>
-      <Button
-        type="link"
-        size="small"
-        icon={<SafetyCertificateOutlined />}
-        onClick={() => handleDataPermission(record)}
-      >
-        数据权限
-      </Button>
+          <Button
+            type="default"
+            size="small"
+            danger
+            icon={<DeleteOutlined />}
+          />
+        </Popconfirm>
+      </PermissionWrapper>
     </Space>
   )
 
   // 页面头部操作按钮
   const headerActions = (
     <Space>
-      <Button
+      <PermissionButton
+        permission="roles:add"
         type="primary"
         icon={<PlusOutlined />}
         onClick={() => handleOpenModal()}
       >
         新增角色
-      </Button>
+      </PermissionButton>
       <Button
         icon={<ReloadOutlined />}
         onClick={handleRefresh}
@@ -348,6 +229,57 @@ const RoleListPage: React.FC = () => {
     </Space>
   )
 
+  // 表格列定义
+  const columns: TableColumn<Role>[] = [
+    {
+      key: 'name',
+      title: '角色名称',
+      dataIndex: 'name',
+      align: 'center',
+    },
+    {
+      key: 'sort',
+      title: '排序',
+      dataIndex: 'sort',
+      align: 'center',
+    },
+    {
+      key: 'status',
+      title: '状态',
+      dataIndex: 'status',
+      align: 'center',
+      render: (status: string) => (
+        <span className={`status-tag ${status === 'enabled' ? 'enabled' : 'disabled'}`}>
+          {status === 'enabled' ? '启用' : '禁用'}
+        </span>
+      )
+    },
+    {
+      key: 'permissions',
+      title: '分配权限',
+      align: 'center',
+      render: (_: any, record: Role) => (
+        <Space size="small">
+          <PermissionButton
+            permission="roles:assign-menu"
+            type="link"
+            icon={<MenuOutlined />}
+            onClick={() => handleMenuPermission(record)}
+          >
+            菜单权限
+          </PermissionButton>
+          <PermissionButton
+            permission="roles:assign-data"
+            type="link"
+            icon={<SafetyCertificateOutlined />}
+            onClick={() => handleDataPermission(record)}
+          >
+            数据权限
+          </PermissionButton>
+        </Space>
+      )
+    },
+  ]
 
   return (
     <AdminPageWrapper 
@@ -420,33 +352,12 @@ const RoleListPage: React.FC = () => {
       </Modal>
 
       {/* 菜单权限分配弹窗 */}
-      <Modal
-        title="分配菜单权限"
-        open={menuModal}
-        onOk={handleMenuSubmit}
-        onCancel={() => setMenuModal(false)}
-        width={600}
-        okText="确定"
-        cancelText="取消"
-      >
-        <div style={{ marginBottom: 16 }}>
-          <Space>
-            <Button size="small" onClick={() => setExpandedKeys(getAllKeys(menuTree))}>展开全部</Button>
-            <Button size="small" onClick={() => setExpandedKeys([])}>折叠全部</Button>
-            <Checkbox onChange={(e) => handleSelectAll(e.target.checked)}>全选</Checkbox>
-          </Space>
-        </div>
-        <Tree
-          checkable
-          checkedKeys={checkedKeys}
-          expandedKeys={expandedKeys}
-          autoExpandParent={autoExpandParent}
-          onCheck={onCheck}
-          onExpand={onExpand}
-          treeData={menuTree}
-          height={400}
-        />
-      </Modal>
+      <MenuPermissionModal
+        visible={menuModal}
+        roleId={selectedRole?.id || null}
+        onClose={() => setMenuModal(false)}
+        onSuccess={handleMenuPermissionSuccess}
+      />
 
       {/* 数据权限分配弹窗 */}
       <Modal

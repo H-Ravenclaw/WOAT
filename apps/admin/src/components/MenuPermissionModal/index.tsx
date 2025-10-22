@@ -1,0 +1,197 @@
+/**
+ * 菜单权限分配弹窗组件
+ * 使用前端菜单结构展示，但与后端菜单ID映射
+ */
+
+import React, { useState, useEffect, useMemo } from 'react'
+import { Modal, Tree, Checkbox, Space, Button, Spin, message } from 'antd'
+import type { DataNode } from 'antd/es/tree'
+import { menuItems as allMenuItems } from '@/components/layouts/menuConfig'
+import { menuIdMapping, menuKeyMapping, convertKeysToIds, convertIdsToKeys } from '@/config/menuMapping'
+import { roleApi } from '@shared'
+
+interface MenuPermissionModalProps {
+  visible: boolean
+  roleId: string | number | null
+  onClose: () => void
+  onSuccess?: () => void
+}
+
+export const MenuPermissionModal: React.FC<MenuPermissionModalProps> = ({
+  visible,
+  roleId,
+  onClose,
+  onSuccess
+}) => {
+  const [loading, setLoading] = useState(false)
+  const [checkedKeys, setCheckedKeys] = useState<React.Key[]>([])
+  const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([])
+  const [autoExpandParent, setAutoExpandParent] = useState(true)
+
+  // 转换前端菜单配置为Tree组件需要的格式
+  const treeData = useMemo(() => {
+    const convertMenuToTreeData = (items: any[]): DataNode[] => {
+      return items
+        .filter(item => {
+          // 过滤掉分隔线和其他非菜单项
+          if (!item || item.type === 'divider') return false
+          // 只显示有映射的菜单项
+          return item.key && menuIdMapping[item.key]
+        })
+        .map(item => ({
+          title: item.label,
+          key: item.key,
+          children: item.children ? convertMenuToTreeData(item.children) : undefined
+        }))
+    }
+    
+    return convertMenuToTreeData(allMenuItems || [])
+  }, [])
+
+  // 获取所有节点的key
+  const getAllKeys = (data: DataNode[]): React.Key[] => {
+    const keys: React.Key[] = []
+    const traverse = (nodes: DataNode[]) => {
+      nodes.forEach(node => {
+        keys.push(node.key)
+        if (node.children) {
+          traverse(node.children)
+        }
+      })
+    }
+    traverse(data)
+    return keys
+  }
+
+  // 加载角色已有的菜单权限
+  const loadRoleMenus = async () => {
+    if (!roleId) return
+    
+    setLoading(true)
+    try {
+      const response = await roleApi.menus({ id: roleId })
+      const menuIds = (response as any)?.data?.menuIds || []
+      
+      // 将后端菜单ID转换为前端菜单key
+      const frontendKeys = convertIdsToKeys(menuIds)
+      setCheckedKeys(frontendKeys)
+      
+      // 展开所有有权限的父节点
+      const parentKeys = frontendKeys.filter(key => {
+        const item = allMenuItems?.find((menu: any) => menu.key === key)
+        return item && 'children' in item && item.children && item.children.length > 0
+      })
+      setExpandedKeys(parentKeys)
+    } catch (error) {
+      message.error('加载菜单权限失败')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // 弹窗打开时加载数据
+  useEffect(() => {
+    if (visible && roleId) {
+      loadRoleMenus()
+    }
+  }, [visible, roleId])
+
+  // 提交菜单权限
+  const handleSubmit = async () => {
+    setLoading(true)
+    try {
+      // 将前端菜单key转换为后端菜单ID
+      const backendMenuIds = convertKeysToIds(checkedKeys as string[])
+      
+      // 调用后端API保存权限
+      await roleApi.assignPermissions(roleId!, backendMenuIds.map(id => String(id)))
+      
+      message.success('菜单权限分配成功')
+      onSuccess?.()
+      onClose()
+    } catch (error) {
+      message.error('菜单权限分配失败')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // Tree组件事件处理
+  const onCheck = (checkedKeys: any) => {
+    setCheckedKeys(checkedKeys)
+  }
+
+  const onExpand = (expandedKeys: React.Key[]) => {
+    setExpandedKeys(expandedKeys)
+    setAutoExpandParent(false)
+  }
+
+  // 全选/全不选
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      const allKeys = getAllKeys(treeData)
+      setCheckedKeys(allKeys)
+      setExpandedKeys(allKeys)
+    } else {
+      setCheckedKeys([])
+    }
+  }
+
+  // 展开/收起全部
+  const handleExpandAll = (expand: boolean) => {
+    if (expand) {
+      const allKeys = getAllKeys(treeData)
+      setExpandedKeys(allKeys)
+    } else {
+      setExpandedKeys([])
+    }
+  }
+
+  return (
+    <Modal
+      title="分配菜单权限"
+      open={visible}
+      onCancel={onClose}
+      onOk={handleSubmit}
+      width={600}
+      destroyOnHidden
+      confirmLoading={loading}
+    >
+      <Spin spinning={loading}>
+        <Space direction="vertical" style={{ width: '100%' }}>
+          <Space>
+            <Checkbox
+              onChange={(e) => handleSelectAll(e.target.checked)}
+              checked={checkedKeys.length === getAllKeys(treeData).length && checkedKeys.length > 0}
+            >
+              全选/全不选
+            </Checkbox>
+            <Button size="small" onClick={() => handleExpandAll(true)}>
+              展开全部
+            </Button>
+            <Button size="small" onClick={() => handleExpandAll(false)}>
+              收起全部
+            </Button>
+          </Space>
+          
+          <Tree
+            checkable
+            checkedKeys={checkedKeys}
+            expandedKeys={expandedKeys}
+            autoExpandParent={autoExpandParent}
+            onCheck={onCheck}
+            onExpand={onExpand}
+            treeData={treeData}
+            style={{ 
+              maxHeight: '400px', 
+              overflow: 'auto',
+              border: '1px solid #f0f0f0',
+              borderRadius: '4px',
+              padding: '8px'
+            }}
+          />
+        </Space>
+      </Spin>
+    </Modal>
+  )
+}
