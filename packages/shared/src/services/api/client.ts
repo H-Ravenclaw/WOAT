@@ -3,6 +3,7 @@
  */
 
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
+import { config, getLoginUrl } from '../../utils/config'
 import { message } from 'antd'
 import { ApiResponse, ApiError, ApiConfig } from '../../types'
 import { StorageKeys, HttpStatus } from '../../constants'
@@ -216,8 +217,8 @@ class ApiClient {
           case HttpStatus.UNAUTHORIZED:
             // 清除认证信息
             localStorage.removeItem(StorageKeys.ACCESS_TOKEN)
-            // 跳转到登录页
-            window.location.href = '/login'
+            // 跳转到登录页（使用环境变量配置）
+            window.location.href = getLoginUrl()
             return new ApiError('登录已过期，请重新登录', status)
             
           case HttpStatus.FORBIDDEN:
@@ -316,18 +317,23 @@ class ApiClient {
 
 // 获取环境变量（兼容 Vite）
 const getBaseURL = (): string => {
+  let baseURL: string | undefined
+  
   // Vite 环境变量
   if (typeof import.meta !== 'undefined' && (import.meta as any).env) {
-    return (import.meta as any).env.VITE_API_BASE_URL || '/api'
+    baseURL = (import.meta as any).env.VITE_API_BASE_URL
   }
-  
   // Create React App 环境变量（兼容）
-  if (typeof process !== 'undefined' && process.env) {
-    return process.env.REACT_APP_API_BASE_URL || '/api'
+  else if (typeof process !== 'undefined' && process.env) {
+    baseURL = process.env.REACT_APP_API_BASE_URL
   }
   
-  // 默认值
-  return '/api'
+  // 如果未配置环境变量，抛出错误
+  if (!baseURL) {
+    throw new Error('❌ VITE_API_BASE_URL 环境变量未配置')
+  }
+  
+  return baseURL
 }
 
 export const apiClient = new ApiClient({

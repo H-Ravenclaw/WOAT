@@ -72,7 +72,7 @@ function callback (data) {
     const { record } = records[0];
     const head = [], source = [];
     for (let item in record) {
-      head.push({ field: item, title: record[item].fieldName, width: 120 });
+      head.push({ field: item, title: record[item].fieldName + "(" + record[item].unit + ")", unit: record[item].unit, width: 120 });
     }
     head.unshift({ field: "collectTime", title: "采集时间", type: 'date', width: 180, format: 'YYYY-MM-DD HH:mm:ss' });
     records.forEach((item, index) => {
@@ -88,6 +88,7 @@ function callback (data) {
 
     columns.value = head;
     dataSource.value = source;
+    console.log("dataSource", dataSource)
   } catch (error) {
     console.warn(error);
     // console.error(error);

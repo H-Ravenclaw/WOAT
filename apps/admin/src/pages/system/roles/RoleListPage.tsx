@@ -18,6 +18,7 @@ import {
 } from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 import { MenuPermissionModal } from '@/components/MenuPermissionModal'
+import './style.scss'
 
 interface Role extends BaseEntity {
   name: string

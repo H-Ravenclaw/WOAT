@@ -7,7 +7,12 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { Modal, Tree, Checkbox, Space, Button, Spin, message } from 'antd'
 import type { DataNode } from 'antd/es/tree'
 import { menuItems as allMenuItems } from '@/components/layouts/menuConfig'
-import { menuIdMapping, menuKeyMapping, convertKeysToIds, convertIdsToKeys } from '@/config/menuMapping'
+import { 
+  menuIdMapping, 
+  menuActionsMap, 
+  convertKeysToMenuIds, 
+  convertIdsToKeys 
+} from '@/config/menuMapping'
 import { roleApi } from '@shared'
 
 interface MenuPermissionModalProps {
@@ -28,21 +33,45 @@ export const MenuPermissionModal: React.FC<MenuPermissionModalProps> = ({
   const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([])
   const [autoExpandParent, setAutoExpandParent] = useState(true)
 
-  // 转换前端菜单配置为Tree组件需要的格式
+  // 转换前端菜单配置为Tree组件需要的格式，包含操作权限
   const treeData = useMemo(() => {
+    // 定义不显示的菜单（已注释掉的菜单）
+    const hiddenMenuKeys = ['delivery', 'message-config', 'delivery-target', 'delivery-record']
+    
     const convertMenuToTreeData = (items: any[]): DataNode[] => {
       return items
         .filter(item => {
           // 过滤掉分隔线和其他非菜单项
           if (!item || item.type === 'divider') return false
+          // 过滤掉隐藏的菜单
+          if (hiddenMenuKeys.includes(item.key)) return false
           // 只显示有映射的菜单项
           return item.key && menuIdMapping[item.key]
         })
-        .map(item => ({
-          title: item.label,
-          key: item.key,
-          children: item.children ? convertMenuToTreeData(item.children) : undefined
-        }))
+        .map(item => {
+          const children: DataNode[] = []
+          
+          // 如果有子菜单，递归处理
+          if (item.children) {
+            children.push(...convertMenuToTreeData(item.children))
+          }
+          
+          // 如果是叶子菜单（没有children），添加操作权限
+          if (!item.children && menuActionsMap[item.key]) {
+            const actions = menuActionsMap[item.key].map(action => ({
+              title: action.label,
+              key: action.key,
+              // 操作权限为叶子节点，没有children
+            }))
+            children.push(...actions)
+          }
+          
+          return {
+            title: item.label,
+            key: item.key,
+            children: children.length > 0 ? children : undefined
+          }
+        })
     }
     
     return convertMenuToTreeData(allMenuItems || [])
@@ -100,8 +129,8 @@ export const MenuPermissionModal: React.FC<MenuPermissionModalProps> = ({
   const handleSubmit = async () => {
     setLoading(true)
     try {
-      // 将前端菜单key转换为后端菜单ID
-      const backendMenuIds = convertKeysToIds(checkedKeys as string[])
+      // 将前端 key（包括菜单key和操作key）转换为后端 menuId
+      const backendMenuIds = convertKeysToMenuIds(checkedKeys as string[])
       
       // 调用后端API保存权限
       await roleApi.assignPermissions(roleId!, backendMenuIds.map(id => String(id)))
@@ -153,12 +182,15 @@ export const MenuPermissionModal: React.FC<MenuPermissionModalProps> = ({
       open={visible}
       onCancel={onClose}
       onOk={handleSubmit}
-      width={600}
+      width={700}
       destroyOnHidden
       confirmLoading={loading}
     >
       <Spin spinning={loading}>
         <Space direction="vertical" style={{ width: '100%' }}>
+          <div style={{ color: '#666', fontSize: '12px', marginBottom: '8px' }}>
+            提示：选择菜单会自动包含该菜单下的所有操作权限（新增、编辑、删除等）
+          </div>
           <Space>
             <Checkbox
               onChange={(e) => handleSelectAll(e.target.checked)}

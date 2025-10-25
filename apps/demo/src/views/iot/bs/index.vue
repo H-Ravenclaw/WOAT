@@ -93,7 +93,6 @@ export default {
       {field: "thumbnail", title: "缩略图", width: 180, align: 'center'},
       {field: "dashboardName", title: "大屏名称", width: 200, resizable: true},
       {field: "deviceName", title: "设备名称", width: 200, resizable: true},
-      {field: "url", title: "访问地址", width: 320, resizable: true},
       {field: "createTime", title: "创建时间", type: 'date', format: 'YYYY-MM-DD', width: 130},
       {field: "tenantName", title: "所属公司", width: 80, fixed: 'right'},
       {field: "userName", title: "所属用户", width: 80, fixed: 'right'},
@@ -125,6 +124,7 @@ export default {
       return base ? `${base}/${clean}` : p;
     },
     viewDashboard(record) {
+      console.log(record.deviceName)
       const raw = String(record?.url || '').trim();
       if (!raw) {
         this.$msg.warn('无有效访问地址');
@@ -140,7 +140,7 @@ export default {
         this.$msg.warn('未配置 hostAddress');
         return;
       }
-      const target = `${base}/#/${url}`;
+      const target = `${base}/screens/${url}?params=${encodeURIComponent(btoa(record.deviceName))}`;
       window.open(target, '_blank');
     },
     openUpload() {
@@ -204,7 +204,12 @@ export default {
     },
     async loadDevices() {
       try {
-        const { code, data, message } = await this.$http.get('/iot/dtu/view');
+        const { code, data, message } = await this.$http.get('/iot/dtu/view', {
+          params: {
+            size: 9999,
+            current: 1
+          }
+        });
         if (code === CoreConsts.SuccessCode) {
           // 兼容多种返回结构：数组或分页对象（records/rows/list）
           const rawList = Array.isArray(data) ? data : (data?.records || data?.rows || data?.list || []);

@@ -6,6 +6,7 @@ import { authApi } from '../api/modules/auth'
 import { storage } from '../storage'
 import { permissionService } from '../permission'
 import type { LoginCredentials, LoginResponse, User, Menu, AuthService } from '../../types'
+import { config, getLoginUrl } from '../../utils/config'
 import { StorageKeys } from '../../constants'
 
 // ========================================
@@ -101,8 +102,8 @@ class AuthServiceImpl implements AuthService {
       // 清除本地认证信息
       this.clearAuth()
       
-      // 跳转到登录页
-      window.location.href = '/login'
+      // 跳转到登录页（使用环境变量配置）
+      window.location.href = getLoginUrl()
     }
   }
   

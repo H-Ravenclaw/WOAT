@@ -6,7 +6,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { ConfigProvider } from 'antd'
+import { ConfigProvider, App as AntdApp } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
 import { App } from './App'
 import { bootstrapAuthApp, fetchMe, config, authApi } from '@shared'
@@ -171,7 +171,9 @@ async function bootstrap() {
             }
           }}
         >
-          <App />
+          <AntdApp>
+            <App />
+          </AntdApp>
         </ConfigProvider>
       </QueryClientProvider>
     </React.StrictMode>

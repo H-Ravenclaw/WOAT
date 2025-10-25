@@ -1,25 +1,37 @@
 // ===================================
-// 用户信息单元格样式
+// 用户管理页面样式
+// 使用 shared 包的通用详情抽屉样式
+// ===================================
+
+// 导入通用详情抽屉样式（使用相对路径）
+@import '../../../../../../packages/shared/src/styles/components/detail-drawer';
+
+// ===================================
+// 用户信息单元格样式（页面特有）
 // ===================================
 
 .user-info-cell {
-  .label {
-    font-size: 12px;
-    color: #666;
-    margin-right: 4px;
-    font-weight: 500;
-    display: inline-block;
-    width: 44px; // 固定宽度确保对齐：用户名、昵称、电话
-    text-align: left;
-  }
+  width: 80%;
+  border-radius: 6px;
+  padding: 4px 14px;
+  margin: auto;
   
-  .value {
-    color: #333;
-    font-weight: 400;
-  }
-  
+  // 用户名行样式
   .user-account {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
     margin-bottom: 2px;
+    
+    .label {
+      font-size: 12px;
+      color: #666;
+      margin-right: 4px;
+      font-weight: 500;
+      min-width: 44px;
+      text-align: left;
+    }
     
     .value {
       font-weight: 600;
@@ -27,76 +39,47 @@
     }
   }
   
+  // 昵称行样式
+  .user-name {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    
+    .label {
+      font-size: 12px;
+      color: #666;
+      margin-right: 4px;
+      font-weight: 500;
+      min-width: 44px;
+      text-align: left;
+    }
+    
+    .value {
+      color: #333;
+      font-weight: 400;
+    }
+  }
+  
+  // 电话行样式
   .user-phone {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    
+    .label {
+      font-size: 12px;
+      color: #666;
+      margin-right: 4px;
+      font-weight: 500;
+      min-width: 44px;
+      text-align: left;
+    }
+    
     .value {
       color: #52c41a;
       font-size: 14px;
-    }
-  }
-}
-
-// ===================================
-// 表格展开行样式
-// ===================================
-.expanded-row-content {
-  background: linear-gradient(135deg, rgba(248, 250, 252, 0.95), rgba(241, 245, 249, 0.9));
-  border-radius: $radius-lg;
-  padding: $spacing-lg;
-  margin: $spacing-md 0;
-  border-left: 4px solid $primary;
-  box-shadow: 
-    0 2px 8px rgba(0, 0, 0, 0.06),
-    0 1px 3px rgba(0, 0, 0, 0.1);
-  position: relative;
-  
-  // 科技感装饰
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, 
-      transparent 0%, 
-      rgba(59, 130, 246, 0.6) 20%, 
-      rgba(59, 130, 246, 0.8) 50%, 
-      rgba(59, 130, 246, 0.6) 80%, 
-      transparent 100%
-    );
-  }
-  
-  // 展开行动画
-  animation: expandedRowSlide 0.4s ease-out;
-  
-  // 内容样式
-  .advanced-info {
-    color: $text-secondary;
-    line-height: $line-height-relaxed;
-    
-    .info-item {
-      padding: $spacing-sm;
-      border-bottom: 1px solid #004aff30;
-      margin-bottom: $spacing-md;
-      
-      &:last-child {
-        margin-bottom: 0;
-      }
-      
-      .label {
-        font-weight: $font-weight-medium;
-        color: $text-primary;
-        margin-bottom: $spacing-xs;
-      }
-      
-      .value {
-        color: $text-secondary;
-        font-family: 'Courier New', monospace;
-        padding: $spacing-xs $spacing-sm;
-        background: rgba(248, 250, 252, 0.8);
-        border-radius: $radius-sm;
-        border: none;
-      }
     }
   }
 }

@@ -1,0 +1,97 @@
+/**
+ * 设备分组页面样式
+ */
+
+.group-tree-card {
+  min-height: 600px;
+  
+  .ant-card-body {
+    padding: 16px;
+  }
+}
+
+.group-detail-card {
+  min-height: 600px;
+  
+  .ant-card-body {
+    padding: 20px;
+  }
+}
+
+// 树形结构样式
+.device-group-tree {
+  .ant-tree-node-content-wrapper {
+    width: 100%;
+  }
+  
+  .tree-node-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0;
+    width: calc(100% - 24px);
+    
+    &:hover {
+      .tree-node-actions {
+        opacity: 1;
+      }
+    }
+  }
+  
+  .tree-node-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    
+    .node-name {
+      font-weight: 500;
+      margin-left: 4px;
+    }
+  }
+  
+  .tree-node-actions {
+    opacity: 0;
+    transition: opacity 0.3s;
+    
+    .ant-btn-link {
+      padding: 0 4px;
+      height: 22px;
+    }
+  }
+  
+  // 选中状态
+  .ant-tree-node-selected {
+    .tree-node-wrapper {
+      .node-name {
+        color: #1890ff;
+      }
+    }
+  }
+}
+
+// 分组详情样式
+.group-detail {
+  .detail-item {
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    
+    .detail-label {
+      color: #8c8c8c;
+      width: 80px;
+      flex-shrink: 0;
+    }
+    
+    .detail-value {
+      flex: 1;
+      color: #262626;
+      font-size: 14px;
+    }
+  }
+  
+  .detail-actions {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid #f0f0f0;
+  }
+}

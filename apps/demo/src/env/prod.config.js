@@ -8,7 +8,8 @@ export default new EnvConfig({
     security: '34dc2035e2dd6f3980f98179919224a5'
   }),
 
-  hostAddress: "http://cmiots.cn/",
+  hostAddress: "http://192.168.0.88/",
+  // hostAddress: "https://cmiots.cn/",
 
   http: new Http({
     // httpUrl: "http://127.0.0.1:8168/api",
@@ -17,8 +18,9 @@ export default new EnvConfig({
     // websocketUrl: 'ws://192.168.0.88',
     // httpUrl: "http://115.239.219.245:8168/api",
     // websocketUrl: 'ws://115.239.219.245:8168',
-    httpUrl: "http://cmiots.cn/api",
-    websocketUrl: 'ws://cmiots.cn',
+    httpUrl: "/api",
+    websocketUrl: 'ws://192.168.0.88',
+    // websocketUrl: 'wss://cmiots.cn',
     // httpUrl: "http://192.168.0.88:9023/api",
     // websocketUrl: 'ws://192.168.0.88:9023',
     // httpUrl: "http://115.239.219.245:9024/api",

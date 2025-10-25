@@ -59,8 +59,8 @@ const permissionModel = ref({
       <template #c_action="{record}">
         <UTag func="edit" :data="record" url="/core/role/edit" v-auth="'core:role:edit'">修改</UTag>
         <UTag func="del" :data="record" url="/core/role/del" v-auth="'core:role:del'">删除</UTag>
-        <UTag func="edit" url="/core/role/func" uid="access" :data="record" v-auth="'core:role:access'">菜单权限</UTag>
-        <UTag func="edit" url="/core/role/edit" :data="record" v-auth="'core:role:permission'" uid="permission">数据权限</UTag>
+        <UTag func="edit" url="/core/role/func" uid="access" :data="record" v-auth="'core:role:assignMenu'">菜单权限</UTag>
+        <UTag func="edit" url="/core/role/edit" :data="record" v-auth="'core:role:assignData'" uid="permission">数据权限</UTag>
       </template>
     </UViewTable>
     <UViewModal :span="[5, 16]" :rules="rules" title="角色管理">

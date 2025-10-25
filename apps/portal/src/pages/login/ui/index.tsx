@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChangeEvent } from "react";
 import { useAuthStore } from "@/stores/authStore";
-import { login as loginApi } from "@woat/shared";
+import { login as loginApi, config } from "@woat/shared";
 import SpotLight from "./spotlight";
 import "./style.scss";
 
@@ -10,8 +10,8 @@ type UIProps = {
 }
 
 export default function UI({ onSuccess }: UIProps) {
-  // App title from env
-  const appTitle = (import.meta as any).env?.VITE_APP_TITLE || '气象数据监测云平台'
+  // App title from config
+  const appTitle = config.app.name
 
   const [username, updateUsername] = useState("");
   const [password, updatePassword] = useState("");

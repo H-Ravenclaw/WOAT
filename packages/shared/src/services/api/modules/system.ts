@@ -33,8 +33,8 @@ export const roleApi = {
   create: (data: Omit<Role, 'id'>) => apiClient.post<Role>('/core/role/add', data),
   update: (data: Partial<Role>) => apiClient.post<Role>('/core/role/edit', data),
   delete: (id: string | number) => apiClient.post<void>('/core/role/del', { id }),
-  assignPermissions: (roleId: string | number, permissionIds: (string | number)[]) => 
-    apiClient.post<void>('/core/role/permission', { roleId, permissionIds }),
+  assignPermissions: (id: string | number, menuIds: (string | number)[]) => 
+    apiClient.post<void>('/core/role/perm', { id, menuIds }),
   menus: (params: { id: string | number }) => 
     apiClient.get<any>('/core/role/func', { params }),
 }

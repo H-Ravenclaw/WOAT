@@ -78,8 +78,8 @@
             <a-badge v-else status="warning" :text="value" />
           </template>
           <template #action="{record}">
-            <UFuncTag func="edit" :data="record" url="/iot/dtu/edit">修改</UFuncTag>
-            <UFuncTag func="del" :data="record" url="/iot/dtu/del">删除</UFuncTag>
+            <UFuncTag func="edit" :data="record" url="/iot/dtu/edit" v-auth="'iot:dtuchild:edit'">修改</UFuncTag>
+            <UFuncTag func="del" :data="record" url="/iot/dtu/del" v-auth="'iot:dtuchild:del'">删除</UFuncTag>
             <UFuncTag func="link" :url="'/iot/dtu/historyData'" :data="record" v-auth="'iot:dtu:view'">历史记录</UFuncTag>
             <PermissionComponent :record="record" :child="true" />
           </template>
@@ -95,6 +95,16 @@
               <USelectItem field="config.dataFormat" label="数据格式" required defaultValue="ABCD" :options="dataFormat" />
               <UTreeSelectItem field="deviceGroupId" label="所属组" treeDefaultExpandAll
                                url="/iot/deviceGroup/tree" labelField="name" valueField="id" />
+              <!-- <UInputItem field="address" label="设备地址" readonly>
+                <template #addonAfter>
+                  <span style="cursor: pointer" @click="() => {mapOpen = true}">地图</span>
+                </template>
+              </UInputItem> -->
+            </URow>
+            <URow :responsive="2" class="weather-forecast-row">
+              <URadioItem field="ctrlMode" label="高级天气预报" :refresh="false" :options="ctrlModeOptions" :disabled=false
+                optionType="button" buttonStyle="solid" defaultValue="ON"
+              />
               <UInputItem field="address" label="设备地址" readonly>
                 <template #addonAfter>
                   <span style="cursor: pointer" @click="() => {mapOpen = true}">地图</span>
@@ -190,6 +200,11 @@ export default {
       {label: "DCBA", value: 'DCBA'},
     ])
 
+    let ctrlModeOptions = ref([
+      {label: "开", value: 'ON'},
+      {label: "关", value: 'OFF'},
+    ])
+
     let mapOpen = ref(false);
     let mapOpenType = ref('gateway'); // 网关设备类型和子设备类型
     let editModel = ref({});
@@ -232,7 +247,7 @@ export default {
     }, {immediate: true})
 
     return {columns, rules, editModel, searchModel, selectedProduct, productSource, searchRef, mapOpen
-      , centerPoint, childSearchModel, childModel, childColumns, childRules, mapOpenType, dataFormat}
+      , centerPoint, childSearchModel, childModel, childColumns, childRules, mapOpenType, dataFormat, ctrlModeOptions}
   },
   methods: {
     productChange(value, model) {
@@ -287,4 +302,9 @@ export default {
   }
 }
 </script>
-<style scoped> </style>
+<style scoped>
+.weather-forecast-row {
+  border-top: 1px dashed #d9d9d9;
+  padding-top: 20px;
+}
+</style>

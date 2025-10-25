@@ -272,6 +272,7 @@ export default {
     getGeoCoder(lnglat, callback) {
       if(this.geocoderRef) {
         this.geocoderRef.getAddress(lnglat, function(status, result) {
+          console.log(status, result)
           if(callback instanceof Function) {
             if (status === 'complete' && result.info === 'OK') {
               callback(result);

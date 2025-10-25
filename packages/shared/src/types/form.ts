@@ -48,6 +48,7 @@ export interface FormFieldConfig {
   placeholder?: string
   defaultValue?: any
   disabled?: boolean
+  disabledOnEdit?: boolean // 编辑时禁用
   readonly?: boolean
   hidden?: boolean
   required?: boolean

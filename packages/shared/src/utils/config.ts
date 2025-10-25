@@ -53,7 +53,11 @@ export const config = {
    * API 配置
    */
   api: {
-    baseURL: getEnv('VITE_API_BASE_URL') || '/api',
+    baseURL: (() => {
+      const url = getEnv('VITE_API_BASE_URL')
+      if (!url) throw new Error('❌ VITE_API_BASE_URL 环境变量未配置')
+      return url
+    })(),
     timeout: parseInt(getEnv('VITE_API_TIMEOUT') || '20000'),
     proxyTarget: getEnv('VITE_API_PROXY_TARGET'),
   },
@@ -71,11 +75,11 @@ export const config = {
       
       if (isDevMode) {
         // 开发环境：使用环境变量配置的 Portal 登录 URL
-        return getEnv('VITE_PORTAL_URL_DEV') || 'http://localhost:5174/login'
+        return getEnv('VITE_PORTAL_URL')
       }
       
       // 生产环境：使用根路径登录页
-      return getEnv('VITE_LOGIN_URL') || '/login'
+      return getEnv('VITE_LOGIN_URL')
     })(),
     
     /**
@@ -86,18 +90,23 @@ export const config = {
       
       if (isDevMode) {
         // 开发环境：使用环境变量配置的 Admin URL
-        return getEnv('VITE_ADMIN_URL_DEV') || 'http://localhost:5173'
+        return getEnv('VITE_ADMIN_URL')
       }
       
       // 生产环境：使用 Admin 基础路径
-      const adminBasePath = getEnv('VITE_ADMIN_BASE_PATH') || '/cm'
+      const adminBasePath = getEnv('VITE_ADMIN_BASE_PATH')
+      if (!adminBasePath) throw new Error('❌ VITE_ADMIN_BASE_PATH 环境变量未配置')
       return adminBasePath
     })(),
     
     /**
      * Admin 基础路径
      */
-    adminBasePath: getEnv('VITE_ADMIN_BASE_PATH') || '/cm',
+    adminBasePath: (() => {
+      const path = getEnv('VITE_ADMIN_BASE_PATH')
+      if (!path) throw new Error('❌ VITE_ADMIN_BASE_PATH 环境变量未配置')
+      return path
+    })(),
     
     /**
      * Token 存储键名
@@ -114,7 +123,11 @@ export const config = {
    * IoT WebSocket 配置
    */
   iot: {
-    wsUrl: getEnv('VITE_IOT_WS_URL') || 'wss://cmiots.cn/ws/iot/realtime',
+    wsUrl: (() => {
+      const url = getEnv('VITE_IOT_WS_URL')
+      if (!url) throw new Error('❌ VITE_IOT_WS_URL 环境变量未配置')
+      return url
+    })(),
   },
   
   /**

@@ -187,12 +187,12 @@ export interface UseCrudOptions<T = any> {
   // 自定义参数构建函数
   buildParams?: (baseParams: Record<string, any>) => Record<string, any>
   
-  // 自定义API路径
+  // 自定义API路径或函数
   api?: {
-    list?: string
-    create?: string
-    update?: string
-    delete?: string
+    list?: string | ((params?: any) => Promise<any>)
+    create?: string | ((data: any) => Promise<any>)
+    update?: string | ((data: any) => Promise<any>)
+    delete?: string | ((id: any) => Promise<any>)
   }
   
   // 响应数据转换

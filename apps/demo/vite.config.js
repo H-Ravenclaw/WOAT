@@ -8,7 +8,7 @@ import VueSetupExtend from 'vite-plugin-vue-setup-extend-plus'
 // https://vitejs.dev/config/
 export default defineConfig((env)=>{
   return {
-    base: "/cm/",
+    base: "/cm/", // 恢复 /cm/ 路径，Nginx 监听此路径跳转到 demo
     plugins: [
       vue(),
       vueJsx(),
@@ -22,25 +22,22 @@ export default defineConfig((env)=>{
     },
     server: {
       port: 5176,
+      host: true,
+      // 🔥 独立项目直接写死代理目标
       proxy: {
-        '^/api/*': {
+        '/api': {
+          target: "http://192.168.0.88",
+          // target: "https://cmiots.cn",
           changeOrigin: true,
-          // 线上测试地址, 只支持浏览数据
-          // target: 'http://iot.iteaj.com/api',
-          // 本地开发地址, 需要运行对应的java后端[https://gitee.com/iteaj/iboot]
-          // target: 'http://localhost:8085',
-          // target: 'http://192.168.1.71:8085',
-          // target: 'http://192.168.0.22:8085',
-          // target: 'http://192.168.0.88:8168/api',
-          target: "http://cmiots.cn/api",
-          // target: "http://115.239.219.245:8168/api",
-          rewrite: (path) => {
-            return path.replace(/^\/api/, '')
+          rewrite: (p) => p.replace(/^\/api/, '/api'),
+          cookieDomainRewrite: {
+            '*': 'localhost'
+          },
+          cookiePathRewrite: {
+            '*': '/'
           }
         },
-      },
-      cors: true,
-      host: '0.0.0.0'
+      }
     },
     optimizeDeps: {
       include: [],

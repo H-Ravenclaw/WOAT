@@ -32,9 +32,9 @@ function ExternalRedirect({ to }: { to: string }) {
       hasRedirected.current = true
       // 在开发环境中，跳转到 admin 应用的完整 URL
       if (import.meta.env.DEV) {
-        const adminUrl = import.meta.env.VITE_ADMIN_URL_DEV
+        const adminUrl = import.meta.env.VITE_ADMIN_URL
         if (!adminUrl) {
-          throw new Error('VITE_ADMIN_URL_DEV environment variable is required in development mode')
+          throw new Error('VITE_ADMIN_URL environment variable is required in development mode')
         }
         window.location.href = `${adminUrl.replace(/\/$/, '')}/dashboard`
       } else {

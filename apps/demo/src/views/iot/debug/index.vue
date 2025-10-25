@@ -71,7 +71,7 @@
                   <ATabs v-if="funcApis.length > 0" class="iv-api-item">
                     <ATabPane v-for="item in funcApis" :key="item['code']" class="iv-api-func">
                       <template #tab>
-                        <div style="width: 230px">
+                        <div style="width: 230px;">
                           <a-card :bordered="true" class="iv-model-api" hoverable>
                             <template #title>
                               <UIcon type="iz-icon-debug-api" :style="{marginRight: '3px'}"/>{{item.name}}
@@ -86,7 +86,10 @@
                                          placement="topRight" :dropdownMatchSelectWidth="false"/>
                                 <AButton type="primary" @click="() => submitDebug(item, true)">调试</AButton>
                               </a-input-group>
-                              <AButton v-else block type="primary" @click="() => submitDebug(item, false)">调试</AButton>
+                              <AInputGroup compact v-else>
+                                <AInputNumber v-model:value="item.tempValue"/>
+                                <AButton type="primary" @click="() => submitDebug(item, false)">调试</AButton>
+                              </AInputGroup>
                             </template>
                           </a-card>
                         </div>
@@ -113,7 +116,7 @@
                                 <ASelect v-model:value="item.debugParam" :options="apiCodeDebugMap[item['code']]" style="width: 140px;"
                                          placement="topRight" :dropdownMatchSelectWidth="false"/>
                                 <AButton type="primary" @click="() => submitDebug(item, true)">调试</AButton>
-                              </a-input-group>
+                              </a-input-group>                              
                               <AButton v-else block type="primary" @click="() => submitDebug(item, false)">调试</AButton>
                             </template>
                           </a-card>
@@ -254,7 +257,12 @@ export default {
           }
 
           let protocolField = item['protocolAttrField'];
-          requestParams.param[protocolField] = value
+          if(protocolField == 'value') {
+            requestParams.param[protocolField] = api.tempValue || value
+          } else {
+            requestParams.param[protocolField] = value
+          }
+          
         });
 
         this.requestParam = requestParams.param;
@@ -311,7 +319,7 @@ export default {
 }
 .iv-api-item .ant-card-body {
   padding: 12px;
-  height: 78px;
+  height: 120px;
   word-wrap: break-word;
   overflow-y: auto;
   overflow-x: hidden;

@@ -130,8 +130,8 @@ const registerSysModule = function (store) {
 
             // 系统名称
             sysName: state => {
-                // return '厦门由创源智能科技'
-                return state.sysConfigMaps['sys_name'] ? state.sysConfigMaps['sys_name']['value'] : '厦门由创源科技';
+                // return '气象数据监测云平台'
+                return state.sysConfigMaps['sys_name'] ? state.sysConfigMaps['sys_name']['value'] : '气象数据监测云平台';
             },
             // logo
             sysLogo: state => {

@@ -294,12 +294,12 @@ const OrgListPage: React.FC = () => {
       >
         刷新
       </Button>
-      <Button
+      {/* <Button
         icon={<ApartmentOutlined />}
         onClick={() => setTreeViewVisible(!treeViewVisible)}
       >
         {treeViewVisible ? '隐藏' : '显示'}机构树
-      </Button>
+      </Button> */}
     </Space>
   )
 

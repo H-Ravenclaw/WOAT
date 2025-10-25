@@ -38,7 +38,7 @@ export const AdminMainLayout: React.FC = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const [currentTime, setCurrentTime] = useState(new Date())
-  const { user, logout, authMap } = useAuthStore()
+  const { user, logout: storeLogout, authMap } = useAuthStore()
   const { sidebarCollapsed, setSidebarCollapsed } = useAppStore()
   const [openKeys, setOpenKeys] = useState<string[]>([])
   const [filteredMenuItems, setFilteredMenuItems] = useState<any[]>(allMenuItems || [])
@@ -76,7 +76,13 @@ export const AdminMainLayout: React.FC = () => {
     const path = location.pathname
     if (path === '/' || path === '/dashboard') return ['dashboard']
 
-    // 处理子菜单
+    // 处理设备管理子菜单（特殊处理）
+    if (path.startsWith('/iot/devices/')) {
+      const deviceType = path.split('/')[3] // 获取 direct/dtu/plc/mqtt/modbus
+      return [`devices-${deviceType}`]
+    }
+
+    // 处理其他子菜单
     if (path.startsWith('/system/')) {
       const subPath = path.split('/')[2]
       return [subPath]
@@ -84,6 +90,14 @@ export const AdminMainLayout: React.FC = () => {
     if (path.startsWith('/iot/')) {
       const subPath = path.split('/')[2]
       return [subPath]
+    }
+    if (path.startsWith('/alarm/')) {
+      const subPath = path.split('/')[2]
+      return [`alarm-${subPath}`]
+    }
+    if (path.startsWith('/delivery/')) {
+      const subPath = path.split('/')[2]
+      return [`${subPath}`]
     }
     if (path.startsWith('/video/')) {
       const subPath = path.split('/')[2]
@@ -97,16 +111,34 @@ export const AdminMainLayout: React.FC = () => {
   // 初始化openKeys - 根据当前路径设置
   useEffect(() => {
     const path = location.pathname
-    if (path.startsWith('/system/')) setOpenKeys(['system'])
+    if (path.startsWith('/iot/devices/')) setOpenKeys(['devices'])
+    else if (path.startsWith('/system/')) setOpenKeys(['system'])
     else if (path.startsWith('/iot/')) setOpenKeys(['iot'])
+    else if (path.startsWith('/alarm/')) setOpenKeys(['alarm'])
+    // else if (path.startsWith('/delivery/')) setOpenKeys(['delivery'])
     else if (path.startsWith('/video/')) setOpenKeys(['video'])
     else setOpenKeys([])
   }, [location.pathname])
 
-  // 处理菜单展开/收起
+  // 处理菜单展开/收起（单一展开模式）
   const handleOpenChange = (keys: string[]) => {
     // 当侧边栏折叠时，不更新openKeys
-    if (!sidebarCollapsed) {
+    if (sidebarCollapsed) {
+      setOpenKeys([])
+      return
+    }
+
+    // 顶级菜单键列表
+    const rootSubmenuKeys = ['devices', 'iot', 'alarm', 'system', 'video']
+    
+    // 找到最新打开的菜单
+    const latestOpenKey = keys.find(key => !openKeys.includes(key))
+    
+    if (latestOpenKey && rootSubmenuKeys.includes(latestOpenKey)) {
+      // 如果打开的是顶级菜单，只保留这一个展开
+      setOpenKeys([latestOpenKey])
+    } else {
+      // 否则使用新的keys
       setOpenKeys(keys)
     }
   }
@@ -127,7 +159,7 @@ export const AdminMainLayout: React.FC = () => {
   // 处理菜单点击（恢复硬编码版本）
   const handleMenuClick = ({ key }: { key: string }) => {
     // 只有叶子菜单项才跳转，顶级菜单项只负责展开/收起
-    const topLevelKeys = ['system', 'iot', 'video']
+    const topLevelKeys = ['devices', 'iot', 'alarm', 'system', 'video']
     if (topLevelKeys.includes(key)) {
       return // 顶级菜单不跳转，只展开/收起
     }
@@ -135,6 +167,25 @@ export const AdminMainLayout: React.FC = () => {
     const path = routeMap[key]
     if (path) {
       navigate(path)
+    }
+  }
+
+  // 处理退出登录
+  const handleLogout = async () => {
+    try {
+      // 1. 清理本地状态
+      storeLogout()
+      
+      // 2. 跳转到 Portal 登录页
+      const portalLoginUrl = import.meta.env.DEV 
+        ? import.meta.env.VITE_PORTAL_URL
+        : '/login'
+      
+      console.log('🚪 退出登录，跳转到:', portalLoginUrl)
+      window.location.href = portalLoginUrl
+    } catch (error) {
+      console.error('❌ 退出登录失败:', error)
+      window.location.href = '/login'
     }
   }
 
@@ -159,7 +210,7 @@ export const AdminMainLayout: React.FC = () => {
       key: 'logout',
       icon: <LogoutOutlined />,
       label: '退出登录',
-      onClick: logout
+      onClick: handleLogout
     }
   ]
 

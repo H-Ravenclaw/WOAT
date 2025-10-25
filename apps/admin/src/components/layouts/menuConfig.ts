@@ -26,6 +26,8 @@ import {
   UnorderedListOutlined,
   ClusterOutlined,
   FolderOutlined,
+  ClockCircleOutlined,
+  DatabaseOutlined,
 } from '@ant-design/icons'
 import type { MenuProps } from 'antd'
 
@@ -52,10 +54,24 @@ export const menuItems: MenuProps['items'] = [
     label: 'IoT管理',
     children: [
       { key: 'products', icon: React.createElement(AppstoreOutlined), label: '产品管理' },
+      // { key: 'protocol', icon: React.createElement(ApiOutlined), label: '协议管理' },
       { key: 'gateways', icon: React.createElement(ClusterOutlined), label: '网关管理' },
       { key: 'device-groups', icon: React.createElement(FolderOutlined), label: '设备分组' },
-      { key: 'devices', icon: React.createElement(MonitorOutlined), label: '设备管理' },
+      // { key: 'collect-task', icon: React.createElement(ClockCircleOutlined), label: '采集任务' },
+      // { key: 'collect-data', icon: React.createElement(DatabaseOutlined), label: '采集数据' },
       // { key: 'monitor', icon: React.createElement(BarChartOutlined), label: '实时监控' }
+    ]
+  },
+  {
+    key: 'devices',
+    icon: React.createElement(MonitorOutlined),
+    label: '设备管理',
+    children: [
+      // { key: 'devices-direct', icon: React.createElement(MonitorOutlined), label: '直连设备' },
+      { key: 'devices-dtu', icon: React.createElement(ApiOutlined), label: 'DTU网关设备' },
+      // { key: 'devices-plc', icon: React.createElement(ApiOutlined), label: 'PLC网关设备' },
+      // { key: 'devices-mqtt', icon: React.createElement(ApiOutlined), label: 'MQTT网关设备' },
+      // { key: 'devices-modbus', icon: React.createElement(ApiOutlined), label: 'Modbus网关设备' }
     ]
   },
   {
@@ -67,16 +83,16 @@ export const menuItems: MenuProps['items'] = [
       { key: 'alarm-record', icon: React.createElement(UnorderedListOutlined), label: '告警记录' }
     ]
   },
-  {
-    key: 'delivery',
-    icon: React.createElement(SendOutlined),
-    label: '告警送达',
-    children: [
-      { key: 'message-config', icon: React.createElement(MessageOutlined), label: '消息配置' },
-      { key: 'delivery-target', icon: React.createElement(MailOutlined), label: '送达目标' },
-      { key: 'delivery-record', icon: React.createElement(HistoryOutlined), label: '送达记录' }
-    ]
-  },
+  // {
+  //   key: 'delivery',
+  //   icon: React.createElement(SendOutlined),
+  //   label: '告警送达',
+  //   children: [
+  //     { key: 'message-config', icon: React.createElement(MessageOutlined), label: '消息配置' },
+  //     { key: 'delivery-target', icon: React.createElement(MailOutlined), label: '送达目标' },
+  //     { key: 'delivery-record', icon: React.createElement(HistoryOutlined), label: '送达记录' }
+  //   ]
+  // },
   {
     key: 'system',
     icon: React.createElement(SettingOutlined),
@@ -108,10 +124,19 @@ export const routeMap: Record<string, string> = {
   roles: '/system/roles',
   orgs: '/system/orgs',
   configs: '/system/configs',
-  devices: '/iot/devices',
+  // 设备管理子菜单
+  'devices-direct': '/iot/devices/direct',
+  'devices-dtu': '/iot/devices/dtu',
+  'devices-plc': '/iot/devices/plc',
+  'devices-mqtt': '/iot/devices/mqtt',
+  'devices-modbus': '/iot/devices/modbus',
+  // IoT管理
   products: '/iot/products',
+  protocol: '/iot/protocol',
   gateways: '/iot/gateways',
   'device-groups': '/iot/device-groups',
+  'collect-task': '/iot/collect-task',
+  'collect-data': '/iot/collect-data',
   monitor: '/iot/monitor',
   'message-config': '/delivery/message-config',
   'delivery-target': '/delivery/target',
@@ -129,10 +154,19 @@ export const breadcrumbMap: Record<string, string[]> = {
   '/system/roles': ['系统管理', '角色管理'],
   '/system/orgs': ['系统管理', '机构管理'],
   '/system/configs': ['系统管理', '系统配置'],
-  '/iot/devices': ['IoT管理', '设备管理'],
+  // 设备管理子菜单
+  '/iot/devices/direct': ['设备管理', '直连设备'],
+  '/iot/devices/dtu': ['设备管理', 'DTU网关设备'],
+  '/iot/devices/plc': ['设备管理', 'PLC网关设备'],
+  '/iot/devices/mqtt': ['设备管理', 'MQTT网关设备'],
+  '/iot/devices/modbus': ['设备管理', 'Modbus网关设备'],
+  // IoT管理
   '/iot/products': ['IoT管理', '产品管理'],
+  '/iot/protocol': ['IoT管理', '协议管理'],
   '/iot/gateways': ['IoT管理', '网关管理'],
   '/iot/device-groups': ['IoT管理', '设备分组'],
+  '/iot/collect-task': ['IoT管理', '采集任务'],
+  '/iot/collect-data': ['IoT管理', '采集数据'],
   '/iot/monitor': ['IoT管理', '实时监控'],
   '/delivery/message-config': ['告警送达', '消息配置'],
   '/delivery/target': ['告警送达', '送达目标'],

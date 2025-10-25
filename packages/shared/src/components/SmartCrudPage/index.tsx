@@ -34,6 +34,7 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
     initialValues,
     onModalClose,
     triggerCreate,
+    api,
     ...restProps
   } = props
 
@@ -48,6 +49,7 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
     endpoint,
     initialPageSize: 10,
     autoLoad: true,
+    api,
     ...crudOptions
   })
 
@@ -58,6 +60,7 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [triggerCreate])
+
 
   // 搜索处理
   const handleSearch = (values: any) => {
@@ -73,16 +76,14 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
   // 创建/编辑
   const handleEdit = (record?: T) => {
     setEditingRecord(record || null)
-    setModalVisible(true)
-    if (record) {
-      editForm.setFieldsValue(record)
-    } else {
+    if (!record) {
       editForm.resetFields()
       // 应用初始值（用于添加子项等场景）
       if (initialValues) {
         editForm.setFieldsValue(initialValues)
       }
     }
+    setModalVisible(true)
   }
 
   // 保存
@@ -90,11 +91,13 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
     try {
       const values = await editForm.validateFields()
       if (editingRecord) {
-        await crud.update(editingRecord.id, values)
-        message.success('更新成功')
+        // 编辑时合并原始记录，确保所有字段都被保留
+        const updateData = { ...editingRecord, ...values }
+        await crud.update(editingRecord.id, updateData)
+        // message 已在 useSmartCrud 中显示，避免重复
       } else {
         await crud.create(values)
-        message.success('创建成功')
+        // message 已在 useSmartCrud 中显示，避免重复
       }
       setModalVisible(false)
       setEditingRecord(null)
@@ -182,15 +185,15 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
   }
 
   // 渲染表单字段
-  const renderFormField = (field: FormFieldConfig) => {
-    if (field.type === 'input') {
-      return <Input placeholder={field.placeholder} />
-    }
+  const renderFormField = (field: any) => {
+    // 判断字段是否应该禁用
+    const isDisabled = field.disabled || (editingRecord && field.disabledOnEdit)
+    
     if (field.type === 'textarea') {
-      return <Input.TextArea placeholder={field.placeholder} rows={4} />
+      return <Input.TextArea rows={4} placeholder={field.placeholder} disabled={isDisabled} />
     }
     if (field.type === 'number') {
-      return <Input type="number" placeholder={field.placeholder} />
+      return <Input type="number" placeholder={field.placeholder} disabled={isDisabled} />
     }
     if (field.type === 'select') {
       return (
@@ -198,6 +201,7 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
           placeholder={field.placeholder}
           options={field.options}
           allowClear
+          disabled={isDisabled}
         />
       )
     }
@@ -213,10 +217,11 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
           }}
           allowClear
           treeDefaultExpandAll
+          disabled={isDisabled}
         />
       )
     }
-    return <Input placeholder={field.placeholder} />
+    return <Input placeholder={field.placeholder} disabled={isDisabled} />
   }
 
   // 默认操作列
@@ -322,6 +327,12 @@ export function SmartCrudPage<T extends BaseEntity = any>(props: SmartCrudPagePr
         confirmLoading={crud.loading}
         destroyOnHidden
         width={600}
+        afterOpenChange={(open) => {
+          if (open && editingRecord) {
+            // Modal 打开后立即填充数据
+            editForm.setFieldsValue(editingRecord)
+          }
+        }}
       >
         <Form
           form={editForm}

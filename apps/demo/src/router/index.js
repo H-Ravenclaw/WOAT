@@ -35,6 +35,9 @@ const router = createRouter({
                                 let menu = urlMenuMaps[path];
                                 if(menu) { // 当前url对应的菜单, 如果存在激活
                                     router.push(path).catch(reason => console.error(`${reason}`))
+                                } else {
+                                    // 如果菜单不存在，跳转到首页避免无限循环
+                                    router.push('/').catch(reason => console.error(`${reason}`))
                                 }
                             });
 
@@ -51,8 +54,8 @@ const router = createRouter({
         {path: '/login', component: Login, name: '登录'},
         {path: '/token-login', component: TokenLogin, name: 'Token登录', meta: { taskBar: false }},
     ],
-    // history: createWebHistory()
-    history: createWebHashHistory()
+    history: createWebHistory('/cm/')
+    // history: createWebHashHistory()
 });
 
 /**

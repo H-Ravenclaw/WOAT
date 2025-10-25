@@ -39,9 +39,11 @@ export const productApi = {
   list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/product/view', { params }),
   getAll: () => apiClient.get<any[]>('/iot/product/list'),
   detail: (id: string | number) => apiClient.get<any>(`/iot/product/detail/${id}`),
-  create: (data: any) => apiClient.post<any>('/iot/product/add', data),
-  update: (data: any) => apiClient.post<any>('/iot/product/edit', data),
-  delete: (id: string | number) => apiClient.post<void>('/iot/product/del', { id }),
+  create: (data: any) => apiClient.post<any>('/iot/product/saveOrUpdate', data),
+  update: (data: any) => apiClient.post<any>('/iot/product/saveOrUpdate', data),
+  delete: (ids: (string | number)[]) => apiClient.post<void>('/iot/product/del', ids),
+  switchStatus: (id: string | number, status: 'enabled' | 'disabled') => 
+    apiClient.post<void>(`/iot/product/switch/${id}/${status}`),
   
   // 产品模型
   getModel: (productId: string | number) => apiClient.get<any>(`/iot/product/model/${productId}`),

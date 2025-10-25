@@ -51,7 +51,7 @@ export function useSmartCrud<T extends BaseEntity>(
 
   // API配置（支持字符串路径或函数）
   const apiConfig: {
-    list: string | (() => Promise<any>)
+    list: string | ((params?: any) => Promise<any>)
     create: string | ((data: any) => Promise<any>)
     update: string | ((data: any) => Promise<any>)
     delete: string | ((id: any) => Promise<any>)
@@ -90,10 +90,8 @@ export function useSmartCrud<T extends BaseEntity>(
       let response: any
       const listApi = apiConfig.list
       if (typeof listApi === 'function') {
-        // 如果是函数，直接调用
-        const data = await listApi()
-        // 包装成统一格式
-        response = { success: true, data }
+        // 如果是函数，直接调用（函数已经返回完整响应）
+        response = await listApi(params)
       } else {
         // 如果是字符串路径，使用 apiClient
         response = await apiClient.get<PaginatedData<T>>(listApi, { params })
@@ -167,7 +165,15 @@ export function useSmartCrud<T extends BaseEntity>(
     try {
       setLoading(true)
       
-      const response = await apiClient.post<T>(apiConfig.create as string, createData)
+      let response: any
+      // 判断 create 是函数还是字符串
+      if (typeof apiConfig.create === 'function') {
+        // 如果是函数，直接调用
+        response = await apiConfig.create(createData)
+      } else {
+        // 如果是字符串，当作 URL 使用
+        response = await apiClient.post<T>(apiConfig.create, createData)
+      }
       
       if (response.success) {
         message.success('创建成功')
@@ -193,7 +199,17 @@ export function useSmartCrud<T extends BaseEntity>(
     try {
       setLoading(true)
       
-      const response = await apiClient.post<T>(apiConfig.update as string, { ...updateData, id })
+      let response: any
+      const dataWithId = { ...updateData, id }
+      
+      // 判断 update 是函数还是字符串
+      if (typeof apiConfig.update === 'function') {
+        // 如果是函数，直接调用
+        response = await apiConfig.update(dataWithId)
+      } else {
+        // 如果是字符串，当作 URL 使用
+        response = await apiClient.post<T>(apiConfig.update, dataWithId)
+      }
       
       if (response.success) {
         message.success('更新成功')

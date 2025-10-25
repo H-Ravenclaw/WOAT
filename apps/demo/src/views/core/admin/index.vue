@@ -9,12 +9,10 @@
       <template #right>
         <UViewSearch v-model="searchModel">
           <URow col="search">
-            <UInputItem field="name" label="用户昵称"/>
-            <UInputItem field="account" label="用户帐号"/>
+            <UTreeSelectItem field="orgId" label="机构" url="/core/org/parent"
+                             labelField="name" valueField="id"/>
             <UInputItem field="phone" label="用户手机"/>
             <URadioItem field="status" label="用户状态" dict="sys_func_status"/>
-            <UTreeSelectItem field="orgId" label="所属部门" url="/core/org/parent"
-                             labelField="name" valueField="id"/>
             <UButton func="query" url="/core/admin/view" ref="searchRef">搜索</UButton>
             <UButton func="reset">重置</UButton>
           </URow>
@@ -38,15 +36,12 @@
       </template>
     </U2Col>
 
-    <UViewDrawer width="780" layout="vertical" :rules="rules" placement="left" title="用户管理" @edit="editOpen">
+    <UViewDrawer width="780" layout="vertical" :rules="rules" placement="left" title="用户管理" @edit="editOpen" ref="drawerRef">
       <template #default="{model}">
         <URow :gutter="16" col="drawer">
           <UInputItem field="account" label="用户帐号" :disabled="model.id != null" :maxlength="20"/>
           <UInputItem field="name" label="用户昵称" required :maxlength="20"/>
-          <UTreeSelectItem field="orgId" label="所属部门" treeNodeFilterProp="label"
-                           url="/core/org/parent" labelField="name" valueField="id"/>
-          <USelectItem field="postId" label="所属岗位" required
-             url="/core/post/list" valueField="id" labelField="name"/>
+          <UTreeSelectItem field="orgId" label="所属机构" treeNodeFilterProp="label" url="/core/org/parent" labelField="name" valueField="id"/>
           <UInputItem field="phone" label="用户手机" :maxlength="11"/>
           <UInputItem field="email" label="用户邮箱" :maxlength="40" />
           <URadioItem field="status" label="用户状态" defaultValue="enabled" dict="sys_func_status"/>
@@ -58,7 +53,7 @@
       </template>
       <template #footer="{model}">
         <UButton func="cancel">取消</UButton>
-        <UButton func="submit" :url="model.id ? '/core/admin/edit' : '/core/admin/add'">提交</UButton>
+        <UButton func="submit" :url="model.id ? '/core/admin/edit' : '/core/admin/add'" @success="onSubmitSuccess">提交</UButton>
         <UButton func="reset">重置</UButton>
       </template>
     </UViewDrawer>
@@ -88,7 +83,6 @@ export default {
       {title: '用户账号', field: 'account', width: 150},
       {title: '用户昵称', field: 'name', width: 150, ellipsis: true},
       {title: '所属部门', field: 'orgName', width: 120, ellipsis: true},
-      {title: '所属岗位', field: 'postName', width: 180, ellipsis: true},
       {title: '手机', field: 'phone', width: 110},
       {title: '邮箱', field: 'email', ellipsis: true, width: 130},
       {title: '性别', field: 'sex', dict: 'core_sex', width: 60},
@@ -100,7 +94,7 @@ export default {
 
     let rules = {
       name: {required: true, message: '用户昵称必填'},
-      orgId: {required: true, message: '用户部门必填'},
+      orgId: {required: true, message: '用户机构必填'},
       roleIds: {type: 'array', required: true, message: '请选择用户角色'},
       account: {required: true, message: '用户帐号必填'},
     }
@@ -129,6 +123,13 @@ export default {
     editOpen(editModel) {
       if(!editModel['id']) {
         editModel['orgId'] = this.searchModel['orgId']
+      }
+    },
+
+    onSubmitSuccess(response) {
+      // 提交成功后刷新表格数据
+      if(this.$refs['searchRef']) {
+        this.$refs['searchRef'].trigger();
       }
     },
 
