@@ -48,7 +48,53 @@ export const productApi = {
   // 产品模型
   getModel: (productId: string | number) => apiClient.get<any>(`/iot/product/model/${productId}`),
   updateModel: (productId: string | number, model: any) => 
-    apiClient.post<void>('/iot/product/model', { productId, model })
+    apiClient.post<void>('/iot/product/model', { productId, model }),
+  
+  // 获取所有解析器
+  getResolvers: () => apiClient.get<string[]>('/iot/product/resolvers'),
+  
+  // 获取设备类型列表
+  getDeviceTypes: () => apiClient.get<string[]>('/iot/product/deviceTypes')
+}
+
+// ========================================
+// 物模型属性管理
+// ========================================
+
+export const modelAttrApi = {
+  list: (params: { productId: string | number, name?: string, field?: string }) => 
+    apiClient.get<any[]>('/iot/modelAttr/list', { params }),
+  detail: (id: string | number) => apiClient.get<any>(`/iot/modelAttr/detail/${id}`),
+  create: (data: any) => apiClient.post<any>('/iot/modelAttr/saveOrUpdate', data),
+  update: (data: any) => apiClient.post<any>('/iot/modelAttr/saveOrUpdate', data),
+  delete: (id: string | number) => apiClient.post<void>('/iot/modelAttr/del', { id }),
+  
+  // 控制属性状态
+  setCtrlStatus: (id: string | number, status: boolean) => 
+    apiClient.post<void>('/iot/modelAttr/ctrlStatus', { id, status }),
+  
+  // 属性字典值管理
+  getDictList: (params: { modelAttrId: string | number, dictName?: string }) => 
+    apiClient.get<any>('/iot/modelAttr/dict/view', { params }),
+  saveDict: (data: any) => apiClient.post<void>('/iot/modelAttr/dict/saveOrUpdate', data),
+  deleteDict: (id: string | number) => apiClient.post<void>('/iot/modelAttr/dict/del', { id })
+}
+
+// ========================================
+// 物模型 API 管理（功能和事件）
+// ========================================
+
+export const modelApiConfig = {
+  list: (params: { productId: string | number, type: 'func' | 'event', protocol?: boolean, name?: string, code?: string }) => 
+    apiClient.get<PaginatedData<any>>('/iot/modelApi/view', { params }),
+  detail: (id: string | number) => apiClient.get<any>(`/iot/modelApi/detail/${id}`),
+  create: (data: any) => apiClient.post<any>('/iot/modelApi/saveOrUpdate', data),
+  update: (data: any) => apiClient.post<any>('/iot/modelApi/saveOrUpdate', data),
+  delete: (id: string | number) => apiClient.post<void>('/iot/modelApi/del', { id }),
+  
+  // 设置为状态接口（控制状态/在线状态）
+  setAsStatus: (productId: string | number, code: string) => 
+    apiClient.post<void>('/iot/modelApi/asStatus', null, { params: { productId, code } })
 }
 
 // ========================================

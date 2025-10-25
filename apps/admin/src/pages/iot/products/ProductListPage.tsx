@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react'
-import { SmartCrudPage, AdminPageWrapper, productApi, userApi } from '@shared'
+import { SmartCrudPage, AdminPageWrapper, productApi, userApi, modelAttrApi, modelApiConfig, protocolApi } from '@shared'
 import { 
   Button, 
   Space, 
@@ -22,7 +22,10 @@ import {
   App,
   Switch,
   Divider,
-  Popconfirm
+  Popconfirm,
+  Row,
+  Col,
+  Radio
 } from 'antd'
 import { 
   PlusOutlined, 
@@ -35,7 +38,8 @@ import {
   DeleteOutlined,
   MoreOutlined,
   UserOutlined,
-  CheckCircleOutlined
+  CheckCircleOutlined,
+  QuestionCircleOutlined
 } from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
@@ -326,7 +330,7 @@ const formFields: FormFieldConfig[] = [
   },
 ]
 
-const ProductListPage: React.FC = () => {
+export function ProductListPage() {
   const { modal, message } = App.useApp()
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
   const [modelVisible, setModelVisible] = useState(false)
@@ -334,6 +338,8 @@ const ProductListPage: React.FC = () => {
   const [assignUserVisible, setAssignUserVisible] = useState(false)
   const [activeTab, setActiveTab] = useState('attr')
   const [attrForm] = Form.useForm()
+  const [funcForm] = Form.useForm()
+  const [eventForm] = Form.useForm()
   const [refreshKey, setRefreshKey] = useState(0)
   const [triggerCreate, setTriggerCreate] = useState(0)
   const [userList, setUserList] = useState<any[]>([])
@@ -343,6 +349,21 @@ const ProductListPage: React.FC = () => {
   const [userPageSize, setUserPageSize] = useState(10)
   const [userSearchText, setUserSearchText] = useState('')
   const [selectedUserId, setSelectedUserId] = useState<string | number | null>(null)
+  
+  // 物模型相关状态
+  const [attrList, setAttrList] = useState<any[]>([])
+  const [attrModalVisible, setAttrModalVisible] = useState(false)
+  const [attrEditData, setAttrEditData] = useState<any>(null)
+  const [funcList, setFuncList] = useState<any[]>([])
+  const [funcModalVisible, setFuncModalVisible] = useState(false)
+  const [funcEditData, setFuncEditData] = useState<any>(null)
+  const [eventList, setEventList] = useState<any[]>([])
+  const [eventModalVisible, setEventModalVisible] = useState(false)
+  const [eventEditData, setEventEditData] = useState<any>(null)
+  const [resolverList, setResolverList] = useState<string[]>([])  
+  const [protocolApis, setProtocolApis] = useState<any[]>([])
+  const [funcConfigActiveKey, setFuncConfigActiveKey] = useState<'down' | 'up'>('down')
+  const [eventConfigActiveKey, setEventConfigActiveKey] = useState<'down' | 'up'>('down')
 
   // 显示更多详情
   const handleShowMore = (record: Product) => {
@@ -485,9 +506,101 @@ const ProductListPage: React.FC = () => {
   }
 
   // 物模型配置
-  const handleModelConfig = (record: Product) => {
+  const handleModelConfig = async (record: Product) => {
     setSelectedProduct(record)
     setModelVisible(true)
+    // 加载属性列表
+    await loadAttrList(record.id)
+    // 加载解析器列表
+    await loadResolvers()
+  }
+  
+  // 加载属性列表
+  const loadAttrList = async (productId: string | number) => {
+    try {
+      const response = await modelAttrApi.list({ productId })
+      const data = (response as any).data || response
+      setAttrList(Array.isArray(data) ? data : [])
+    } catch (error) {
+      console.error('加载属性列表失败:', error)
+      setAttrList([])
+    }
+  }
+  
+  // 加载解析器列表
+  const loadResolvers = async () => {
+    try {
+      const response = await productApi.getResolvers()
+      let data = (response as any).data || response
+      // 如果是对象数组，提取value字段
+      if (Array.isArray(data) && data.length > 0 && typeof data[0] === 'object') {
+        data = data.map((item: any) => item.value || item.label || item)
+      }
+      setResolverList(Array.isArray(data) ? data : [])
+    } catch (error) {
+      console.error('加载解析器列表失败:', error)
+    }
+  }
+  
+  // 加载功能列表
+  const loadFuncList = async (productId: string | number) => {
+    try {
+      const response = await modelApiConfig.list({ productId, type: 'func', protocol: false })
+      setFuncList(response.data?.records || [])
+    } catch (error) {
+      console.error('加载功能列表失败:', error)
+      setFuncList([])
+    }
+  }
+  
+  // 加载事件列表
+  const loadEventList = async (productId: string | number) => {
+    try {
+      const response = await modelApiConfig.list({ productId, type: 'event', protocol: false })
+      setEventList(response.data?.records || [])
+    } catch (error) {
+      console.error('加载事件列表失败:', error)
+      setEventList([])
+    }
+  }
+  
+  
+  // 删除属性
+  const handleDeleteAttr = async (id: string | number) => {
+    try {
+      await modelAttrApi.delete(id)
+      message.success('删除成功')
+      if (selectedProduct) {
+        await loadAttrList(selectedProduct.id)
+      }
+    } catch (error) {
+      message.error('删除失败')
+    }
+  }
+  
+  // 切换控制属性状态
+  const handleToggleCtrlStatus = async (record: any) => {
+    try {
+      await modelAttrApi.setCtrlStatus(record.id, !record.ctrlStatus)
+      message.success('操作成功')
+      if (selectedProduct) {
+        await loadAttrList(selectedProduct.id)
+      }
+    } catch (error) {
+      message.error('操作失败')
+    }
+  }
+  
+  // Tab 切换
+  const handleTabChange = async (key: string) => {
+    setActiveTab(key)
+    if (!selectedProduct) return
+    
+    if (key === 'func' && funcList.length === 0) {
+      await loadFuncList(selectedProduct.id)
+    } else if (key === 'event' && eventList.length === 0) {
+      await loadEventList(selectedProduct.id)
+    }
   }
 
   // 批量配置
@@ -499,14 +612,105 @@ const ProductListPage: React.FC = () => {
     message.info('批量配置功能开发中')
   }
 
-  // 保存物模型属性
-  const handleSaveAttr = async () => {
+  // 添加属性
+  const handleAddAttr = () => {
+    attrForm.resetFields()
+    setAttrEditData({ productId: selectedProduct?.id })
+    setAttrModalVisible(true)
+  }
+  
+  // 编辑属性
+  const handleEditAttr = (record: any) => {
+    attrForm.setFieldsValue(record)
+    setAttrEditData(record)
+    setAttrModalVisible(true)
+  }
+  
+  // 保存属性（Modal 表单提交）
+  const handleSaveAttrModal = async (values: any, keepOpen = false) => {
     try {
-      const values = await attrForm.validateFields()
-      message.success('属性保存成功')
-      attrForm.resetFields()
+      const data = attrEditData?.id 
+        ? { ...attrEditData, ...values }
+        : { ...values, productId: selectedProduct?.id }
+      
+      const result = await (attrEditData?.id ? modelAttrApi.update(data) : modelAttrApi.create(data))
+      message.success('保存成功')
+      
+      // 如果是新增且仅保存，更新attrEditData以便后续编辑
+      if (!attrEditData?.id && keepOpen) {
+        setAttrEditData(result || data)
+      }
+      
+      if (!keepOpen) {
+        setAttrModalVisible(false)
+        attrForm.resetFields()
+        setAttrEditData(null)
+      }
+      
+      // 刷新列表
+      if (selectedProduct) {
+        await loadAttrList(selectedProduct.id)
+      }
     } catch (error) {
-      // 验证失败
+      message.error('保存失败')
+    }
+  }
+  
+  // 功能模型相关处理函数
+  const handleAddFunc = () => {
+    setFuncEditData({ productId: selectedProduct?.id, type: 'func' })
+    setFuncModalVisible(true)
+  }
+  
+  const handleEditFunc = (record: any) => {
+    setFuncEditData(record)
+    setFuncModalVisible(true)
+  }
+  
+  const handleDeleteFunc = async (id: string | number) => {
+    try {
+      await modelApiConfig.delete(id)
+      message.success('删除成功')
+      if (selectedProduct) {
+        await loadFuncList(selectedProduct.id)
+      }
+    } catch (error) {
+      message.error('删除失败')
+    }
+  }
+  
+  const handleSetFuncAsStatus = async (record: any) => {
+    try {
+      await modelApiConfig.setAsStatus(record.productId, record.code)
+      message.success('设置成功')
+      if (selectedProduct) {
+        await loadFuncList(selectedProduct.id)
+      }
+    } catch (error) {
+      message.error('设置失败')
+    }
+  }
+  
+  // 事件模型相关处理函数
+  const handleAddEvent = () => {
+    setEventEditData({ productId: selectedProduct?.id, type: 'event' })
+    setEventModalVisible(true)
+  }
+  
+  const handleEditEvent = (record: any) => {
+    setEventEditData(record)
+    setEventModalVisible(true)
+  }
+  
+  const handleDeleteEvent = async (id: string | number) => {
+    try {
+      await modelApiConfig.delete(id)
+      message.success('删除成功')
+      if (selectedProduct) {
+        await loadEventList(selectedProduct.id)
+      }
+    } catch (error) {
+      message.error('删除失败')
     }
   }
 
@@ -579,27 +783,58 @@ const ProductListPage: React.FC = () => {
     </Space>
   )
 
+  // 数据类型选项
+  const dataTypeOptions = [
+    { label: 'string(字符串)', value: 'string' },
+    { label: 'boolean(布尔类型)', value: 'boolean' },
+    { label: 'byte(字节)', value: 'byte' },
+    { label: 'short(短整型)', value: 'short' },
+    { label: 'int(整型)', value: 'int' },
+    { label: 'long(长整型)', value: 'long' },
+    { label: 'float(单精度)', value: 'float' },
+    { label: 'double(双精度)', value: 'double' },
+    { label: 'date(日期)', value: 'date' },
+    { label: 'json(json类型)', value: 'json' },
+  ]
+  
+  // 属性类型选项
+  const attrTypeOptions = [
+    { label: '读', value: 'R' },
+    { label: '写', value: 'W' },
+    { label: '读写', value: 'RW' },
+  ]
+  
+  // 触发方式选项
+  const triggerModeOptions = [
+    { label: '主动触发', value: 'active' },
+    { label: '被动触发', value: 'passive' },
+  ]
+  
+  // 调试模式选项
+  const debugOptions = [
+    { label: '是', value: true },
+    { label: '否', value: false },
+  ]
+  
+  // 功能类型选项
+  const funcTypeOptions = [
+    { label: '读', value: 'R' },
+    { label: '写', value: 'W' },
+    { label: '读写', value: 'RW' },
+  ]
+  
   // 物模型属性列
   const attrColumns = [
-    { title: '属性名称', dataIndex: 'name', key: 'name', width: 120 },
-    { title: '属性字段', dataIndex: 'field', key: 'field', width: 120 },
-    {
-      title: '数据类型',
-      dataIndex: 'dataType',
-      key: 'dataType',
+    { title: '属性名称', dataIndex: 'name', key: 'name', width: 150 },
+    { title: '属性字段', dataIndex: 'field', key: 'field', width: 150 },
+    { 
+      title: '数据类型', 
+      dataIndex: 'dataType', 
+      key: 'dataType', 
       width: 100,
-      render: (text: string) => {
-        const typeMap: Record<string, string> = {
-          int: '整数',
-          float: '浮点数',
-          string: '字符串',
-          bool: '布尔',
-          json: 'JSON'
-        }
-        return typeMap[text] || text
-      }
+      render: (text: string) => text || '-'
     },
-    {
+    { 
       title: '属性类型',
       dataIndex: 'attrType',
       key: 'attrType',
@@ -625,9 +860,8 @@ const ProductListPage: React.FC = () => {
         <Switch
           checked={status}
           disabled={record.attrType === 'R'}
-          onChange={(checked) => {
-            message.info(checked ? '已启用控制属性' : '已禁用控制属性')
-          }}
+          onChange={() => handleToggleCtrlStatus(record)}
+          size="small"
         />
       )
     },
@@ -642,18 +876,25 @@ const ProductListPage: React.FC = () => {
             size="small"
             icon={<EditOutlined />}
             disabled={record.origin === 'Protocol'}
+            onClick={() => handleEditAttr(record)}
           >
             编辑
           </Button>
-          <Button
-            type="link"
-            size="small"
-            danger
-            icon={<DeleteOutlined />}
+          <Popconfirm
+            title="确认删除此属性？"
+            onConfirm={() => handleDeleteAttr(record.id)}
             disabled={record.origin === 'Protocol'}
           >
-            删除
-          </Button>
+            <Button
+              type="link"
+              size="small"
+              danger
+              icon={<DeleteOutlined />}
+              disabled={record.origin === 'Protocol'}
+            >
+              删除
+            </Button>
+          </Popconfirm>
         </Space>
       )
     }
@@ -721,6 +962,8 @@ const ProductListPage: React.FC = () => {
         height="100%"
         open={modelVisible}
         onClose={() => setModelVisible(false)}
+        zIndex={1001}
+        push={false}
         extra={
           <span style={{ color: '#fc804a', fontSize: '13px' }}>
             所有修改将在重启产品后生效
@@ -743,7 +986,7 @@ const ProductListPage: React.FC = () => {
 
             <Tabs 
               activeKey={activeTab} 
-              onChange={setActiveTab} 
+              onChange={handleTabChange} 
               style={{ marginTop: 16 }}
               items={[
                 {
@@ -752,47 +995,121 @@ const ProductListPage: React.FC = () => {
                   children: (
                     <>
                       <div style={{ marginBottom: 16 }}>
-                        <Form form={attrForm} layout="inline">
-                          <Form.Item name="name" label="名称">
-                            <Input placeholder="属性名称" />
-                          </Form.Item>
-                          <Form.Item name="field" label="字段">
-                            <Input placeholder="属性字段" />
-                          </Form.Item>
-                          <Form.Item>
-                            <Button type="primary" onClick={handleSaveAttr}>
-                              新增属性
-                            </Button>
-                          </Form.Item>
-                        </Form>
+                        <Space>
+                          <Button type="primary" icon={<PlusOutlined />} onClick={handleAddAttr}>
+                            新增属性
+                          </Button>
+                          <Button onClick={() => loadAttrList(selectedProduct.id)}>
+                            刷新
+                          </Button>
+                        </Space>
                       </div>
                       <Table
                         columns={attrColumns}
-                        dataSource={selectedProduct.attrs || []}
+                        dataSource={attrList}
                         size="small"
-                        rowKey="field"
+                        rowKey="id"
                         pagination={false}
-                        scroll={{ x: 1000 }}
+                        scroll={{ x: 1200 }}
+                        loading={false}
                       />
                     </>
                   )
                 },
                 {
                   key: 'func',
-                  label: '功能协议',
+                  label: '功能模型',
                   children: (
-                    <div style={{ padding: '20px', textAlign: 'center', color: '#999' }}>
-                      功能协议配置开发中...
-                    </div>
+                    <>
+                      <div style={{ marginBottom: 16 }}>
+                        <Space>
+                          <Button type="primary" icon={<PlusOutlined />} onClick={handleAddFunc}>新增功能</Button>
+                          <Button onClick={() => loadFuncList(selectedProduct.id)}>刷新</Button>
+                        </Space>
+                      </div>
+                      <Table
+                        columns={[
+                          { title: '功能名称', dataIndex: 'name', width: 150 },
+                          { title: '接口代码', dataIndex: 'code', width: 150 },
+                          { title: '触发方式', dataIndex: 'triggerMode', width: 100 },
+                          { title: '备注', dataIndex: 'remark', ellipsis: true },
+                          { 
+                            title: '操作', 
+                            key: 'action', 
+                            width: 200,
+                            render: (_: any, record: any) => (
+                              <Space size="small">
+                                {record.triggerMode === 'passive' && record.funcType === 'W' && (
+                                  <Popconfirm
+                                    title="确认将此接口作为控制设备开/关等接口?"
+                                    description="声明此接口将用于控制设备的开启、关闭等"
+                                    onConfirm={() => handleSetFuncAsStatus(record)}
+                                    disabled={record.asStatus}
+                                  >
+                                    <Button type="link" size="small" disabled={record.asStatus}>
+                                      控制状态
+                                    </Button>
+                                  </Popconfirm>
+                                )}
+                                <Button type="link" size="small" onClick={() => handleEditFunc(record)}>编辑</Button>
+                                <Popconfirm
+                                  title="确认删除此功能？"
+                                  onConfirm={() => handleDeleteFunc(record.id)}
+                                >
+                                  <Button type="link" size="small" danger>删除</Button>
+                                </Popconfirm>
+                              </Space>
+                            )
+                          }
+                        ]}
+                        dataSource={funcList}
+                        size="small"
+                        rowKey="id"
+                        pagination={false}
+                      />
+                    </>
                   )
                 },
                 {
                   key: 'event',
-                  label: '事件协议',
+                  label: '事件模型',
                   children: (
-                    <div style={{ padding: '20px', textAlign: 'center', color: '#999' }}>
-                      事件协议配置开发中...
-                    </div>
+                    <>
+                      <div style={{ marginBottom: 16 }}>
+                        <Space>
+                          <Button type="primary" icon={<PlusOutlined />} onClick={handleAddEvent}>新增事件</Button>
+                          <Button onClick={() => loadEventList(selectedProduct.id)}>刷新</Button>
+                        </Space>
+                      </div>
+                      <Table
+                        columns={[
+                          { title: '事件名称', dataIndex: 'name', width: 150 },
+                          { title: '接口代码', dataIndex: 'code', width: 150 },
+                          { title: '触发方式', dataIndex: 'triggerMode', width: 100 },
+                          { title: '备注', dataIndex: 'remark', ellipsis: true },
+                          { 
+                            title: '操作', 
+                            key: 'action', 
+                            width: 150,
+                            render: (_: any, record: any) => (
+                              <Space size="small">
+                                <Button type="link" size="small" onClick={() => handleEditEvent(record)}>编辑</Button>
+                                <Popconfirm
+                                  title="确认删除此事件？"
+                                  onConfirm={() => handleDeleteEvent(record.id)}
+                                >
+                                  <Button type="link" size="small" danger>删除</Button>
+                                </Popconfirm>
+                              </Space>
+                            )
+                          }
+                        ]}
+                        dataSource={eventList}
+                        size="small"
+                        rowKey="id"
+                        pagination={false}
+                      />
+                    </>
                   )
                 }
               ]}
@@ -800,6 +1117,341 @@ const ProductListPage: React.FC = () => {
           </div>
         )}
       </Drawer>
+
+      {/* 属性编辑 Modal */}
+      <Modal
+        title={attrEditData?.id ? '编辑物模型属性' : '新增物模型属性'}
+        open={attrModalVisible}
+        onCancel={() => {
+          setAttrModalVisible(false)
+          attrForm.resetFields()
+          setAttrEditData(null)
+        }}
+        footer={[
+          <Button key="cancel" onClick={() => {
+            setAttrModalVisible(false)
+            attrForm.resetFields()
+            setAttrEditData(null)
+          }}>
+            取消
+          </Button>,
+          <Button key="submit" type="primary" onClick={() => attrForm.submit()}>
+            提交
+          </Button>,
+          <Button key="save" onClick={() => {
+            attrForm.validateFields().then(async (values) => {
+              await handleSaveAttrModal(values, true)
+              // 不关闭窗口，仅保存
+            })
+          }}>
+            仅保存 <QuestionCircleOutlined style={{ fontSize: '12px' }} title="数据只做保存, 不关闭窗口" />
+          </Button>,
+          <Button key="reset" onClick={() => attrForm.resetFields()}>
+            重置
+          </Button>
+        ]}
+        width={920}
+        zIndex={1002}
+      >
+        <Form
+          form={attrForm}
+          layout="vertical"
+          onFinish={handleSaveAttrModal}
+          initialValues={{
+            attrType: 'R',
+            dataType: 'string',
+            resolver: 'DEFAULT',
+            accuracy: 2,
+            sort: 0
+          }}
+        >
+          <Row gutter={16}>
+            <Col span={8}>
+              <Form.Item name="name" label="属性名称" rules={[{ required: true, message: '请输入属性名称' }]}>
+                <Input placeholder="请输入属性名称" maxLength={18} />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="field" label="属性字段" rules={[{ required: true, message: '请输入属性字段' }]}>
+                <Input placeholder="请输入属性字段" maxLength={36} disabled={!!attrEditData?.id} />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="dataType" label="数据类型" rules={[{ required: true }]}>
+                <Select placeholder="请选择数据类型" options={dataTypeOptions} />
+              </Form.Item>
+            </Col>
+          </Row>
+          
+          <Row gutter={16}>
+            <Col span={8}>
+              <Form.Item name="attrType" label="属性类型">
+                <Radio.Group options={attrTypeOptions} />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="unit" label="属性单位">
+                <Input placeholder="如：℃、%RH" maxLength={18} />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="resolver" label="值解析器" rules={[{ required: true }]}>
+                <Select placeholder="请选择解析器">
+                  {resolverList.map(resolver => (
+                    <Select.Option key={resolver} value={resolver}>{resolver}</Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+          
+          <Row gutter={16}>
+            <Col span={8}>
+              <Form.Item name="accuracy" label="精度/增益">
+                <InputNumber min={0} max={5} step={1} style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="defaultValue" label="默认值" shouldUpdate>
+                {() => {
+                  const attrType = attrForm.getFieldValue('attrType')
+                  return (
+                    <Input 
+                      placeholder="默认值" 
+                      maxLength={430} 
+                      disabled={attrType === 'R'}
+                    />
+                  )
+                }}
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="sort" label="排序">
+                <InputNumber min={0} style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+          </Row>
+          
+          <Row gutter={16}>
+            <Col span={24}>
+              <Form.Item name="remark" label="属性备注">
+                <Input.TextArea placeholder="属性说明" maxLength={64} rows={3} />
+              </Form.Item>
+            </Col>
+          </Row>
+          
+          <Divider dashed>属性值配置(适用于枚举或者json类型)</Divider>
+          
+          {/* 属性字典配置区域 */}
+          <div style={{ marginBottom: 16 }}>
+            <Space>
+              <Button 
+                size="small" 
+                onClick={() => message.info('保存属性后才能配置属性值')}
+                disabled={!attrEditData?.id}
+              >
+                新增属性值
+              </Button>
+              {!attrEditData?.id && (
+                <span style={{ color: 'rgba(168,168,168,0.44)', fontSize: '13px' }}>
+                  先保存数据后才能新增
+                </span>
+              )}
+            </Space>
+          </div>
+          
+          {attrEditData?.id && (
+            <Table
+              columns={[
+                { title: '名称', dataIndex: 'dictName', key: 'dictName', width: 150 },
+                { title: '值', dataIndex: 'dictValue', key: 'dictValue', width: 150 },
+                { title: '路径', dataIndex: 'path', key: 'path', width: 200 },
+                { 
+                  title: '操作', 
+                  key: 'action',
+                  width: 100,
+                  render: () => (
+                    <Space size="small">
+                      <Button type="link" size="small">修改</Button>
+                      <Button type="link" size="small" danger>删除</Button>
+                    </Space>
+                  )
+                }
+              ]}
+              dataSource={[]}
+              size="small"
+              pagination={false}
+            />
+          )}
+        </Form>
+      </Modal>
+
+      {/* 功能编辑 Modal */}
+      <Modal
+        title={funcEditData?.id ? '编辑功能' : '新增功能'}
+        open={funcModalVisible}
+        onCancel={() => {
+          setFuncModalVisible(false)
+          funcForm.resetFields()
+          setFuncEditData(null)
+        }}
+        onOk={() => funcForm.submit()}
+        width={920}
+        zIndex={1002}
+      >
+        <Form
+          form={funcForm}
+          layout="vertical"
+          onFinish={async (values) => {
+            try {
+              const data = funcEditData?.id
+                ? { ...funcEditData, ...values }
+                : { ...values, productId: selectedProduct?.id, type: 'func' }
+              
+              await (funcEditData?.id ? modelApiConfig.update(data) : modelApiConfig.create(data))
+              message.success('保存成功')
+              setFuncModalVisible(false)
+              funcForm.resetFields()
+              setFuncEditData(null)
+              
+              if (selectedProduct) {
+                await loadFuncList(selectedProduct.id)
+              }
+            } catch (error) {
+              message.error('保存失败')
+            }
+          }}
+          initialValues={{
+            triggerMode: 'passive',
+            debug: false
+          }}
+        >
+          <Row gutter={16}>
+            <Col span={8}>
+              <Form.Item name="name" label="功能名称" rules={[{ required: true, message: '请输入功能名称' }]}>
+                <Input placeholder="请输入功能名称" maxLength={18} />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="code" label="接口代码" rules={[{ required: true, message: '请输入接口代码' }]}>
+                <Input placeholder="请输入接口代码" maxLength={64} disabled={!!funcEditData?.id} />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="funcType" label="功能类型">
+                <Radio.Group options={funcTypeOptions} />
+              </Form.Item>
+            </Col>
+          </Row>
+          
+          <Row gutter={16}>
+            <Col span={8}>
+              <Form.Item name="triggerMode" label="触发方式">
+                <Radio.Group options={triggerModeOptions} disabled />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="debug" label="是否调试">
+                <Radio.Group options={debugOptions} />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="direct" label="协议指令">
+                <Input placeholder="协议指令代码" />
+              </Form.Item>
+            </Col>
+          </Row>
+          
+          <Row gutter={16}>
+            <Col span={24}>
+              <Form.Item name="remark" label="功能说明">
+                <Input.TextArea placeholder="功能说明" maxLength={64} rows={3} />
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
+      </Modal>
+
+      {/* 事件编辑 Modal */}
+      <Modal
+        title={eventEditData?.id ? '编辑事件' : '新增事件'}
+        open={eventModalVisible}
+        onCancel={() => {
+          setEventModalVisible(false)
+          eventForm.resetFields()
+          setEventEditData(null)
+        }}
+        onOk={() => eventForm.submit()}
+        width={920}
+        zIndex={1002}
+      >
+        <Form
+          form={eventForm}
+          layout="vertical"
+          onFinish={async (values) => {
+            try {
+              const data = eventEditData?.id
+                ? { ...eventEditData, ...values }
+                : { ...values, productId: selectedProduct?.id, type: 'event' }
+              
+              await (eventEditData?.id ? modelApiConfig.update(data) : modelApiConfig.create(data))
+              message.success('保存成功')
+              setEventModalVisible(false)
+              eventForm.resetFields()
+              setEventEditData(null)
+              
+              if (selectedProduct) {
+                await loadEventList(selectedProduct.id)
+              }
+            } catch (error) {
+              message.error('保存失败')
+            }
+          }}
+          initialValues={{
+            triggerMode: 'passive',
+            debug: false
+          }}
+        >
+          <Row gutter={16}>
+            <Col span={8}>
+              <Form.Item name="name" label="事件名称" rules={[{ required: true, message: '请输入事件名称' }]}>
+                <Input placeholder="请输入事件名称" maxLength={18} />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="code" label="接口代码" rules={[{ required: true, message: '请输入接口代码' }]}>
+                <Input placeholder="请输入接口代码" maxLength={64} disabled={!!eventEditData?.id} />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="triggerMode" label="触发方式">
+                <Radio.Group options={triggerModeOptions} disabled />
+              </Form.Item>
+            </Col>
+          </Row>
+          
+          <Row gutter={16}>
+            <Col span={8}>
+              <Form.Item name="debug" label="是否调试">
+                <Radio.Group options={debugOptions} />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="direct" label="协议指令">
+                <Input placeholder="协议指令代码" />
+              </Form.Item>
+            </Col>
+          </Row>
+          
+          <Row gutter={16}>
+            <Col span={24}>
+              <Form.Item name="remark" label="事件说明">
+                <Input.TextArea placeholder="事件说明" maxLength={64} rows={3} />
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
+      </Modal>
 
       {/* 分配所属用户弹窗 */}
       <Modal
