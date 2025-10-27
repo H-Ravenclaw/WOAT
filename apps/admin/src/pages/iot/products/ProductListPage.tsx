@@ -275,6 +275,7 @@ export function ProductListPage() {
         actionColumnWidth={160}
         renderActions={renderActions}
         triggerCreate={triggerCreate}
+        toolbar={false}
         permissions={{
           create: true,
           read: true,

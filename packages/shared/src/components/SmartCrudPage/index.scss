@@ -18,6 +18,29 @@
       font-weight: 600;
     }
   }
+
+  // 工具栏样式 - 左右分布
+  &__toolbar {
+    .ant-card-body {
+      padding: 8px 16px;
+    }
+  }
+
+  &__toolbar-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &__toolbar-left {
+    flex: 0 0 auto;
+  }
+
+  &__toolbar-right {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
   
   &__search {
     margin-bottom: 16px;
@@ -79,6 +102,20 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 12px;
+    }
+
+    // 工具栏在小屏幕上垂直排列
+    &__toolbar-content {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    &__toolbar-left,
+    &__toolbar-right {
+      width: 100%;
+      justify-content: flex-start;
+      margin-left: 0;
     }
   }
   

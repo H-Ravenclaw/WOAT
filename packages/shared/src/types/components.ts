@@ -35,6 +35,16 @@ export interface SmartCrudPageProps<T extends BaseEntity = any> extends CrudPage
   // 操作列配置
   actionColumnWidth?: number
   
+  // 批量操作
+  enableBatchOperations?: boolean
+  
+  // 导出功能
+  enableExport?: boolean
+  onExport?: (data: T[], searchParams: any) => Promise<void> | void
+  
+  // 工具栏
+  toolbar?: boolean
+  
   // 自定义表单
   renderForm?: (form: any, config: FormConfig) => ReactNode
   

@@ -342,15 +342,16 @@ const AlarmRecordPage: React.FC = () => {
   const headerActions = (
     <Space>
       <Button
+        icon={<ReloadOutlined />}
+        onClick={handleRefresh}
+      >
+        刷新
+      </Button>
+      <Button
         icon={<FileSearchOutlined />}
         onClick={handleShowStatistics}
       >
         统计分析
-      </Button>
-      <Button
-        icon={<ReloadOutlined />}
-      >
-        刷新
       </Button>
     </Space>
   )
@@ -368,6 +369,7 @@ const AlarmRecordPage: React.FC = () => {
         searchFields={searchFields}
         formFields={[]} // 告警记录不需要新增/编辑
         customActionRender={customActionRender}
+        toolbar={false}
         permissions={{
           create: false, // 隐藏新增按钮
           update: false, // 隐藏编辑功能

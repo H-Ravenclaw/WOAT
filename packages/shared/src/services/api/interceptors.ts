@@ -1,12 +1,20 @@
 /**
  * Axios拦截器配置
  * 支持 Cookie 会话模式和跨应用跳转
+ * 集成统一错误处理服务
  */
 
 import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios'
 import { message } from 'antd'
 import { StorageKeys } from '../../constants'
 import { getLoginUrl, isAdminApp } from '../../utils/config'
+import { 
+  errorService, 
+  NetworkError, 
+  PermissionError, 
+  BusinessError, 
+  AppError 
+} from '../error'
 
 // ========================================
 // 请求拦截器
@@ -59,15 +67,19 @@ const setupResponseInterceptor = (instance: AxiosInstance) => {
         return Promise.reject(error)
       }
       
+      // 创建错误对象
+      let appError: AppError
+      
       // 网络错误
       if (!error.response) {
-        message.error('网络连接异常，请检查网络')
-        return Promise.reject(error)
+        appError = new NetworkError('网络连接异常，请检查您的网络设置')
+        errorService.handle(appError, { showConsole: true })
+        return Promise.reject(appError)
       }
       
       const { status, data } = error.response
       
-      // 根据状态码处理
+      // 根据状态码创建对应的错误对象并处理
       switch (status) {
         case 401: {
           // 清除认证信息
@@ -87,46 +99,57 @@ const setupResponseInterceptor = (instance: AxiosInstance) => {
           // 判断是否为 Admin 应用
           const isAdmin = isAdminApp()
           
+          appError = new PermissionError('登录已过期，请重新登录', 401)
+          
           if (isAdmin) {
             // Admin 应用：跳转到 Portal 登录页
             console.warn('🚪 Admin 会话已过期，跳转到 Portal 登录页')
-            message.error('登录已过期，请重新登录')
+            errorService.handle(appError, { showConsole: true })
             setTimeout(() => {
               window.location.replace(loginUrl)
             }, 100)
           } else {
             // Portal 应用：跳转到自己的登录页
             console.warn('🚪 Portal 会话已过期，跳转到登录页')
-            message.error('登录已过期，请重新登录')
+            errorService.handle(appError, { showConsole: true })
             setTimeout(() => {
               window.location.replace(loginUrl)
             }, 100)
           }
-          break
+          return Promise.reject(appError)
         }
           
         case 403:
-          message.error('没有权限访问该资源')
-          break
+          appError = new PermissionError(data?.message || '没有权限访问该资源', 403)
+          errorService.handle(appError, { showConsole: true })
+          return Promise.reject(appError)
           
         case 404:
-          message.error('请求的资源不存在')
-          break
+          appError = new BusinessError(data?.message || '请求的资源不存在', 404, data)
+          errorService.handle(appError, { showConsole: true })
+          return Promise.reject(appError)
           
         case 500:
-          message.error(data?.message || '服务器内部错误')
-          break
+          appError = new BusinessError(data?.message || '服务器内部错误', 500, data)
+          errorService.handle(appError, { showConsole: true })
+          return Promise.reject(appError)
           
         case 503:
-          message.error('服务暂时不可用，请稍后重试')
-          break
+          appError = new NetworkError('服务暂时不可用，请稍后重试')
+          errorService.handle(appError, { 
+            showConsole: true,
+            retry: () => instance.request(error.config),
+          })
+          return Promise.reject(appError)
           
         default:
-          if (data?.message) {
-            message.error(data.message)
-          } else {
-            message.error(`请求失败 (${status})`)
-          }
+          appError = new BusinessError(
+            data?.message || `请求失败 (${status})`,
+            status,
+            data
+          )
+          errorService.handle(appError, { showConsole: true })
+          return Promise.reject(appError)
       }
       
       return Promise.reject(error)

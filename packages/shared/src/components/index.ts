@@ -11,8 +11,6 @@ export { PageLoadingDemo } from './PageLoading/Demo'
 export { ProtectedRoute } from './ProtectedRoute'
 export type { ProtectedRouteProps } from './ProtectedRoute'
 
-export { ErrorBoundary } from './ErrorBoundary'
-
 export { RouteListener, getUserNavigationHistory, clearNavigationHistory } from './RouteListener'
 export type { RouteListenerProps } from './RouteListener'
 
@@ -35,15 +33,24 @@ export type {
 } from './Screen'
 // DeviceAttr 类型从 services 模块导出
 
+// 已实现组件
+export { PermissionGate, setGlobalPermissionChecker, resetGlobalPermissionChecker, usePermissionGate, withPermission } from './PermissionGate'
+export type { PermissionChecker } from './PermissionGate'
+
+export { DictSelect, getDictLabel, getDictColor } from './DictSelect'
+export { DictTag, DictTagGroup } from './DictTag'
+
 export { SmartCrudPage } from './SmartCrudPage'
+
+export { ErrorBoundary, withErrorBoundary } from './ErrorBoundary'
+export type { ErrorBoundaryProps } from './ErrorBoundary'
+
+// 待实现组件
 export const SmartForm = () => null
 export const SmartTable = () => null
 export const SmartSearch = () => null
 export const SmartModal = () => null
 export const SmartDrawer = () => null
-export const PermissionGate = () => null
-export const DictSelect = () => null
-export const DictTag = () => null
 
 // 组件类型导出
 export type { 

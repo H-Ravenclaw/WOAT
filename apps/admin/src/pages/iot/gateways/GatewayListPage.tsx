@@ -258,7 +258,6 @@ const GatewayListPage: React.FC = () => {
     setTriggerCreate(prev => prev + 1)
   }
 
-  // 工具栏按钮
   const headerActions = (
     <Space>
       <Button
@@ -352,6 +351,7 @@ const GatewayListPage: React.FC = () => {
         title=""
         endpoint="/iot/gateway"
         columns={columns}
+        toolbar={false}
         searchFields={searchFields}
         formFields={formFields}
         customActionRender={customActionRender}

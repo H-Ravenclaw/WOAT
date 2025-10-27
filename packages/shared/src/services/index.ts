@@ -19,3 +19,12 @@ export * from './storage'
 
 // 权限服务
 export * from './permission'
+
+// 错误处理服务
+export * from './error'
+
+// API重试和取消
+export { retryRequest, retryInterceptor, RequestCancelManager, requestCancelManager, withCancellation } from './api/retry'
+
+// TanStack Query 服务
+export * from './query'

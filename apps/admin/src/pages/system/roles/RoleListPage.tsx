@@ -297,6 +297,7 @@ const RoleListPage: React.FC = () => {
         searchFields={searchFields}
         formFields={formFields}
         renderActions={renderActions}
+        toolbar={false}
         permissions={{
           create: false,  // 使用自定义新增
           read: true,

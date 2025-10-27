@@ -261,6 +261,30 @@
   }
 }
 
+// ===================================
+// Ant Design 组件样式覆盖
+// ===================================
+
+// Card 组件 - 移除默认的 border 和 background
+.ant-card {
+  background: transparent !important;
+  border: none !important;
+  
+  &.ant-card-bordered {
+    border: none !important;
+  }
+  
+  // 保留内边距和其他样式
+  .ant-card-body {
+    padding: 24px;
+  }
+  
+  // 如果需要透明玻璃效果的 Card，可以添加 tech-card 类
+  &.tech-card {
+    @include tech-glass-card();
+  }
+}
+
 // 性能优化 - 减动效果
 @media (prefers-reduced-motion: reduce) {
   .admin-page-wrapper,

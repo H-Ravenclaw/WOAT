@@ -365,6 +365,12 @@ const AlarmConfigPage: React.FC = () => {
         新增规则
       </Button>
       <Button
+        icon={<ReloadOutlined />}
+        onClick={handleRefresh}
+      >
+        刷新
+      </Button>
+      <Button
         onClick={() => handleBatchEnable(true)}
       >
         批量启用
@@ -390,6 +396,7 @@ const AlarmConfigPage: React.FC = () => {
         searchFields={searchFields}
         formFields={formFields}
         customActionRender={customActionRender}
+        toolbar={false}
         rowSelection={{
           onChange: (_, selectedRows) => {
             setSelectedConfigs(selectedRows)

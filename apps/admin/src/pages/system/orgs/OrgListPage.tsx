@@ -278,7 +278,6 @@ const OrgListPage: React.FC = () => {
     setCreateTrigger(prev => prev + 1)
   }
 
-  // 页面头部操作按钮
   const headerActions = (
     <Space>
       <Button
@@ -294,12 +293,6 @@ const OrgListPage: React.FC = () => {
       >
         刷新
       </Button>
-      {/* <Button
-        icon={<ApartmentOutlined />}
-        onClick={() => setTreeViewVisible(!treeViewVisible)}
-      >
-        {treeViewVisible ? '隐藏' : '显示'}机构树
-      </Button> */}
     </Space>
   )
 
@@ -335,6 +328,7 @@ const OrgListPage: React.FC = () => {
         triggerCreate={createTrigger}
         renderActions={renderActions}
         actionColumnWidth={280}
+        toolbar={false}
         crudOptions={{
           // 方案2：直接使用函数式 API
           api: {

@@ -7,6 +7,8 @@ export * from './useRequest'
 export * from './useSmartCrud'
 export * from './useTable'
 export * from './useWebSocket'
+export * from './useErrorHandler'
+export * from './useCrudQuery'
 
 // 新增的IoT相关hooks
 export { useIotDeviceManager } from './useIotDeviceManager'

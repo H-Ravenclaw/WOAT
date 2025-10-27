@@ -626,26 +626,6 @@ const UserListPage: React.FC = () => {
     setCreateModalVisible(true)
   }
 
-  // 页面头部操作按钮
-  const headerActions = (
-    <Space>
-      <PermissionButton
-        permission="users:add"
-        type="primary"
-        icon={<UserAddOutlined />}
-        onClick={handleCreate}
-      >
-        新增用户
-      </PermissionButton>
-      <Button
-        icon={<ReloadOutlined />}
-        onClick={handleRefresh}
-      >
-        刷新
-      </Button>
-    </Space>
-  )
-
   // 提交新增用户
   const handleCreateSubmit = async () => {
     try {
@@ -688,6 +668,26 @@ const UserListPage: React.FC = () => {
     }
   }
 
+  // 页面头部操作按钮
+  const headerActions = (
+    <Space>
+      <PermissionButton
+        permission="users:add"
+        type="primary"
+        icon={<UserAddOutlined />}
+        onClick={handleCreate}
+      >
+        新增用户
+      </PermissionButton>
+      <Button
+        icon={<ReloadOutlined />}
+        onClick={handleRefresh}
+      >
+        刷新
+      </Button>
+    </Space>
+  )
+
   return (
     <AdminPageWrapper 
       title="用户管理" 
@@ -702,6 +702,7 @@ const UserListPage: React.FC = () => {
         searchFields={getSearchFields(orgTreeData)}
         formFields={getFormFields(roleList)}
         actionColumnWidth={180}
+        toolbar={false}
         permissions={{
           create: false, // 使用自定义新增功能
           read: true,
