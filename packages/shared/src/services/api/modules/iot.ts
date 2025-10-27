@@ -50,11 +50,31 @@ export const productApi = {
   updateModel: (productId: string | number, model: any) => 
     apiClient.post<void>('/iot/product/model', { productId, model }),
   
-  // 获取所有解析器
-  getResolvers: () => apiClient.get<string[]>('/iot/product/resolvers'),
+  // 获取解析器列表
+  getResolvers: () => apiClient.get<any[]>('/iot/product/resolvers'),
   
   // 获取设备类型列表
-  getDeviceTypes: () => apiClient.get<string[]>('/iot/product/deviceTypes')
+  getDeviceTypes: () => apiClient.get<any[]>('/iot/product/deviceTypes'),
+  
+  // 获取产品指令集（所有功能和事件指令的汇总）
+  getCommands: (productId: string | number) => 
+    apiClient.get<any[]>('/iot/product/commands', { params: { productId } })
+}
+
+// ========================================
+// 协议管理
+// ========================================
+
+export const protocolApi = {
+  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/protocol/view', { params }),
+  getAll: () => apiClient.get<any[]>('/iot/protocol/list'),
+  create: (data: any) => apiClient.post<any>('/iot/protocol/add', data),
+  update: (data: any) => apiClient.post<any>('/iot/protocol/edit', data),
+  delete: (id: string | number) => apiClient.post<void>('/iot/protocol/del', { id }),
+  
+  // 获取协议指令列表（包含下行/上行配置模板）
+  getApis: (params: { id: string | number, type?: 'func' | 'event' }) => 
+    apiClient.get<any[]>('/iot/protocol/apis', { params })
 }
 
 // ========================================
@@ -95,18 +115,6 @@ export const modelApiConfig = {
   // 设置为状态接口（控制状态/在线状态）
   setAsStatus: (productId: string | number, code: string) => 
     apiClient.post<void>('/iot/modelApi/asStatus', null, { params: { productId, code } })
-}
-
-// ========================================
-// 协议管理
-// ========================================
-
-export const protocolApi = {
-  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/protocol/view', { params }),
-  getAll: () => apiClient.get<any[]>('/iot/protocol/list'),
-  create: (data: any) => apiClient.post<any>('/iot/protocol/add', data),
-  update: (data: any) => apiClient.post<any>('/iot/protocol/edit', data),
-  delete: (id: string | number) => apiClient.post<void>('/iot/protocol/del', { id })
 }
 
 // ========================================
