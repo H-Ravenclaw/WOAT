@@ -34,6 +34,8 @@ export type FormFieldType =
   | 'markdown'
   | 'richtext'
   | 'code'
+  | 'hidden'
+  | 'divider'
   | 'custom'
 
 // ========================================
@@ -47,6 +49,7 @@ export interface FormFieldConfig {
   type?: FormFieldType
   placeholder?: string
   defaultValue?: any
+  initialValue?: any
   disabled?: boolean
   disabledOnEdit?: boolean // 编辑时禁用
   readonly?: boolean
@@ -76,12 +79,20 @@ export interface FormFieldConfig {
   dict?: string
   
   // 树形数据
-  treeData?: TreeNode[]
+  treeData?: TreeNode[] | any[]
   treeCheckable?: boolean
   treeDefaultExpandAll?: boolean
   
+  // 加载状态
+  loading?: boolean
+  
   // 级联数据
   cascaderOptions?: any[]
+  
+  // 分隔线配置
+  dividerText?: string
+  dividerOrientation?: 'left' | 'center' | 'right'
+  dividerDashed?: boolean
   
   // 上传配置
   uploadConfig?: {

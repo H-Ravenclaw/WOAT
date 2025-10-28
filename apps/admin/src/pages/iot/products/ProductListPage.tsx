@@ -4,11 +4,11 @@
  */
 
 import React, { useState } from 'react'
-import { SmartCrudPage, AdminPageWrapper, productApi } from '@shared'
+import { SmartCrudPage, AdminPageWrapper, productApi, AssignUserModal } from '@shared'
 import { Button, Space, Tag, Divider, App } from 'antd'
 import { PlusOutlined, ReloadOutlined, EditOutlined, MoreOutlined, UserOutlined } from '@ant-design/icons'
 import type { TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
-import { ProductDetailDrawer, AssignUserModal, ModelConfigDrawer } from './components'
+import { ProductDetailDrawer, ModelConfigDrawer } from './components'
 import type { Product } from './types'
 import './style.scss'
 
@@ -18,7 +18,6 @@ const columns: TableColumn<Product>[] = [
     key: 'name',
     title: '产品名称',
     dataIndex: 'name',
-    width: 200,
     render: (text: string) => (
       <span style={{ fontWeight: 500 }}>{text}</span>
     )
@@ -27,7 +26,6 @@ const columns: TableColumn<Product>[] = [
     key: 'code',
     title: '产品代码',
     dataIndex: 'code',
-    width: 180,
     render: (text: string) => (
       <Tag color="blue">{text || '-'}</Tag>
     )
@@ -36,7 +34,6 @@ const columns: TableColumn<Product>[] = [
     key: 'status',
     title: '状态',
     dataIndex: 'status',
-    width: 120,
     align: 'center',
     render: (status: string) => (
       <span className={`status-tag ${status === 'enabled' ? 'enabled' : 'disabled'}`}>
@@ -48,7 +45,6 @@ const columns: TableColumn<Product>[] = [
     key: 'userName',
     title: '所属用户',
     dataIndex: 'userName',
-    width: 150,
     render: (userName: string) => (
       userName ? (
         <Tag color="blue" icon={<UserOutlined />}>{userName}</Tag>
@@ -323,7 +319,12 @@ export function ProductListPage() {
       {/* 分配用户弹窗 */}
       <AssignUserModal
         visible={assignUserVisible}
-        product={selectedProduct}
+        entity={selectedProduct}
+        entityType="产品"
+        entityFields={[
+          { label: '产品代码', value: selectedProduct?.code }
+        ]}
+        currentUser={selectedProduct?.userName}
         onOk={handleAssignUserSubmit}
         onCancel={() => setAssignUserVisible(false)}
       />

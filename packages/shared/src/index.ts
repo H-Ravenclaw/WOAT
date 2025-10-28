@@ -30,6 +30,7 @@ export * from './constants'
 
 // 上下文提供者
 export * from './contexts'
+export * from './config/amap'
 
 // 状态管理
 export * from './stores'

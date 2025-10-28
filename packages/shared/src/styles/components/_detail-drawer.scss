@@ -3,6 +3,9 @@
 // 用于用户详情、产品详情等抽屉组件
 // ===================================
 
+// 导入 SASS 变量（使其可以独立使用）
+@use '../abstracts' as *;
+
 // 导入动画定义
 @import '../../components/AdminPageWrapper/animations';
 
@@ -11,7 +14,6 @@
   background: linear-gradient(135deg, rgba(248, 250, 252, 0.95), rgba(241, 245, 249, 0.9));
   border-radius: $radius-lg;
   padding: $spacing-lg;
-  margin: $spacing-md 0;
   border-left: 4px solid $primary;
   box-shadow: 
     0 2px 8px rgba(0, 0, 0, 0.06),
@@ -46,9 +48,9 @@
     .info-item {
       display: flex;
       align-items: center;
-      padding: $spacing-sm;
+      padding: $spacing-xs;
       border-bottom: 1px solid rgba(0, 74, 255, 0.1);
-      margin-bottom: $spacing-md;
+      margin-bottom: $spacing-sm;
       transition: all 0.3s ease;
       
       &:hover {

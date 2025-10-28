@@ -20,6 +20,10 @@
 
 // 树形结构样式
 .device-group-tree {
+  .ant-tree-treenode {
+    width: 100%;
+  }
+  
   .ant-tree-node-content-wrapper {
     width: 100%;
   }

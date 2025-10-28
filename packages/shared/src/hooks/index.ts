@@ -9,6 +9,9 @@ export * from './useTable'
 export * from './useWebSocket'
 export * from './useErrorHandler'
 export * from './useCrudQuery'
+export * from './useProductOptions'
+export * from './useDeviceGroupOptions'
+export * from './useProtocolConfig'
 
 // 新增的IoT相关hooks
 export { useIotDeviceManager } from './useIotDeviceManager'

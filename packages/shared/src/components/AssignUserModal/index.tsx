@@ -1,23 +1,36 @@
 /**
- * 分配用户弹窗组件
+ * 通用分配用户弹窗组件
+ * 可用于产品、网关、设备等模块
  */
 
 import React, { useState, useEffect } from 'react'
 import { Modal, Table, Input, Descriptions, Tag, Divider } from 'antd'
 import { UserOutlined } from '@ant-design/icons'
-import { userApi } from '@shared'
-import type { Product } from '../types'
+import { userApi } from '../../services'
 
-interface AssignUserModalProps {
+export interface AssignUserModalProps {
   visible: boolean
-  product: Product | null
+  entity: {
+    id: string | number
+    name: string
+    [key: string]: any
+  } | null
+  entityType: string  // '产品'、'DTU网关'、'MQTT客户端'等
+  entityFields?: {    // 可选的额外字段显示
+    label: string
+    value: string | React.ReactNode
+  }[]
+  currentUser?: string  // 当前所属用户名
   onOk: (userId: string | number, userAccount: string) => void
   onCancel: () => void
 }
 
 export const AssignUserModal: React.FC<AssignUserModalProps> = ({
   visible,
-  product,
+  entity,
+  entityType,
+  entityFields = [],
+  currentUser,
   onOk,
   onCancel
 }) => {
@@ -55,12 +68,12 @@ export const AssignUserModal: React.FC<AssignUserModalProps> = ({
   // 打开弹窗时加载数据
   useEffect(() => {
     if (visible) {
-      setSelectedUserId(product?.createBy || null)
+      setSelectedUserId((entity as any)?.createBy || null)
       setUserPage(1)
       setUserSearchText('')
       loadUserList(1, userPageSize, '')
     }
-  }, [visible, product])
+  }, [visible, entity, userPageSize])
 
   // 用户搜索
   const handleUserSearch = (value: string) => {
@@ -86,26 +99,38 @@ export const AssignUserModal: React.FC<AssignUserModalProps> = ({
     }
   }
 
+  if (!entity) return null
+
   return (
     <Modal
-      title="分配所属用户"
+      title={`分配${entityType}所属用户`}
       open={visible}
       onOk={handleSubmit}
       onCancel={onCancel}
       width={800}
       zIndex={1001}
+      okButtonProps={{ disabled: !selectedUserId }}
     >
       <div style={{ padding: '10px 0' }}>
         <Descriptions column={2} size="small" style={{ marginBottom: '20px' }}>
-          <Descriptions.Item label="产品名称" span={1}>
-            <strong>{product?.name}</strong>
+          <Descriptions.Item label={`${entityType}名称`} span={entityFields.length > 0 ? 1 : 2}>
+            <strong>{entity.name}</strong>
           </Descriptions.Item>
-          <Descriptions.Item label="产品代码" span={1}>
-            {product?.code}
-          </Descriptions.Item>
+          
+          {/* 动态渲染额外字段 */}
+          {entityFields.map((field, index) => (
+            <Descriptions.Item 
+              key={index} 
+              label={field.label} 
+              span={1}
+            >
+              {field.value}
+            </Descriptions.Item>
+          ))}
+          
           <Descriptions.Item label="当前所属用户" span={2}>
-            {product?.userName ? (
-              <Tag color="blue">{product.userName}</Tag>
+            {currentUser ? (
+              <Tag color="blue" icon={<UserOutlined />}>{currentUser}</Tag>
             ) : (
               <span style={{ color: '#999' }}>未分配</span>
             )}
@@ -189,9 +214,10 @@ export const AssignUserModal: React.FC<AssignUserModalProps> = ({
           color: '#666'
         }}>
           <UserOutlined style={{ marginRight: '6px', color: '#1890ff' }} />
-          请在表格中选择一个用户作为此产品所属用户
+          请在表格中选择一个用户作为此{entityType}所属用户
         </div>
       </div>
     </Modal>
   )
 }
+

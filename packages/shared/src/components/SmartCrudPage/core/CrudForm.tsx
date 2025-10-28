@@ -4,7 +4,7 @@
  */
 
 import React, { memo, useEffect } from 'react'
-import { Modal, Form, Input, InputNumber, Select, Switch, DatePicker, TreeSelect } from 'antd'
+import { Modal, Form, Input, InputNumber, Select, Switch, DatePicker, TreeSelect, Divider } from 'antd'
 import type { FormInstance } from 'antd'
 import type { FormFieldConfig } from '../../../types/form'
 import type { BaseEntity } from '../../../types/base'
@@ -87,7 +87,7 @@ export interface CrudFormProps<T extends BaseEntity = any> {
 /**
  * 渲染单个表单字段
  */
-const renderFormField = (field: FormFieldConfig) => {
+const renderFormField = (field: FormFieldConfig, form: FormInstance) => {
   const commonProps = {
     placeholder: field.placeholder,
     disabled: field.disabled,
@@ -208,7 +208,7 @@ const renderFormField = (field: FormFieldConfig) => {
           label={field.label}
           rules={field.rules}
         >
-          <RangePicker {...commonProps} />
+          <RangePicker disabled={field.disabled} style={{ width: '100%' }} />
         </Form.Item>
       )
     
@@ -219,6 +219,18 @@ const renderFormField = (field: FormFieldConfig) => {
         </Form.Item>
       )
     
+    case 'divider':
+      return (
+        <Divider 
+          key={field.name}
+          orientation={field.dividerOrientation || 'left'}
+          dashed={field.dividerDashed !== false}
+          style={{ margin: '12px 0' }}
+        >
+          {field.dividerText}
+        </Divider>
+      )
+    
     case 'custom':
       return field.render ? (
         <Form.Item
@@ -227,7 +239,7 @@ const renderFormField = (field: FormFieldConfig) => {
           label={field.label}
           rules={field.rules}
         >
-          {field.render()}
+          {field.render(field, form)}
         </Form.Item>
       ) : null
     
@@ -284,7 +296,7 @@ export const CrudForm = memo<CrudFormProps>(({
         wrapperCol={wrapperCol}
         preserve={false}
       >
-        {fields.map(renderFormField)}
+        {fields.map(field => renderFormField(field, form))}
       </Form>
     </Modal>
   )

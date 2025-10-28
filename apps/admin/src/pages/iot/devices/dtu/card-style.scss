@@ -1,0 +1,333 @@
+// ===================================
+// DTU设备卡片式视图样式
+// ===================================
+
+// 顶部统计卡片
+.stat-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+  }
+}
+
+// 产品折叠面板
+.product-collapse {
+  .ant-collapse-item {
+    border: 2px solid #e8e8e8;
+    border-radius: 12px;
+    background: #fafafa;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    
+    &:hover {
+      border-color: #1890ff;
+      box-shadow: 0 4px 12px rgba(24, 144, 255, 0.15);
+    }
+    
+    &-active {
+      border-color: #1890ff;
+    }
+  }
+  
+  .ant-collapse-header {
+    padding: 12px 16px !important; // 进一步减小产品栏尺寸
+    background: linear-gradient(135deg, #f0f9ff 0%, #e6f7ff 100%);
+    
+    .ant-collapse-arrow {
+      font-size: 12px; // 进一步减小箭头尺寸
+      color: #1890ff;
+    }
+  }
+  
+  .ant-collapse-content {
+    background: #ffffff;
+  }
+  
+  .ant-collapse-content-box {
+    padding: 16px; // 减小内边距
+  }
+}
+
+// 产品头部
+.product-header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  
+  .product-name {
+    font-size: 14px; // 进一步减小字体
+    font-weight: 500; // 调整为中等粗细，因为已有 inline style
+    color: #262626;
+    line-height: 1.5; // 确保行高一致
+  }
+  
+  // 统计信息样式
+  .ant-statistic {
+    .ant-statistic-title {
+      font-size: 12px; // 减小标题字体
+    }
+    .ant-statistic-content {
+      font-size: 18px; // 减小数值字体
+    }
+  }
+}
+
+// 网关卡片
+.gateway-card {
+  border-radius: 8px;
+  border: 2px solid #d9d9d9; // 加粗边框，增强分界
+  background: linear-gradient(to bottom, #ffffff, #fafafa);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); // 增强阴影
+  transition: all 0.3s ease;
+  margin-bottom: 20px; // 增加网关卡片之间的间距
+  
+  &:last-child {
+    margin-bottom: 0; // 最后一个不需要底部间距
+  }
+  
+  &:hover {
+    border-color: #52c41a;
+    box-shadow: 0 4px 12px rgba(82, 196, 26, 0.15);
+  }
+  
+  .ant-card-head {
+    background: linear-gradient(135deg, #f6ffed 0%, #f0f9ff 100%);
+    border-bottom: 2px solid #d9f7be; // 加粗头部边框
+  }
+  
+  .ant-card-head-title {
+    padding: 12px 0;
+    width: 100%;
+  }
+  
+  .gateway-name {
+    font-size: 16px;
+    font-weight: 500;
+    color: #262626;
+  }
+  
+  .ant-card-body {
+    padding: 16px;
+  }
+}
+
+// 设备卡片
+.device-card {
+  border-radius: 8px;
+  border: 2px solid #e8e8e8; // 加粗边框
+  background: #ffffff; // 明确白色背景
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); // 增加阴影
+  transition: all 0.3s ease;
+  overflow: hidden;
+  margin-bottom: 12px; // 增加卡片间距
+  
+  &:last-child {
+    margin-bottom: 0; // 最后一个卡片不需要底部间距
+  }
+  
+  // 在线状态
+  &.online {
+    border-left: 4px solid #52c41a;
+    border-color: #d9f7be; // 浅绿色边框
+    
+    &:hover {
+      border-color: #52c41a;
+      box-shadow: 0 4px 16px rgba(82, 196, 26, 0.25);
+      transform: translateY(-4px);
+    }
+  }
+  
+  // 离线状态
+  &.offline {
+    border-left: 4px solid #bfbfbf;
+    border-color: #e8e8e8; // 灰色边框
+    background: #fafafa;
+    
+    &:hover {
+      border-color: #d9d9d9;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      transform: translateY(-2px);
+    }
+  }
+  
+  .ant-card-body {
+    padding: 16px;
+  }
+  
+  .ant-card-actions {
+    background: #fafafa;
+    border-top: 1px solid #f0f0f0;
+    
+    li {
+      margin: 8px 0;
+      
+      &:hover {
+        color: #1890ff;
+      }
+    }
+  }
+}
+
+// 设备卡片头部
+.device-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  
+  .device-info {
+    flex: 1;
+    
+    .device-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #262626;
+      margin-bottom: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .device-sn {
+      font-size: 12px;
+      color: #8c8c8c;
+      font-family: 'Monaco', 'Consolas', monospace;
+    }
+  }
+}
+
+// 设备统计信息
+.device-stats {
+  .stat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    
+    &:last-child {
+      margin-bottom: 0;
+    }
+    
+    .stat-label {
+      font-size: 12px;
+      color: #8c8c8c;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    
+    .stat-value {
+      font-size: 12px;
+      color: #262626;
+      flex: 1;
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-left: 8px;
+      
+      &.ellipsis {
+        max-width: 120px;
+      }
+    }
+  }
+}
+
+// 工具类
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// 响应式适配
+@media (max-width: 1200px) {
+  .product-header {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .product-collapse {
+    .ant-collapse-header {
+      padding: 16px !important;
+    }
+    
+    .ant-collapse-content-box {
+      padding: 16px;
+    }
+  }
+  
+  .gateway-card {
+    .ant-card-body {
+      padding: 12px;
+    }
+  }
+  
+  .device-card {
+    .ant-card-body {
+      padding: 12px;
+    }
+  }
+  
+  .product-header {
+    .product-name {
+      font-size: 16px;
+    }
+  }
+}
+
+// 动画效果
+@keyframes cardSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.device-card,
+.gateway-card {
+  animation: cardSlideIn 0.3s ease-out;
+}
+
+// 回到顶部按钮
+.back-to-top {
+  position: fixed;
+  right: 40px;
+  bottom: 100px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1890ff, #0050b3);
+  box-shadow: 0 4px 12px rgba(24, 144, 255, 0.3);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 20px;
+  z-index: 999;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: linear-gradient(135deg, #0050b3, #003a8c);
+    box-shadow: 0 6px 16px rgba(24, 144, 255, 0.5);
+    transform: translateY(-4px);
+  }
+  
+  &:active {
+    transform: translateY(-2px);
+  }
+}
+

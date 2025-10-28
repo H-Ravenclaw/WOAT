@@ -38,6 +38,8 @@ export const deviceApi = {
 export const productApi = {
   list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/product/view', { params }),
   getAll: () => apiClient.get<any[]>('/iot/product/list'),
+  listByType: (deviceType?: string) => 
+    apiClient.get<any[]>('/iot/product/listByType', { params: { deviceType } }),
   detail: (id: string | number) => apiClient.get<any>(`/iot/product/detail/${id}`),
   create: (data: any) => apiClient.post<any>('/iot/product/saveOrUpdate', data),
   update: (data: any) => apiClient.post<any>('/iot/product/saveOrUpdate', data),
@@ -74,7 +76,11 @@ export const protocolApi = {
   
   // 获取协议指令列表（包含下行/上行配置模板）
   getApis: (params: { id: string | number, type?: 'func' | 'event' }) => 
-    apiClient.get<any[]>('/iot/protocol/apis', { params })
+    apiClient.get<any[]>('/iot/protocol/apis', { params }),
+  
+  // 获取协议配置元数据（用于动态表单渲染）
+  getProtocolConfig: (params: { productId: string | number, type?: 'gateway' | 'child' }) => 
+    apiClient.get<any[]>('/iot/protocol/listProtocolConfigByProductId', { params })
 }
 
 // ========================================
@@ -139,6 +145,101 @@ export const gatewayApi = {
     apiClient.post<void>('/iot/gateway/child/add', { gatewayId, deviceId }),
   removeChildDevice: (gatewayId: string | number, deviceId: string | number) => 
     apiClient.post<void>('/iot/gateway/child/remove', { gatewayId, deviceId })
+}
+
+// ========================================
+// DTU网关管理
+// ========================================
+
+// DTU API 端点常量
+export const DTU_API_ENDPOINTS = {
+  VIEW: '/iot/dtu/view',
+  SAVE_OR_UPDATE: '/iot/dtu/saveOrUpdate',
+  DELETE: '/iot/dtu/del',
+  DETAIL: '/iot/dtu/detail',
+  PRODUCTS: '/iot/dtu/products'
+} as const
+
+export const dtuApi = {
+  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>(DTU_API_ENDPOINTS.VIEW, { params }),
+  detail: (id: string | number) => apiClient.get<any>(`${DTU_API_ENDPOINTS.DETAIL}/${id}`),
+  saveOrUpdate: (data: any) => apiClient.post<any>(DTU_API_ENDPOINTS.SAVE_OR_UPDATE, data),
+  delete: (ids: (string | number)[]) => apiClient.post<void>(DTU_API_ENDPOINTS.DELETE, ids),
+  
+  // DTU特有
+  getProducts: (deviceType?: string) => 
+    apiClient.get<any[]>(DTU_API_ENDPOINTS.PRODUCTS, { params: { deviceType } })
+}
+
+// ========================================
+// MQTT客户端管理
+// ========================================
+
+export const MQTT_API_ENDPOINTS = {
+  VIEW: '/iot/mqtt/view',
+  SAVE_OR_UPDATE: '/iot/mqtt/saveOrUpdate',
+  DELETE: '/iot/mqtt/del',
+  DETAIL: '/iot/mqtt/detail'
+} as const
+
+export const mqttApi = {
+  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>(MQTT_API_ENDPOINTS.VIEW, { params }),
+  detail: (id: string | number) => apiClient.get<any>(`${MQTT_API_ENDPOINTS.DETAIL}/${id}`),
+  saveOrUpdate: (data: any) => apiClient.post<any>(MQTT_API_ENDPOINTS.SAVE_OR_UPDATE, data),
+  delete: (ids: (string | number)[]) => apiClient.post<void>(MQTT_API_ENDPOINTS.DELETE, ids)
+}
+
+// ========================================
+// Modbus网关管理
+// ========================================
+
+export const MODBUS_API_ENDPOINTS = {
+  VIEW: '/iot/modbus/view',
+  SAVE_OR_UPDATE: '/iot/modbus/saveOrUpdate',
+  DELETE: '/iot/modbus/del',
+  DETAIL: '/iot/modbus/detail'
+} as const
+
+export const modbusApi = {
+  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>(MODBUS_API_ENDPOINTS.VIEW, { params }),
+  detail: (id: string | number) => apiClient.get<any>(`${MODBUS_API_ENDPOINTS.DETAIL}/${id}`),
+  saveOrUpdate: (data: any) => apiClient.post<any>(MODBUS_API_ENDPOINTS.SAVE_OR_UPDATE, data),
+  delete: (ids: (string | number)[]) => apiClient.post<void>(MODBUS_API_ENDPOINTS.DELETE, ids)
+}
+
+// ========================================
+// PLC设备管理
+// ========================================
+
+export const PLC_API_ENDPOINTS = {
+  VIEW: '/iot/plc/view',
+  SAVE_OR_UPDATE: '/iot/plc/saveOrUpdate',
+  DELETE: '/iot/plc/del',
+  DETAIL: '/iot/plc/detail'
+} as const
+
+export const plcApi = {
+  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>(PLC_API_ENDPOINTS.VIEW, { params }),
+  detail: (id: string | number) => apiClient.get<any>(`${PLC_API_ENDPOINTS.DETAIL}/${id}`),
+  saveOrUpdate: (data: any) => apiClient.post<any>(PLC_API_ENDPOINTS.SAVE_OR_UPDATE, data),
+  delete: (ids: (string | number)[]) => apiClient.post<void>(PLC_API_ENDPOINTS.DELETE, ids)
+}
+
+// ========================================
+// 设备分组管理
+// ========================================
+
+export const deviceGroupApi = {
+  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/deviceGroup/view', { params }),
+  getTree: (productId?: string | number) => {
+    const url = productId 
+      ? `/iot/deviceGroup/tree?productId=${productId}`
+      : '/iot/deviceGroup/tree'
+    return apiClient.get<any[]>(url)
+  },
+  detail: (id: string | number) => apiClient.get<any>(`/iot/deviceGroup/detail/${id}`),
+  saveOrUpdate: (data: any) => apiClient.post<any>('/iot/deviceGroup/saveOrUpdate', data),
+  delete: (ids: (string | number)[]) => apiClient.post<void>('/iot/deviceGroup/del', ids)
 }
 
 // ========================================

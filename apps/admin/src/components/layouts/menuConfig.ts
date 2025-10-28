@@ -54,24 +54,34 @@ export const menuItems: MenuProps['items'] = [
     label: 'IoT管理',
     children: [
       { key: 'products', icon: React.createElement(AppstoreOutlined), label: '产品管理' },
-      // { key: 'protocol', icon: React.createElement(ApiOutlined), label: '协议管理' },
-      { key: 'gateways', icon: React.createElement(ClusterOutlined), label: '网关管理' },
       { key: 'device-groups', icon: React.createElement(FolderOutlined), label: '设备分组' },
+      // { key: 'protocol', icon: React.createElement(ApiOutlined), label: '协议管理' },
+      { 
+        key: 'gateways', 
+        icon: React.createElement(ClusterOutlined), 
+        label: '网关管理',
+        children: [
+          { key: 'gateways-dtu', icon: React.createElement(ApiOutlined), label: 'DTU网关' },
+          // 暂时隐藏其他网关类型
+          // { key: 'gateways-mqtt', icon: React.createElement(SendOutlined), label: 'MQTT客户端' },
+          // { key: 'gateways-modbus', icon: React.createElement(DatabaseOutlined), label: 'Modbus网关' },
+          // { key: 'gateways-plc', icon: React.createElement(ClusterOutlined), label: 'PLC设备' },
+        ]
+      },
+      {
+        key: 'devices',
+        icon: React.createElement(MonitorOutlined),
+        label: '设备管理',
+        children: [
+          { key: 'devices-dtu', icon: React.createElement(ApiOutlined), label: 'DTU网关设备' },
+          { key: 'devices-mqtt', icon: React.createElement(ApiOutlined), label: 'MQTT网关设备' },
+          { key: 'devices-modbus', icon: React.createElement(ApiOutlined), label: 'Modbus网关设备' },
+          { key: 'devices-plc', icon: React.createElement(ApiOutlined), label: 'PLC网关设备' }
+        ]
+      },
       // { key: 'collect-task', icon: React.createElement(ClockCircleOutlined), label: '采集任务' },
       // { key: 'collect-data', icon: React.createElement(DatabaseOutlined), label: '采集数据' },
       // { key: 'monitor', icon: React.createElement(BarChartOutlined), label: '实时监控' }
-    ]
-  },
-  {
-    key: 'devices',
-    icon: React.createElement(MonitorOutlined),
-    label: '设备管理',
-    children: [
-      // { key: 'devices-direct', icon: React.createElement(MonitorOutlined), label: '直连设备' },
-      { key: 'devices-dtu', icon: React.createElement(ApiOutlined), label: 'DTU网关设备' },
-      // { key: 'devices-plc', icon: React.createElement(ApiOutlined), label: 'PLC网关设备' },
-      // { key: 'devices-mqtt', icon: React.createElement(ApiOutlined), label: 'MQTT网关设备' },
-      // { key: 'devices-modbus', icon: React.createElement(ApiOutlined), label: 'Modbus网关设备' }
     ]
   },
   {
@@ -134,6 +144,10 @@ export const routeMap: Record<string, string> = {
   products: '/iot/products',
   protocol: '/iot/protocol',
   gateways: '/iot/gateways',
+  'gateways-dtu': '/iot/gateways/dtu',
+  'gateways-mqtt': '/iot/gateways/mqtt',
+  'gateways-modbus': '/iot/gateways/modbus',
+  'gateways-plc': '/iot/gateways/plc',
   'device-groups': '/iot/device-groups',
   'collect-task': '/iot/collect-task',
   'collect-data': '/iot/collect-data',
@@ -164,6 +178,10 @@ export const breadcrumbMap: Record<string, string[]> = {
   '/iot/products': ['IoT管理', '产品管理'],
   '/iot/protocol': ['IoT管理', '协议管理'],
   '/iot/gateways': ['IoT管理', '网关管理'],
+  '/iot/gateways/dtu': ['IoT管理', '网关管理', 'DTU网关'],
+  '/iot/gateways/mqtt': ['IoT管理', '网关管理', 'MQTT客户端'],
+  '/iot/gateways/modbus': ['IoT管理', '网关管理', 'Modbus网关'],
+  '/iot/gateways/plc': ['IoT管理', '网关管理', 'PLC设备'],
   '/iot/device-groups': ['IoT管理', '设备分组'],
   '/iot/collect-task': ['IoT管理', '采集任务'],
   '/iot/collect-data': ['IoT管理', '采集数据'],

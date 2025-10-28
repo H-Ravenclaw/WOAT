@@ -396,6 +396,12 @@ function SmartCrudPageComponent<T extends BaseEntity = any>(props: SmartCrudPage
         />
       )
     }
+    if (field.type === 'custom' && field.render) {
+      return field.render(field, editForm)
+    }
+    if (field.type === 'hidden') {
+      return <Input type="hidden" />
+    }
     return <Input placeholder={field.placeholder} disabled={isDisabled} />
   }
 
@@ -539,6 +545,8 @@ function SmartCrudPageComponent<T extends BaseEntity = any>(props: SmartCrudPage
               label={field.label}
               rules={field.rules}
               required={field.required}
+              hidden={field.type === 'hidden'}
+              initialValue={field.initialValue}
             >
               {renderFormField(field)}
             </Form.Item>
@@ -555,7 +563,8 @@ function SmartCrudPageComponent<T extends BaseEntity = any>(props: SmartCrudPage
  * 导出 memo 优化版本的 SmartCrudPage
  * 避免不必要的重渲染
  */
-export const SmartCrudPage = React.memo(SmartCrudPageComponent) as typeof SmartCrudPageComponent
-SmartCrudPage.displayName = 'SmartCrudPage'
+const MemoizedSmartCrudPage = React.memo(SmartCrudPageComponent) as typeof SmartCrudPageComponent & { displayName?: string }
+MemoizedSmartCrudPage.displayName = 'SmartCrudPage'
+export const SmartCrudPage = MemoizedSmartCrudPage
 
 export default SmartCrudPage

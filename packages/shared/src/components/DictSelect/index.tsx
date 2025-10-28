@@ -62,12 +62,17 @@ const DictSelectComponent: React.FC<DictSelectProps> = ({
       items = items.filter(dictFilter)
     }
 
-    // 转换格式
-    return items.map(item => ({
-      label: (item as any)[labelField] || item.label,
-      value: (item as any)[valueField] || item.value,
-      disabled: item.status === 0, // status=0 表示禁用
-    }))
+    // 转换格式（过滤掉无效数据）
+    return items
+      .filter(item => {
+        const value = (item as any)[valueField] ?? item.value
+        return value !== undefined && value !== null
+      })
+      .map(item => ({
+        label: (item as any)[labelField] || item.label || '未命名',
+        value: (item as any)[valueField] ?? item.value,
+        disabled: item.status === 0, // status=0 表示禁用
+      }))
   }, [dictOptions, valueField, labelField, dictFilter])
 
   return (

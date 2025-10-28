@@ -4699,6 +4699,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@woat/shared@workspace:packages/shared"
   dependencies:
+    "@amap/amap-jsapi-loader": "npm:^1.0.1"
     "@ant-design/icons": "npm:^5.2.0"
     "@tanstack/react-query": "npm:^5.62.0"
     "@tanstack/react-query-devtools": "npm:^5.62.0"

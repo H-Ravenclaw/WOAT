@@ -265,22 +265,50 @@
 // Ant Design 组件样式覆盖
 // ===================================
 
-// Card 组件 - 移除默认的 border 和 background
-.ant-card {
-  background: transparent !important;
-  border: none !important;
-  
-  &.ant-card-bordered {
+// Card 组件样式控制
+.admin-page-wrapper,
+.admin-tech-page {
+  // 默认所有 Card 无边框透明背景（用于表格容器等）
+  .ant-card {
+    background: transparent !important;
     border: none !important;
+    
+    &.ant-card-bordered {
+      border: none !important;
+    }
   }
   
-  // 保留内边距和其他样式
-  .ant-card-body {
-    padding: 24px;
+  // 设备卡片需要边框，覆盖默认样式
+  .device-card.ant-card {
+    background: #ffffff !important;
+    border: 2px solid #e8e8e8 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    
+    &.online {
+      border-left: 4px solid #52c41a !important;
+      border-color: #d9f7be !important;
+    }
+    
+    &.offline {
+      border-left: 4px solid #bfbfbf !important;
+      border-color: #e8e8e8 !important;
+      background: #fafafa !important;
+    }
+  }
+  
+  // 网关卡片需要边框
+  .gateway-card.ant-card {
+    border: 2px solid #d9d9d9 !important;
+    background: linear-gradient(to bottom, #ffffff, #fafafa) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    
+    .ant-card-head {
+      border-bottom: 2px solid #d9f7be !important;
+    }
   }
   
   // 如果需要透明玻璃效果的 Card，可以添加 tech-card 类
-  &.tech-card {
+  .tech-card.ant-card {
     @include tech-glass-card();
   }
 }

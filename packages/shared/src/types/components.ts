@@ -261,6 +261,16 @@ export interface DictSelectProps {
   // 字典类型
   dictType: string
   
+  // 字段映射
+  valueField?: string  // 值字段名，默认 'value'
+  labelField?: string  // 标签字段名，默认 'label'
+  
+  // 缓存控制
+  useCache?: boolean   // 是否使用缓存，默认 true
+  
+  // 过滤器
+  dictFilter?: (item: any) => boolean  // 字典项过滤函数
+  
   // 选择器属性
   value?: any
   onChange?: (value: any) => void
@@ -270,6 +280,7 @@ export interface DictSelectProps {
   
   // 多选
   multiple?: boolean
+  mode?: 'multiple' | 'tags'
   
   // 显示模式
   showCode?: boolean // 显示字典代码

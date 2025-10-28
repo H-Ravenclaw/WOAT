@@ -30,9 +30,18 @@ const UserListPage = React.lazy(() => import('../../pages/system/users/UserListP
 const RoleListPage = React.lazy(() => import('../../pages/system/roles/RoleListPage'))
 const OrgListPage = React.lazy(() => import('../../pages/system/orgs/OrgListPage'))
 const ConfigListPage = React.lazy(() => import('../../pages/system/configs/ConfigListPage'))
-const DeviceListPage = React.lazy(() => import('../../pages/iot/devices/DeviceListPage'))
+// 设备管理页面
+const DtuDevicePage = React.lazy(() => import('../../pages/iot/devices/dtu/DtuDeviceCardPage'))
+const MqttDevicePage = React.lazy(() => import('../../pages/iot/devices/mqtt/MqttDevicePage'))
+const ModbusDevicePage = React.lazy(() => import('../../pages/iot/devices/modbus/ModbusDevicePage'))
+const PlcDevicePage = React.lazy(() => import('../../pages/iot/devices/plc/PlcDevicePage'))
 const ProductListPage = React.lazy(() => import('../../pages/iot/products/ProductListPage'))
 const GatewayListPage = React.lazy(() => import('../../pages/iot/gateways/GatewayListPage'))
+const DtuGatewayPage = React.lazy(() => import('../../pages/iot/gateways/dtu/DtuGatewayPage'))
+// 暂时隐藏其他网关类型
+// const MqttGatewayPage = React.lazy(() => import('../../pages/iot/gateways/mqtt/MqttGatewayPage'))
+// const ModbusGatewayPage = React.lazy(() => import('../../pages/iot/gateways/modbus/ModbusGatewayPage'))
+// const PlcGatewayPage = React.lazy(() => import('../../pages/iot/gateways/plc/PlcGatewayPage'))
 const DeviceGroupListPage = React.lazy(() => import('../../pages/iot/device-groups/DeviceGroupListPage'))
 const ProtocolListPage = React.lazy(() => import('../../pages/iot/protocol/ProtocolListPage'))
 const CollectTaskListPage = React.lazy(() => import('../../pages/iot/collect-task/CollectTaskListPage'))
@@ -73,15 +82,19 @@ export const AppRouter: React.FC = () => {
             <Route path="system/orgs" element={<OrgListPage />} />
             <Route path="system/configs" element={<ConfigListPage />} />
             {/* 设备管理子菜单 */}
-            <Route path="iot/devices/direct" element={<DeviceListPage />} />
-            <Route path="iot/devices/dtu" element={<DeviceListPage />} />
-            <Route path="iot/devices/plc" element={<DeviceListPage />} />
-            <Route path="iot/devices/mqtt" element={<DeviceListPage />} />
-            <Route path="iot/devices/modbus" element={<DeviceListPage />} />
+            <Route path="iot/devices/dtu" element={<DtuDevicePage />} />
+            <Route path="iot/devices/mqtt" element={<MqttDevicePage />} />
+            <Route path="iot/devices/modbus" element={<ModbusDevicePage />} />
+            <Route path="iot/devices/plc" element={<PlcDevicePage />} />
             {/* IoT管理 */}
             <Route path="iot/products" element={<ProductListPage />} />
             <Route path="iot/protocol" element={<ProtocolListPage />} />
             <Route path="iot/gateways" element={<GatewayListPage />} />
+            <Route path="iot/gateways/dtu" element={<DtuGatewayPage />} />
+            {/* 暂时隐藏其他网关类型路由 */}
+            {/* <Route path="iot/gateways/mqtt" element={<MqttGatewayPage />} /> */}
+            {/* <Route path="iot/gateways/modbus" element={<ModbusGatewayPage />} /> */}
+            {/* <Route path="iot/gateways/plc" element={<PlcGatewayPage />} /> */}
             <Route path="iot/device-groups" element={<DeviceGroupListPage />} />
             <Route path="iot/collect-task" element={<CollectTaskListPage />} />
             <Route path="iot/collect-data" element={<CollectDataPage />} />

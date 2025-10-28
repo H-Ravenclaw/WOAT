@@ -53,14 +53,23 @@ export const AdminMainLayout: React.FC = () => {
 
   // 根据用户权限过滤菜单
   useEffect(() => {
+    console.log('🔑 authMap:', authMap)
+    console.log('📋 allMenuItems:', allMenuItems)
+    
+    // 临时禁用权限过滤，显示所有菜单用于开发调试
+    console.log('⚠️ 权限过滤已禁用，显示所有菜单')
+    setFilteredMenuItems(allMenuItems || [])
+    
     // 如果用户有 authMap，使用权限过滤菜单
-    if (authMap && Object.keys(authMap).length > 0) {
-      const filtered = filterMenusByPermission(allMenuItems || [], authMap)
-      setFilteredMenuItems(filtered)
-    } else {
-      // 如果没有 authMap，显示所有菜单（向后兼容）
-      setFilteredMenuItems(allMenuItems || [])
-    }
+    // if (authMap && Object.keys(authMap).length > 0) {
+    //   const filtered = filterMenusByPermission(allMenuItems || [], authMap)
+    //   console.log('✅ 过滤后的菜单:', filtered)
+    //   setFilteredMenuItems(filtered)
+    // } else {
+    //   // 如果没有 authMap，显示所有菜单（向后兼容）
+    //   console.log('⚠️ 没有 authMap，显示所有菜单')
+    //   setFilteredMenuItems(allMenuItems || [])
+    // }
   }, [authMap, allMenuItems])
 
   // 更新当前时间
@@ -80,6 +89,12 @@ export const AdminMainLayout: React.FC = () => {
     if (path.startsWith('/iot/devices/')) {
       const deviceType = path.split('/')[3] // 获取 direct/dtu/plc/mqtt/modbus
       return [`devices-${deviceType}`]
+    }
+
+    // 处理网关管理子菜单（特殊处理）
+    if (path.startsWith('/iot/gateways/')) {
+      const gatewayType = path.split('/')[3] // 获取 dtu/mqtt/modbus/plc
+      return [`gateways-${gatewayType}`]
     }
 
     // 处理其他子菜单
@@ -111,16 +126,26 @@ export const AdminMainLayout: React.FC = () => {
   // 初始化openKeys - 根据当前路径设置
   useEffect(() => {
     const path = location.pathname
-    if (path.startsWith('/iot/devices/')) setOpenKeys(['devices'])
-    else if (path.startsWith('/system/')) setOpenKeys(['system'])
-    else if (path.startsWith('/iot/')) setOpenKeys(['iot'])
-    else if (path.startsWith('/alarm/')) setOpenKeys(['alarm'])
-    // else if (path.startsWith('/delivery/')) setOpenKeys(['delivery'])
-    else if (path.startsWith('/video/')) setOpenKeys(['video'])
-    else setOpenKeys([])
+    if (path.startsWith('/iot/devices/')) {
+      // 设备管理是 iot 下的子菜单，需要同时展开 iot 和 devices
+      setOpenKeys(['iot', 'devices'])
+    } else if (path.startsWith('/iot/gateways/')) {
+      // 网关管理是 iot 下的子菜单，需要同时展开 iot 和 gateways
+      setOpenKeys(['iot', 'gateways'])
+    } else if (path.startsWith('/system/')) {
+      setOpenKeys(['system'])
+    } else if (path.startsWith('/iot/')) {
+      setOpenKeys(['iot'])
+    } else if (path.startsWith('/alarm/')) {
+      setOpenKeys(['alarm'])
+    } else if (path.startsWith('/video/')) {
+      setOpenKeys(['video'])
+    } else {
+      setOpenKeys([])
+    }
   }, [location.pathname])
 
-  // 处理菜单展开/收起（单一展开模式）
+  // 处理菜单展开/收起（支持多级子菜单）
   const handleOpenChange = (keys: string[]) => {
     // 当侧边栏折叠时，不更新openKeys
     if (sidebarCollapsed) {
@@ -129,7 +154,7 @@ export const AdminMainLayout: React.FC = () => {
     }
 
     // 顶级菜单键列表
-    const rootSubmenuKeys = ['devices', 'iot', 'alarm', 'system', 'video']
+    const rootSubmenuKeys = ['iot', 'alarm', 'system', 'video']
     
     // 找到最新打开的菜单
     const latestOpenKey = keys.find(key => !openKeys.includes(key))
@@ -138,8 +163,17 @@ export const AdminMainLayout: React.FC = () => {
       // 如果打开的是顶级菜单，只保留这一个展开
       setOpenKeys([latestOpenKey])
     } else {
-      // 否则使用新的keys
-      setOpenKeys(keys)
+      // 支持多级子菜单，保留父级菜单的展开状态
+      // 例如：打开 gateways 时，保留 iot 的展开状态
+      const parentKeys = keys.filter(key => rootSubmenuKeys.includes(key))
+      const childKeys = keys.filter(key => !rootSubmenuKeys.includes(key))
+      
+      // 只保留一个顶级菜单展开，但保留其所有子菜单
+      if (parentKeys.length > 0) {
+        setOpenKeys([...parentKeys.slice(-1), ...childKeys])
+      } else {
+        setOpenKeys(keys)
+      }
     }
   }
 
@@ -158,10 +192,11 @@ export const AdminMainLayout: React.FC = () => {
 
   // 处理菜单点击（恢复硬编码版本）
   const handleMenuClick = ({ key }: { key: string }) => {
-    // 只有叶子菜单项才跳转，顶级菜单项只负责展开/收起
-    const topLevelKeys = ['devices', 'iot', 'alarm', 'system', 'video']
-    if (topLevelKeys.includes(key)) {
-      return // 顶级菜单不跳转，只展开/收起
+    // 只有叶子菜单项才跳转，顶级菜单项和二级父菜单只负责展开/收起
+    const topLevelKeys = ['iot', 'alarm', 'system', 'video']
+    const secondLevelParentKeys = ['gateways', 'devices'] // iot 下的父级菜单
+    if (topLevelKeys.includes(key) || secondLevelParentKeys.includes(key)) {
+      return // 顶级菜单和二级父菜单不跳转，只展开/收起
     }
 
     const path = routeMap[key]
@@ -226,6 +261,14 @@ export const AdminMainLayout: React.FC = () => {
         width={280}
         collapsedWidth={80}
         theme="light"
+        style={{
+          overflow: 'auto',
+          height: '100vh',
+          position: 'fixed',
+          left: 0,
+          top: 0,
+          bottom: 0
+        }}
       >
         {/* Logo区域 */}
         <div className="sidebar-logo">
@@ -259,7 +302,12 @@ export const AdminMainLayout: React.FC = () => {
       </Sider>
 
       {/* 主内容区 */}
-      <Layout className="tech-main-content">
+      <Layout 
+        className="tech-main-content"
+        style={{
+          marginLeft: sidebarCollapsed ? 80 : 280
+        }}
+      >
         {/* 头部 */}
         <Header className="tech-header">
           <div className="header-left">

@@ -25,7 +25,15 @@ export const backendPermToFrontendKeyMap: Record<string, string> = {
   // IoT管理
   'iot:product:view': 'products',
   'iot:device:view': 'devices',
+  'iot:dtu:child': 'devices-dtu',
+  'iot:mqtt:device:view': 'devices-mqtt',
+  'iot:modbus:device:view': 'devices-modbus',
+  'iot:plc:device:view': 'devices-plc',
   'iot:gateway:view': 'gateways',
+  'iot:dtu:view': 'gateways-dtu',
+  'iot:mqtt:view': 'gateways-mqtt',
+  'iot:modbus:view': 'gateways-modbus',
+  'iot:plc:view': 'gateways-plc',
   'iot:deviceGroup:view': 'device-groups',
   'iot:protocol:view': 'protocols',
   

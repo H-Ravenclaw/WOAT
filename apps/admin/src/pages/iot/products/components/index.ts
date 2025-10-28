@@ -3,5 +3,4 @@
  */
 
 export { ProductDetailDrawer } from './ProductDetailDrawer'
-export { AssignUserModal } from './AssignUserModal'
 export { ModelConfigDrawer } from './ModelConfig/ModelConfigDrawer'

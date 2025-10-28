@@ -45,6 +45,12 @@ export { SmartCrudPage } from './SmartCrudPage'
 export { ErrorBoundary, withErrorBoundary } from './ErrorBoundary'
 export type { ErrorBoundaryProps } from './ErrorBoundary'
 
+export { MapSelector } from './MapSelector'
+export type { MapSelectorProps } from './MapSelector'
+
+export { AssignUserModal } from './AssignUserModal'
+export type { AssignUserModalProps } from './AssignUserModal'
+
 // 待实现组件
 export const SmartForm = () => null
 export const SmartTable = () => null
