@@ -36,6 +36,7 @@ export const backendPermToFrontendKeyMap: Record<string, string> = {
   'iot:plc:view': 'gateways-plc',
   'iot:deviceGroup:view': 'device-groups',
   'iot:protocol:view': 'protocols',
+  'iot:dashboard:view': 'dashboards',
   
   // 告警管理
   'iot:eventSource:view': 'alarm-config',

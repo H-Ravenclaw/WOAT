@@ -28,6 +28,7 @@ import {
   FolderOutlined,
   ClockCircleOutlined,
   DatabaseOutlined,
+  DesktopOutlined,
 } from '@ant-design/icons'
 import type { MenuProps } from 'antd'
 
@@ -54,8 +55,6 @@ export const menuItems: MenuProps['items'] = [
     label: 'IoT管理',
     children: [
       { key: 'products', icon: React.createElement(AppstoreOutlined), label: '产品管理' },
-      { key: 'device-groups', icon: React.createElement(FolderOutlined), label: '设备分组' },
-      // { key: 'protocol', icon: React.createElement(ApiOutlined), label: '协议管理' },
       { 
         key: 'gateways', 
         icon: React.createElement(ClusterOutlined), 
@@ -68,15 +67,18 @@ export const menuItems: MenuProps['items'] = [
           // { key: 'gateways-plc', icon: React.createElement(ClusterOutlined), label: 'PLC设备' },
         ]
       },
+      { key: 'device-groups', icon: React.createElement(FolderOutlined), label: '设备分组' },
+      // { key: 'protocol', icon: React.createElement(ApiOutlined), label: '协议管理' },
       {
         key: 'devices',
         icon: React.createElement(MonitorOutlined),
         label: '设备管理',
         children: [
           { key: 'devices-dtu', icon: React.createElement(ApiOutlined), label: 'DTU网关设备' },
-          { key: 'devices-mqtt', icon: React.createElement(ApiOutlined), label: 'MQTT网关设备' },
-          { key: 'devices-modbus', icon: React.createElement(ApiOutlined), label: 'Modbus网关设备' },
-          { key: 'devices-plc', icon: React.createElement(ApiOutlined), label: 'PLC网关设备' }
+          // 暂时隐藏其他设备类型
+          // { key: 'devices-mqtt', icon: React.createElement(ApiOutlined), label: 'MQTT网关设备' },
+          // { key: 'devices-modbus', icon: React.createElement(ApiOutlined), label: 'Modbus网关设备' },
+          // { key: 'devices-plc', icon: React.createElement(ApiOutlined), label: 'PLC网关设备' }
         ]
       },
       // { key: 'collect-task', icon: React.createElement(ClockCircleOutlined), label: '采集任务' },
@@ -85,12 +87,17 @@ export const menuItems: MenuProps['items'] = [
     ]
   },
   {
+    key: 'dashboards',
+    icon: React.createElement(DesktopOutlined),
+    label: '大屏管理'
+  },
+  {
     key: 'alarm',
     icon: React.createElement(AlertOutlined),
     label: '告警管理',
     children: [
-      { key: 'alarm-config', icon: React.createElement(WarningOutlined), label: '告警配置' },
-      { key: 'alarm-record', icon: React.createElement(UnorderedListOutlined), label: '告警记录' }
+      { key: 'event-source', icon: React.createElement(WarningOutlined), label: '事件源' },
+      { key: 'scene-linkage', icon: React.createElement(UnorderedListOutlined), label: '场景联动' }
     ]
   },
   // {
@@ -149,14 +156,15 @@ export const routeMap: Record<string, string> = {
   'gateways-modbus': '/iot/gateways/modbus',
   'gateways-plc': '/iot/gateways/plc',
   'device-groups': '/iot/device-groups',
+  dashboards: '/iot/dashboards',
   'collect-task': '/iot/collect-task',
   'collect-data': '/iot/collect-data',
   monitor: '/iot/monitor',
   'message-config': '/delivery/message-config',
   'delivery-target': '/delivery/target',
   'delivery-record': '/delivery/record',
-  'alarm-config': '/alarm/config',
-  'alarm-record': '/alarm/record',
+  'event-source': '/alarm/event-source',
+  'scene-linkage': '/alarm/scene-linkage',
   'video-monitor': '/video/monitor',
   cameras: '/video/cameras'
 }
@@ -183,14 +191,15 @@ export const breadcrumbMap: Record<string, string[]> = {
   '/iot/gateways/modbus': ['IoT管理', '网关管理', 'Modbus网关'],
   '/iot/gateways/plc': ['IoT管理', '网关管理', 'PLC设备'],
   '/iot/device-groups': ['IoT管理', '设备分组'],
+  '/iot/dashboards': ['IoT管理', '大屏管理'],
   '/iot/collect-task': ['IoT管理', '采集任务'],
   '/iot/collect-data': ['IoT管理', '采集数据'],
   '/iot/monitor': ['IoT管理', '实时监控'],
   '/delivery/message-config': ['告警送达', '消息配置'],
   '/delivery/target': ['告警送达', '送达目标'],
   '/delivery/record': ['告警送达', '送达记录'],
-  '/alarm/config': ['告警管理', '告警配置'],
-  '/alarm/record': ['告警管理', '告警记录'],
+  '/alarm/event-source': ['告警管理', '事件源'],
+  '/alarm/scene-linkage': ['告警管理', '场景联动'],
   '/video/monitor': ['视频管理', '视频监控'],
   '/video/cameras': ['视频管理', '摄像头管理']
 }

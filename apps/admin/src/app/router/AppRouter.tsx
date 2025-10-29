@@ -13,10 +13,10 @@ import { AdminMainLayout } from '../../components/layouts/AdminMainLayout'
 const PortalLoginRedirect: React.FC = () => {
   useEffect(() => {
     const portalLoginUrl = import.meta.env.DEV 
-      ? import.meta.env.VITE_PORTAL_URL
+      ? `${import.meta.env.VITE_PORTAL_URL}/login`
       : '/login'
     
-    console.log(' 未登录，跳转到Portal登录页:', portalLoginUrl)
+    console.log('🔄 未登录，跳转到Portal登录页:', portalLoginUrl)
     window.location.href = portalLoginUrl
   }, [])
   
@@ -43,11 +43,12 @@ const DtuGatewayPage = React.lazy(() => import('../../pages/iot/gateways/dtu/Dtu
 // const ModbusGatewayPage = React.lazy(() => import('../../pages/iot/gateways/modbus/ModbusGatewayPage'))
 // const PlcGatewayPage = React.lazy(() => import('../../pages/iot/gateways/plc/PlcGatewayPage'))
 const DeviceGroupListPage = React.lazy(() => import('../../pages/iot/device-groups/DeviceGroupListPage'))
+const DashboardCardPage = React.lazy(() => import('../../pages/iot/dashboards/DashboardCardPage'))
 const ProtocolListPage = React.lazy(() => import('../../pages/iot/protocol/ProtocolListPage'))
 const CollectTaskListPage = React.lazy(() => import('../../pages/iot/collect-task/CollectTaskListPage'))
 const CollectDataPage = React.lazy(() => import('../../pages/iot/collect-data/CollectDataPage'))
-const AlarmConfigPage = React.lazy(() => import('../../pages/iot/alarm-config/AlarmConfigPage'))
-const AlarmRecordPage = React.lazy(() => import('../../pages/iot/alarm-record/AlarmRecordPage'))
+const EventSourcePage = React.lazy(() => import('../../pages/alarm/event-source/EventSourcePage'))
+const SceneLinkagePage = React.lazy(() => import('../../pages/alarm/scene-linkage/SceneLinkagePage'))
 const VideoMonitorPage = React.lazy(() => import('../../pages/video/monitor/VideoMonitorPage'))
 const CameraListPage = React.lazy(() => import('../../pages/video/cameras/CameraListPage'))
 const RealtimeDataPage = React.lazy(() => import('../../pages/iot/monitor/RealtimeDataPage'))
@@ -66,7 +67,7 @@ export const AppRouter: React.FC = () => {
             path="/login" 
             element={
               isAuthenticated ? 
-                <Navigate to="/dashboard" replace /> : 
+                <Navigate to="/iot/devices/dtu" replace /> : 
                 <LoginPage />
             } 
           />
@@ -96,11 +97,12 @@ export const AppRouter: React.FC = () => {
             {/* <Route path="iot/gateways/modbus" element={<ModbusGatewayPage />} /> */}
             {/* <Route path="iot/gateways/plc" element={<PlcGatewayPage />} /> */}
             <Route path="iot/device-groups" element={<DeviceGroupListPage />} />
+            <Route path="iot/dashboards" element={<DashboardCardPage />} />
             <Route path="iot/collect-task" element={<CollectTaskListPage />} />
             <Route path="iot/collect-data" element={<CollectDataPage />} />
             <Route path="iot/monitor" element={<RealtimeDataPage />} />
-            <Route path="alarm/config" element={<AlarmConfigPage />} />
-            <Route path="alarm/record" element={<AlarmRecordPage />} />
+            <Route path="alarm/event-source" element={<EventSourcePage />} />
+            <Route path="alarm/scene-linkage" element={<SceneLinkagePage />} />
             <Route path="video/monitor" element={<VideoMonitorPage />} />
             <Route path="video/cameras" element={<CameraListPage />} />
             <Route path="account/profile" element={<UserProfile />} />

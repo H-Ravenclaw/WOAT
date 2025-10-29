@@ -51,6 +51,9 @@ export type { MapSelectorProps } from './MapSelector'
 export { AssignUserModal } from './AssignUserModal'
 export type { AssignUserModalProps } from './AssignUserModal'
 
+export { default as HistoryRecordsModal } from './HistoryRecordsModal'
+export type { HistoryController } from './HistoryRecordsModal'
+
 // 待实现组件
 export const SmartForm = () => null
 export const SmartTable = () => null

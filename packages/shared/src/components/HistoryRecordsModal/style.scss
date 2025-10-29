@@ -1,0 +1,116 @@
+/**
+ * 历史记录Modal样式
+ * 修复时间选择器和按钮文字颜色问题
+ */
+
+.history-records-modal {
+  // 修复 Modal 标题内的组件文字颜色问题
+  .ant-modal-title {
+    // 标题文字本身保持渐变效果，但确保可见
+    > div > span:first-child {
+      // 这是 "设备名 - 历史记录" 文字
+      display: inline-block;
+      -webkit-text-fill-color: initial !important;
+      background-clip: initial !important;
+      -webkit-background-clip: initial !important;
+      color: rgba(59, 130, 246, 0.95) !important;
+      text-shadow: 
+        0 0 10px rgba(59, 130, 246, 0.3),
+        0 2px 4px rgba(0, 0, 0, 0.1) !important;
+    }
+    
+    // 时间选择器样式修复
+    .ant-picker {
+      -webkit-text-fill-color: initial !important;
+      background-clip: initial !important;
+      -webkit-background-clip: initial !important;
+      
+      input {
+        color: rgba(51, 65, 85, 0.9) !important;
+        -webkit-text-fill-color: rgba(51, 65, 85, 0.9) !important;
+        background: rgba(255, 255, 255, 0.9) !important;
+        
+        &::placeholder {
+          color: rgba(100, 116, 139, 0.5) !important;
+          -webkit-text-fill-color: rgba(100, 116, 139, 0.5) !important;
+        }
+      }
+      
+      // 时间选择器的图标
+      .ant-picker-suffix,
+      .ant-picker-separator {
+        color: rgba(100, 116, 139, 0.7) !important;
+        -webkit-text-fill-color: rgba(100, 116, 139, 0.7) !important;
+      }
+    }
+    
+    // 按钮样式修复
+    .ant-btn {
+      -webkit-text-fill-color: initial !important;
+      background-clip: initial !important;
+      -webkit-background-clip: initial !important;
+      
+      &:not(.ant-btn-primary) {
+        color: rgba(51, 65, 85, 0.9) !important;
+        -webkit-text-fill-color: rgba(51, 65, 85, 0.9) !important;
+        
+        &:hover {
+          color: rgba(59, 130, 246, 0.9) !important;
+          -webkit-text-fill-color: rgba(59, 130, 246, 0.9) !important;
+        }
+      }
+      
+      &.ant-btn-primary {
+        color: rgba(255, 255, 255, 0.95) !important;
+        -webkit-text-fill-color: rgba(255, 255, 255, 0.95) !important;
+      }
+      
+      &:disabled {
+        color: rgba(0, 0, 0, 0.25) !important;
+        -webkit-text-fill-color: rgba(0, 0, 0, 0.25) !important;
+      }
+    }
+    
+    // Space 组件内的所有文字
+    .ant-space {
+      -webkit-text-fill-color: initial !important;
+      background-clip: initial !important;
+      -webkit-background-clip: initial !important;
+    }
+  }
+  
+  // 确保表格和分页器的文字正常显示
+  .ant-modal-body {
+    .ant-table,
+    .ant-pagination {
+      color: rgba(51, 65, 85, 0.9) !important;
+      -webkit-text-fill-color: rgba(51, 65, 85, 0.9) !important;
+    }
+  }
+}
+
+// 时间选择器下拉面板样式修复
+.ant-picker-dropdown {
+  .ant-picker-header,
+  .ant-picker-body,
+  .ant-picker-footer {
+    color: rgba(51, 65, 85, 0.9) !important;
+    -webkit-text-fill-color: rgba(51, 65, 85, 0.9) !important;
+  }
+  
+  .ant-picker-cell {
+    color: rgba(51, 65, 85, 0.9) !important;
+    -webkit-text-fill-color: rgba(51, 65, 85, 0.9) !important;
+  }
+  
+  .ant-picker-time-panel-column {
+    color: rgba(51, 65, 85, 0.9) !important;
+    -webkit-text-fill-color: rgba(51, 65, 85, 0.9) !important;
+    
+    > li {
+      color: rgba(51, 65, 85, 0.9) !important;
+      -webkit-text-fill-color: rgba(51, 65, 85, 0.9) !important;
+    }
+  }
+}
+

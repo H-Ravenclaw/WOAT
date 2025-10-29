@@ -293,12 +293,6 @@ const DeviceGroupListPage: React.FC = () => {
         新增分组
       </Button>
       <Button
-        icon={<ReloadOutlined />}
-        onClick={loadGroups}
-      >
-        刷新
-      </Button>
-      <Button
         onClick={() => {
           // 递归展开所有节点
           const getAllKeys = (nodes: DataNode[]): Key[] => {
@@ -322,6 +316,12 @@ const DeviceGroupListPage: React.FC = () => {
         }}
       >
         收起全部
+      </Button>
+      <Button
+        icon={<ReloadOutlined />}
+        onClick={loadGroups}
+      >
+        刷新
       </Button>
     </Space>
   )

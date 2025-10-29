@@ -243,6 +243,30 @@ export const deviceGroupApi = {
 }
 
 // ========================================
+// 大屏管理
+// ========================================
+
+export const dashboardApi = {
+  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/dashboard/view', { params }),
+  detail: (id: string | number) => apiClient.get<any>(`/iot/dashboard/detail/${id}`),
+  create: (data: any) => apiClient.post<any>('/iot/dashboard/saveOrUpdate', data),
+  update: (data: any) => apiClient.post<any>('/iot/dashboard/saveOrUpdate', data),
+  delete: (ids: (string | number)[]) => apiClient.post<void>('/iot/dashboard/del', ids),
+  
+  // 获取编辑数据
+  getEditData: (id: string | number) => apiClient.get<any>(`/iot/dashboard/edit/${id}`),
+  
+  // 上传缩略图
+  uploadThumbnail: (file: File) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return apiClient.post<{ url: string }>('/common/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
+  }
+}
+
+// ========================================
 // 采集任务管理
 // ========================================
 

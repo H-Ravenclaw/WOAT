@@ -185,9 +185,9 @@ export function getAdminHomeUrl(): string {
   const isDevMode = isDev()
   const adminUrl = config.auth.adminUrl
   
-  // 🔥 简化逻辑：直接在 adminUrl 后面加 /dashboard
+  // 跳转到 DTU 网关设备管理页面
   // 环境变量已经包含了完整的基础路径
-  return `${adminUrl}/dashboard`
+  return `${adminUrl}/iot/devices/dtu`
 }
 
 /**

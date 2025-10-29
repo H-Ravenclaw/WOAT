@@ -213,7 +213,7 @@ export const AdminMainLayout: React.FC = () => {
       
       // 2. 跳转到 Portal 登录页
       const portalLoginUrl = import.meta.env.DEV 
-        ? import.meta.env.VITE_PORTAL_URL
+        ? `${import.meta.env.VITE_PORTAL_URL}/login`
         : '/login'
       
       console.log('🚪 退出登录，跳转到:', portalLoginUrl)

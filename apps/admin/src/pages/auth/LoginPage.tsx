@@ -29,11 +29,11 @@ const LoginPage: React.FC = () => {
   const navigate = useNavigate()
   const { login, isAuthenticated, initialized } = useAuthStore()
 
-  // 🔥 安全措施：如果用户已登录，自动跳转到 dashboard
+  // 🔥 安全措施：如果用户已登录，自动跳转到设备管理
   useEffect(() => {
     if (initialized && isAuthenticated) {
-      console.log('✅ Admin: 用户已登录，跳转到 dashboard')
-      navigate('/dashboard', { replace: true })
+      console.log('✅ Admin: 用户已登录，跳转到设备管理')
+      navigate('/iot/devices/dtu', { replace: true })
     }
   }, [initialized, isAuthenticated, navigate])
 
@@ -63,7 +63,7 @@ const LoginPage: React.FC = () => {
             }
             login(adminUser)
             message.success('登录成功')
-            navigate('/dashboard')
+            navigate('/iot/devices/dtu')
           } else {
             throw new Error('获取用户信息失败')
           }

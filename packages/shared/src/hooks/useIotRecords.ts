@@ -75,7 +75,6 @@ export function useIotRecords(options: UseIotRecordsOptions = {}): UseIotRecords
       
       const response = await iotService.exportCollectData(params)
       // TODO: 实现下载逻辑，根据实际API返回格式调整
-      console.log('Export records response:', response)
     } catch (err) {
       const error = err instanceof Error ? err : new Error('Failed to export records')
       setError(error)
@@ -139,7 +138,9 @@ export function useHistoryRecordsController(params: {
   }, [defaultRangeHours])
 
   const queryImpl = useCallback((qStart: string, qEnd: string, current = 1, size = pageSize) => {
-    if (!uid || !keyPoint || !qStart || !qEnd) return
+    if (!uid || !keyPoint || !qStart || !qEnd) {
+      return
+    }
     return fetchRecords({
       uid,
       keyPoint,
@@ -154,7 +155,9 @@ export function useHistoryRecordsController(params: {
   }, [uid, keyPoint, fetchRecords, pageSize])
 
   const open = useCallback(() => {
-    if (!uid) return
+    if (!uid) {
+      return
+    }
     const { s, e } = initRange()
     setVisible(true)
     queryImpl(s, e, 1, pageSize)

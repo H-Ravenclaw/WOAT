@@ -10,6 +10,8 @@ export interface BaseDevice {
   productId?: string | number // 所属产品ID
   productCode?: string       // 产品代码
   productName?: string       // 产品名称
+  deviceTypeId?: string | number // 设备类型ID
+  deviceTypeName?: string    // 设备类型名称
   deviceGroupId?: string | number // 所属分组ID
   deviceGroupName?: string   // 分组名称
   pid?: string | number      // 父设备ID（网关ID）

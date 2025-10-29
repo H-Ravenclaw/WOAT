@@ -36,7 +36,7 @@ function ExternalRedirect({ to }: { to: string }) {
         if (!adminUrl) {
           throw new Error('VITE_ADMIN_URL environment variable is required in development mode')
         }
-        window.location.href = `${adminUrl.replace(/\/$/, '')}/dashboard`
+        window.location.href = `${adminUrl.replace(/\/$/, '')}/iot/devices/dtu`
       } else {
         // 生产环境中，跳转到相对路径
         window.location.href = to

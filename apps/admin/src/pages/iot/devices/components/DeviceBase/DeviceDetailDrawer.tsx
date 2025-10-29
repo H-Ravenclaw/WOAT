@@ -71,15 +71,15 @@ export function DeviceDetailDrawer<T extends BaseDevice = BaseDevice>({
             </span>
           </div>
 
-          {/* 所属分组 */}
-          <div className="info-item">
-            <span className="label">所属分组:</span>
-            <span className="value">
-              {device.deviceGroupName ? (
-                <Tag color="cyan">{device.deviceGroupName}</Tag>
-              ) : '-'}
-            </span>
-          </div>
+          {/* 设备类型 */}
+          {device.deviceTypeName && (
+            <div className="info-item">
+              <span className="label">设备类型:</span>
+              <span className="value">
+                <Tag color="orange">{device.deviceTypeName}</Tag>
+              </span>
+            </div>
+          )}
 
           {/* 所属网关 */}
           {device.pname && (
@@ -90,6 +90,16 @@ export function DeviceDetailDrawer<T extends BaseDevice = BaseDevice>({
               </span>
             </div>
           )}
+
+          {/* 设备分组 */}
+          <div className="info-item">
+            <span className="label">设备分组:</span>
+            <span className="value">
+              {device.deviceGroupName ? (
+                <Tag color="cyan">{device.deviceGroupName}</Tag>
+              ) : '-'}
+            </span>
+          </div>
 
           {/* 设备状态 */}
           <div className="info-item">
