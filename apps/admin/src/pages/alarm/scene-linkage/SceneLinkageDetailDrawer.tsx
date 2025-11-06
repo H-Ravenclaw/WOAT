@@ -13,6 +13,7 @@ import {
 } from 'antd'
 import { DeleteOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons'
 import type { SceneLinkage } from '@shared'
+import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
 import { RuleConfigDrawer } from './RuleConfigDrawer'
 import '../../iot/devices/components/DeviceBase/style.scss'
 
@@ -106,48 +107,53 @@ export const SceneLinkageDetailDrawer: React.FC<SceneLinkageDetailDrawerProps> =
           {/* 操作按钮 */}
           <div className="info-actions">
             <Space direction="vertical" style={{ width: '100%' }}>
-              <Button 
+              <PermissionButton
+                permission="alarm-scene-linkage:edit"
                 block 
                 type="primary"
                 icon={<SettingOutlined />}
                 onClick={() => setRuleDrawerOpen(true)}
               >
                 配置联动规则
-              </Button>
+              </PermissionButton>
               
               {onAssignUser && (
-                <Button 
+                <PermissionButton
+                  permission="alarm-scene-linkage:assignUser"
                   block
                   icon={<UserOutlined />}
                   onClick={() => onAssignUser(data)}
                 >
                   分配用户
-                </Button>
+                </PermissionButton>
               )}
               
               {onToggleStatus && (
-                <Button 
+                <PermissionButton
+                  permission="alarm-scene-linkage:switch"
                   block
                   onClick={() => onToggleStatus(data)}
                 >
                   {data.status === 'enabled' ? '停用场景联动' : '启用场景联动'}
-                </Button>
+                </PermissionButton>
               )}
 
               {onDelete && (
-                <Popconfirm
-                  title="确定删除此场景联动吗？"
-                  onConfirm={() => {
-                    onDelete(data.id!)
-                    onClose()
-                  }}
-                  okText="确定"
-                  cancelText="取消"
-                >
-                  <Button block danger icon={<DeleteOutlined />}>
-                    删除场景联动
-                  </Button>
-                </Popconfirm>
+                <PermissionWrapper permissions="alarm-scene-linkage:delete">
+                  <Popconfirm
+                    title="确定删除此场景联动吗？"
+                    onConfirm={() => {
+                      onDelete(data.id!)
+                      onClose()
+                    }}
+                    okText="确定"
+                    cancelText="取消"
+                  >
+                    <Button block danger icon={<DeleteOutlined />}>
+                      删除场景联动
+                    </Button>
+                  </Popconfirm>
+                </PermissionWrapper>
               )}
             </Space>
           </div>

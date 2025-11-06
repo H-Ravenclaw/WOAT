@@ -13,6 +13,7 @@ import {
 } from 'antd'
 import { DeleteOutlined, UserOutlined } from '@ant-design/icons'
 import type { EventSource } from '@shared'
+import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
 import { getCronLabel } from '../utils/cronUtils'
 import '../../iot/devices/components/DeviceBase/style.scss'
 
@@ -148,39 +149,43 @@ export const EventSourceDetailDrawer: React.FC<EventSourceDetailDrawerProps> = (
         <div className="info-actions">
           <Space direction="vertical" style={{ width: '100%' }}>
             {onAssignUser && (
-              <Button 
+              <PermissionButton
+                permission="alarm-event-source:assignUser"
                 block
                 icon={<UserOutlined />}
                 onClick={() => onAssignUser(data)}
               >
                 分配用户
-              </Button>
+              </PermissionButton>
             )}
 
             {onToggleStatus && (
-              <Button 
+              <PermissionButton
+                permission="alarm-event-source:switch"
                 block
                 onClick={() => onToggleStatus(data)}
               >
                 {data.status === 'enabled' ? '停用事件源' : '启用事件源'}
-              </Button>
+              </PermissionButton>
             )}
 
             {onDelete && (
-              <Popconfirm
-                title="确定删除此事件源吗？"
-                description="注：将一并删除相关的场景联动配置"
-                onConfirm={() => {
-                  onDelete(data.id!)
-                  onClose()
-                }}
-                okText="确定"
-                cancelText="取消"
-              >
-                <Button block danger icon={<DeleteOutlined />}>
-                  删除事件源
-                </Button>
-              </Popconfirm>
+              <PermissionWrapper permissions="alarm-event-source:delete">
+                <Popconfirm
+                  title="确定删除此事件源吗？"
+                  description="注：将一并删除相关的场景联动配置"
+                  onConfirm={() => {
+                    onDelete(data.id!)
+                    onClose()
+                  }}
+                  okText="确定"
+                  cancelText="取消"
+                >
+                  <Button block danger icon={<DeleteOutlined />}>
+                    删除事件源
+                  </Button>
+                </Popconfirm>
+              </PermissionWrapper>
             )}
           </Space>
         </div>

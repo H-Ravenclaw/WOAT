@@ -431,6 +431,8 @@ export function convertPermissionsToAuthMap(permissions: string[]): Record<strin
 /**
  * 每个菜单对应的操作权限列表
  * 用于在权限分配弹窗中展示完整的权限树
+ * 
+ * 注意：这里的操作权限必须在 actionIdMapping 中存在对应的 ID
  */
 export const menuActionsMap: Record<string, Array<{ key: string; label: string }>> = {
   'users': [
@@ -438,8 +440,6 @@ export const menuActionsMap: Record<string, Array<{ key: string; label: string }
     { key: 'users:add', label: '新增' },
     { key: 'users:edit', label: '编辑' },
     { key: 'users:delete', label: '删除' },
-    { key: 'users:import', label: '导入' },
-    { key: 'users:export', label: '导出' },
     { key: 'users:reset-password', label: '重置密码' },
     { key: 'users:assign-role', label: '分配角色' },
   ],
@@ -514,6 +514,7 @@ export const menuActionsMap: Record<string, Array<{ key: string; label: string }
     { key: 'alarm-event-source:add', label: '新增' },
     { key: 'alarm-event-source:edit', label: '编辑' },
     { key: 'alarm-event-source:delete', label: '删除' },
+    { key: 'alarm-event-source:switch', label: '启用/停用' },
     { key: 'alarm-event-source:assignUser', label: '分配用户' },
   ],
   'alarm-scene-linkage': [
@@ -521,6 +522,7 @@ export const menuActionsMap: Record<string, Array<{ key: string; label: string }
     { key: 'alarm-scene-linkage:add', label: '新增' },
     { key: 'alarm-scene-linkage:edit', label: '编辑' },
     { key: 'alarm-scene-linkage:delete', label: '删除' },
+    { key: 'alarm-scene-linkage:switch', label: '启用/停用' },
     { key: 'alarm-scene-linkage:assignUser', label: '分配用户' },
   ],
   'alarm-records': [

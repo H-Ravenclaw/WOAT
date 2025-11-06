@@ -30,6 +30,7 @@ import {
   UserOutlined
 } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
+import { PermissionButton } from '@/components/PermissionButton'
 import { SceneLinkageDetailDrawer } from './SceneLinkageDetailDrawer'
 import { SceneLinkageFormModal } from './SceneLinkageFormModal'
 
@@ -299,14 +300,15 @@ const SceneLinkagePage: React.FC = () => {
       fixed: 'right',
       render: (_, record: SceneLinkage) => (
         <Space split={<Divider type="vertical" />}>
-          <Button 
+          <PermissionButton
+            permission="alarm-scene-linkage:edit"
             type="link" 
             size="small" 
             icon={<EditOutlined />}
             onClick={() => handleEdit(record)}
           >
             编辑
-          </Button>
+          </PermissionButton>
           <Button 
             type="link" 
             size="small" 
@@ -326,9 +328,14 @@ const SceneLinkagePage: React.FC = () => {
       <Button icon={<ReloadOutlined />} onClick={loadData}>
         刷新
       </Button>
-      <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
+      <PermissionButton 
+        permission="alarm-scene-linkage:add"
+        type="primary" 
+        icon={<PlusOutlined />} 
+        onClick={handleCreate}
+      >
         新增
-      </Button>
+      </PermissionButton>
     </Space>
   )
 

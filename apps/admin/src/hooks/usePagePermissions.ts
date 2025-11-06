@@ -18,18 +18,39 @@ interface PagePermissions {
   canAssignRole: boolean
   canAssignMenu: boolean
   canAssignData: boolean
+  canSwitch: boolean  // 启用/停用
+  canAssignUser: boolean  // 分配用户
+  canConfig: boolean  // 配置（如物模型配置）
+  canResetPassword: boolean  // 重置密码
+  canControl: boolean  // 控制（设备控制）
 }
 
 /**
  * 根据页面路径获取权限前缀
  */
 function getPermissionPrefix(pathname: string): string | null {
+  // 系统管理
   if (pathname.includes('/system/users')) return 'users'
   if (pathname.includes('/system/roles')) return 'roles'
   if (pathname.includes('/system/orgs')) return 'orgs'
+  
+  // IoT 管理
   if (pathname.includes('/iot/products')) return 'products'
+  if (pathname.includes('/iot/gateways')) return 'gateways'
   if (pathname.includes('/iot/devices')) return 'devices'
+  if (pathname.includes('/iot/device-groups')) return 'device-groups'
+  
+  // 告警管理
+  if (pathname.includes('/alarm/event-source')) return 'alarm-event-source'
+  if (pathname.includes('/alarm/scene-linkage')) return 'alarm-scene-linkage'
+  if (pathname.includes('/alarm/records')) return 'alarm-records'
   if (pathname.includes('/alarm/config')) return 'alarm-config'
+  
+  // 消息配置
+  if (pathname.includes('/alarm/message-config')) return 'message-config'
+  if (pathname.includes('/alarm/delivery-target')) return 'delivery-target'
+  if (pathname.includes('/alarm/delivery-record')) return 'delivery-record'
+  
   return null
 }
 
@@ -54,7 +75,12 @@ export function usePagePermissions(): PagePermissions {
       canExport: true,
       canAssignRole: true,
       canAssignMenu: true,
-      canAssignData: true
+      canAssignData: true,
+      canSwitch: true,
+      canAssignUser: true,
+      canConfig: true,
+      canResetPassword: true,
+      canControl: true
     }
   }
   
@@ -68,7 +94,12 @@ export function usePagePermissions(): PagePermissions {
     canExport: hasActionPermission(`${prefix}:export`, authMap),
     canAssignRole: hasActionPermission(`${prefix}:assign-role`, authMap),
     canAssignMenu: hasActionPermission(`${prefix}:assign-menu`, authMap),
-    canAssignData: hasActionPermission(`${prefix}:assign-data`, authMap)
+    canAssignData: hasActionPermission(`${prefix}:assign-data`, authMap),
+    canSwitch: hasActionPermission(`${prefix}:switch`, authMap),
+    canAssignUser: hasActionPermission(`${prefix}:assignUser`, authMap),
+    canConfig: hasActionPermission(`${prefix}:config`, authMap),
+    canResetPassword: hasActionPermission(`${prefix}:reset-password`, authMap),
+    canControl: hasActionPermission(`${prefix}:control`, authMap)
   }
 }
 

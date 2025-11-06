@@ -30,6 +30,7 @@ import {
   UserOutlined
 } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
+import { PermissionButton } from '@/components/PermissionButton'
 import { EventSourceDetailDrawer } from './EventSourceDetailDrawer'
 import { EventSourceFormModal } from './EventSourceFormModal'
 import { getCronLabel } from '../utils/cronUtils'
@@ -431,14 +432,15 @@ const EventSourcePage: React.FC = () => {
       fixed: 'right',
       render: (_, record: EventSource) => (
         <Space split={<Divider type="vertical" />}>
-          <Button 
+          <PermissionButton
+            permission="alarm-event-source:edit"
             type="link" 
             size="small" 
             icon={<EditOutlined />}
             onClick={() => handleEdit(record)}
           >
             编辑
-          </Button>
+          </PermissionButton>
           <Button 
             type="link" 
             size="small" 
@@ -458,9 +460,14 @@ const EventSourcePage: React.FC = () => {
       <Button icon={<ReloadOutlined />} onClick={loadData}>
         刷新
       </Button>
-      <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
+      <PermissionButton 
+        permission="alarm-event-source:add"
+        type="primary" 
+        icon={<PlusOutlined />} 
+        onClick={handleCreate}
+      >
         新增
-      </Button>
+      </PermissionButton>
     </Space>
   )
 

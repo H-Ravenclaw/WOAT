@@ -17,6 +17,7 @@ import {
 } from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 import type { DataNode } from 'antd/es/tree'
+import { PermissionButton } from '@/components/PermissionButton'
 
 interface Organization extends BaseEntity {
   name: string
@@ -232,14 +233,15 @@ const OrgListPage: React.FC = () => {
     
     return (
       <Space size="small" split={<Divider type="vertical" />}>
-        <Button
+        <PermissionButton
+          permission="orgs:edit"
           type="link"
           size="small"
           icon={<EditOutlined />}
           onClick={() => actions.onEdit(record)}
         >
           编辑
-        </Button>
+        </PermissionButton>
         <Button
           type="link"
           size="small"
@@ -280,13 +282,14 @@ const OrgListPage: React.FC = () => {
 
   const headerActions = (
     <Space>
-      <Button
+      <PermissionButton
+        permission="orgs:add"
         type="primary"
         icon={<PlusOutlined />}
         onClick={handleCreate}
       >
         新增机构
-      </Button>
+      </PermissionButton>
       <Button
         icon={<ReloadOutlined />}
         onClick={handleRefresh}

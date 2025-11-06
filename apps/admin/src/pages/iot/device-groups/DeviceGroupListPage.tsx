@@ -35,6 +35,7 @@ import {
 } from '@ant-design/icons'
 import type { DataNode } from 'antd/es/tree'
 import type { Key } from 'react'
+import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
 import './styles.scss'
 
 interface DeviceGroup {
@@ -248,34 +249,38 @@ const DeviceGroupListPage: React.FC = () => {
         </div>
         <div className="tree-node-actions" onClick={e => e.stopPropagation()}>
           <Space size="small">
-            <Button
+            <PermissionButton
+              permission="device-groups:add"
               type="link"
               size="small"
               icon={<AppstoreAddOutlined />}
               onClick={() => handleOpenModal(undefined, group)}
               title="添加子分组"
             />
-            <Button
+            <PermissionButton
+              permission="device-groups:edit"
               type="link"
               size="small"
               icon={<EditOutlined />}
               onClick={() => handleOpenModal(group)}
               title="编辑"
             />
-            <Popconfirm
-              title="确定删除此分组吗？"
-              onConfirm={() => handleDelete(group)}
-              okText="确定"
-              cancelText="取消"
-            >
-              <Button
-                type="link"
-                size="small"
-                danger
-                icon={<DeleteOutlined />}
-                title="删除"
-              />
-            </Popconfirm>
+            <PermissionWrapper permissions="device-groups:delete">
+              <Popconfirm
+                title="确定删除此分组吗？"
+                onConfirm={() => handleDelete(group)}
+                okText="确定"
+                cancelText="取消"
+              >
+                <Button
+                  type="link"
+                  size="small"
+                  danger
+                  icon={<DeleteOutlined />}
+                  title="删除"
+                />
+              </Popconfirm>
+            </PermissionWrapper>
           </Space>
         </div>
       </div>
@@ -285,13 +290,14 @@ const DeviceGroupListPage: React.FC = () => {
   // 页面头部操作按钮
   const headerActions = (
     <Space>
-      <Button
+      <PermissionButton
+        permission="device-groups:add"
         type="primary"
         icon={<PlusOutlined />}
         onClick={() => handleOpenModal()}
       >
         新增分组
-      </Button>
+      </PermissionButton>
       <Button
         onClick={() => {
           // 递归展开所有节点
@@ -400,24 +406,27 @@ const DeviceGroupListPage: React.FC = () => {
                 
                 <div className="detail-actions">
                   <Space>
-                    <Button
+                    <PermissionButton
+                      permission="device-groups:edit"
                       type="primary"
                       icon={<EditOutlined />}
                       onClick={() => handleOpenModal(selectedGroup)}
                     >
                       编辑分组
-                    </Button>
-                    <Popconfirm
-                      title="确定删除此分组吗？"
-                      description="删除后将无法恢复"
-                      onConfirm={() => handleDelete(selectedGroup)}
-                      okText="确定"
-                      cancelText="取消"
-                    >
-                      <Button danger icon={<DeleteOutlined />}>
-                        删除分组
-                      </Button>
-                    </Popconfirm>
+                    </PermissionButton>
+                    <PermissionWrapper permissions="device-groups:delete">
+                      <Popconfirm
+                        title="确定删除此分组吗？"
+                        description="删除后将无法恢复"
+                        onConfirm={() => handleDelete(selectedGroup)}
+                        okText="确定"
+                        cancelText="取消"
+                      >
+                        <Button danger icon={<DeleteOutlined />}>
+                          删除分组
+                        </Button>
+                      </Popconfirm>
+                    </PermissionWrapper>
                   </Space>
                 </div>
               </div>

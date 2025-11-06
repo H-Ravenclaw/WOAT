@@ -10,6 +10,7 @@ import { PlusOutlined, ReloadOutlined, EditOutlined, MoreOutlined, UserOutlined 
 import type { TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 import { ProductDetailDrawer, ModelConfigDrawer } from './components'
 import type { Product } from './types'
+import { PermissionButton } from '@/components/PermissionButton'
 import './style.scss'
 
 // 表格列配置
@@ -214,13 +215,14 @@ export function ProductListPage() {
 
   const headerActions = (
     <Space>
-      <Button
+      <PermissionButton
+        permission="products:add"
         type="primary"
         icon={<PlusOutlined />}
         onClick={handleCreate}
       >
         新增产品
-      </Button>
+      </PermissionButton>
       <Button
         icon={<ReloadOutlined />}
         onClick={handleRefresh}
@@ -234,14 +236,15 @@ export function ProductListPage() {
 
   const renderActions = (record: Product, { onEdit }: { onEdit: (record: Product) => void }) => (
     <Space split={<Divider type="vertical" />}>
-      <Button
+      <PermissionButton
+        permission="products:edit"
         type="link"
         size="small"
         icon={<EditOutlined />}
         onClick={() => onEdit(record)}
       >
         编辑
-      </Button>
+      </PermissionButton>
       <Button
         type="link"
         size="small"
