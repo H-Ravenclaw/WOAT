@@ -138,31 +138,23 @@ export const frontendKeyToBackendPermMap: Record<string, string> = Object.entrie
  * TODO: 后续考虑移除此映射，直接使用后端的菜单树
  */
 export const menuIdMapping: Record<string, number> = {
-  'dashboard': 1060,
-  'iot': 1066,
   'products': 1266,  // 产品管理菜单ID
-  'gateways': 1070,
-  'device-groups': 1368,  // 设备分组菜单ID
-  'devices': 1072,
-  'monitor': 1090,
-  'alarm': 1092,
-  'alarm-config': 1093,
-  'alarm-record': 1094,
+  'gateways': 1441,
+  'device-groups': 1367,  // 设备分组菜单ID
+  'devices': 1446,
+  'alarm': 1373,
+  'alarm-config': 1391,
   'alarm-event-source': 1379,  // 事件源菜单ID
   'alarm-scene-linkage': 1384,  // 场景联动菜单ID
-  'alarm-records': 1094,  // 告警记录菜单ID（与 alarm-record 相同）
-  'delivery': 1108,
-  'message-config': 1113,
-  'delivery-target': 1114,
-  'delivery-record': 1115,
-  'system': 1116,
-  'users': 1120,  // 用户管理菜单ID
-  'roles': 1118,
-  'orgs': 1119,
-  'configs': 1120,
-  'video': 1121,
-  'video-monitor': 1122,
-  'cameras': 1123,
+  'alarm-records': 1386,  // 告警记录菜单ID
+  'delivery': 1385,
+  'message-config': 1391,
+  'delivery-target': 1114, // 未使用，未验证
+  'delivery-record': 1115, // 未使用，未验证
+  'system': 1058,
+  'users': 1060,  // 用户管理菜单ID
+  'roles': 1065,
+  'orgs': 1108,
 }
 
 export const menuKeyMapping: Record<number, string> = Object.entries(menuIdMapping).reduce(
