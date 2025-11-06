@@ -7,7 +7,7 @@ import React, { useState, useMemo } from 'react'
 import { BaseGatewayList, GatewayDetailDrawer, type BaseGateway } from '../components/GatewayBase'
 import { Tag, Button, Space, Divider, message } from 'antd'
 import { EditOutlined, MoreOutlined } from '@ant-design/icons'
-import { useProductOptions, useDeviceGroupOptions, useProtocolConfig, AssignUserModal, modbusApi } from '@shared'
+import { useProductOptions, useDeviceGroupOptions, useProtocolConfig, AssignUserModal, modbusApi, apiClient } from '@shared'
 import type { TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 
 interface ModbusGateway extends BaseGateway {
@@ -262,7 +262,12 @@ const ModbusGatewayPage: React.FC = () => {
         formFields={formFields}
         customActionRender={renderActions}
         api={{
-          list: modbusApi.list,
+          list: (params?: any) => {
+            // ⚠️ 重要：确保只查询网关类型的设备 (deviceType=Gateway)
+            return apiClient.get('/iot/modbus/view', { 
+              params: { ...params, deviceType: 'Gateway' } 
+            })
+          },
           create: modbusApi.saveOrUpdate,
           update: modbusApi.saveOrUpdate,
           delete: modbusApi.delete

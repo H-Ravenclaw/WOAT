@@ -20,7 +20,7 @@ export const useAuthStore = create<AuthState>()(
       ...createAuthBaseSlice<User>(set),
     }),
     {
-      name: 'portal-auth-storage',
+      name: 'woat-portal-auth',  // ← 统一使用 'woat-portal-auth'
       partialize: (state) => ({
         user: state.user,
         initialized: state.initialized,

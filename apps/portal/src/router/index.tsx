@@ -61,14 +61,9 @@ export function AppRouter() {
         {/* Public routes */}
         <Route path="/login" element={<Login />} />
         
-        {/* Root path - redirect authenticated users to Admin, others to login */}
-        <Route path="/" element={
-          isAuthed ? (
-            <ExternalRedirect to={getAdminHomeUrl()} />
-          ) : (
-            <Navigate to="/login" replace />
-          )
-        } />
+        {/* Root path - redirect to login, never auto-redirect to Admin */}
+        {/* 🔥 让 Login 组件在登录成功后手动跳转到 Admin */}
+        <Route path="/" element={<Navigate to="/login" replace />} />
         
         {/* Protected routes - allow normal access to portal pages */}
         <Route element={<ProtectedRoute isAuthenticated={isAuthed} isReady={isReady}><AppLayout /></ProtectedRoute>}>

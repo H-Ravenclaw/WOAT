@@ -93,7 +93,7 @@ const DashboardCardPage: React.FC = () => {
   
   // 搜索过滤
   const [searchKeyword, setSearchKeyword] = useState('')
-  const [deviceFilter, setDeviceFilter] = useState<string>('')
+  const [deviceFilter, setDeviceFilter] = useState<string | undefined>(undefined)
   
   // 弹窗状态
   const [modalVisible, setModalVisible] = useState(false)
@@ -390,7 +390,7 @@ const DashboardCardPage: React.FC = () => {
 
   // 头部操作按钮
   const headerActions = (
-    <Space>
+    <Space size="middle" wrap>
       <Button
         type="primary"
         icon={<PlusOutlined />}
@@ -398,6 +398,27 @@ const DashboardCardPage: React.FC = () => {
       >
         新增大屏
       </Button>
+      <Input
+        placeholder="搜索大屏名称或设备名称"
+        prefix={<SearchOutlined />}
+        value={searchKeyword}
+        onChange={(e) => setSearchKeyword(e.target.value)}
+        style={{ width: 260 }}
+        allowClear
+      />
+      <Select
+        placeholder="选择设备"
+        value={deviceFilter}
+        onChange={setDeviceFilter}
+        style={{ width: 180 }}
+        allowClear
+        options={deviceOptions}
+        loading={deviceLoading}
+        showSearch
+        filterOption={(input, option) =>
+          String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+        }
+      />
       <Button
         icon={<ReloadOutlined />}
         onClick={loadData}
@@ -446,49 +467,6 @@ const DashboardCardPage: React.FC = () => {
           </Card>
         </Col>
       </Row>
-
-      {/* 搜索栏 */}
-      <Card style={{ marginBottom: 24 }} variant="borderless">
-        <Space size="middle" wrap style={{ width: '100%' }}>
-          <Input
-            placeholder="搜索大屏名称或设备名称"
-            prefix={<SearchOutlined />}
-            value={searchKeyword}
-            onChange={(e) => setSearchKeyword(e.target.value)}
-            style={{ width: 300 }}
-            allowClear
-          />
-          <Select
-            placeholder="筛选设备"
-            value={deviceFilter}
-            onChange={setDeviceFilter}
-            style={{ width: 200 }}
-            allowClear
-            options={deviceOptions}
-            loading={deviceLoading}
-            showSearch
-            filterOption={(input, option) =>
-              String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-            }
-          />
-          <Button
-            type="primary"
-            icon={<SearchOutlined />}
-            onClick={() => {}}
-          >
-            搜索
-          </Button>
-          <Button
-            icon={<ReloadOutlined />}
-            onClick={() => {
-              setSearchKeyword('')
-              setDeviceFilter('')
-            }}
-          >
-            重置
-          </Button>
-        </Space>
-      </Card>
 
       {/* 大屏卡片列表 */}
       <Spin spinning={loading}>

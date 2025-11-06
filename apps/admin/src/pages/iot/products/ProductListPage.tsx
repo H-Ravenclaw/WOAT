@@ -64,12 +64,12 @@ const searchFields: SearchFieldConfig[] = [
     placeholder: '请输入产品名称'
   },
   {
-    name: 'type',
-    label: '产品类型',
+    name: 'status',
+    label: '产品状态',
     type: 'select',
     options: [
-      { label: '网关产品', value: 'gateway' },
-      { label: '设备产品', value: 'device' }
+      { label: '启用', value: 'enabled' },
+      { label: '停用', value: 'disabled' }
     ]
   }
 ]
@@ -158,7 +158,6 @@ export function ProductListPage() {
       setSelectedProduct(null)
       setRefreshKey(prev => prev + 1)
     } catch (error) {
-      console.error('删除产品失败:', error)
       message.error('删除失败')
     }
   }

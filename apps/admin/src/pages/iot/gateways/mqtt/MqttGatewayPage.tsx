@@ -7,7 +7,7 @@ import React, { useState, useMemo } from 'react'
 import { BaseGatewayList, GatewayDetailDrawer, type BaseGateway } from '../components/GatewayBase'
 import { Tag, Button, Space, Divider, message } from 'antd'
 import { EditOutlined, MoreOutlined } from '@ant-design/icons'
-import { useProductOptions, useDeviceGroupOptions, useProtocolConfig, AssignUserModal, mqttApi } from '@shared'
+import { useProductOptions, useDeviceGroupOptions, useProtocolConfig, AssignUserModal, mqttApi, apiClient } from '@shared'
 import type { TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 
 interface MqttGateway extends BaseGateway {
@@ -264,7 +264,12 @@ const MqttGatewayPage: React.FC = () => {
         formFields={formFields}
         customActionRender={renderActions}
         api={{
-          list: mqttApi.list,
+          list: (params?: any) => {
+            // ⚠️ 重要：确保只查询网关类型的设备 (deviceType=Gateway)
+            return apiClient.get('/iot/mqtt/view', { 
+              params: { ...params, deviceType: 'Gateway' } 
+            })
+          },
           create: mqttApi.saveOrUpdate,
           update: mqttApi.saveOrUpdate,
           delete: mqttApi.delete

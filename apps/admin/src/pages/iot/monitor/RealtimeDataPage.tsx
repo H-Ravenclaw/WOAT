@@ -43,8 +43,9 @@ const RealtimeDataPage: React.FC = () => {
       })
       
       if (response.success && response.data) {
-        // response.data 是 DeviceData[]，直接使用
-        setDevices(response.data)
+        // response.data 是 PaginatedData，提取 records
+        const devices = response.data?.records || (Array.isArray(response.data) ? response.data : [])
+        setDevices(devices)
       }
     } catch (error) {
       console.error('加载设备失败:', error)

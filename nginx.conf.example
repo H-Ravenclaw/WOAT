@@ -1,0 +1,141 @@
+# WOAT Nginx 配置示例
+# 
+# 使用方法：
+# 1. 复制此文件到 Nginx 配置目录：sudo cp nginx.conf.example /etc/nginx/sites-available/woat
+# 2. 修改路径为实际的项目路径
+# 3. 创建符号链接：sudo ln -s /etc/nginx/sites-available/woat /etc/nginx/sites-enabled/
+# 4. 测试配置：sudo nginx -t
+# 5. 重启 Nginx：sudo systemctl restart nginx
+#
+# Admin 应用监听 / 路径
+# Portal 应用监听 /dashboard 路径
+
+server {
+    listen 80;
+    server_name localhost;  # 根据实际情况修改为你的域名
+    
+    # 字符集
+    charset utf-8;
+    
+    # 日志
+    access_log /var/log/nginx/woat_access.log;
+    error_log /var/log/nginx/woat_error.log;
+    
+    # 根目录（指向项目根目录）
+    # ⚠️ 请修改为实际的项目根目录路径，例如：/var/www/woat 或 /home/user/workspace/WOAT
+    root /path/to/WOAT;
+    
+    # ===================================
+    # Admin 应用 - 监听 / 路径
+    # ===================================
+    location / {
+        # ⚠️ 请修改为实际的 dist 目录路径
+        alias /path/to/WOAT/dist/;
+        
+        # 尝试文件，如果不存在则返回 index.html（支持前端路由）
+        try_files $uri $uri/ /index.html;
+        
+        # 静态资源缓存
+        location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+            expires 1y;
+            add_header Cache-Control "public, immutable";
+            access_log off;
+        }
+    }
+    
+    # ===================================
+    # Portal 应用 - 监听 /dashboard 路径
+    # ===================================
+    location /dashboard {
+        # ⚠️ 请修改为实际的 dashboard 目录路径
+        alias /path/to/WOAT/dashboard/;
+        
+        # 移除 /dashboard 前缀后查找文件
+        rewrite ^/dashboard(/.*)$ $1 break;
+        
+        # 尝试文件，如果不存在则返回 index.html（支持前端路由）
+        try_files $uri $uri/ /dashboard/index.html;
+        
+        # 静态资源缓存（包括 3D 模型和纹理）
+        location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|bin|gltf|hdr|mp4)$ {
+            expires 1y;
+            add_header Cache-Control "public, immutable";
+            access_log off;
+        }
+    }
+    
+    # Portal 的资源文件（models、textures、ui 等）也需要处理
+    location ~ ^/dashboard/(models|textures|ui|mockServiceWorker\.js) {
+        # ⚠️ 请修改为实际的 dashboard 目录路径
+        alias /path/to/WOAT/dashboard/$1;
+        rewrite ^/dashboard(/.*)$ $1 break;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+    
+    # ===================================
+    # API 代理（可选）
+    # ===================================
+    location /api {
+        # ⚠️ 请修改为实际的后端服务器地址
+        proxy_pass http://localhost:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+        
+        # 超时设置
+        proxy_connect_timeout 60s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 60s;
+    }
+    
+    # ===================================
+    # 安全配置
+    # ===================================
+    # 隐藏 Nginx 版本信息
+    server_tokens off;
+    
+    # 禁止访问隐藏文件
+    location ~ /\. {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+    
+    # Gzip 压缩
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css text/xml text/javascript application/x-javascript application/xml+rss application/json application/javascript;
+    gzip_comp_level 6;
+}
+
+# ===================================
+# HTTPS 配置（可选）
+# ===================================
+# server {
+#     listen 443 ssl http2;
+#     server_name your-domain.com;
+#     
+#     ssl_certificate /path/to/certificate.crt;
+#     ssl_certificate_key /path/to/private.key;
+#     
+#     # SSL 配置
+#     ssl_protocols TLSv1.2 TLSv1.3;
+#     ssl_ciphers HIGH:!aNULL:!MD5;
+#     ssl_prefer_server_ciphers on;
+#     
+#     # 其他配置同上面的 server 块
+#     # ...
+#     
+#     # HTTP 重定向到 HTTPS
+#     # location / {
+#     #     return 301 https://$server_name$request_uri;
+#     # }
+# }
+

@@ -49,43 +49,44 @@ export const menuItems: MenuProps['items'] = [
   //   icon: React.createElement(DashboardOutlined),
   //   label: '仪表板'
   // },
-  {
-    key: 'iot',
-    icon: React.createElement(ApiOutlined),
-    label: 'IoT管理',
+  { 
+    key: 'products', 
+    icon: React.createElement(AppstoreOutlined), 
+    label: '产品管理' 
+  },
+  { 
+    key: 'gateways', 
+    icon: React.createElement(ClusterOutlined), 
+    label: '网关管理',
     children: [
-      { key: 'products', icon: React.createElement(AppstoreOutlined), label: '产品管理' },
-      { 
-        key: 'gateways', 
-        icon: React.createElement(ClusterOutlined), 
-        label: '网关管理',
-        children: [
-          { key: 'gateways-dtu', icon: React.createElement(ApiOutlined), label: 'DTU网关' },
-          // 暂时隐藏其他网关类型
-          // { key: 'gateways-mqtt', icon: React.createElement(SendOutlined), label: 'MQTT客户端' },
-          // { key: 'gateways-modbus', icon: React.createElement(DatabaseOutlined), label: 'Modbus网关' },
-          // { key: 'gateways-plc', icon: React.createElement(ClusterOutlined), label: 'PLC设备' },
-        ]
-      },
-      { key: 'device-groups', icon: React.createElement(FolderOutlined), label: '设备分组' },
-      // { key: 'protocol', icon: React.createElement(ApiOutlined), label: '协议管理' },
-      {
-        key: 'devices',
-        icon: React.createElement(MonitorOutlined),
-        label: '设备管理',
-        children: [
-          { key: 'devices-dtu', icon: React.createElement(ApiOutlined), label: 'DTU网关设备' },
-          // 暂时隐藏其他设备类型
-          // { key: 'devices-mqtt', icon: React.createElement(ApiOutlined), label: 'MQTT网关设备' },
-          // { key: 'devices-modbus', icon: React.createElement(ApiOutlined), label: 'Modbus网关设备' },
-          // { key: 'devices-plc', icon: React.createElement(ApiOutlined), label: 'PLC网关设备' }
-        ]
-      },
-      // { key: 'collect-task', icon: React.createElement(ClockCircleOutlined), label: '采集任务' },
-      // { key: 'collect-data', icon: React.createElement(DatabaseOutlined), label: '采集数据' },
-      // { key: 'monitor', icon: React.createElement(BarChartOutlined), label: '实时监控' }
+      { key: 'gateways-dtu', icon: React.createElement(ApiOutlined), label: 'DTU网关' },
+      // 暂时隐藏其他网关类型
+      // { key: 'gateways-mqtt', icon: React.createElement(SendOutlined), label: 'MQTT客户端' },
+      // { key: 'gateways-modbus', icon: React.createElement(DatabaseOutlined), label: 'Modbus网关' },
+      // { key: 'gateways-plc', icon: React.createElement(ClusterOutlined), label: 'PLC设备' },
     ]
   },
+  { 
+    key: 'device-groups', 
+    icon: React.createElement(FolderOutlined), 
+    label: '设备分组' 
+  },
+  // { key: 'protocol', icon: React.createElement(ApiOutlined), label: '协议管理' },
+  {
+    key: 'devices',
+    icon: React.createElement(MonitorOutlined),
+    label: '设备管理',
+    children: [
+      { key: 'devices-dtu', icon: React.createElement(ApiOutlined), label: 'DTU网关设备' },
+      // 暂时隐藏其他设备类型
+      // { key: 'devices-mqtt', icon: React.createElement(ApiOutlined), label: 'MQTT网关设备' },
+      // { key: 'devices-modbus', icon: React.createElement(ApiOutlined), label: 'Modbus网关设备' },
+      // { key: 'devices-plc', icon: React.createElement(ApiOutlined), label: 'PLC网关设备' }
+    ]
+  },
+  // { key: 'collect-task', icon: React.createElement(ClockCircleOutlined), label: '采集任务' },
+  // { key: 'collect-data', icon: React.createElement(DatabaseOutlined), label: '采集数据' },
+  // { key: 'monitor', icon: React.createElement(BarChartOutlined), label: '实时监控' }
   {
     key: 'dashboards',
     icon: React.createElement(DesktopOutlined),
@@ -96,8 +97,9 @@ export const menuItems: MenuProps['items'] = [
     icon: React.createElement(AlertOutlined),
     label: '告警管理',
     children: [
-      { key: 'event-source', icon: React.createElement(WarningOutlined), label: '事件源' },
-      { key: 'scene-linkage', icon: React.createElement(UnorderedListOutlined), label: '场景联动' }
+      { key: 'alarm-event-source', icon: React.createElement(WarningOutlined), label: '事件源' },
+      { key: 'alarm-scene-linkage', icon: React.createElement(UnorderedListOutlined), label: '场景联动' },
+      { key: 'alarm-records', icon: React.createElement(HistoryOutlined), label: '告警记录' }
     ]
   },
   // {
@@ -163,8 +165,9 @@ export const routeMap: Record<string, string> = {
   'message-config': '/delivery/message-config',
   'delivery-target': '/delivery/target',
   'delivery-record': '/delivery/record',
-  'event-source': '/alarm/event-source',
-  'scene-linkage': '/alarm/scene-linkage',
+  'alarm-event-source': '/alarm/event-source',
+  'alarm-scene-linkage': '/alarm/scene-linkage',
+  'alarm-records': '/alarm/records',
   'video-monitor': '/video/monitor',
   cameras: '/video/cameras'
 }
@@ -182,24 +185,25 @@ export const breadcrumbMap: Record<string, string[]> = {
   '/iot/devices/plc': ['设备管理', 'PLC网关设备'],
   '/iot/devices/mqtt': ['设备管理', 'MQTT网关设备'],
   '/iot/devices/modbus': ['设备管理', 'Modbus网关设备'],
-  // IoT管理
-  '/iot/products': ['IoT管理', '产品管理'],
-  '/iot/protocol': ['IoT管理', '协议管理'],
-  '/iot/gateways': ['IoT管理', '网关管理'],
-  '/iot/gateways/dtu': ['IoT管理', '网关管理', 'DTU网关'],
-  '/iot/gateways/mqtt': ['IoT管理', '网关管理', 'MQTT客户端'],
-  '/iot/gateways/modbus': ['IoT管理', '网关管理', 'Modbus网关'],
-  '/iot/gateways/plc': ['IoT管理', '网关管理', 'PLC设备'],
-  '/iot/device-groups': ['IoT管理', '设备分组'],
-  '/iot/dashboards': ['IoT管理', '大屏管理'],
-  '/iot/collect-task': ['IoT管理', '采集任务'],
-  '/iot/collect-data': ['IoT管理', '采集数据'],
-  '/iot/monitor': ['IoT管理', '实时监控'],
+  // IoT管理 - 已提升为顶级菜单
+  '/iot/products': ['产品管理'],
+  '/iot/protocol': ['协议管理'],
+  '/iot/gateways': ['网关管理'],
+  '/iot/gateways/dtu': ['网关管理', 'DTU网关'],
+  '/iot/gateways/mqtt': ['网关管理', 'MQTT客户端'],
+  '/iot/gateways/modbus': ['网关管理', 'Modbus网关'],
+  '/iot/gateways/plc': ['网关管理', 'PLC设备'],
+  '/iot/device-groups': ['设备分组'],
+  '/iot/dashboards': ['大屏管理'],
+  '/iot/collect-task': ['采集任务'],
+  '/iot/collect-data': ['采集数据'],
+  '/iot/monitor': ['实时监控'],
   '/delivery/message-config': ['告警送达', '消息配置'],
   '/delivery/target': ['告警送达', '送达目标'],
   '/delivery/record': ['告警送达', '送达记录'],
   '/alarm/event-source': ['告警管理', '事件源'],
   '/alarm/scene-linkage': ['告警管理', '场景联动'],
+  '/alarm/records': ['告警管理', '告警记录'],
   '/video/monitor': ['视频管理', '视频监控'],
   '/video/cameras': ['视频管理', '摄像头管理']
 }

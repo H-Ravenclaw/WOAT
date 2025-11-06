@@ -53,23 +53,16 @@ export const AdminMainLayout: React.FC = () => {
 
   // 根据用户权限过滤菜单
   useEffect(() => {
-    console.log('🔑 authMap:', authMap)
-    console.log('📋 allMenuItems:', allMenuItems)
-    
-    // 临时禁用权限过滤，显示所有菜单用于开发调试
-    console.log('⚠️ 权限过滤已禁用，显示所有菜单')
-    setFilteredMenuItems(allMenuItems || [])
     
     // 如果用户有 authMap，使用权限过滤菜单
-    // if (authMap && Object.keys(authMap).length > 0) {
-    //   const filtered = filterMenusByPermission(allMenuItems || [], authMap)
-    //   console.log('✅ 过滤后的菜单:', filtered)
-    //   setFilteredMenuItems(filtered)
-    // } else {
-    //   // 如果没有 authMap，显示所有菜单（向后兼容）
-    //   console.log('⚠️ 没有 authMap，显示所有菜单')
-    //   setFilteredMenuItems(allMenuItems || [])
-    // }
+    if (authMap && Object.keys(authMap).length > 0) {
+      const filtered = filterMenusByPermission(allMenuItems || [], authMap)
+      setFilteredMenuItems(filtered)
+    } else {
+      // 如果没有 authMap，显示所有菜单（向后兼容）
+      console.log('⚠️ 没有 authMap，显示所有菜单')
+      setFilteredMenuItems(allMenuItems || [])
+    }
   }, [authMap, allMenuItems])
 
   // 更新当前时间
@@ -211,16 +204,17 @@ export const AdminMainLayout: React.FC = () => {
       // 1. 清理本地状态
       storeLogout()
       
-      // 2. 跳转到 Portal 登录页
+      // 2. 跳转到 Portal 登录页（/dashboard/login）
+      // Portal 的 base 路径是 /dashboard/，所以登录页路径是 /dashboard/login
       const portalLoginUrl = import.meta.env.DEV 
-        ? `${import.meta.env.VITE_PORTAL_URL}/login`
-        : '/login'
+        ? `${import.meta.env.VITE_PORTAL_URL}/dashboard/login`
+        : '/dashboard/login'
       
-      console.log('🚪 退出登录，跳转到:', portalLoginUrl)
       window.location.href = portalLoginUrl
     } catch (error) {
       console.error('❌ 退出登录失败:', error)
-      window.location.href = '/login'
+      // 退出失败也跳转到 Portal 登录页
+      window.location.href = '/dashboard/login'
     }
   }
 
@@ -348,11 +342,12 @@ export const AdminMainLayout: React.FC = () => {
 
               {/* 通知 */}
               <Tooltip title="通知" className="current-time">
-                <Badge count={5} size="small">
+                <Badge count={0} size="small">
                   <Button 
                     type="text" 
                     icon={<BellOutlined />} 
                     className="header-action-btn"
+                    onClick={() => navigate('/alarm/records')}
                   />
                 </Badge>
               </Tooltip>
@@ -369,7 +364,7 @@ export const AdminMainLayout: React.FC = () => {
                     icon={<UserOutlined />}
                     size="large"
                   />
-                  <span className="user-name">{user?.username || '管理员'}</span>
+                  <span className="user-name">{user?.account || '管理员'}</span>
                 </div>
               </Dropdown>
             </Space>

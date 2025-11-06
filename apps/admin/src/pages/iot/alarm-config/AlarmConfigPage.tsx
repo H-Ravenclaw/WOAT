@@ -294,6 +294,12 @@ const formFields: FormFieldConfig[] = [
 
 const AlarmConfigPage: React.FC = () => {
   const [selectedConfigs, setSelectedConfigs] = useState<AlarmConfig[]>([])
+  const [refreshKey, setRefreshKey] = useState(0)
+
+  // 刷新数据
+  const handleRefresh = () => {
+    setRefreshKey(prev => prev + 1)
+  }
 
   // 批量启用/禁用
   const handleBatchEnable = async (enable: boolean) => {
@@ -398,7 +404,7 @@ const AlarmConfigPage: React.FC = () => {
         customActionRender={customActionRender}
         toolbar={false}
         rowSelection={{
-          onChange: (_, selectedRows) => {
+          onChange: (_: React.Key[], selectedRows: AlarmConfig[]) => {
             setSelectedConfigs(selectedRows)
           }
         }}

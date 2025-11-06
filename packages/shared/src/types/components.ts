@@ -53,6 +53,9 @@ export interface SmartCrudPageProps<T extends BaseEntity = any> extends CrudPage
   
   // 自定义表格
   renderTable?: (config: TableConfig<T>) => ReactNode
+  
+  // 表格行选择（透传给 Table 组件）
+  rowSelection?: any
 }
 
 // ========================================
@@ -210,6 +213,10 @@ export interface PermissionGateProps {
   
   // 权限检查函数
   check?: () => boolean
+  checker?: () => boolean  // 兼容别名
+  
+  // 禁用状态
+  disabled?: boolean
   
   // 子元素
   children: ReactNode
@@ -297,10 +304,25 @@ export interface DictTagProps {
   // 字典值
   value?: any
   
+  // 字段映射
+  valueField?: string  // 值字段名，默认 'value'
+  labelField?: string  // 标签字段名，默认 'label'
+  colorField?: string  // 颜色字段名，默认 'color'
+  
+  // 缓存控制
+  useCache?: boolean   // 是否使用缓存，默认 true
+  
+  // 自定义颜色映射
+  colorMap?: Record<string | number, string>
+  
+  // 默认值
+  defaultLabel?: string  // 默认标签
+  defaultColor?: string  // 默认颜色
+  
   // 显示模式
   showCode?: boolean // 显示字典代码
   
-  // 颜色
+  // 颜色（直接设置，优先级低于字典项中的颜色）
   color?: string
   
   // 样式

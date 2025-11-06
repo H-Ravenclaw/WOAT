@@ -15,14 +15,19 @@ export default defineConfig(({ mode }) => {
   return {
     // 从 monorepo 的 env 目录加载环境变量（与 portal 共享）
     envDir,
-    // 🔥 设置基础路径以匹配 React Router 的 basename
-    base: '/cm/',
+    // 🔥 设置基础路径为根路径（匹配 Nginx 配置）
+    base: '/',
     plugins: [react()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
         '@shared': path.resolve(__dirname, '../../packages/shared/src')
       }
+    },
+    build: {
+      // 将 Admin 输出到仓库根目录下的 dist 目录
+      outDir: path.resolve(__dirname, '../../dist'),
+      emptyOutDir: true
     },
     css: {
       preprocessorOptions: {

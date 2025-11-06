@@ -7,7 +7,7 @@
 import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios'
 import { message } from 'antd'
 import { StorageKeys } from '../../constants'
-import { getLoginUrl, isAdminApp } from '../../utils/config'
+import { getLoginUrl } from '../../utils/config'
 import { 
   errorService, 
   NetworkError, 
@@ -63,7 +63,6 @@ const setupResponseInterceptor = (instance: AxiosInstance) => {
     (error: any) => {
       // 取消请求的错误不需要处理
       if (axios.isCancel(error)) {
-        console.log('ℹ️ 请求已取消:', error.message)
         return Promise.reject(error)
       }
       
@@ -82,41 +81,25 @@ const setupResponseInterceptor = (instance: AxiosInstance) => {
       // 根据状态码创建对应的错误对象并处理
       switch (status) {
         case 401: {
-          // 清除认证信息
-          localStorage.removeItem(StorageKeys.ACCESS_TOKEN)
-          localStorage.removeItem(StorageKeys.USER_INFO)
-          
-          // 获取登录页面 URL
-          const loginUrl = getLoginUrl()
           const currentPath = window.location.pathname
           
-          // 🔥 增强保护：避免在登录页面或公开路由的无限重定向
+          // 避免在登录页或公开路由重定向
           if (currentPath.includes('/login') || currentPath === '/' || currentPath.startsWith('/sdf')) {
-            console.warn('⚠️ 在公开路由收到401响应，这是正常现象，跳过重定向:', currentPath)
-            break
+            return Promise.reject(new PermissionError('未授权', 401))
           }
           
-          // 判断是否为 Admin 应用
-          const isAdmin = isAdminApp()
+          // 清除本地认证数据
+          localStorage.removeItem(StorageKeys.ACCESS_TOKEN)
+          localStorage.removeItem(StorageKeys.USER_INFO)
+          localStorage.removeItem('portal-auth-storage')
+          localStorage.removeItem('admin-auth-storage')
           
-          appError = new PermissionError('登录已过期，请重新登录', 401)
+          // 跳转到登录页
+          const loginUrl = getLoginUrl()
+          console.warn('🚪 会话已过期，跳转到登录页')
+          window.location.replace(loginUrl)
           
-          if (isAdmin) {
-            // Admin 应用：跳转到 Portal 登录页
-            console.warn('🚪 Admin 会话已过期，跳转到 Portal 登录页')
-            errorService.handle(appError, { showConsole: true })
-            setTimeout(() => {
-              window.location.replace(loginUrl)
-            }, 100)
-          } else {
-            // Portal 应用：跳转到自己的登录页
-            console.warn('🚪 Portal 会话已过期，跳转到登录页')
-            errorService.handle(appError, { showConsole: true })
-            setTimeout(() => {
-              window.location.replace(loginUrl)
-            }, 100)
-          }
-          return Promise.reject(appError)
+          return Promise.reject(new PermissionError('登录已过期，请重新登录', 401))
         }
           
         case 403:

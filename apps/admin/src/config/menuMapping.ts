@@ -13,52 +13,18 @@
  * 用于将后端返回的权限字符串转换为前端可以使用的 key
  */
 export const backendPermToFrontendKeyMap: Record<string, string> = {
-  // ==== 菜单权限 ====
-  
-  // 系统管理
-  'core:admin:view': 'users',
-  'core:role:view': 'roles',
-  'core:org:view': 'orgs',
-  'core:post:view': 'posts',
-  'core:menu:view': 'menus',
-  
-  // IoT管理
-  'iot:product:view': 'products',
-  'iot:device:view': 'devices',
-  'iot:dtu:child': 'devices-dtu',
-  'iot:mqtt:device:view': 'devices-mqtt',
-  'iot:modbus:device:view': 'devices-modbus',
-  'iot:plc:device:view': 'devices-plc',
-  'iot:gateway:view': 'gateways',
-  'iot:dtu:view': 'gateways-dtu',
-  'iot:mqtt:view': 'gateways-mqtt',
-  'iot:modbus:view': 'gateways-modbus',
-  'iot:plc:view': 'gateways-plc',
-  'iot:deviceGroup:view': 'device-groups',
-  'iot:protocol:view': 'protocols',
-  'iot:dashboard:view': 'dashboards',
-  
-  // 告警管理
-  'iot:eventSource:view': 'alarm-config',
-  'iot:warnRecord:view': 'alarm-record',
-  
-  // 告警送达
-  'iot:warnConfig:view': 'message-config',
-  'iot:messageTemplate:view': 'delivery-target',
-  'iot:deliveryRecord:view': 'delivery-record',
-  
-  // ==== 操作权限 ====
+  // ==== 查看权限（用于菜单显示和操作权限） ====
   
   // 用户管理
+  'core:admin:view': 'users:view',
   'core:admin:add': 'users:add',
   'core:admin:edit': 'users:edit',
   'core:admin:del': 'users:delete',
-  'core:admin:import': 'users:import',
-  'core:admin:export': 'users:export',
   'core:admin:pwd': 'users:reset-password',
   'core:admin:assignRole': 'users:assign-role',
   
   // 角色管理
+  'core:role:view': 'roles:view',
   'core:role:add': 'roles:add',
   'core:role:edit': 'roles:edit',
   'core:role:del': 'roles:delete',
@@ -66,11 +32,13 @@ export const backendPermToFrontendKeyMap: Record<string, string> = {
   'core:role:assignData': 'roles:assign-data',
   
   // 机构管理
+  'core:org:view': 'orgs:view',
   'core:org:add': 'orgs:add',
   'core:org:edit': 'orgs:edit',
   'core:org:del': 'orgs:delete',
   
   // 产品管理
+  'iot:product:view': 'products:view',
   'iot:product:add': 'products:add',
   'iot:product:edit': 'products:edit',
   'iot:product:del': 'products:delete',
@@ -79,38 +47,63 @@ export const backendPermToFrontendKeyMap: Record<string, string> = {
   'iot:product:assign': 'products:assign',
   
   // 设备管理
+  'iot:device:view': 'devices:view',
+  'iot:dtu:child:view': 'devices-dtu:view',
   'iot:device:add': 'devices:add',
   'iot:device:edit': 'devices:edit',
   'iot:device:del': 'devices:delete',
   'iot:device:control': 'devices:control',
   
   // 网关管理
+  'iot:gateway:view': 'gateways:view',
+  'iot:dtu:view': 'gateways-dtu:view',
   'iot:gateway:add': 'gateways:add',
   'iot:gateway:edit': 'gateways:edit',
   'iot:gateway:del': 'gateways:delete',
   'iot:gateway:switch': 'gateways:switch',
   
   // 设备分组
+  'iot:deviceGroup:view': 'device-groups:view',
   'iot:deviceGroup:add': 'device-groups:add',
   'iot:deviceGroup:edit': 'device-groups:edit',
   'iot:deviceGroup:del': 'device-groups:delete',
   
-  // 告警配置
+  // 大屏管理
+  'iot:dashboard:view': 'dashboards:view',
+  
+  // 告警管理
+  'iot:eventSource:view': 'alarm-event-source:view',
+  'iot:eventSource:add': 'alarm-event-source:add',
+  'iot:eventSource:edit': 'alarm-event-source:edit',
+  'iot:eventSource:del': 'alarm-event-source:delete',
+  'iot:eventSource:config': 'alarm-event-source:config',
+  'iot:eventSource:switch': 'alarm-event-source:switch',
+  'iot:eventSource:assignUser': 'alarm-event-source:assignUser',
+  'iot:sceneLinkage:view': 'alarm-scene-linkage:view',
+  'iot:sceneLinkage:add': 'alarm-scene-linkage:add',
+  'iot:sceneLinkage:edit': 'alarm-scene-linkage:edit',
+  'iot:sceneLinkage:del': 'alarm-scene-linkage:delete',
+  'iot:sceneLinkage:switch': 'alarm-scene-linkage:switch',
+  'iot:sceneLinkage:assignUser': 'alarm-scene-linkage:assignUser',
+  'iot:warnRecord:view': 'alarm-records:view',
   'iot:alarm:add': 'alarm-config:add',
   'iot:alarm:edit': 'alarm-config:edit',
   'iot:alarm:del': 'alarm-config:delete',
   
   // 消息配置
+  'iot:warnConfig:view': 'message-config:view',
   'iot:warnConfig:add': 'message-config:add',
   'iot:warnConfig:edit': 'message-config:edit',
   'iot:warnConfig:del': 'message-config:delete',
   
   // 送达目标
+  'iot:messageTemplate:view': 'delivery-target:view',
   'iot:messageTemplate:add': 'delivery-target:add',
   'iot:messageTemplate:edit': 'delivery-target:edit',
   'iot:messageTemplate:del': 'delivery-target:delete',
   
   // 送达记录操作权限
+  'iot:deliveryRecord:view': 'delivery-record:view',
   'iot:deliveryRecord:export': 'delivery-record:export',
   'iot:deliveryRecord:detail': 'delivery-record:detail',
 }
@@ -131,26 +124,39 @@ export const frontendKeyToBackendPermMap: Record<string, string> = Object.entrie
 
 /**
  * 前端菜单 key → 后端菜单 ID 的映射
+ * 
+ * 重要说明：
+ * - menuIdMapping：菜单本身的ID，用于控制**是否显示菜单**
+ * - actionIdMapping：操作权限的ID，用于控制**具体操作权限**（如 :view, :add, :edit）
+ * - 这两者是不同的权限实体！
+ * 
+ * 例如：
+ * - menuIdMapping['products'] = 1266  // 控制是否显示"产品管理"菜单
+ * - actionIdMapping['products:view'] = 1069  // 控制是否能查看产品列表
+ * 
  * 仅用于 MenuPermissionModal 组件中的菜单选择
  * TODO: 后续考虑移除此映射，直接使用后端的菜单树
  */
 export const menuIdMapping: Record<string, number> = {
   'dashboard': 1060,
   'iot': 1066,
-  'products': 1069,
+  'products': 1266,  // 产品管理菜单ID
   'gateways': 1070,
-  'device-groups': 1071,
+  'device-groups': 1368,  // 设备分组菜单ID
   'devices': 1072,
   'monitor': 1090,
   'alarm': 1092,
   'alarm-config': 1093,
   'alarm-record': 1094,
+  'alarm-event-source': 1379,  // 事件源菜单ID
+  'alarm-scene-linkage': 1384,  // 场景联动菜单ID
+  'alarm-records': 1094,  // 告警记录菜单ID（与 alarm-record 相同）
   'delivery': 1108,
   'message-config': 1113,
   'delivery-target': 1114,
   'delivery-record': 1115,
   'system': 1116,
-  'users': 1117,
+  'users': 1120,  // 用户管理菜单ID
   'roles': 1118,
   'orgs': 1119,
   'configs': 1120,
@@ -167,30 +173,41 @@ export const menuKeyMapping: Record<number, string> = Object.entries(menuIdMappi
 /**
  * 操作权限的 menuId 映射
  * 用于角色权限分配时将操作权限转换为后端 menuId
+ * 
+ * 重要：这些ID与 menuIdMapping 中的菜单ID不同！
+ * - menuIdMapping['products'] = 1266  // 菜单节点ID
+ * - actionIdMapping['products:view'] = 1069  // 查看操作ID
+ * 
+ * 在权限树中：
+ * - 菜单节点（如"产品管理"）对应 menuIdMapping
+ * - 操作节点（如"查看"、"新增"）对应 actionIdMapping
  */
 export const actionIdMapping: Record<string, number> = {
-  // 用户管理操作
-  'users:add': 1124,
+  // 系统管理 id: 1058
+  // 用户管理 id: 1060
+  'users:view': 1120,  // 查看操作ID
+  'users:add': 1117,
   'users:edit': 1119,
-  'users:delete': 1126,
-  'users:import': 1128,
-  'users:export': 1129,
+  'users:delete': 1118,
   'users:reset-password': 1125,
-  'users:assign-role': 1503,
+  'users:assign-role': 1517,
   
-  // 角色管理操作
-  'roles:add': 1132,
-  'roles:edit': 1133,
-  'roles:delete': 1134,
-  'roles:assign-menu': 1136,
-  'roles:assign-data': 1137,
+  // 角色管理 id: 1065
+  'roles:view': 1124,
+  'roles:add': 1121,
+  'roles:edit': 1123,
+  'roles:delete': 1122,
+  'roles:assign-menu': 1217,
+  'roles:assign-data': 1509,
   
-  // 机构管理操作
-  'orgs:add': 1138,
-  'orgs:edit': 1139,
-  'orgs:delete': 1140,
+  // 机构管理 id: 1108
+  'orgs:view': 1116,
+  'orgs:add': 1113,
+  'orgs:edit': 1115,
+  'orgs:delete': 1114,
   
-  // 产品管理操作
+  // 产品配置（菜单ID: 1266）
+  'products:view': 1069,
   'products:add': 1142,
   'products:edit': 1143,
   'products:delete': 1144,
@@ -198,41 +215,76 @@ export const actionIdMapping: Record<string, number> = {
   'products:assign': 1516,
   'products:status': 1149,
   
-  // 设备管理操作
-  'devices:add': 1146,
-  'devices:edit': 1147,
-  'devices:delete': 1148,
-  'devices:control': 1150,
-  
+  // 设备管理 id: 1402
+  // 工业网关设备 id: 1468
+  // DTU网关设备 id: 1441
   // 网关管理操作
-  'gateways:add': 1151,
-  'gateways:edit': 1152,
-  'gateways:delete': 1153,
-  'gateways:switch': 1154,
+  'gateways:view': 1442,
+  'gateways:add': 1443,
+  'gateways:edit': 1444,
+  'gateways:delete': 1445,
+  'gateways:switch': 1444,
+  // 子设备 id: 1446
+  'devices:view': 1446,
+  'devices:add': 1514,
+  'devices:edit': 1514,
+  'devices:delete': 1515,
+  'devices:control': 1150, // 未使用，未验证
   
-  // 设备分组操作
-  'device-groups:add': 1155,
-  'device-groups:edit': 1156,
-  'device-groups:delete': 1157,
+  // 设备分组 id: 1367
+  'device-groups:view': 1368,
+  'device-groups:add': 1369,
+  'device-groups:edit': 1370,
+  'device-groups:delete': 1371,
   
-  // 告警配置操作
-  'alarm-config:add': 1158,
-  'alarm-config:edit': 1159,
-  'alarm-config:delete': 1160,
+  // 事件规则 id: 1373
+  // 事件源 id: 1379
+  'alarm-event-source:view': 1380,
+  'alarm-event-source:add': 1381,
+  'alarm-event-source:edit': 1382,
+  'alarm-event-source:delete': 1383,
+  'alarm-event-source:switch': 1405, // 状态切换
+  'alarm-event-source:assignUser': 1518, // 分配用户
+  'alarm-event-source:config': 1401, // 未使用，已验证
+  
+  // 场景联动 id: 1384
+  'alarm-scene-linkage:view': 1414,
+  'alarm-scene-linkage:add': 1396,
+  'alarm-scene-linkage:edit': 1397,
+  'alarm-scene-linkage:delete': 1398,
+  'alarm-scene-linkage:switch': 1400,
+  'alarm-scene-linkage:assignUser': 1519, // 分配用户
+  
+  
+  // 告警中心 id: 1385
+  // 告警配置 id: 1391
+  'alarm-config:view': 1093, // 未使用，未验证
+  'alarm-config:add': 1158, // 未使用，未验证
+  'alarm-config:edit': 1159, // 未使用，未验证
+  'alarm-config:delete': 1160, // 未使用，未验证
+  // 告警记录 id: 1386
+  'alarm-records:view': 1387,
+  'alarm-records:add': 1388, // 未使用，已验证
+  'alarm-records:edit': 1389, // 未使用，已验证
+  'alarm-records:delete': 1390, // 未使用，已验证
+  // 告警消息 id: 1477
   
   // 消息配置操作
-  'message-config:add': 1161,
-  'message-config:edit': 1162,
-  'message-config:delete': 1163,
+  'message-config:view': 1113, // 未使用，未验证
+  'message-config:add': 1161, // 未使用，未验证
+  'message-config:edit': 1162, // 未使用，未验证
+  'message-config:delete': 1163, // 未使用，未验证
   
   // 送达目标操作
-  'delivery-target:add': 1164,
-  'delivery-target:edit': 1165,
-  'delivery-target:delete': 1166,
+  'delivery-target:view': 1114, // 未使用，未验证
+  'delivery-target:add': 1164, // 未使用，未验证
+  'delivery-target:edit': 1165, // 未使用，未验证
+  'delivery-target:delete': 1166, // 未使用，未验证
   
-  // 送达记录操作
-  'delivery-record:detail': 1167,
-  'delivery-record:export': 1168,
+  // 送达记录操作 暂无
+  'delivery-record:view': 1115, // 未使用，未验证
+  'delivery-record:detail': 1167, // 未使用，未验证
+  'delivery-record:export': 1168, // 未使用，未验证
 }
 
 export const actionKeyMapping: Record<number, string> = Object.entries(actionIdMapping).reduce(
@@ -246,14 +298,25 @@ export const actionKeyMapping: Record<number, string> = Object.entries(actionIdM
 
 /**
  * 检查用户是否有指定菜单权限
+ * 
+ * 注意：当前逻辑基于 :view 操作权限判断菜单是否显示
+ * - 如果用户有 xxx:view 权限，则显示对应菜单
+ * - 这意味着"查看"权限同时控制：1) 菜单显示 2) 列表查看
+ * 
+ * TODO: 如果需要将菜单显示和操作权限分离，需要：
+ * 1. 后端返回独立的菜单权限（如 iot:product:menu）
+ * 2. 在 backendPermToFrontendKeyMap 中添加菜单权限映射
+ * 3. 修改此函数逻辑，优先检查菜单权限，其次检查 :view 权限
+ * 
  * @param menuKey 前端菜单 key，如 'users', 'roles'
  * @param authMap 权限映射表
  */
 export function hasMenuPermission(menuKey: string, authMap: Record<string, boolean>): boolean {
-  // 查找对应的后端权限字符串
-  const backendPerm = frontendKeyToBackendPermMap[menuKey]
+  // 菜单显示基于 :view 操作权限
+  const viewKey = `${menuKey}:view`
+  const backendPerm = frontendKeyToBackendPermMap[viewKey]
   if (!backendPerm) {
-    console.warn(`[hasMenuPermission] 未找到菜单 key '${menuKey}' 的权限映射`)
+    console.warn(`[hasMenuPermission] 未找到菜单 key '${menuKey}' 的权限映射（尝试: ${viewKey}）`)
     return false
   }
   return authMap[backendPerm] === true
@@ -280,33 +343,50 @@ export function hasActionPermission(action: string, authMap: Record<string, bool
  * @param authMap 权限映射表
  */
 export function filterMenusByPermission(menuItems: any[], authMap: Record<string, boolean>): any[] {
-  return menuItems
-    .filter(item => {
-      // 如果没有 key，默认显示
-      if (!item.key) {
-        return true
-      }
-      
-      // 如果没有配置映射，默认显示（向后兼容）
-      if (!frontendKeyToBackendPermMap[item.key]) {
-        return true
-      }
-      
-      // 检查菜单权限
-      return hasMenuPermission(item.key, authMap)
-    })
-    .map(item => {
-      // 递归过滤子菜单
-      if (item.children) {
-        return {
-          ...item,
-          children: filterMenusByPermission(item.children, authMap)
+  // 使用 Set 记录已警告的菜单 key，避免重复警告
+  const warnedKeys = new Set<string>()
+  
+  const filter = (items: any[]): any[] => {
+    return items
+      .filter(item => {
+        // 如果没有 key，默认显示
+        if (!item.key) {
+          return true
         }
-      }
-      return item
-    })
-    // 过滤掉没有子菜单的父菜单
-    .filter(item => !item.children || item.children.length > 0)
+        
+        // 如果没有配置映射，默认显示（向后兼容）
+        if (!frontendKeyToBackendPermMap[item.key]) {
+          return true
+        }
+        
+        // 检查菜单权限
+        const viewKey = `${item.key}:view`
+        const backendPerm = frontendKeyToBackendPermMap[viewKey]
+        if (!backendPerm) {
+          // 只在第一次警告时输出，避免重复警告
+          if (!warnedKeys.has(item.key)) {
+            console.warn(`[hasMenuPermission] 未找到菜单 key '${item.key}' 的权限映射（尝试: ${viewKey}）`)
+            warnedKeys.add(item.key)
+          }
+          return false
+        }
+        return authMap[backendPerm] === true
+      })
+      .map(item => {
+        // 递归过滤子菜单
+        if (item.children) {
+          return {
+            ...item,
+            children: filter(item.children)
+          }
+        }
+        return item
+      })
+      // 过滤掉没有子菜单的父菜单
+      .filter(item => !item.children || item.children.length > 0)
+  }
+  
+  return filter(menuItems)
 }
 
 // ========================================
@@ -362,6 +442,7 @@ export function convertPermissionsToAuthMap(permissions: string[]): Record<strin
  */
 export const menuActionsMap: Record<string, Array<{ key: string; label: string }>> = {
   'users': [
+    { key: 'users:view', label: '查看' },
     { key: 'users:add', label: '新增' },
     { key: 'users:edit', label: '编辑' },
     { key: 'users:delete', label: '删除' },
@@ -371,6 +452,7 @@ export const menuActionsMap: Record<string, Array<{ key: string; label: string }
     { key: 'users:assign-role', label: '分配角色' },
   ],
   'roles': [
+    { key: 'roles:view', label: '查看' },
     { key: 'roles:add', label: '新增' },
     { key: 'roles:edit', label: '编辑' },
     { key: 'roles:delete', label: '删除' },
@@ -378,11 +460,13 @@ export const menuActionsMap: Record<string, Array<{ key: string; label: string }
     { key: 'roles:assign-data', label: '分配数据' },
   ],
   'orgs': [
+    { key: 'orgs:view', label: '查看' },
     { key: 'orgs:add', label: '新增' },
     { key: 'orgs:edit', label: '编辑' },
     { key: 'orgs:delete', label: '删除' },
   ],
   'products': [
+    { key: 'products:view', label: '查看' },
     { key: 'products:add', label: '新增' },
     { key: 'products:edit', label: '编辑' },
     { key: 'products:delete', label: '删除' },
@@ -391,39 +475,63 @@ export const menuActionsMap: Record<string, Array<{ key: string; label: string }
     { key: 'products:status', label: '启用/停用' },
   ],
   'devices': [
+    { key: 'devices:view', label: '查看' },
     { key: 'devices:add', label: '新增' },
     { key: 'devices:edit', label: '编辑' },
     { key: 'devices:delete', label: '删除' },
     { key: 'devices:control', label: '控制' },
   ],
   'gateways': [
+    { key: 'gateways:view', label: '查看' },
     { key: 'gateways:add', label: '新增' },
     { key: 'gateways:edit', label: '编辑' },
     { key: 'gateways:delete', label: '删除' },
     { key: 'gateways:switch', label: '启停' },
   ],
   'device-groups': [
+    { key: 'device-groups:view', label: '查看' },
     { key: 'device-groups:add', label: '新增' },
     { key: 'device-groups:edit', label: '编辑' },
     { key: 'device-groups:delete', label: '删除' },
   ],
   'alarm-config': [
+    { key: 'alarm-config:view', label: '查看' },
     { key: 'alarm-config:add', label: '新增' },
     { key: 'alarm-config:edit', label: '编辑' },
     { key: 'alarm-config:delete', label: '删除' },
   ],
   'message-config': [
+    { key: 'message-config:view', label: '查看' },
     { key: 'message-config:add', label: '新增' },
     { key: 'message-config:edit', label: '编辑' },
     { key: 'message-config:delete', label: '删除' },
   ],
   'delivery-target': [
+    { key: 'delivery-target:view', label: '查看' },
     { key: 'delivery-target:add', label: '新增' },
     { key: 'delivery-target:edit', label: '编辑' },
     { key: 'delivery-target:delete', label: '删除' },
   ],
   'delivery-record': [
+    { key: 'delivery-record:view', label: '查看' },
     { key: 'delivery-record:detail', label: '查看详情' },
     { key: 'delivery-record:export', label: '导出' },
+  ],
+  'alarm-event-source': [
+    { key: 'alarm-event-source:view', label: '查看' },
+    { key: 'alarm-event-source:add', label: '新增' },
+    { key: 'alarm-event-source:edit', label: '编辑' },
+    { key: 'alarm-event-source:delete', label: '删除' },
+    { key: 'alarm-event-source:assignUser', label: '分配用户' },
+  ],
+  'alarm-scene-linkage': [
+    { key: 'alarm-scene-linkage:view', label: '查看' },
+    { key: 'alarm-scene-linkage:add', label: '新增' },
+    { key: 'alarm-scene-linkage:edit', label: '编辑' },
+    { key: 'alarm-scene-linkage:delete', label: '删除' },
+    { key: 'alarm-scene-linkage:assignUser', label: '分配用户' },
+  ],
+  'alarm-records': [
+    { key: 'alarm-records:view', label: '查看' },
   ],
 }

@@ -20,6 +20,8 @@ export default defineConfig(({ mode }) => {
         '@assets': path.resolve(__dirname, 'src/assets')
       }
     },
+    // 🔥 设置基础路径为 /dashboard/（匹配 Nginx 配置）
+    base: '/dashboard/',
     build: {
       outDir: path.resolve(__dirname, '../../dashboard'),
       emptyOutDir: true,

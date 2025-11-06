@@ -31,6 +31,7 @@ import {
   Empty,
   Spin,
   Input,
+  InputNumber,
   Select,
   Collapse,
   App,
@@ -159,23 +160,11 @@ const DtuDeviceCardPage: React.FC = () => {
     }
   }, [shouldOpenHistory, historyDeviceUid, historyDeviceKeyPoint, historyDeviceName, historyController.actions])
 
-  // 加载数据
   const loadData = async () => {
     setLoading(true)
     try {
-      // 1. 加载 Gateway 类型产品（网关产品）
-      const gatewayProductsRes = await productApi.listByType('Gateway')
-      
-      // 2. 加载 Child 类型产品（子设备产品）
       const childProductsRes = await productApi.listByType('Child')
-      
-      // 3. 加载所有设备（包括网关设备和子设备）
       const allDevicesRes = await deviceApi.list({ size: 10000 })
-      
-      // 处理响应数据
-      const gatewayProducts = Array.isArray(gatewayProductsRes.data) 
-        ? gatewayProductsRes.data 
-        : ((gatewayProductsRes.data as any)?.records || [])
       
       const childProducts = Array.isArray(childProductsRes.data)
         ? childProductsRes.data
@@ -183,45 +172,20 @@ const DtuDeviceCardPage: React.FC = () => {
       
       const allDevices = (allDevicesRes.data as any)?.records || []
       
-      // 从所有设备中过滤出网关设备（deviceType 为 Gateway）
       const gatewayDevices = allDevices.filter((dev: any) => dev.deviceType === 'Gateway')
+      const gatewayDeviceIds = gatewayDevices.map((g: any) => g.id)
       
-      // 只保留 DTU 类型的 Gateway 产品
-      const dtuGatewayProducts = gatewayProducts.filter((p: any) => 
-        p.protocolCode && p.protocolCode.includes('DTU')
-      )
-      
-      // 获取 DTU Gateway 产品的 ID 列表
-      const dtuGatewayProductIds = dtuGatewayProducts.map((p: any) => p.id)
-      
-      // 过滤出属于 DTU Gateway 产品的网关设备
-      const dtuGatewayDevices = gatewayDevices.filter((gw: any) => 
-        dtuGatewayProductIds.includes(gw.productId)
-      )
-      
-      // 获取 DTU 网关设备的 ID 列表
-      const dtuGatewayDeviceIds = dtuGatewayDevices.map((g: any) => g.id)
-      
-      // 过滤出子设备（deviceType 为 Child，且 pid 指向 DTU 网关设备）
       const childDevices = allDevices.filter((dev: any) => 
-        dev.deviceType === 'Child' && dtuGatewayDeviceIds.includes(dev.pid)
+        dev.deviceType === 'Child' && gatewayDeviceIds.includes(dev.pid)
       )
       
-      // 构建三层结构：Child产品 -> 网关设备 -> 子设备
       const structuredData: Product[] = childProducts.map((childProduct: any) => {
-        // 该 Child 产品下的所有子设备
-        const productChildDevices = childDevices.filter((dev: any) => 
-          dev.productId === childProduct.id
-        )
-        
-        // 按网关设备分组这些子设备
+        const productChildDevices = childDevices.filter((dev: any) => dev.productId === childProduct.id)
         const gatewayDeviceMap = new Map<number, any>()
         
         productChildDevices.forEach((dev: any) => {
           if (!gatewayDeviceMap.has(dev.pid)) {
-            // 查找对应的网关设备信息
-            const gatewayDevice = dtuGatewayDevices.find((gw: any) => gw.id === dev.pid)
-            
+            const gatewayDevice = gatewayDevices.find((gw: any) => gw.id === dev.pid)
             if (gatewayDevice) {
               gatewayDeviceMap.set(dev.pid, {
                 gatewayDevice,
@@ -236,36 +200,31 @@ const DtuDeviceCardPage: React.FC = () => {
           }
         })
         
-        // 构建网关列表
-        const gateways: Gateway[] = Array.from(gatewayDeviceMap.values()).map(({ gatewayDevice, devices }) => {
-          
-          return {
-            id: gatewayDevice.id,
-            name: gatewayDevice.name,
-            status: gatewayDevice.status,
-            deviceCount: devices.length,
-            devices: devices.map((dev: any) => ({
-              id: dev.id,
-              uid: dev.uid || dev.id, // 设备唯一标识，优先使用 uid，fallback 到 id
-              name: dev.name,
-              deviceSn: dev.deviceSn,
-              status: dev.status,
-              signalStrength: dev.signalStrength || (80 + Math.floor(Math.random() * 21)), // 80-100
-              userName: dev.userName,
-              switchTime: dev.switchTime,
-              address: dev.address,
-              productName: childProduct.name, // 使用 Child 产品名
-              gatewayName: gatewayDevice.name, // 网关设备名
-              deviceGroupId: dev.deviceGroupId,
-              deviceGroupName: dev.deviceGroupName,
-              deviceTypeId: dev.deviceTypeId,
-              deviceTypeName: dev.deviceTypeName,
-              pname: gatewayDevice.name // 父设备名称（网关名称），用于详情页显示
-            }))
-          }
-        })
+        const gateways: Gateway[] = Array.from(gatewayDeviceMap.values()).map(({ gatewayDevice, devices }) => ({
+          id: gatewayDevice.id,
+          name: gatewayDevice.name,
+          status: gatewayDevice.status,
+          deviceCount: devices.length,
+          devices: devices.map((dev: any) => ({
+            id: dev.id,
+            uid: dev.uid || dev.id,
+            name: dev.name,
+            deviceSn: dev.deviceSn,
+            status: dev.status,
+            signalStrength: dev.signalStrength || (80 + Math.floor(Math.random() * 21)),
+            userName: dev.userName,
+            switchTime: dev.switchTime,
+            address: dev.address,
+            productName: childProduct.name,
+            gatewayName: gatewayDevice.name,
+            deviceGroupId: dev.deviceGroupId,
+            deviceGroupName: dev.deviceGroupName,
+            deviceTypeId: dev.deviceTypeId,
+            deviceTypeName: dev.deviceTypeName,
+            pname: gatewayDevice.name
+          }))
+        }))
         
-        // 统计该 Child 产品下的总设备数和在线数
         const onlineCount = productChildDevices.filter((d: any) => d.status === 'online').length
         
         return {
@@ -278,23 +237,19 @@ const DtuDeviceCardPage: React.FC = () => {
         }
       })
       
-      // 只保留有设备的 Child 产品
       const filteredData = structuredData.filter(p => p.totalDevices > 0)
-      
       setProducts(filteredData)
       
-      // 统计数据
       const totalDevices = childDevices.length
       const onlineDevices = childDevices.filter((d: any) => d.status === 'online').length
       
       setStatistics({
         totalDevices,
         onlineDevices,
-        totalProducts: filteredData.length, // Child 产品数（只统计有设备的）
-        totalGateways: dtuGatewayDevices.length // DTU 网关设备数
+        totalProducts: filteredData.length,
+        totalGateways: gatewayDevices.length
       })
       
-      // 默认展开所有产品
       setExpandedProducts(filteredData.map(p => String(p.id)))
       
     } catch (error) {
@@ -309,7 +264,6 @@ const DtuDeviceCardPage: React.FC = () => {
     loadData()
   }, [])
 
-  // 监听滚动，控制回到顶部按钮显示
   useEffect(() => {
     const handleScroll = () => {
       setShowBackToTop(window.scrollY > 300)
@@ -318,15 +272,16 @@ const DtuDeviceCardPage: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
   
-  // 加载DTU网关选项
   useEffect(() => {
     const loadGateways = async () => {
       setGatewaysLoading(true)
       try {
-        const res = await dtuApi.list({ size: 10000 })
-        const gateways = (res.data as any)?.records || []
+        const res = await deviceApi.list({ size: 10000 })
+        const allDevices = (res.data as any)?.records || []
+        const gateways = allDevices.filter((dev: any) => dev.deviceType === 'Gateway')
+        
         setGatewayOptions(gateways.map((gw: any) => ({
-          label: gw.name,
+          label: `${gw.name} (${gw.gatewayName || gw.productName || '网关'})`,
           value: gw.id
         })))
       } catch (error) {
@@ -338,7 +293,6 @@ const DtuDeviceCardPage: React.FC = () => {
     loadGateways()
   }, [])
 
-  // 回到顶部
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
@@ -401,10 +355,10 @@ const DtuDeviceCardPage: React.FC = () => {
     setDetailVisible(true)
   }
   
-  // 删除设备
+  // 删除设备（后端要求数组形式，无 key）
   const handleDelete = async (id: string | number) => {
     try {
-      await deviceApi.delete(id)
+      await dtuApi.delete([id])
       message.success('删除成功')
       loadData() // 重新加载数据
     } catch (error) {
@@ -423,10 +377,45 @@ const DtuDeviceCardPage: React.FC = () => {
       }
       
       if (editMode && selectedDevice) {
-        await deviceApi.update({ ...data, id: selectedDevice.id })
+        // 编辑时也使用 DTU 保存接口，携带 id
+        const payload = {
+          id: selectedDevice.id,
+          // 来自用户输入
+          name: values.name,
+          deviceSn: values.deviceSn,
+          productId: values.productId,
+          deviceGroupId: values.deviceGroupId,
+          pid: values.pid,
+          // 其余按要求写死
+          address: null,
+          config: { dataFormat: 'ABCD' },
+          ctrlMode: 'ON',
+          gatewayId: 11,
+          lat: null,
+          lon: null,
+          uid: null
+        }
+        await dtuApi.saveOrUpdate(payload)
         message.success('更新成功')
       } else {
-        await deviceApi.create(data)
+        // 使用 DTU 保存接口，并按示例构造请求体
+        const payload = {
+          // 来自用户输入
+          name: values.name,
+          deviceSn: values.deviceSn,
+          productId: values.productId,
+          deviceGroupId: values.deviceGroupId,
+          pid: values.pid,
+          // 其余按要求写死
+          address: null,
+          config: { dataFormat: 'ABCD' },
+          ctrlMode: 'ON',
+          gatewayId: 11,
+          lat: null,
+          lon: null,
+          uid: null
+        }
+        await dtuApi.saveOrUpdate(payload)
         message.success('创建成功')
       }
       
@@ -561,7 +550,7 @@ const DtuDeviceCardPage: React.FC = () => {
               />
               <div className="device-info">
                 <div className="device-name">{device.name}</div>
-                <div className="device-sn">设备编号: {device.deviceSn}</div>
+                <div className="device-sn">从站地址: {device.deviceSn}</div>
               </div>
             </Space>
             <Badge 
@@ -592,23 +581,23 @@ const DtuDeviceCardPage: React.FC = () => {
               </div>
             )}
             
-            {device.userName && (
-              <div className="stat-item">
-                <span className="stat-label">
-                  <UserOutlined /> 所属用户
-                </span>
+            <div className="stat-item">
+              <span className="stat-label">
+                <UserOutlined /> 所属用户
+              </span>
+              {device.userName ? (
                 <Tag color="blue" className="stat-value">{device.userName}</Tag>
-              </div>
-            )}
+              ) : (
+                <span className="stat-value">-</span>
+              )}
+            </div>
             
-            {device.switchTime && (
-              <div className="stat-item">
-                <span className="stat-label">
-                  <ClockCircleOutlined /> 更新时间
-                </span>
-                <span className="stat-value">{device.switchTime}</span>
-              </div>
-            )}
+            <div className="stat-item">
+              <span className="stat-label">
+                <ClockCircleOutlined /> 更新时间
+              </span>
+              <span className="stat-value">{device.switchTime || '-'}</span>
+            </div>
           </div>
         </Card>
     )
@@ -879,11 +868,16 @@ const DtuDeviceCardPage: React.FC = () => {
           </Form.Item>
 
           <Form.Item
-            label="设备编号"
+            label="从站地址"
             name="deviceSn"
-            rules={[{ required: true, message: '请输入设备编号' }]}
+            rules={[{ required: true, message: '请输入从站地址' }]}
           >
-            <Input placeholder="请输入设备编号" />
+            <InputNumber 
+              placeholder="请输入从站地址" 
+              style={{ width: '100%' }}
+              min={0}
+              precision={0}
+            />
           </Form.Item>
 
           <Form.Item
@@ -974,7 +968,7 @@ const DtuDeviceCardPage: React.FC = () => {
         entity={selectedDevice}
         entityType="设备"
         entityFields={[
-          { label: '设备编号', value: selectedDevice?.deviceSn }
+          { label: '从站地址', value: selectedDevice?.deviceSn }
         ]}
         currentUser={selectedDevice?.userName}
         onOk={handleAssignUserSubmit}

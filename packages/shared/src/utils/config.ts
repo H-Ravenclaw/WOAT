@@ -86,17 +86,10 @@ export const config = {
      * Admin 应用 URL
      */
     adminUrl: (() => {
-      const isDevMode = isDev()
-      
-      if (isDevMode) {
-        // 开发环境：使用环境变量配置的 Admin URL
-        return getEnv('VITE_ADMIN_URL')
-      }
-      
-      // 生产环境：使用 Admin 基础路径
-      const adminBasePath = getEnv('VITE_ADMIN_BASE_PATH')
-      if (!adminBasePath) throw new Error('❌ VITE_ADMIN_BASE_PATH 环境变量未配置')
-      return adminBasePath
+      // 🔥 统一使用 VITE_ADMIN_URL 环境变量（包含完整域名）
+      const adminUrl = getEnv('VITE_ADMIN_URL')
+      if (!adminUrl) throw new Error('❌ VITE_ADMIN_URL 环境变量未配置')
+      return adminUrl
     })(),
     
     /**
@@ -174,7 +167,7 @@ export function isPortalApp(): boolean {
  * 根据应用类型和环境返回正确的登录页面地址
  */
 export function getLoginUrl(): string {
-  return config.auth.loginUrl
+  return config.auth.loginUrl || '/login'
 }
 
 /**

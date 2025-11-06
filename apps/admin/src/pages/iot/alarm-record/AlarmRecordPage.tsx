@@ -231,6 +231,12 @@ const searchFields: SearchFieldConfig[] = [
 
 const AlarmRecordPage: React.FC = () => {
   const [statisticsVisible, setStatisticsVisible] = useState(false)
+  const [refreshKey, setRefreshKey] = useState(0)
+
+  // 刷新数据
+  const handleRefresh = () => {
+    setRefreshKey(prev => prev + 1)
+  }
 
   // 确认告警
   const handleConfirm = async (record: AlarmRecord) => {

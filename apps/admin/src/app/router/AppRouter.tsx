@@ -12,9 +12,25 @@ import { AdminMainLayout } from '../../components/layouts/AdminMainLayout'
 // Portal登录页重定向组件
 const PortalLoginRedirect: React.FC = () => {
   useEffect(() => {
+    const currentPath = window.location.pathname
+    
+    // 🔥 如果当前已经在 Portal 路径（/dashboard/*），说明应该由 Portal 应用处理
+    // 如果 Admin 应用被错误加载了 Portal 路径，直接跳转到 Portal（全页面刷新）
+    if (currentPath.startsWith('/dashboard')) {
+      // 🔥 已经在 Portal 路径，但 Admin 应用被加载了，需要跳转到 Portal 应用
+      const portalUrl = import.meta.env.DEV 
+        ? `${import.meta.env.VITE_PORTAL_URL}${currentPath}`
+        : currentPath
+      
+      // 全页面跳转，让 Portal 应用加载
+      window.location.replace(portalUrl)
+      return
+    }
+    
+    // 🔥 其他未登录路径，跳转到 Portal 的登录页（/dashboard/login）
     const portalLoginUrl = import.meta.env.DEV 
-      ? `${import.meta.env.VITE_PORTAL_URL}/login`
-      : '/login'
+      ? `${import.meta.env.VITE_PORTAL_URL}/dashboard/login`
+      : '/dashboard/login'
     
     console.log('🔄 未登录，跳转到Portal登录页:', portalLoginUrl)
     window.location.href = portalLoginUrl
@@ -49,6 +65,7 @@ const CollectTaskListPage = React.lazy(() => import('../../pages/iot/collect-tas
 const CollectDataPage = React.lazy(() => import('../../pages/iot/collect-data/CollectDataPage'))
 const EventSourcePage = React.lazy(() => import('../../pages/alarm/event-source/EventSourcePage'))
 const SceneLinkagePage = React.lazy(() => import('../../pages/alarm/scene-linkage/SceneLinkagePage'))
+const AlarmRecordPage = React.lazy(() => import('../../pages/alarm/alarm-records/AlarmRecordPage'))
 const VideoMonitorPage = React.lazy(() => import('../../pages/video/monitor/VideoMonitorPage'))
 const CameraListPage = React.lazy(() => import('../../pages/video/cameras/CameraListPage'))
 const RealtimeDataPage = React.lazy(() => import('../../pages/iot/monitor/RealtimeDataPage'))
@@ -61,18 +78,6 @@ export const AppRouter: React.FC = () => {
   return (
     <Suspense fallback={<PageLoading />}>
       <Routes>
-        {/* 认证相关路由 */}
-        <Route>
-          <Route 
-            path="/login" 
-            element={
-              isAuthenticated ? 
-                <Navigate to="/iot/devices/dtu" replace /> : 
-                <LoginPage />
-            } 
-          />
-        </Route>
-
         {/* 主应用路由 */}
         {isAuthenticated ? (
           <Route path="/" element={<AdminMainLayout />}>
@@ -103,6 +108,7 @@ export const AppRouter: React.FC = () => {
             <Route path="iot/monitor" element={<RealtimeDataPage />} />
             <Route path="alarm/event-source" element={<EventSourcePage />} />
             <Route path="alarm/scene-linkage" element={<SceneLinkagePage />} />
+            <Route path="alarm/records" element={<AlarmRecordPage />} />
             <Route path="video/monitor" element={<VideoMonitorPage />} />
             <Route path="video/cameras" element={<CameraListPage />} />
             <Route path="account/profile" element={<UserProfile />} />

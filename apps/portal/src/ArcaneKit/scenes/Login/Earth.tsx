@@ -15,15 +15,15 @@ export default function Earth() {
   /* load textures */
   const earthDayTexture = useLoader(
     THREE.TextureLoader,
-    "/textures/earth/day.jpg"
+    `${assetsURL}textures/earth/day.jpg`
   );
   const earthNightTexture = useLoader(
     THREE.TextureLoader,
-    "/textures/earth/night.jpg"
+    `${assetsURL}textures/earth/night.jpg`
   );
   const earthSpecularCloudsTexture = useLoader(
     THREE.TextureLoader,
-    "/textures/earth/specularClouds.jpg"
+    `${assetsURL}textures/earth/specularClouds.jpg`
   );
 
   /* textures setup */

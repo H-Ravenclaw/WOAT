@@ -51,14 +51,25 @@ export interface BootstrapAuthOptions {
 // 认证引导函数
 // ========================================
 
+// 防止重复初始化
+let isBootstrapping = false
+let bootstrapPromise: Promise<boolean> | null = null
+
 /**
  * 引导认证应用
  * 在应用启动时调用，验证用户身份并初始化状态
+ * 
+ * 🔥 包含防重复初始化保护：如果已有正在进行的初始化，直接返回该 Promise
  * 
  * @param options 引导配置选项
  * @returns Promise<boolean> 是否成功初始化
  */
 export async function bootstrapAuthApp(options: BootstrapAuthOptions): Promise<boolean> {
+  // 如果正在初始化，直接返回现有的 Promise
+  if (isBootstrapping && bootstrapPromise) {
+    return bootstrapPromise
+  }
+
   const {
     sessionMode = 'cookie',
     validateOnBoot = true,
@@ -68,84 +79,105 @@ export async function bootstrapAuthApp(options: BootstrapAuthOptions): Promise<b
     setInitialized,
   } = options
 
-  try {
-    // 检查当前路径是否为公开路由
-    const currentPath = window.location.pathname
-    const isPublicRoute = publicRoutes.some(route => currentPath.startsWith(route))
+  isBootstrapping = true
+  
+  bootstrapPromise = (async () => {
+    try {
+      // 检查当前路径是否为公开路由
+      const currentPath = window.location.pathname
+      const isPublicRoute = publicRoutes.some(route => currentPath.startsWith(route))
 
-    // 🔥 关键修复：如果是公开路由，无论 validateOnBoot 设置如何，都跳过身份验证
-    if (isPublicRoute) {
-      console.log('✅ 当前是公开路由，跳过身份验证:', currentPath)
-      setUser(null) // 确保公开路由下用户状态为空
-      setInitialized(true)
-      return true
-    }
-
-    // 如果需要验证身份且不是公开路由
-    if (validateOnBoot) {
-      try {
-        console.log('🔍 开始身份验证...')
-        // 调用 fetchMe 获取用户信息
-        const user = await fetchMe()
-        
-        // 设置用户信息
-        if (user) {
-          setUser(user)
-        }
-        
-        // 标记为已初始化
+      // 🔥 关键修复：如果是公开路由，无论 validateOnBoot 设置如何，都跳过身份验证
+      if (isPublicRoute) {
+        setUser(null) // 确保公开路由下用户状态为空
         setInitialized(true)
         return true
-      } catch (error) {
-        // 验证失败，清除用户状态
-        console.log('🔴 身份验证失败，用户未登录')
-        setUser(null)
-        setInitialized(true)
-        return false
       }
-    }
 
-    // 不需要验证，直接标记为已初始化
-    setInitialized(true)
-    return true
-  } catch (error) {
-    console.error('❌ 认证引导失败:', error)
-    setInitialized(true)
-    return false
-  }
+      // 如果需要验证身份且不是公开路由
+      if (validateOnBoot) {
+        try {
+          // 调用 fetchMe 获取用户信息
+          const user = await fetchMe()
+          
+          // 设置用户信息
+          if (user) {
+            setUser(user)
+          }
+          
+          // 标记为已初始化
+          setInitialized(true)
+          return true
+        } catch (error) {
+          // 验证失败，清除用户状态
+          setUser(null)
+          setInitialized(true)
+          return false
+        }
+      }
+
+      // 不需要验证，直接标记为已初始化
+      setInitialized(true)
+      return true
+    } catch (error) {
+      console.error('❌ 认证引导失败:', error)
+      setInitialized(true)
+      return false
+    } finally {
+      // 初始化完成，重置标志
+      isBootstrapping = false
+      bootstrapPromise = null
+    }
+  })()
+  
+  return bootstrapPromise
 }
 
 // ========================================
 // 获取用户信息
 // ========================================
 
+// 请求去重：防止并发多个 fetchMe 请求
+let fetchMePromise: Promise<User> | null = null
+
 /**
  * 获取当前登录用户信息
  * 通过调用后端 API 验证 Cookie 会话
  * 
+ * 🔥 包含请求去重逻辑：如果已有正在进行的请求，直接返回该 Promise
+ * 
  * @returns Promise<User> 用户信息
  */
 export async function fetchMe(): Promise<User> {
+  // 如果已有正在进行的请求，直接返回
+  if (fetchMePromise) {
+    return fetchMePromise
+  }
+  
   try {
-    console.log('🔍 正在获取用户信息...')
-    
-    const response = await authApi.getUserInfo()
-    
-    // 智能适配不同的响应格式
-    let userData: any = response
-    
-    // 如果响应包含 data 字段，提取 data
-    if (response && typeof response === 'object') {
-      if ('data' in response && response.data) {
-        userData = response.data
+    // 创建新的请求 Promise
+    fetchMePromise = (async () => {
+      const response = await authApi.getUserInfo()
+      
+      // 智能适配不同的响应格式
+      let userData: any = response
+      
+      // 如果响应包含 data 字段，提取 data
+      if (response && typeof response === 'object') {
+        if ('data' in response && response.data) {
+          userData = response.data
+        }
       }
-    }
+      
+      return userData as User
+    })()
     
-    console.log('✅ 用户信息获取成功:', userData)
-    return userData as User
+    const result = await fetchMePromise
+    return result
   } catch (error) {
-    console.error('❌ 获取用户信息失败:', error)
     throw error
+  } finally {
+    fetchMePromise = null
   }
 }
 
@@ -161,8 +193,6 @@ export async function fetchMe(): Promise<User> {
  */
 export async function login(credentials: { username: string; password: string; code?: string }): Promise<any> {
   try {
-    console.log('🔐 正在登录...')
-    
     // 转换参数格式为 API 期望的格式
     const loginData: LoginCredentials = {
       account: credentials.username,
@@ -187,7 +217,6 @@ export async function login(credentials: { username: string; password: string; c
       }
     }
     
-    console.log('✅ 登录成功')
     return result
   } catch (error: any) {
     console.error('❌ 登录失败:', error)
@@ -210,9 +239,7 @@ export async function login(credentials: { username: string; password: string; c
  */
 export async function logout(): Promise<void> {
   try {
-    console.log('🚪 正在登出...')
     await authApi.logout()
-    console.log('✅ 登出成功')
   } catch (error) {
     console.error('❌ 登出失败:', error)
     // 即使登出失败，也要清除本地状态

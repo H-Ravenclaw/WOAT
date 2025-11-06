@@ -52,7 +52,7 @@ export default function Experience() {
 
           <Suspense fallback={<Placeholder position-y={1} />}>
             <Environment
-              files="/textures/HDR/autumn_park_4k.hdr"
+              files={`${import.meta.env.BASE_URL}textures/HDR/autumn_park_4k.hdr`}
               background
               backgroundIntensity={1}
               environmentIntensity={1}

@@ -201,11 +201,11 @@ class AuthServiceImpl implements AuthService {
    * 加载菜单列表
    */
   private async loadMenus(): Promise<Menu[]> {
-    const response = await authApi.getMenus()
+    const menus = await authApi.getMenus()
     
-    if (response.success && response.data) {
-      this.menus = response.data
-      return response.data
+    if (menus && menus.length > 0) {
+      this.menus = menus
+      return menus
     }
     
     return []

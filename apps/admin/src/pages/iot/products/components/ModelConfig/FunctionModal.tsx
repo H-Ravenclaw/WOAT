@@ -230,12 +230,12 @@ export const FunctionModal: React.FC<FunctionModalProps> = ({
           newConfig[index].dataType = attr.dataType || 'any'
         } else if (record.protocolDataType !== attr.dataType) {
           message.warning(`数据类型不匹配(${attr.dataType} -> ${record.protocolDataType})`)
-          newConfig[index].value = null
+          newConfig[index].value = undefined
           return
         }
         
         newConfig[index].attrName = attr.name
-        newConfig[index].attrField = attr.field
+        ;(newConfig[index] as any).attrField = attr.field
         newConfig[index].remark = attr.remark || record.remark
       }
     }

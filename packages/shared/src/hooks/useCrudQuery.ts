@@ -117,8 +117,8 @@ export function useListQuery<T = any>(options: UseListQueryOptions<T>) {
     },
     enabled,
     ...queryOptions,
-    onSuccess: (data) => {
-      onSuccess?.(data.data)
+    onSuccess: (data: any) => {
+      onSuccess?.(data?.data)
     },
     onError: (error: Error) => {
       onError?.(error)
@@ -139,8 +139,8 @@ export function useDetailQuery<T = any>(options: UseDetailQueryOptions<T>) {
       return response
     },
     enabled: enabled && !!id,
-    onSuccess: (data) => {
-      onSuccess?.(data.data)
+    onSuccess: (data: any) => {
+      onSuccess?.(data?.data)
     },
     onError: (error: Error) => {
       onError?.(error)

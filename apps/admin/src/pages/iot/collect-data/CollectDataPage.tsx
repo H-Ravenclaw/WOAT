@@ -161,7 +161,6 @@ const CollectDataPage: React.FC = () => {
 
   // 处理搜索
   const handleSearch = (value: string) => {
-    console.log('搜索设备:', value)
     loadData()
   }
 
@@ -172,7 +171,7 @@ const CollectDataPage: React.FC = () => {
 
   // 导出数据
   const handleExport = () => {
-    console.log('导出数据')
+    // TODO: 实现导出功能
   }
 
   // 表格列配置

@@ -621,7 +621,8 @@ const UserListPage: React.FC = () => {
     createForm.resetFields()
     // 设置默认值
     createForm.setFieldsValue({
-      status: 'enabled'
+      status: 'enabled',
+      sex: '3' // 性别默认为保密
     })
     setCreateModalVisible(true)
   }
@@ -630,7 +631,13 @@ const UserListPage: React.FC = () => {
   const handleCreateSubmit = async () => {
     try {
       const values = await createForm.validateFields()
-      await userApi.create(values)
+      // 确保邮箱和备注字段存在，未填写时为 null
+      const submitData = {
+        ...values,
+        email: values.email || null,
+        remark: values.remark || null
+      }
+      await userApi.create(submitData)
       message.success('新增用户成功')
       setCreateModalVisible(false)
       createForm.resetFields()

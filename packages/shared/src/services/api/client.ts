@@ -3,7 +3,7 @@
  */
 
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
-import { config, getLoginUrl } from '../../utils/config'
+import { config } from '../../utils/config'
 import { message } from 'antd'
 import { ApiResponse, ApiError, ApiConfig } from '../../types'
 import { StorageKeys, HttpStatus } from '../../constants'
@@ -202,8 +202,19 @@ class ApiClient {
    * 处理错误
    */
   private handleError(error: any): ApiError {
+    // 如果已经是 ApiError，直接返回
     if (error instanceof ApiError) {
       return error
+    }
+    
+    // 处理拦截器返回的 AppError
+    if (error && error.name && (
+      error.name === 'PermissionError' || 
+      error.name === 'BusinessError' || 
+      error.name === 'NetworkError' ||
+      error.name === 'AppError'
+    )) {
+      return new ApiError(error.message, error.context?.code || 0, error.context?.data)
     }
     
     if (axios.isAxiosError(error)) {
@@ -212,15 +223,8 @@ class ApiClient {
       if (response) {
         const { status, data } = response
         
-        // 处理特定状态码
+        // 处理特定状态码（401 由拦截器处理）
         switch (status) {
-          case HttpStatus.UNAUTHORIZED:
-            // 清除认证信息
-            localStorage.removeItem(StorageKeys.ACCESS_TOKEN)
-            // 跳转到登录页（使用环境变量配置）
-            window.location.href = getLoginUrl()
-            return new ApiError('登录已过期，请重新登录', status)
-            
           case HttpStatus.FORBIDDEN:
             return new ApiError('没有权限访问该资源', status)
             

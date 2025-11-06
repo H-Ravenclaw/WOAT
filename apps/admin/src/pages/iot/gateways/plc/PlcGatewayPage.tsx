@@ -7,7 +7,7 @@ import React, { useState, useMemo } from 'react'
 import { BaseGatewayList, GatewayDetailDrawer, type BaseGateway } from '../components/GatewayBase'
 import { Tag, Button, Space, Divider, message } from 'antd'
 import { EditOutlined, MoreOutlined } from '@ant-design/icons'
-import { useProductOptions, useDeviceGroupOptions, useProtocolConfig, AssignUserModal, plcApi } from '@shared'
+import { useProductOptions, useDeviceGroupOptions, useProtocolConfig, AssignUserModal, plcApi, apiClient } from '@shared'
 import type { TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 
 interface PlcGateway extends BaseGateway {
@@ -261,7 +261,12 @@ const PlcGatewayPage: React.FC = () => {
         formFields={formFields}
         customActionRender={renderActions}
         api={{
-          list: plcApi.list,
+          list: (params?: any) => {
+            // ⚠️ 重要：确保只查询网关类型的设备 (deviceType=Gateway)
+            return apiClient.get('/iot/plc/view', { 
+              params: { ...params, deviceType: 'Gateway' } 
+            })
+          },
           create: plcApi.saveOrUpdate,
           update: plcApi.saveOrUpdate,
           delete: plcApi.delete

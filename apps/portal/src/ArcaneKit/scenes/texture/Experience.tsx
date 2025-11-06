@@ -8,7 +8,7 @@ import vertex from './shaders/basic.vert'
 import fragment from './shaders/texture.frag'
 
 export default function Experience() {
-  const texture = useLoader(THREE.TextureLoader, "/textures/test.jpg")
+  const texture = useLoader(THREE.TextureLoader, `${import.meta.env.BASE_URL}textures/test.jpg`)
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
   // const texture = useLoader(THREE.TextureLoader, "/textures/Wood090A_4K-JPG/Wood090A_4K-JPG_Color.jpg")

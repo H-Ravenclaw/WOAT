@@ -28,63 +28,60 @@ const queryClient = new QueryClient({
 // 应用引导函数
 async function bootstrap() {
   try {
-    console.log('🚀 Admin 应用启动中...')
-    
-    // 获取认证配置
-    const shouldValidate = config.auth.validateOnBoot
-    const store = useAuthStore.getState()
-    
-    // 引导认证应用
+    // 🔥 使用标准的 bootstrapAuthApp 进行认证初始化
     const ok = await bootstrapAuthApp({
       sessionMode: 'cookie',
-      validateOnBoot: shouldValidate,
+      validateOnBoot: config.auth.validateOnBoot,
       publicRoutes: ['/login', '/debug'],
       fetchMe: async () => {
         try {
           const user = await fetchMe()
           return user
         } catch (error) {
-          store.logout()
+          useAuthStore.getState().logout()
           throw error
         }
       },
       setUser: (user) => {
-        store.setUser(user)
+        useAuthStore.getState().setUser(user)
       },
       setInitialized: (initialized) => {
-        store.setInitialized(initialized)
+        useAuthStore.getState().setInitialized(initialized)
       },
     })
     
-    if (ok) {
-      console.log('✅ Admin 应用认证初始化成功')
+    // 🔥 重新获取最新的 store 状态（bootstrapAuthApp 已经更新了状态）
+    const store = useAuthStore.getState()
+    
+    // 认证成功后获取权限
+    if (ok && store.isAuthenticated) {
       
-      // 获取用户权限列表
+      // 🔥 获取用户权限列表（必须等待完成后再渲染应用）
       try {
-        console.log('🔐 正在获取用户权限...')
         const permsResponse = await authApi.getPermissions()
         const permissions = (permsResponse as any).data || permsResponse || []
         
         if (Array.isArray(permissions)) {
           store.setPermissions(permissions)
-          console.log(`✅ 权限获取成功，共 ${permissions.length} 项权限`)
         } else {
           console.warn('⚠️ 权限数据格式异常:', permissions)
           store.setPermissions([])
         }
       } catch (error) {
         console.error('❌ 获取权限失败:', error)
-        // 权限获取失败不阻塞应用，设置空权限
         store.setPermissions([])
       }
     } else {
-      console.warn('⚠️ Admin 应用认证初始化失败')
+      // console.log('⚠️ Admin 应用认证初始化未通过，可能是未登录或在公开路由')
     }
   } catch (error) {
     console.error('❌ Admin 应用启动失败:', error)
     // 即使失败也要标记为已初始化，避免阻塞应用
     useAuthStore.getState().setInitialized(true)
   }
+  
+  // 🔥 等待所有初始化完成后再渲染应用
+  // 这样可以确保权限数据在首次渲染前就已经加载完成
   
   // 渲染应用
   ReactDOM.createRoot(document.getElementById('root')!).render(

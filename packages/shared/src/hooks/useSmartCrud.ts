@@ -147,8 +147,7 @@ export function useSmartCrud<T extends BaseEntity>(
     } catch (err) {
       const error = err as Error
       setError(error)
-      message.error(error.message)
-      
+      // 错误已经在拦截器中统一处理并显示了，这里不再重复显示
       if (onError) {
         onError(error, 'list')
       }
@@ -347,17 +346,19 @@ export function useSmartCrud<T extends BaseEntity>(
   // 生命周期
   // ========================================
 
-  // 初始加载
+  // 初始加载和参数变化时重新加载（合并为一个 useEffect 避免重复请求）
+  const isInitialMount = useRef(true)
+  
   useEffect(() => {
     if (autoLoad) {
-      loadData()
-    }
-  }, [])
-
-  // 参数变化时重新加载
-  useEffect(() => {
-    if (autoLoad) {
-      loadData()
+      // 初次挂载时只加载一次
+      if (isInitialMount.current) {
+        loadData()
+        isInitialMount.current = false
+      } else {
+        // 后续参数变化时才加载
+        loadData()
+      }
     }
   }, [current, size, searchParams])
 

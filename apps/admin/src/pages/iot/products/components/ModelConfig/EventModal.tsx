@@ -202,9 +202,9 @@ export const EventModal: React.FC<EventModalProps> = ({
           return
         }
         
-        newConfig[index].attrName = attr.name
+        newConfig[index].attrName = String(attr.name)
         // attrField用于存储属性字段
-        (newConfig[index] as any).attrField = attr.field
+        ;(newConfig[index] as any).attrField = attr.field
         newConfig[index].remark = attr.remark || record.remark
       }
     }

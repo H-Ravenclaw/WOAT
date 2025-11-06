@@ -139,6 +139,7 @@ const ConfigListPage: React.FC = () => {
       description="系统参数与功能开关配置控制台"
     >
       <SmartCrudPage<Config>
+        title="系统配置"
         endpoint="/core/config"
         columns={columns}
         searchFields={searchFields}

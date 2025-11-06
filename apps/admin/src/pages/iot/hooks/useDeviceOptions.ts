@@ -4,7 +4,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react'
-import { deviceApi } from '@shared/services/api/modules/iot'
+import { deviceApi } from '@shared'
 
 interface UseDeviceOptionsOptions {
   deviceType?: 'Gateway' | 'Child' | string

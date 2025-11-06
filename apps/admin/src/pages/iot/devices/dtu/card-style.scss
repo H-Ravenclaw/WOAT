@@ -140,23 +140,29 @@
   }
 }
 
-// 设备卡片
-.device-card {
+// 设备卡片 - 提高选择器优先级
+.device-card.ant-card {
   border-radius: 8px;
   border: 2px solid #e8e8e8; // 加粗边框
   background: #ffffff; // 明确白色背景
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); // 增加阴影
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
   min-width: 270px; // 设置最小宽度
   
   // 在线状态
   &.online {
     border-left: 4px solid #52c41a;
-    border-color: #d9f7be; // 浅绿色边框
+    border-top: 2px solid #d9f7be;
+    border-right: 2px solid #d9f7be;
+    border-bottom: 2px solid #d9f7be;
     
     &:hover {
-      border-color: #52c41a;
+      border-top-color: #52c41a;
+      border-right-color: #52c41a;
+      border-bottom-color: #52c41a;
+      border-left-width: 6px; // 左边框变宽
+      border-left-color: #389e0d; // 左边框颜色变深
       box-shadow: 0 4px 16px rgba(82, 196, 26, 0.25);
       transform: translateY(-4px);
     }
@@ -165,11 +171,17 @@
   // 离线状态
   &.offline {
     border-left: 4px solid #bfbfbf;
-    border-color: #e8e8e8; // 灰色边框
+    border-top: 2px solid #e8e8e8;
+    border-right: 2px solid #e8e8e8;
+    border-bottom: 2px solid #e8e8e8;
     background: #fafafa;
     
     &:hover {
-      border-color: #d9d9d9;
+      border-top-color: #d9d9d9;
+      border-right-color: #d9d9d9;
+      border-bottom-color: #d9d9d9;
+      border-left-width: 6px; // 左边框变宽
+      border-left-color: #8c8c8c; // 左边框颜色变深
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
       transform: translateY(-2px);
     }

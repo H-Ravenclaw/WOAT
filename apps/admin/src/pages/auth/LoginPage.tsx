@@ -32,7 +32,6 @@ const LoginPage: React.FC = () => {
   // 🔥 安全措施：如果用户已登录，自动跳转到设备管理
   useEffect(() => {
     if (initialized && isAuthenticated) {
-      console.log('✅ Admin: 用户已登录，跳转到设备管理')
       navigate('/iot/devices/dtu', { replace: true })
     }
   }, [initialized, isAuthenticated, navigate])

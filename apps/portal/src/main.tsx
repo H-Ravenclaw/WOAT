@@ -4,8 +4,6 @@ import { ConfigProvider, theme } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
 import App from './App'
 import { useAuthStore } from './stores/authStore'
-import { bootstrapAuthApp } from '@woat/shared'
-import { fetchMe } from '@woat/shared'
 import { enableMswIfNeeded } from '@woat/shared'
 import './main.scss'
 
@@ -15,41 +13,22 @@ async function startMswIfNeeded() {
 
 async function bootstrap() {
   await startMswIfNeeded()
-  const shouldValidate = import.meta.env.VITE_AUTH_VALIDATE_ON_BOOT
   
   const st = useAuthStore.getState()
   
-  const doFetchMe = async () => {
-    try {
-      const result = await fetchMe()
-      return result
-    } catch (error) {
-      st.logout()
-      throw error
-    }
-  }
+  // 🔥 Portal 应用逻辑：
+  // 1. 不进行自动认证验证（Portal 只有登录页）
+  // 2. 始终清除认证状态
+  // 3. 标记为已初始化，让路由处理跳转
   
   try {
-    const ok = await bootstrapAuthApp({
-      validateOnBoot: shouldValidate === 'true',
-      publicRoutes: ['/login', '/sdf'],
-      setUser: (user) => {
-        st.setUser(user)
-      },
-      setInitialized: (initialized) => {
-        st.setInitialized(initialized)
-      },
-      fetchMe: doFetchMe,
-      sessionMode: 'cookie',
-    })
-    
-    if (!ok) {
-      return
-    }
-  } catch (error) {
-    st.logout()
-    st.setInitialized(true)
+    localStorage.removeItem('woat-portal-auth')
+  } catch (e) {
+    console.error('❌ 清除 localStorage 失败:', e)
   }
+  
+      st.logout()
+      st.setInitialized(true)
   
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>

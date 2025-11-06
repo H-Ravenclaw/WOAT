@@ -59,7 +59,7 @@ export interface BaseDeviceListProps<T extends BaseDevice = BaseDevice> {
   /**
    * 扩展的渲染函数
    */
-  renderExtra?: (props: any) => React.ReactNode
+  renderExtra?: () => React.ReactNode
   
   /**
    * 是否显示批量操作
@@ -100,6 +100,8 @@ export function BaseDeviceList<T extends BaseDevice = BaseDevice>(props: BaseDev
       headerActions={headerActions}
     >
       <SmartCrudPage<T>
+        title={title}
+        endpoint="" // BaseDeviceList 使用 api 对象，不需要 endpoint
         api={api}
         columns={columns}
         searchFields={searchFields}

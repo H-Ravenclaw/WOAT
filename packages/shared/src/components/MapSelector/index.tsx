@@ -70,7 +70,7 @@ export const MapSelector: React.FC<MapSelectorProps> = ({
 
     try {
       // 设置安全密钥
-      window._AMapSecurityConfig = {
+      ;(window as any)._AMapSecurityConfig = {
         securityJsCode: AMAP_CONFIG.securityJsCode
       }
 
@@ -78,7 +78,7 @@ export const MapSelector: React.FC<MapSelectorProps> = ({
       const AMap = await AMapLoader.load({
         key: AMAP_CONFIG.key,
         version: AMAP_CONFIG.version,
-        plugins: AMAP_CONFIG.plugins
+        plugins: [...AMAP_CONFIG.plugins]
       })
 
       // 创建地图实例

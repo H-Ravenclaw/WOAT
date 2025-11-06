@@ -17,10 +17,10 @@ const ModbusDevicePage: React.FC = () => {
   const [assignUserVisible, setAssignUserVisible] = useState(false)
 
   // 获取产品选项（Modbus类型）
-  const { options: productOptions, loading: productsLoading } = useProductOptions('Modbus')
+  const { productOptions, loading: productsLoading } = useProductOptions({ deviceType: 'Gateway' })
   
   // 获取设备分组选项
-  const { options: groupOptions, loading: groupsLoading, refresh: refreshGroups } = useDeviceGroupOptions()
+  const { groupOptions, loading: groupsLoading, reload: refreshGroups } = useDeviceGroupOptions()
 
   // 表格列配置
   const columns: TableColumn<ModbusDevice>[] = useMemo(() => [
@@ -234,15 +234,16 @@ const ModbusDevicePage: React.FC = () => {
   return (
     <>
       <BaseDeviceList<ModbusDevice>
-        deviceType={DeviceType.Modbus}
+        deviceType={DeviceType.MODBUS}
         title="Modbus网关设备"
         description="管理Modbus网关下的所有设备"
         api={{
-          list: (params?: any) => deviceApi.list({ ...params, deviceType: 'Modbus' }),
+          // ⚠️ 重要：设备管理页面只查询子设备 (deviceType=Child)
+          list: (params?: any) => deviceApi.list({ ...params, deviceType: 'Child' }),
           detail: deviceApi.detail,
-          create: (data: any) => deviceApi.create({ ...data, deviceType: 'Modbus' }),
-          update: (data: any) => deviceApi.update({ ...data, deviceType: 'Modbus' }),
-          delete: deviceApi.delete
+          create: (data: any) => deviceApi.create({ ...data, deviceType: 'Child' }),
+          update: (data: any) => deviceApi.update({ ...data, deviceType: 'Child' }),
+          delete: (ids: (string | number)[]) => deviceApi.delete(ids[0])
         }}
         columns={columns}
         searchFields={searchFields}

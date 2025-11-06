@@ -21,7 +21,7 @@ export const ViteEnvSchema = z.object({
 
   // API 配置
   VITE_API_BASE_URL: z.string().url('API_BASE_URL must be a valid URL').optional(),
-  VITE_API_TIMEOUT: z.string().regex(/^\d+$/, 'API_TIMEOUT must be a number').transform(Number).default('30000'),
+  VITE_API_TIMEOUT: z.string().regex(/^\d+$/, 'API_TIMEOUT must be a number').transform(Number).default(30000),
 
   // 认证配置
   VITE_LOGIN_URL: z.string().default('/login'),
@@ -29,9 +29,9 @@ export const ViteEnvSchema = z.object({
   VITE_PORTAL_URL: z.string().url('PORTAL_URL must be a valid URL').optional(),
 
   // 功能开关
-  VITE_ENABLE_MOCK: z.string().transform(val => val === 'true').default('false'),
-  VITE_ENABLE_PWA: z.string().transform(val => val === 'true').default('false'),
-  VITE_ENABLE_ANALYTICS: z.string().transform(val => val === 'true').default('false'),
+  VITE_ENABLE_MOCK: z.string().transform(val => val === 'true').default(false),
+  VITE_ENABLE_PWA: z.string().transform(val => val === 'true').default(false),
+  VITE_ENABLE_ANALYTICS: z.string().transform(val => val === 'true').default(false),
 
   // Vite 内置环境变量
   DEV: z.boolean().default(true),
@@ -56,7 +56,7 @@ export const AdminEnvSchema = ViteEnvSchema.extend({
 export const PortalEnvSchema = ViteEnvSchema.extend({
   // Portal 特定配置
   VITE_PORTAL_TITLE: z.string().default('门户网站'),
-  VITE_ENABLE_3D: z.string().transform(val => val === 'true').default('false'),
+  VITE_ENABLE_3D: z.string().transform(val => val === 'true').default(false),
 })
 
 // ========================================
@@ -75,8 +75,8 @@ export type PortalEnv = z.infer<typeof PortalEnvSchema>
  * 格式化 Zod 错误信息
  */
 function formatZodError(error: ZodError): string {
-  return error.errors
-    .map(err => `${err.path.join('.')}: ${err.message}`)
+  return error.issues
+    .map((err: any) => `${err.path.join('.')}: ${err.message}`)
     .join('\n')
 }
 
@@ -231,7 +231,7 @@ export class EnvBuilder<T extends z.ZodRawShape = {}> {
    */
   addString(key: string, options?: { required?: boolean; default?: string; description?: string }): EnvBuilder<T> {
     const field = options?.required
-      ? z.string({ required_error: `${key} is required` })
+      ? z.string({ message: `${key} is required` })
       : z.string().optional()
 
     const fieldWithDefault = options?.default ? field.default(options.default) : field
@@ -254,7 +254,7 @@ export class EnvBuilder<T extends z.ZodRawShape = {}> {
       field = field.refine(val => val <= options.max!, `${key} must be <= ${options.max}`) as any
     }
 
-    const fieldWithDefault = options?.default !== undefined ? field.default(String(options.default)) : field
+    const fieldWithDefault = options?.default !== undefined ? field.default(() => options.default!) : field
 
     this.schema = this.schema.extend({ [key]: fieldWithDefault } as any) as any
     return this
@@ -264,7 +264,7 @@ export class EnvBuilder<T extends z.ZodRawShape = {}> {
    * 添加布尔字段
    */
   addBoolean(key: string, defaultValue: boolean = false): EnvBuilder<T> {
-    const field = z.string().transform(val => val === 'true' || val === '1').default(String(defaultValue))
+    const field = z.string().transform(val => val === 'true' || val === '1').default(() => defaultValue)
     this.schema = this.schema.extend({ [key]: field } as any) as any
     return this
   }

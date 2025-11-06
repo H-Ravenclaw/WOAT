@@ -12,7 +12,7 @@ export const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <BrowserRouter 
-        basename="/cm"
+        basename="/"
         future={{
           v7_startTransition: true,
           v7_relativeSplatPath: true

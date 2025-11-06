@@ -36,7 +36,20 @@ export const deviceApi = {
 // ========================================
 
 export const productApi = {
-  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/product/view', { params }),
+  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/product/view', { 
+    params: {
+      name: "",
+      code: "",
+      status: "",
+      productTypeId: "",
+      ...params,
+      'deviceTypes[0]': 'Child',
+      'deviceTypes[1]': 'Direct',
+    },
+    paramsSerializer: {
+      encode: (value: string) => encodeURIComponent(value) // 完整编码，包括方括号
+    }
+  }),
   getAll: () => apiClient.get<any[]>('/iot/product/list'),
   listByType: (deviceType?: string) => 
     apiClient.get<any[]>('/iot/product/listByType', { params: { deviceType } }),
@@ -305,13 +318,7 @@ export const alarmConfigApi = {
 // ========================================
 // 告警记录管理
 // ========================================
-
-export const alarmRecordApi = {
-  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/warnRecord/view', { params }),
-  confirm: (id: string | number) => apiClient.post<void>('/iot/warnRecord/confirm', { id }),
-  batchConfirm: (ids: (string | number)[]) => apiClient.post<void>('/iot/warnRecord/batchConfirm', { ids }),
-  statistics: (params: any) => apiClient.get<any>('/iot/warnRecord/statistics', { params })
-}
+// 已移至 alarmRecord.ts 模块
 
 // ========================================
 // 面板管理
@@ -468,7 +475,11 @@ export const iotService = {
   
   // 导出数据
   exportCollectData: (params: any) => 
-    collectDataApi.export(params)
+    collectDataApi.export(params),
+  
+  // 获取实时设备列表
+  getRealtimeDevices: (params?: SearchParams) => 
+    deviceApi.list(params)
 }
 
 // 别名导出，兼容旧代码

@@ -283,16 +283,96 @@
     background: #ffffff !important;
     border: 2px solid #e8e8e8 !important;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: 
+      transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      box-shadow 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      border-color 0.3s ease;
+    position: relative;
+    overflow: visible;
     
     &.online {
       border-left: 4px solid #52c41a !important;
       border-color: #d9f7be !important;
+      
+      // 左边框加强层（伪元素，不影响布局）
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(180deg, 
+          #52c41a 0%, 
+          #389e0d 50%, 
+          #52c41a 100%);
+        transform: scaleX(1);
+        transform-origin: left;
+        transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        z-index: 1;
+        opacity: 0;
+      }
+      
+      &:hover {
+        border-top-color: #52c41a !important;
+        border-right-color: #52c41a !important;
+        border-bottom-color: #52c41a !important;
+        border-left-color: #389e0d !important;
+        box-shadow: 
+          0 12px 28px -8px rgba(82, 196, 26, 0.18),
+          0 4px 12px -2px rgba(82, 196, 26, 0.12),
+          0 0 0 1px rgba(82, 196, 26, 0.08);
+        transform: translateY(-6px) scale(1.005);
+        
+        &::before {
+          opacity: 1;
+          transform: scaleX(1.8); // 视觉上边框变宽
+          box-shadow: -2px 0 12px rgba(82, 196, 26, 0.25);
+        }
+      }
     }
     
     &.offline {
       border-left: 4px solid #bfbfbf !important;
       border-color: #e8e8e8 !important;
       background: #fafafa !important;
+      
+      // 左边框加强层（伪元素，不影响布局）
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(180deg, 
+          #8c8c8c 0%, 
+          #595959 50%, 
+          #8c8c8c 100%);
+        transform: scaleX(1);
+        transform-origin: left;
+        transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        z-index: 1;
+        opacity: 0;
+      }
+      
+      &:hover {
+        border-top-color: #bfbfbf !important;
+        border-right-color: #bfbfbf !important;
+        border-bottom-color: #bfbfbf !important;
+        border-left-color: #8c8c8c !important;
+        box-shadow: 
+          0 10px 24px -6px rgba(0, 0, 0, 0.10),
+          0 4px 10px -2px rgba(0, 0, 0, 0.06),
+          0 0 0 1px rgba(0, 0, 0, 0.04);
+        transform: translateY(-5px) scale(1.003);
+        
+        &::before {
+          opacity: 1;
+          transform: scaleX(1.8); // 视觉上边框变宽
+          box-shadow: -2px 0 10px rgba(0, 0, 0, 0.12);
+        }
+      }
     }
   }
   
@@ -310,6 +390,44 @@
   // 如果需要透明玻璃效果的 Card，可以添加 tech-card 类
   .tech-card.ant-card {
     @include tech-glass-card();
+    
+    // Card 内部内容透明
+    .ant-card-body {
+      background: transparent !important;
+    }
+    
+    // 表格透明样式
+    .ant-table-wrapper {
+      background: transparent !important;
+      
+      .ant-table {
+        background: transparent !important;
+        
+        .ant-table-thead > tr > th {
+          background: rgba(248, 250, 252, 0.8) !important;
+          border-bottom: 2px solid rgba(59, 130, 246, 0.2) !important;
+        }
+        
+        .ant-table-tbody > tr {
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          
+          &:hover {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(16, 185, 129, 0.04) 100%) !important;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.1), inset 0 1px 0 rgba(59, 130, 246, 0.08);
+            transform: translateY(-1px);
+          }
+          
+          > td {
+            background: transparent !important;
+          }
+        }
+      }
+    }
+    
+    // 分页器样式
+    .ant-pagination {
+      background: transparent !important;
+    }
   }
 }
 

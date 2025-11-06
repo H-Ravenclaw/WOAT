@@ -11,7 +11,7 @@ import {
   DesktopOutlined,
   ClockCircleOutlined
 } from '@ant-design/icons'
-import { dashboardApi, deviceApi } from '@shared/services/api/modules/iot'
+import { dashboardApi, deviceApi } from '@shared'
 import './drawer-style.scss'
 
 // 获取完整URL（用于图片等静态资源）

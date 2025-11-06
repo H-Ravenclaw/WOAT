@@ -1,226 +1,574 @@
 /**
  * 事件源管理页面
- * 参考 demo 项目的 iot/eventSource 功能
+ * 表格展示基本信息，详情抽屉展示完整信息和编辑功能
  */
 
-import React, { useState } from 'react'
-import { AdminPageWrapper } from '@shared'
-import { Button, Space, Tag, Switch, Badge, App } from 'antd'
+import React, { useState, useEffect, useMemo } from 'react'
+import { AdminPageWrapper, eventSourceApi, productApi, AssignUserModal } from '@shared'
+import type { EventSource, EventSourceSearchParams } from '@shared'
+import { 
+  Button, 
+  Space, 
+  Tag, 
+  App, 
+  Table, 
+  Form,
+  Input,
+  Select,
+  Popconfirm,
+  Card,
+  Divider
+} from 'antd'
 import { 
   PlusOutlined, 
   ReloadOutlined,
   EditOutlined,
   DeleteOutlined,
+  SearchOutlined,
+  EyeOutlined,
+  MoreOutlined,
   UserOutlined
 } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
-
-interface EventSource {
-  id: string | number
-  name: string
-  type: string
-  typeName?: string
-  cron?: string
-  productIds?: (string | number)[]
-  productNames?: string[]
-  deviceGroupIds?: (string | number)[]
-  deviceGroupNames?: string[]
-  status: 'enabled' | 'disabled'
-  statusName?: string
-  reason?: string
-  hasBindLinkage?: boolean
-  tenantName?: string
-  userName?: string
-  createTime?: string
-  updateTime?: string
-}
+import { EventSourceDetailDrawer } from './EventSourceDetailDrawer'
+import { EventSourceFormModal } from './EventSourceFormModal'
+import { getCronLabel } from '../utils/cronUtils'
 
 const EventSourcePage: React.FC = () => {
   const { message } = App.useApp()
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<EventSource[]>([])
+  const [total, setTotal] = useState(0)
+  const [drawerVisible, setDrawerVisible] = useState(false)
+  const [modalVisible, setModalVisible] = useState(false)
+  const [selectedData, setSelectedData] = useState<EventSource | null>(null)
+  const [editingData, setEditingData] = useState<EventSource | null>(null)
+  
+  // 分配用户弹窗状态
+  const [assignUserVisible, setAssignUserVisible] = useState(false)
+  const [searchParams, setSearchParams] = useState<EventSourceSearchParams>({
+    current: 1,
+    size: 10
+  })
 
+  // 选项数据
+  const [productOptions, setProductOptions] = useState<any[]>([])
+  const [deviceGroupOptions, setDeviceGroupOptions] = useState<any[]>([])
+  const [typeOptions, setTypeOptions] = useState<any[]>([])
+
+  // 加载数据
+  const loadData = async () => {
+    setLoading(true)
+    try {
+      const response = await eventSourceApi.list(searchParams)
+      if (response.code === 200 && response.data) {
+        const paginatedData = response.data as any
+        setData(paginatedData.records || [])
+        setTotal(paginatedData.total || 0)
+      }
+    } catch (error) {
+      // 错误已在拦截器中统一处理并显示，这里不再重复显示
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // 加载选项
+  const loadOptions = async () => {
+    try {
+      // 加载产品列表
+      const productRes = await productApi.list({ current: 1, size: 1000 })
+      if (productRes.code === 200) {
+        setProductOptions(
+          (productRes.data?.records || []).map((p: any) => ({
+            label: p.name,
+            value: p.id
+          }))
+        )
+      }
+
+      // 加载事件源类型
+      const typeRes = await eventSourceApi.getTypes()
+      if (typeRes.code === 200 && typeRes.data) {
+        setTypeOptions(Array.isArray(typeRes.data) ? typeRes.data : [])
+      }
+
+      // 加载设备组
+      const groupRes = await eventSourceApi.getDeviceGroups()
+      if (groupRes.code === 200 && groupRes.data) {
+        setDeviceGroupOptions(Array.isArray(groupRes.data) ? groupRes.data : [])
+      }
+    } catch (error) {
+      console.error('加载选项失败:', error)
+    }
+  }
+
+  // 初始化时加载选项
+  useEffect(() => {
+    loadOptions()
+  }, [])
+
+  // 当搜索参数变化时加载数据
+  useEffect(() => {
+    loadData()
+  }, [searchParams])
+  
+  // 递归查找设备分组名称
+  const findGroupNames = (groupIds: (string | number)[], options: any[]): string[] => {
+    const names: string[] = []
+    groupIds.forEach(id => {
+      for (const option of options) {
+        if (option.value === id) {
+          names.push(option.title || option.label)
+          break
+        }
+        if (option.children && option.children.length > 0) {
+          const childNames = findGroupNames([id], option.children)
+          if (childNames.length > 0) {
+            names.push(...childNames)
+            break
+          }
+        }
+      }
+    })
+    return names
+  }
+
+  // 使用 useMemo 计算填充了名称的数据
+  const enrichedData = useMemo(() => {
+    return data.map((record: EventSource) => {
+      let needsUpdate = false
+      const updates: Partial<EventSource> = {}
+      
+      // 如果返回的数据没有 productNames，使用 productIds 从选项中查找
+      if (!record.productNames && record.productIds && productOptions.length > 0) {
+        const productNames = (record.productIds || [])
+          .map((id: string | number) => {
+            const product = productOptions.find(p => p.value === id)
+            return product ? product.label : null
+          })
+          .filter(Boolean) as string[]
+        
+        updates.productNames = productNames
+        needsUpdate = true
+      }
+      
+      // 如果返回的数据没有 deviceGroupNames，使用 deviceGroupIds 从选项中查找
+      if (!record.deviceGroupNames && record.deviceGroupIds && deviceGroupOptions.length > 0) {
+        const deviceGroupNames = findGroupNames(record.deviceGroupIds, deviceGroupOptions)
+        updates.deviceGroupNames = deviceGroupNames
+        needsUpdate = true
+      }
+      
+      return needsUpdate ? { ...record, ...updates } : record
+    })
+  }, [data, productOptions, deviceGroupOptions])
+
+  // 操作处理
+  const handleView = async (record: EventSource) => {
+    try {
+      // 调用详情API获取完整数据
+      const response = await eventSourceApi.detail(record.id!)
+      if (response.code === 200 && response.data) {
+        const detailData = response.data.data || response.data
+        
+        // 根据ID从选项列表中获取名称
+        const productNames = (detailData.productIds || [])
+          .map((id: string | number) => {
+            const product = productOptions.find(p => p.value === id)
+            return product ? product.label : null
+          })
+          .filter(Boolean) as string[]
+        
+        // 递归查找设备分组名称
+        const findGroupNames = (groupIds: (string | number)[], options: any[]): string[] => {
+          const names: string[] = []
+          groupIds.forEach(id => {
+            for (const option of options) {
+              if (option.value === id) {
+                names.push(option.title || option.label)
+                break
+              }
+              if (option.children && option.children.length > 0) {
+                const childNames = findGroupNames([id], option.children)
+                if (childNames.length > 0) {
+                  names.push(...childNames)
+                  break
+                }
+              }
+            }
+          })
+          return names
+        }
+        
+        const deviceGroupNames = findGroupNames(detailData.deviceGroupIds || [], deviceGroupOptions)
+        
+        // 合并数据
+        const mergedData: EventSource = {
+          ...detailData,
+          typeName: '数据触发',  // 固定值
+          productNames,
+          deviceGroupNames,
+          userName: record.userName
+        }
+        
+        setSelectedData(mergedData)
+        setDrawerVisible(true)
+      } else {
+        message.error('获取详情失败')
+      }
+    } catch (error) {
+      console.error('获取事件源详情失败:', error)
+      message.error('获取详情失败')
+    }
+  }
+
+  const handleEdit = (record: EventSource) => {
+    setEditingData(record)
+    setModalVisible(true)
+  }
+
+  const handleCreate = () => {
+    setEditingData(null)
+    setModalVisible(true)
+  }
+
+  const handleDelete = async (id: string | number) => {
+    try {
+      const response = await eventSourceApi.delete([id])
+      if (response.code === 200) {
+        message.success('删除成功')
+        
+        // 如果删除的是当前查看的记录，关闭详情抽屉
+        if (selectedData && selectedData.id === id) {
+          setDrawerVisible(false)
+          setSelectedData(null)
+        }
+        
+        loadData()
+      } else {
+        message.error(response.message || '删除失败')
+      }
+    } catch (error) {
+      message.error('删除失败')
+    }
+  }
+
+  const handleToggleStatus = async (record: EventSource) => {
+    try {
+      const newStatus = record.status === 'enabled' ? 'disabled' : 'enabled'
+      const response = record.status === 'enabled'
+        ? await eventSourceApi.disable(record.id!)
+        : await eventSourceApi.enable(record.id!)
+      
+      if (response.code === 200) {
+        message.success(`${newStatus === 'enabled' ? '启用' : '停用'}成功`)
+        
+        // 更新详情抽屉中的状态（如果打开着）
+        if (selectedData && selectedData.id === record.id) {
+          setSelectedData({
+            ...selectedData,
+            status: newStatus
+          })
+        }
+        
+        loadData()
+      } else {
+        message.error(response.message || '操作失败')
+      }
+    } catch (error) {
+      message.error('操作失败')
+    }
+  }
+
+  const handleSave = async (values: any) => {
+    try {
+      const params = {
+        ...values,
+        id: editingData?.id
+      }
+      
+      const response = editingData
+        ? await eventSourceApi.update(params)
+        : await eventSourceApi.create(params)
+      
+      if (response.code === 200) {
+        message.success(editingData ? '更新成功' : '创建成功')
+        setModalVisible(false)
+        loadData()
+      } else {
+        message.error(response.message || '操作失败')
+      }
+    } catch (error) {
+      message.error('操作失败')
+    }
+  }
+  
+  // 分配用户
+  const handleAssignUser = (eventSource: EventSource) => {
+    setSelectedData(eventSource)
+    setAssignUserVisible(true)
+  }
+  
+  // 分配用户提交
+  const handleAssignUserSubmit = async (userId: string | number, userAccount: string) => {
+    try {
+      await eventSourceApi.update({
+        id: selectedData!.id,
+        name: selectedData!.name,
+        type: selectedData!.type,
+        productIds: selectedData!.productIds || [],
+        deviceGroupIds: selectedData!.deviceGroupIds || [],
+        cron: selectedData!.cron,
+        createBy: userId
+      })
+      message.success('分配用户成功')
+      setAssignUserVisible(false)
+      setDrawerVisible(false)
+      loadData()
+    } catch (error) {
+      console.error('分配用户失败:', error)
+      message.error('分配用户失败')
+    }
+  }
+
+  const handleSearch = (values: any) => {
+    setSearchParams({
+      ...searchParams,
+      current: 1,
+      ...values
+    })
+  }
+
+  const handleReset = () => {
+    setSearchParams({
+      current: 1,
+      size: searchParams.size
+    })
+  }
+
+  // 表格列定义
   const columns: ColumnsType<EventSource> = [
     {
-      title: '名称',
+      title: '事件源名称',
       dataIndex: 'name',
       key: 'name',
-      width: 180,
+      width: 200,
+      fixed: 'left',
       render: (text: string) => (
         <span style={{ fontWeight: 500 }}>{text}</span>
       )
     },
     {
-      title: '源类型',
-      dataIndex: 'typeName',
-      key: 'type',
-      width: 120,
-      render: (text: string) => (
-        <Tag color="blue">{text || '-'}</Tag>
-      )
-    },
-    {
-      title: '采集周期',
-      dataIndex: 'cron',
-      key: 'cron',
-      width: 150,
-      render: (text: string) => text || '-'
-    },
-    {
-      title: '产品列表',
+      title: '所属产品',
       dataIndex: 'productNames',
       key: 'productNames',
       width: 200,
       render: (names: string[]) => (
         names && names.length > 0 ? (
           <Space wrap size="small">
-            {names.slice(0, 2).map((name, idx) => (
-              <Tag key={idx} color="cyan">{name}</Tag>
+            {names.map((name, idx) => (
+              <Tag key={idx} color="purple">{name}</Tag>
             ))}
-            {names.length > 2 && (
-              <Tag color="default">+{names.length - 2}</Tag>
-            )}
           </Space>
         ) : '-'
       )
     },
     {
-      title: '设备组',
+      title: '设备分组',
       dataIndex: 'deviceGroupNames',
       key: 'deviceGroupNames',
       width: 200,
       render: (names: string[]) => (
         names && names.length > 0 ? (
           <Space wrap size="small">
-            {names.slice(0, 2).map((name, idx) => (
-              <Tag key={idx} color="purple">{name}</Tag>
+            {names.map((name, idx) => (
+              <Tag key={idx} color="cyan">{name}</Tag>
             ))}
-            {names.length > 2 && (
-              <Tag color="default">+{names.length - 2}</Tag>
-            )}
           </Space>
-        ) : '-'
+        ) : (
+          <span style={{ color: '#999' }}>全部设备</span>
+        )
       )
     },
     {
-      title: '失败原因',
-      dataIndex: 'reason',
-      key: 'reason',
-      width: 220,
-      ellipsis: true,
-      render: (text: string) => text || '-'
-    },
-    {
-      title: '创建时间',
-      dataIndex: 'createTime',
-      key: 'createTime',
-      width: 180
-    },
-    {
-      title: '所属用户',
-      dataIndex: 'userName',
-      key: 'userName',
-      width: 100,
-      fixed: 'right',
-      render: (text: string) => text || '-'
+      title: '采集周期',
+      dataIndex: 'cron',
+      key: 'cron',
+      width: 120,
+      render: (text: string) => (
+        text ? <Tag color="geekblue">{getCronLabel(text)}</Tag> : '-'
+      )
     },
     {
       title: '状态',
       dataIndex: 'status',
       key: 'status',
       width: 100,
-      fixed: 'right',
       align: 'center',
-      render: (status: string, record: EventSource) => {
-        const isEnabled = status === 'enabled'
-        return (
-          <Badge 
-            status={isEnabled ? 'processing' : 'default'} 
-            color={isEnabled ? '#87d068' : undefined}
-            text={isEnabled ? '启用' : '停用'} 
-          />
+      render: (status: string) => (
+        <span className={`status-tag ${status === 'enabled' ? 'enabled' : 'disabled'}`}>
+          {status === 'enabled' ? '启用' : '停用'}
+        </span>
+      )
+    },
+    {
+      title: '所属用户',
+      dataIndex: 'userName',
+      key: 'userName',
+      width: 120,
+      render: (text: string) => (
+        text ? <Tag color="blue" icon={<UserOutlined />}>{text}</Tag> : (
+          <span style={{ color: '#999' }}>未分配</span>
         )
-      }
+      )
     },
     {
       title: '操作',
       key: 'action',
-      width: 200,
+      width: 150,
+      align: 'center',
       fixed: 'right',
       render: (_, record: EventSource) => (
-        <Space size="small">
+        <Space split={<Divider type="vertical" />}>
           <Button 
             type="link" 
             size="small" 
             icon={<EditOutlined />}
             onClick={() => handleEdit(record)}
           >
-            修改
-          </Button>
-          <Button 
-            type="link" 
-            size="small"
-            onClick={() => handleToggleStatus(record)}
-          >
-            {record.status === 'enabled' ? '停用' : '启用'}
+            编辑
           </Button>
           <Button 
             type="link" 
             size="small" 
-            danger
-            icon={<DeleteOutlined />}
-            onClick={() => handleDelete(record)}
+            icon={<MoreOutlined />}
+            onClick={() => handleView(record)}
           >
-            删除
+            更多
           </Button>
         </Space>
       )
     }
   ]
 
-  const handleEdit = (record: EventSource) => {
-    message.info('编辑功能开发中')
-  }
-
-  const handleDelete = (record: EventSource) => {
-    message.info('删除功能开发中')
-  }
-
-  const handleToggleStatus = (record: EventSource) => {
-    message.info('切换状态功能开发中')
-  }
-
+  // 头部操作按钮
   const headerActions = (
     <Space>
-      <Button
-        type="primary"
-        icon={<PlusOutlined />}
-        onClick={() => message.info('新增功能开发中')}
-      >
-        新增事件源
-      </Button>
-      <Button
-        icon={<ReloadOutlined />}
-        onClick={() => message.info('刷新功能开发中')}
-      >
+      <Button icon={<ReloadOutlined />} onClick={loadData}>
         刷新
+      </Button>
+      <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
+        新增
       </Button>
     </Space>
   )
 
   return (
-    <AdminPageWrapper 
-      title="事件源管理" 
+    <AdminPageWrapper
+      title="事件源管理"
       description="配置事件源，用于触发场景联动规则"
       headerActions={headerActions}
     >
-      <div style={{ padding: '24px', background: '#fff' }}>
-        <p>事件源管理功能开发中...</p>
-        <p>参考 demo 项目：/iot/eventSource</p>
-      </div>
+      {/* 搜索区域 */}
+      <Card className="tech-card" style={{ marginBottom: 24 }}>
+        <Form layout="inline" onFinish={handleSearch}>
+          <Form.Item name="name">
+            <Input 
+              placeholder="事件源名称" 
+              prefix={<SearchOutlined />}
+              allowClear
+              style={{ width: 200 }}
+            />
+          </Form.Item>
+          <Form.Item name="type">
+            <Select
+              placeholder="事件源类型"
+              style={{ width: 150 }}
+              allowClear
+              options={typeOptions}
+            />
+          </Form.Item>
+          <Form.Item name="productId">
+            <Select
+              placeholder="所属产品"
+              style={{ width: 180 }}
+              allowClear
+              showSearch
+              filterOption={(input, option) =>
+                String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+              options={productOptions}
+            />
+          </Form.Item>
+          <Form.Item>
+            <Button type="primary" htmlType="submit" icon={<SearchOutlined />}>
+              搜索
+            </Button>
+          </Form.Item>
+          <Form.Item>
+            <Button onClick={handleReset} icon={<ReloadOutlined />}>
+              重置
+            </Button>
+          </Form.Item>
+        </Form>
+      </Card>
+
+      {/* 表格区域 */}
+      <Card className="tech-card">
+        <Table
+          columns={columns}
+          dataSource={enrichedData}
+          rowKey="id"
+          loading={loading}
+          scroll={{ x: 1500 }}
+          pagination={{
+            current: searchParams.current,
+            pageSize: searchParams.size,
+            total,
+            showSizeChanger: true,
+            showTotal: (total) => `共 ${total} 条`,
+            onChange: (current, size) => {
+              setSearchParams({ ...searchParams, current, size })
+            }
+          }}
+        />
+      </Card>
+
+      {/* 详情抽屉 */}
+      <EventSourceDetailDrawer
+        open={drawerVisible}
+        data={selectedData}
+        onClose={() => setDrawerVisible(false)}
+        onDelete={handleDelete}
+        onToggleStatus={handleToggleStatus}
+        onAssignUser={handleAssignUser}
+      />
+
+      {/* 新增/编辑弹窗 */}
+      <EventSourceFormModal
+        open={modalVisible}
+        editingData={editingData}
+        productOptions={productOptions}
+        deviceGroupOptions={deviceGroupOptions}
+        onClose={() => setModalVisible(false)}
+        onSave={handleSave}
+      />
+      
+      {/* 分配用户弹窗 */}
+      <AssignUserModal
+        visible={assignUserVisible}
+        entity={selectedData}
+        entityType="事件源"
+        entityFields={[
+          { label: '事件源名称', value: selectedData?.name }
+        ]}
+        currentUser={selectedData?.userName}
+        onOk={handleAssignUserSubmit}
+        onCancel={() => setAssignUserVisible(false)}
+      />
     </AdminPageWrapper>
   )
 }
 
 export default EventSourcePage
-

@@ -8,7 +8,7 @@ import vertex from './shaders/basic.vert'
 import fragment from './shaders/basic.frag'
 
 export default function Experience() {
-  const texture = useLoader(THREE.TextureLoader, "/textures/day.jpg")
+  const texture = useLoader(THREE.TextureLoader, `${import.meta.env.BASE_URL}textures/day.jpg`)
   // const texture = useLoader(THREE.TextureLoader, "/textures/sampler.png")
   texture.wrapS = THREE.ClampToEdgeWrapping;
   texture.wrapT = THREE.ClampToEdgeWrapping;

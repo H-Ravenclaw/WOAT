@@ -438,7 +438,7 @@ const DeviceGroupListPage: React.FC = () => {
         onOk={handleSave}
         onCancel={() => setModalVisible(false)}
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form form={form} layout="vertical">
           <Form.Item

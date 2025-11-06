@@ -12,7 +12,8 @@ import {
   useProtocolConfig, 
   MapSelector,
   AssignUserModal,
-  dtuApi 
+  dtuApi,
+  apiClient
 } from '@shared'
 import type { TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 import type { DtuGateway } from './types'
@@ -309,7 +310,12 @@ const DtuGatewayPage: React.FC = () => {
         formFields={formFields}
         customActionRender={renderActions}
         api={{
-          list: dtuApi.list,
+          list: (params?: any) => {
+            // ⚠️ 重要：确保只查询网关类型的设备 (deviceType=Gateway)
+            return apiClient.get('/iot/dtu/view', { 
+              params: { ...params, deviceType: 'Gateway' } 
+            })
+          },
           create: dtuApi.saveOrUpdate,
           update: dtuApi.saveOrUpdate,
           delete: dtuApi.delete
