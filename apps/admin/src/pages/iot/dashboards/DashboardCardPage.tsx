@@ -9,6 +9,9 @@ import {
   dashboardApi,
   AssignUserModal,
 } from '@shared'
+import { PermissionButton } from '@/components/PermissionButton'
+import { useAuthStore } from '@/services/store/authStore'
+import { hasActionPermission } from '@/config/menuMapping'
 import { 
   Card, 
   Row, 
@@ -83,6 +86,7 @@ interface Dashboard {
 
 const DashboardCardPage: React.FC = () => {
   const { message } = App.useApp()
+  const { authMap } = useAuthStore()
   const [form] = Form.useForm()
   
   // 状态管理
@@ -330,11 +334,11 @@ const DashboardCardPage: React.FC = () => {
           <Tooltip title="查看详情" key="detail">
             <EyeOutlined onClick={() => handleViewDetail(dashboard)} />
           </Tooltip>,
-          <Tooltip title="编辑" key="edit">
-            <EditOutlined onClick={() => handleEdit(dashboard)} />
-          </Tooltip>,
           <Tooltip title="查看大屏" key="view">
             <DesktopOutlined onClick={() => handleViewDashboard(dashboard)} />
+          </Tooltip>,
+          <Tooltip title="编辑" key="edit">
+            <EditOutlined onClick={() => handleEdit(dashboard)} />
           </Tooltip>,
           <Popconfirm
             title="确定删除此大屏吗？"

@@ -16,6 +16,9 @@ import {
   HistoryRecordsModal,
   iotService
 } from '@shared'
+import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
+import { useAuthStore } from '@/services/store/authStore'
+import { hasActionPermission } from '@/config/menuMapping'
 import { 
   Card, 
   Row, 
@@ -104,6 +107,7 @@ interface Device {
 
 const DtuDeviceCardPage: React.FC = () => {
   const { message } = App.useApp()
+  const { authMap } = useAuthStore()
   const [loading, setLoading] = useState(false)
   const [products, setProducts] = useState<Product[]>([])
   const [searchText, setSearchText] = useState('')
@@ -520,24 +524,28 @@ const DtuDeviceCardPage: React.FC = () => {
           <Tooltip title="查看详情" key="detail">
             <EyeOutlined onClick={() => handleViewDetail(device)} />
           </Tooltip>,
-          <Tooltip title="编辑" key="edit">
-            <EditOutlined onClick={() => handleEdit(device)} />
-          </Tooltip>,
+          hasActionPermission('devices:edit', authMap) ? (
+            <Tooltip title="编辑" key="edit">
+              <EditOutlined onClick={() => handleEdit(device)} />
+            </Tooltip>
+          ) : null,
           <Tooltip title="历史记录" key="history">
             <HistoryOutlined onClick={() => handleViewHistory(device)} />
           </Tooltip>,
-          <Popconfirm
-            key="delete"
-            title="确定删除此设备吗？"
-            onConfirm={() => handleDelete(device.id)}
-            okText="确定"
-            cancelText="取消"
-          >
-            <Tooltip title="删除">
-              <DeleteOutlined />
-            </Tooltip>
-          </Popconfirm>
-        ]}
+          hasActionPermission('devices:delete', authMap) ? (
+            <Popconfirm
+              key="delete"
+              title="确定删除此设备吗？"
+              onConfirm={() => handleDelete(device.id)}
+              okText="确定"
+              cancelText="取消"
+            >
+              <Tooltip title="删除">
+                <DeleteOutlined />
+              </Tooltip>
+            </Popconfirm>
+          ) : null
+        ].filter(Boolean)}
       >
           <div className="device-header">
             <Space>
@@ -717,13 +725,14 @@ const DtuDeviceCardPage: React.FC = () => {
 
   const headerActions = (
     <Space>
-      <Button 
+      <PermissionButton
+        permission="devices:add"
         type="primary" 
         icon={<PlusOutlined />} 
         onClick={handleAdd}
       >
         新增设备
-      </Button>
+      </PermissionButton>
       <Input
         placeholder="搜索设备名称或编号"
         prefix={<SearchOutlined />}

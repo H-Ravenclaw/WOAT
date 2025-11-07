@@ -48,7 +48,7 @@ export const backendPermToFrontendKeyMap: Record<string, string> = {
   
   // 设备管理
   'iot:device:view': 'devices:view',
-  'iot:dtu:child:view': 'devices-dtu:view',
+  'iot:dtu:child': 'devices-dtu:view',
   'iot:device:add': 'devices:add',
   'iot:device:edit': 'devices:edit',
   'iot:device:del': 'devices:delete',
@@ -340,42 +340,44 @@ export function filterMenusByPermission(menuItems: any[], authMap: Record<string
   
   const filter = (items: any[]): any[] => {
     return items
-      .filter(item => {
-        // 如果没有 key，默认显示
+      .map(item => {
+        // 如果有子菜单，先递归过滤子菜单
+        if (item.children && item.children.length > 0) {
+          const filteredChildren = filter(item.children)
+          // 如果过滤后还有子菜单，则保留父菜单
+          if (filteredChildren.length > 0) {
+            return {
+              ...item,
+              children: filteredChildren
+            }
+          }
+          // 如果过滤后没有子菜单了，则不显示父菜单
+          return null
+        }
+        
+        // 叶子菜单：检查权限
         if (!item.key) {
-          return true
+          return item // 没有key，默认显示
         }
         
-        // 如果没有配置映射，默认显示（向后兼容）
-        if (!frontendKeyToBackendPermMap[item.key]) {
-          return true
-        }
-        
-        // 检查菜单权限
+        // 检查菜单权限（菜单权限使用 :view 后缀）
         const viewKey = `${item.key}:view`
         const backendPerm = frontendKeyToBackendPermMap[viewKey]
+        
+        // 如果没有配置映射，默认显示（向后兼容）
         if (!backendPerm) {
           // 只在第一次警告时输出，避免重复警告
           if (!warnedKeys.has(item.key)) {
-            console.warn(`[hasMenuPermission] 未找到菜单 key '${item.key}' 的权限映射（尝试: ${viewKey}）`)
+            console.warn(`[filterMenusByPermission] 未找到菜单 key '${item.key}' 的权限映射（尝试: ${viewKey}），默认显示`)
             warnedKeys.add(item.key)
           }
-          return false
+          return item
         }
-        return authMap[backendPerm] === true
+        
+        // 检查用户是否有该菜单的查看权限
+        return authMap[backendPerm] === true ? item : null
       })
-      .map(item => {
-        // 递归过滤子菜单
-        if (item.children) {
-          return {
-            ...item,
-            children: filter(item.children)
-          }
-        }
-        return item
-      })
-      // 过滤掉没有子菜单的父菜单
-      .filter(item => !item.children || item.children.length > 0)
+      .filter(item => item !== null) // 过滤掉null项
   }
   
   return filter(menuItems)

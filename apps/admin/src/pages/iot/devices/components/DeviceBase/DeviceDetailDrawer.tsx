@@ -11,6 +11,7 @@ import {
   UserOutlined,
   EnvironmentOutlined 
 } from '@ant-design/icons'
+import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
 import type { BaseDevice } from './types'
 import './style.scss'
 
@@ -171,13 +172,14 @@ export function DeviceDetailDrawer<T extends BaseDevice = BaseDevice>({
             <Space direction="vertical" style={{ width: '100%' }}>
               <Space split={<Divider type="vertical" />}>
                 {onEdit && (
-                  <Button 
+                  <PermissionButton
+                    permission="devices:edit"
                     type="primary" 
                     icon={<EditOutlined />}
                     onClick={() => onEdit(device)}
                   >
                     编辑设备
-                  </Button>
+                  </PermissionButton>
                 )}
                 {onAssignUser && (
                   <Button 
@@ -188,17 +190,19 @@ export function DeviceDetailDrawer<T extends BaseDevice = BaseDevice>({
                   </Button>
                 )}
                 {onDelete && (
-                  <Popconfirm
-                    title="确定要删除该设备吗？"
-                    description="删除后将无法恢复"
-                    onConfirm={() => onDelete(device.id)}
-                    okText="确定"
-                    cancelText="取消"
-                  >
-                    <Button danger icon={<DeleteOutlined />}>
-                      删除设备
-                    </Button>
-                  </Popconfirm>
+                  <PermissionWrapper permissions="devices:delete">
+                    <Popconfirm
+                      title="确定要删除该设备吗？"
+                      description="删除后将无法恢复"
+                      onConfirm={() => onDelete(device.id)}
+                      okText="确定"
+                      cancelText="取消"
+                    >
+                      <Button danger icon={<DeleteOutlined />}>
+                        删除设备
+                      </Button>
+                    </Popconfirm>
+                  </PermissionWrapper>
                 )}
                 {extraActions}
               </Space>
