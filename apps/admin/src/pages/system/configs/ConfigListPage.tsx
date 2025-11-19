@@ -6,6 +6,7 @@
 import React from 'react'
 import { SmartCrudPage, AdminPageWrapper } from '@shared'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
+import { CONFIG_DATA_TYPE_OPTIONS, CONFIG_CATEGORY_OPTIONS } from '@/shared'
 
 interface Config extends BaseEntity {
   name: string
@@ -99,24 +100,14 @@ const formFields: FormFieldConfig[] = [
     label: '数据类型',
     type: 'select',
     required: true,
-    options: [
-      { label: '字符串', value: 'string' },
-      { label: '数字', value: 'number' },
-      { label: '布尔值', value: 'boolean' },
-      { label: 'JSON对象', value: 'json' }
-    ]
+    options: CONFIG_DATA_TYPE_OPTIONS
   },
   {
     name: 'category',
     label: '配置分类',
     type: 'select',
     required: true,
-    options: [
-      { label: '系统配置', value: 'system' },
-      { label: '邮件配置', value: 'email' },
-      { label: '短信配置', value: 'sms' },
-      { label: '其他配置', value: 'other' }
-    ]
+    options: CONFIG_CATEGORY_OPTIONS
   },
   {
     name: 'value',

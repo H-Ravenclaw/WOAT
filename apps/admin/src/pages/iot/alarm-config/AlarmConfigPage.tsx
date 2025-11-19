@@ -7,6 +7,15 @@ import React, { useState } from 'react'
 import { SmartCrudPage, AdminPageWrapper, alarmConfigApi } from '@shared'
 import { Button, Space, Tag, Switch, Modal, message, Tooltip } from 'antd'
 import { 
+  ALARM_LEVEL_OPTIONS, 
+  ALARM_LEVEL_CONFIG,
+  DEVICE_TYPE_OPTIONS,
+  METRIC_OPTIONS,
+  CONDITION_OPTIONS,
+  NOTIFY_CHANNEL_OPTIONS,
+  STATUS_BOOLEAN_OPTIONS 
+} from '@/shared'
+import { 
   PlusOutlined, 
   ReloadOutlined,
   WarningOutlined,
@@ -28,21 +37,12 @@ interface AlarmConfig extends BaseEntity {
   description?: string
 }
 
-// 告警级别配置
+// 告警级别配置（添加图标）
 const levelConfig = {
-  info: { color: 'blue', text: '提示', icon: <CheckCircleOutlined /> },
-  warning: { color: 'orange', text: '警告', icon: <WarningOutlined /> },
-  error: { color: 'red', text: '错误', icon: <CloseCircleOutlined /> },
-  critical: { color: 'magenta', text: '严重', icon: <WarningOutlined /> }
-}
-
-// 条件映射
-const conditionMap = {
-  gt: '>',
-  lt: '<',
-  eq: '=',
-  gte: '≥',
-  lte: '≤'
+  info: { ...ALARM_LEVEL_CONFIG.info, icon: <CheckCircleOutlined /> },
+  warning: { ...ALARM_LEVEL_CONFIG.warning, icon: <WarningOutlined /> },
+  error: { ...ALARM_LEVEL_CONFIG.error, icon: <CloseCircleOutlined /> },
+  critical: { ...ALARM_LEVEL_CONFIG.critical, icon: <WarningOutlined /> }
 }
 
 const columns: TableColumn<AlarmConfig>[] = [
@@ -71,7 +71,7 @@ const columns: TableColumn<AlarmConfig>[] = [
     render: (_, record: AlarmConfig) => (
       <Space>
         <span style={{ fontFamily: 'monospace' }}>
-          {record.metric} {conditionMap[record.condition]} {record.threshold}
+          {record.metric} {CONDITION_OPTIONS.find(o => o.value === record.condition)?.label.split(' ')[1]} {record.threshold}
         </span>
       </Space>
     )
@@ -156,32 +156,19 @@ const searchFields: SearchFieldConfig[] = [
     name: 'deviceType',
     label: '设备类型',
     type: 'select',
-    options: [
-      { label: '温度传感器', value: 'temperature' },
-      { label: '湿度传感器', value: 'humidity' },
-      { label: '压力传感器', value: 'pressure' },
-      { label: '流量计', value: 'flow' }
-    ]
+    options: DEVICE_TYPE_OPTIONS.slice(0, 4)  // 只显示前4个
   },
   {
     name: 'level',
     label: '告警级别',
     type: 'select',
-    options: [
-      { label: '提示', value: 'info' },
-      { label: '警告', value: 'warning' },
-      { label: '错误', value: 'error' },
-      { label: '严重', value: 'critical' }
-    ]
+    options: ALARM_LEVEL_OPTIONS
   },
   {
     name: 'enabled',
     label: '状态',
     type: 'select',
-    options: [
-      { label: '启用', value: true },
-      { label: '禁用', value: false }
-    ]
+    options: STATUS_BOOLEAN_OPTIONS
   }
 ]
 
@@ -198,28 +185,14 @@ const formFields: FormFieldConfig[] = [
     label: '设备类型',
     type: 'select',
     required: true,
-    options: [
-      { label: '温度传感器', value: 'temperature' },
-      { label: '湿度传感器', value: 'humidity' },
-      { label: '压力传感器', value: 'pressure' },
-      { label: '流量计', value: 'flow' },
-      { label: '电表', value: 'electricity' },
-      { label: '水表', value: 'water' }
-    ]
+    options: DEVICE_TYPE_OPTIONS
   },
   {
     name: 'metric',
     label: '监测指标',
     type: 'select',
     required: true,
-    options: [
-      { label: '温度值', value: 'temperature' },
-      { label: '湿度值', value: 'humidity' },
-      { label: '压力值', value: 'pressure' },
-      { label: '流量值', value: 'flow' },
-      { label: '电压', value: 'voltage' },
-      { label: '电流', value: 'current' }
-    ],
+    options: METRIC_OPTIONS,
     tooltip: '选择要监测的数据指标'
   },
   {
@@ -227,13 +200,7 @@ const formFields: FormFieldConfig[] = [
     label: '判断条件',
     type: 'select',
     required: true,
-    options: [
-      { label: '大于 >', value: 'gt' },
-      { label: '小于 <', value: 'lt' },
-      { label: '等于 =', value: 'eq' },
-      { label: '大于等于 ≥', value: 'gte' },
-      { label: '小于等于 ≤', value: 'lte' }
-    ]
+    options: CONDITION_OPTIONS
   },
   {
     name: 'threshold',
@@ -251,25 +218,14 @@ const formFields: FormFieldConfig[] = [
     label: '告警级别',
     type: 'select',
     required: true,
-    options: [
-      { label: '提示', value: 'info' },
-      { label: '警告', value: 'warning' },
-      { label: '错误', value: 'error' },
-      { label: '严重', value: 'critical' }
-    ]
+    options: ALARM_LEVEL_OPTIONS
   },
   {
     name: 'notifyChannels',
     label: '通知渠道',
     type: 'select',
     mode: 'multiple',
-    options: [
-      { label: '邮件', value: 'email' },
-      { label: '短信', value: 'sms' },
-      { label: '企业微信', value: 'wechat' },
-      { label: '钉钉', value: 'dingtalk' },
-      { label: '站内信', value: 'message' }
-    ],
+    options: NOTIFY_CHANNEL_OPTIONS,
     placeholder: '请选择通知渠道'
   },
   {
@@ -277,10 +233,7 @@ const formFields: FormFieldConfig[] = [
     label: '是否启用',
     type: 'select',
     required: true,
-    options: [
-      { label: '启用', value: true },
-      { label: '禁用', value: false }
-    ],
+    options: STATUS_BOOLEAN_OPTIONS,
     initialValue: true
   },
   {
@@ -347,9 +300,9 @@ const AlarmConfigPage: React.FC = () => {
                   <p><strong>规则名称：</strong>{record.name}</p>
                   <p><strong>设备类型：</strong>{record.deviceType}</p>
                   <p><strong>告警条件：</strong>
-                    {record.metric} {conditionMap[record.condition]} {record.threshold}
+                    {record.metric} {CONDITION_OPTIONS.find(o => o.value === record.condition)?.label.split(' ')[1]} {record.threshold}
                   </p>
-                  <p><strong>告警级别：</strong>{levelConfig[record.level].text}</p>
+                  <p><strong>告警级别：</strong>{levelConfig[record.level]?.text}</p>
                   <p><strong>通知渠道：</strong>{record.notifyChannels?.join(', ') || '无'}</p>
                   <p><strong>状态：</strong>{record.enabled ? '启用' : '禁用'}</p>
                   {record.description && <p><strong>描述：</strong>{record.description}</p>}

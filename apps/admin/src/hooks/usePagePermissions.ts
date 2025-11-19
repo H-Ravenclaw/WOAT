@@ -6,7 +6,7 @@
 
 import { useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/services/store/authStore'
-import { hasActionPermission } from '@/config/menuMapping'
+import { hasActionPermission } from '@/components/layouts/menuMapping'
 
 interface PagePermissions {
   canAdd: boolean
@@ -96,7 +96,7 @@ export function usePagePermissions(): PagePermissions {
     canAssignMenu: hasActionPermission(`${prefix}:assign-menu`, authMap),
     canAssignData: hasActionPermission(`${prefix}:assign-data`, authMap),
     canSwitch: hasActionPermission(`${prefix}:switch`, authMap),
-    canAssignUser: hasActionPermission(`${prefix}:assignUser`, authMap),
+    canAssignUser: hasActionPermission(`${prefix}:assign`, authMap),
     canConfig: hasActionPermission(`${prefix}:config`, authMap),
     canResetPassword: hasActionPermission(`${prefix}:reset-password`, authMap),
     canControl: hasActionPermission(`${prefix}:control`, authMap)

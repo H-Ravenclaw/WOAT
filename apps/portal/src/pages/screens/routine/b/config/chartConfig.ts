@@ -97,7 +97,7 @@ export const photovoltaicChartConfig: PageChartLayout = {
     {
       field: "cloud_video", // 云量图视频
       contentType: "video",
-      videoSrc: "/ui/6月8日云量图.mp4"
+      videoSrc: `${import.meta.env.BASE_URL}ui/6月8日云量图.mp4`
     },
     {
       field: "mixed_hj001_hj002", // 混合图表的唯一标识

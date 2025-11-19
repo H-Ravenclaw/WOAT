@@ -27,8 +27,9 @@ import {
 } from '@ant-design/icons'
 import { useAuthStore } from '@/services/store/authStore'
 import { useAppStore } from '@/services/store/appStore'
-import { filterMenusByPermission } from '@/config/menuMapping'
+import { filterMenusByPermission } from './menuMapping'
 // import { useMenus } from '@shared/hooks/useMenus' // 注释掉，不再使用动态菜单
+import { logout as apiLogout } from '@woat/shared'
 
 const { Header, Sider, Content } = Layout
 
@@ -200,21 +201,17 @@ export const AdminMainLayout: React.FC = () => {
 
   // 处理退出登录
   const handleLogout = async () => {
+    const portalLoginUrl = import.meta.env.DEV 
+      ? `${import.meta.env.VITE_PORTAL_URL}/dashboard/login`
+      : '/dashboard/login'
+    
     try {
-      // 1. 清理本地状态
-      storeLogout()
-      
-      // 2. 跳转到 Portal 登录页（/dashboard/login）
-      // Portal 的 base 路径是 /dashboard/，所以登录页路径是 /dashboard/login
-      const portalLoginUrl = import.meta.env.DEV 
-        ? `${import.meta.env.VITE_PORTAL_URL}/dashboard/login`
-        : '/dashboard/login'
-      
-      window.location.href = portalLoginUrl
+      await apiLogout()
     } catch (error) {
       console.error('❌ 退出登录失败:', error)
-      // 退出失败也跳转到 Portal 登录页
-      window.location.href = '/dashboard/login'
+    } finally {
+      storeLogout()
+      window.location.href = portalLoginUrl
     }
   }
 

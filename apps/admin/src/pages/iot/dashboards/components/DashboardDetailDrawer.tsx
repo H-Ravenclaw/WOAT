@@ -12,6 +12,8 @@ import {
   ClockCircleOutlined
 } from '@ant-design/icons'
 import { dashboardApi, deviceApi } from '@shared'
+import { useAuthStore } from '@/services/store/authStore'
+import { hasActionPermission } from '@/components/layouts/menuMapping'
 import './drawer-style.scss'
 
 // 获取完整URL（用于图片等静态资源）
@@ -59,6 +61,7 @@ export const DashboardDetailDrawer: React.FC<DashboardDetailDrawerProps> = ({
   onViewDashboard,
 }) => {
   const { message } = App.useApp()
+  const { authMap } = useAuthStore()
   const [form] = Form.useForm()
   
   // 修改设备弹窗
@@ -231,21 +234,30 @@ export const DashboardDetailDrawer: React.FC<DashboardDetailDrawerProps> = ({
 
             <div className="drawer-actions">
               <Space direction="vertical" style={{ width: '100%' }}>
-                <Button 
-                  type="primary"
-                  icon={<DesktopOutlined />}
-                  onClick={handleView}
-                  block
-                >
-                  查看大屏
-                </Button>
-                <Button 
-                  icon={<SettingOutlined />}
-                  onClick={handleOpenDeviceModal}
-                  block
-                >
-                  修改设备
-                </Button>
+                {/* 查看大屏 - dashboards:view 权限 */}
+                {hasActionPermission('dashboards:view', authMap) && (
+                  <Button 
+                    type="primary"
+                    icon={<DesktopOutlined />}
+                    onClick={handleView}
+                    block
+                  >
+                    查看大屏
+                  </Button>
+                )}
+                
+                {/* 修改设备 - dashboards:edit 权限 */}
+                {hasActionPermission('dashboards:edit', authMap) && (
+                  <Button 
+                    icon={<SettingOutlined />}
+                    onClick={handleOpenDeviceModal}
+                    block
+                  >
+                    修改设备
+                  </Button>
+                )}
+                
+                {/* 分配用户 - 暂时禁用 */}
                 <Button 
                   icon={<UserOutlined />}
                   disabled

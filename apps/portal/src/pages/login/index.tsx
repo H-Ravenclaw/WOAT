@@ -1,9 +1,13 @@
 import { useEffect } from 'react'
 import { getAdminHomeUrl, fetchMe } from '@woat/shared'
+import { useAuthStore } from '@/stores/authStore'
 import Experience from '@/ArcaneKit/scenes/Login'
 import UI from "./ui"
 
 export default function Login() {
+  const isAuthenticated = useAuthStore((s) => !!s.user)
+  const initialized = useAuthStore((s) => s.initialized)
+  
   // 清理 URL 参数
   useEffect(() => {
     try {
@@ -16,6 +20,15 @@ export default function Login() {
       console.error('Failed to sanitize URL:', error)
     }
   }, [])
+  
+  // 🔥 如果已登录，跳转到 Admin（或保持当前 Portal 页面）
+  useEffect(() => {
+    if (initialized && isAuthenticated) {
+      // 已登录用户访问登录页，跳转到 Admin
+      const adminHomeUrl = getAdminHomeUrl()
+      window.location.replace(adminHomeUrl)
+    }
+  }, [initialized, isAuthenticated])
 
   const onSuccess = async (_user: any, _token?: string) => {
     // 登录成功后，验证用户信息并跳转到 Admin

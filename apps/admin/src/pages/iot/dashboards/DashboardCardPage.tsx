@@ -11,8 +11,8 @@ import {
 } from '@shared'
 import { PermissionButton } from '@/components/PermissionButton'
 import { useAuthStore } from '@/services/store/authStore'
-import { hasActionPermission } from '@/config/menuMapping'
-import { 
+import { hasActionPermission } from '@/components/layouts/menuMapping'
+import {
   Card, 
   Row, 
   Col, 
@@ -279,10 +279,12 @@ const DashboardCardPage: React.FC = () => {
     }
     
     const deviceName = dashboard.deviceName || ''
+    // ✅ 修复：添加 /dashboard 前缀（Portal 的 base 路径）
     const target = deviceName 
-      ? `${portalBase}/screens/${url}?params=${encodeURIComponent(btoa(deviceName))}`
-      : `${portalBase}/screens/${url}`
+      ? `${portalBase}/dashboard/screens/${url}?params=${encodeURIComponent(btoa(deviceName))}`
+      : `${portalBase}/dashboard/screens/${url}`
     
+    // window.open(target, '_blank')
     window.open(target, '_blank')
   }
 
@@ -309,48 +311,75 @@ const DashboardCardPage: React.FC = () => {
   }
 
   // 渲染大屏卡片
-  const renderDashboardCard = (dashboard: Dashboard) => (
-    <Col key={dashboard.id} xs={24} sm={12} md={12} lg={8} xl={6}>
-      <Card
-        className="dashboard-card"
-        hoverable
-        cover={
-          dashboard.thumbnail ? (
-            <div className="dashboard-thumbnail">
-              <Image 
-                src={fullUrl(dashboard.thumbnail)} 
-                alt={dashboard.dashboardName}
-                preview
-                style={{ width: '100%', height: 200, objectFit: 'cover' }}
-              />
-            </div>
-          ) : (
-            <div className="dashboard-thumbnail-placeholder">
-              <DesktopOutlined style={{ fontSize: 48, color: '#d9d9d9' }} />
-            </div>
-          )
-        }
-        actions={[
-          <Tooltip title="查看详情" key="detail">
-            <EyeOutlined onClick={() => handleViewDetail(dashboard)} />
-          </Tooltip>,
-          <Tooltip title="查看大屏" key="view">
-            <DesktopOutlined onClick={() => handleViewDashboard(dashboard)} />
-          </Tooltip>,
-          <Tooltip title="编辑" key="edit">
-            <EditOutlined onClick={() => handleEdit(dashboard)} />
-          </Tooltip>,
-          <Popconfirm
-            title="确定删除此大屏吗？"
-            onConfirm={() => handleDelete(dashboard.id)}
-            okText="确定"
-            cancelText="取消"
-            key="delete"
-          >
-            <DeleteOutlined />
-          </Popconfirm>,
-        ]}
-      >
+  const renderDashboardCard = (dashboard: Dashboard) => {
+    // 根据权限动态构建操作按钮
+    const actions = []
+    
+    // 查看详情 - dashboards:view 权限
+    if (hasActionPermission('dashboards:view', authMap)) {
+      actions.push(
+        <Tooltip title="查看详情" key="detail">
+          <EyeOutlined onClick={() => handleViewDetail(dashboard)} />
+        </Tooltip>
+      )
+    }
+    
+    // 查看大屏 - dashboards:view 权限
+    if (hasActionPermission('dashboards:view', authMap)) {
+      actions.push(
+        <Tooltip title="查看大屏" key="view">
+          <DesktopOutlined onClick={() => handleViewDashboard(dashboard)} />
+        </Tooltip>
+      )
+    }
+    
+    // 编辑 - dashboards:edit 权限
+    if (hasActionPermission('dashboards:edit', authMap)) {
+      actions.push(
+        <Tooltip title="编辑" key="edit">
+          <EditOutlined onClick={() => handleEdit(dashboard)} />
+        </Tooltip>
+      )
+    }
+    
+    // 删除 - dashboards:delete 权限
+    if (hasActionPermission('dashboards:delete', authMap)) {
+      actions.push(
+        <Popconfirm
+          title="确定删除此大屏吗？"
+          onConfirm={() => handleDelete(dashboard.id)}
+          okText="确定"
+          cancelText="取消"
+          key="delete"
+        >
+          <DeleteOutlined />
+        </Popconfirm>
+      )
+    }
+    
+    return (
+      <Col key={dashboard.id} xs={24} sm={12} md={12} lg={8} xl={6}>
+        <Card
+          className="dashboard-card"
+          hoverable
+          cover={
+            dashboard.thumbnail ? (
+              <div className="dashboard-thumbnail">
+                <Image 
+                  src={fullUrl(dashboard.thumbnail)} 
+                  alt={dashboard.dashboardName}
+                  preview
+                  style={{ width: '100%', height: 200, objectFit: 'cover' }}
+                />
+              </div>
+            ) : (
+              <div className="dashboard-thumbnail-placeholder">
+                <DesktopOutlined style={{ fontSize: 48, color: '#d9d9d9' }} />
+              </div>
+            )
+          }
+          actions={actions}
+        >
         <Card.Meta
           title={
             <div className="dashboard-name">
@@ -388,20 +417,22 @@ const DashboardCardPage: React.FC = () => {
             </div>
           }
         />
-      </Card>
-    </Col>
-  )
+        </Card>
+      </Col>
+    )
+  }
 
   // 头部操作按钮
   const headerActions = (
     <Space size="middle" wrap>
-      <Button
+      <PermissionButton
         type="primary"
         icon={<PlusOutlined />}
         onClick={handleAdd}
+        permission="dashboards:add"
       >
         新增大屏
-      </Button>
+      </PermissionButton>
       <Input
         placeholder="搜索大屏名称或设备名称"
         prefix={<SearchOutlined />}

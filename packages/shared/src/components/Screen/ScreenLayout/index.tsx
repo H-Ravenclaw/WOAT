@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useRef, memo } from 'react'
 import { 
   useIotDeviceManager, 
   useIotChartsData, 
@@ -10,6 +10,46 @@ import type { DeviceAttr } from '@woat/shared'
 import { SurroundFrame, DataOverlay } from '../index'
 import type { ScreenLayoutProps } from './types'
 import styles from './style.module.scss'
+
+/**
+ * 视频播放器组件
+ */
+const VideoPlayer = memo(({ src, className }: { src: string; className: string }) => {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    
+    // 只在首次加载时设置
+    if (!video.src) {
+      video.src = src
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.preload = 'auto'
+      video.play().catch(() => {})
+    }
+  }, [src])
+  
+  return (
+    <div className={className}>
+      <video
+        ref={videoRef}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'contain',
+          borderRadius: '8px'
+        }}
+      />
+    </div>
+  )
+}, (prevProps, nextProps) => {
+  return prevProps.src === nextProps.src && prevProps.className === nextProps.className
+})
+
+VideoPlayer.displayName = 'VideoPlayer'
 
 /**
  * 大屏页面通用容器组件
@@ -49,6 +89,23 @@ export function ScreenLayout({
   // ========================================
   const [deviceUpdateTime, setDeviceUpdateTime] = useState<Date | null>(null)
   const [statusUpdateTime, setStatusUpdateTime] = useState<Date | null>(null)
+
+  // ========================================
+  // 视频配置 - 完全隔离，只初始化一次
+  // ========================================
+  // 关键：使用 useRef 存储，只在首次渲染时计算，之后永不变化
+  const videoConfigsRef = useRef<Array<{ field: string; videoSrc: string }> | null>(null)
+  
+  if (videoConfigsRef.current === null) {
+    videoConfigsRef.current = chartConfig.right
+      .filter(config => config.contentType === 'video' && config.videoSrc)
+      .map(config => ({
+        field: config.field || '',
+        videoSrc: config.videoSrc!
+      }))
+  }
+  
+  const videoConfigs = videoConfigsRef.current
 
   // ========================================
   // 设备数据管理
@@ -113,6 +170,12 @@ export function ScreenLayout({
     deviceData,
     realtimeMap,
   })
+  
+  // 缓存图表配置，分离视频和图表
+  // 注意：图表配置依赖 effectiveDataMap（会频繁变化），但视频不依赖
+  const chartConfigs = useMemo(() => {
+    return chartConfig.right.filter(config => config.contentType !== 'video')
+  }, [chartConfig.right])
 
   // ========================================
   // 实时数据分组
@@ -208,28 +271,16 @@ export function ScreenLayout({
 
         {/* 右侧图表 */}
         <div className={styles.rightSection}>
-          {chartConfig.right.map((config, index) => {
-            // 视频内容渲染
-            if (config.contentType === 'video' && config.videoSrc) {
-              return (
-                <div key={config.field || index} className={styles.chartBlock}>
-                  <video
-                    src={config.videoSrc}
-                    autoPlay
-                    loop
-                    muted
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'contain',
-                      borderRadius: '8px'
-                    }}
-                  />
-                </div>
-              )
-            }
-            
-            // 图表内容渲染
+          {/* 视频 - 使用稳定的 key，不会因为数据更新而重新渲染 */}
+          {videoConfigs.map((videoConfig, index) => (
+            <VideoPlayer
+              key={videoConfig.field || `video-${index}`}
+              src={videoConfig.videoSrc}
+              className={styles.chartBlock}
+            />
+          ))}
+          {/* 图表 */}
+          {chartConfigs.map((config, index) => {
             const chartData = effectiveDataMap?.[config.field]
             return (
               <div key={config.field || index} className={styles.chartBlock}>

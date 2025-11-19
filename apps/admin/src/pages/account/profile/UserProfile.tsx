@@ -20,7 +20,7 @@ import {
   Space,
   Tag
 } from 'antd'
-import { 
+import {
   UserOutlined, 
   PhoneOutlined, 
   MailOutlined,
@@ -34,7 +34,6 @@ const UserProfile: React.FC = () => {
   const { user, refreshUserInfo } = useAuthStore()
   const [form] = Form.useForm()
   const [loading, setLoading] = useState(false)
-  const [validating, setValidating] = useState<Record<string, boolean>>({})
 
   // 初始化表单数据
   React.useEffect(() => {
@@ -49,36 +48,6 @@ const UserProfile: React.FC = () => {
       })
     }
   }, [user, form])
-
-  // 单个字段失焦时自动保存
-  const handleFieldBlur = async (fieldName: string) => {
-    try {
-      setValidating({ ...validating, [fieldName]: true })
-      const values = form.getFieldsValue()
-      await userApi.updateProfile({
-        ...values,
-        id: user?.id
-      })
-      message.success(`${getFieldLabel(fieldName)}更新成功`)
-      await refreshUserInfo()
-    } catch (error) {
-      message.error(`${getFieldLabel(fieldName)}更新失败`)
-    } finally {
-      setValidating({ ...validating, [fieldName]: false })
-    }
-  }
-
-  // 获取字段标签
-  const getFieldLabel = (fieldName: string): string => {
-    const labels: Record<string, string> = {
-      name: '昵称',
-      phone: '手机',
-      email: '邮箱',
-      sex: '性别',
-      remark: '个人简介'
-    }
-    return labels[fieldName] || fieldName
-  }
 
   // 提交表单
   const handleSubmit = async () => {
@@ -121,12 +90,12 @@ const UserProfile: React.FC = () => {
                   <span>{user?.orgName || '未分配机构'}</span>
                 </Space>
               </Descriptions.Item>
-              <Descriptions.Item>
+              {/* <Descriptions.Item>
                 <Space>
                   <HomeOutlined />
                   <span>{user?.postName || '未分配岗位'}</span>
                 </Space>
-              </Descriptions.Item>
+              </Descriptions.Item> */}
               <Descriptions.Item>
                 <Space>
                   <PhoneOutlined />
@@ -174,13 +143,8 @@ const UserProfile: React.FC = () => {
                   { required: true, message: '请输入昵称' },
                   { max: 50, message: '昵称不能超过50个字符' }
                 ]}
-                validateStatus={validating.name ? 'validating' : undefined}
-                hasFeedback={validating.name}
               >
-                <Input 
-                  placeholder="请输入昵称" 
-                  onBlur={() => handleFieldBlur('name')}
-                />
+                <Input placeholder="请输入昵称" />
               </Form.Item>
 
               <Form.Item
@@ -189,13 +153,8 @@ const UserProfile: React.FC = () => {
                 rules={[
                   { pattern: /^1[3-9]\d{9}$/, message: '请输入有效的手机号' }
                 ]}
-                validateStatus={validating.phone ? 'validating' : undefined}
-                hasFeedback={validating.phone}
               >
-                <Input 
-                  placeholder="请输入手机号" 
-                  onBlur={() => handleFieldBlur('phone')}
-                />
+                <Input placeholder="请输入手机号" />
               </Form.Item>
 
               <Form.Item
@@ -204,21 +163,15 @@ const UserProfile: React.FC = () => {
                 rules={[
                   { type: 'email', message: '请输入有效的邮箱地址' }
                 ]}
-                validateStatus={validating.email ? 'validating' : undefined}
-                hasFeedback={validating.email}
               >
-                <Input 
-                  placeholder="请输入邮箱" 
-                  onBlur={() => handleFieldBlur('email')}
-                />
+                <Input placeholder="请输入邮箱" />
               </Form.Item>
 
               <Form.Item
                 label="性别"
                 name="sex"
-                validateStatus={validating.sex ? 'validating' : undefined}
               >
-                <Radio.Group onChange={() => handleFieldBlur('sex')}>
+                <Radio.Group>
                   <Radio value="1">男</Radio>
                   <Radio value="2">女</Radio>
                   <Radio value="3">保密</Radio>
@@ -231,13 +184,10 @@ const UserProfile: React.FC = () => {
                 rules={[
                   { max: 256, message: '个人简介不能超过256个字符' }
                 ]}
-                validateStatus={validating.remark ? 'validating' : undefined}
-                hasFeedback={validating.remark}
               >
                 <Input.TextArea 
                   rows={4} 
                   placeholder="请输入个人简介"
-                  onBlur={() => handleFieldBlur('remark')}
                 />
               </Form.Item>
 
@@ -250,9 +200,6 @@ const UserProfile: React.FC = () => {
                     icon={<SaveOutlined />}
                   >
                     保存所有修改
-                  </Button>
-                  <Button onClick={() => form.resetFields()}>
-                    重置
                   </Button>
                 </Space>
               </Form.Item>

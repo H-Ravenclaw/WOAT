@@ -8,6 +8,7 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { SmartCrudPage, AdminPageWrapper, roleApi } from '@shared'
 import { Modal, Form, Select, Button, Space, message, Input, InputNumber, Popconfirm, Divider } from 'antd'
 import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
+import { STATUS_OPTIONS, DATA_SCOPE_OPTIONS } from '@/shared'
 import { 
   SettingOutlined, 
   SafetyCertificateOutlined, 
@@ -31,15 +32,6 @@ interface Role extends BaseEntity {
   remark?: string         // 备注
 }
 
-// 数据权限范围选项
-const dataScopeOptions = [
-  { label: '全部数据权限', value: '1' },
-  { label: '自定义数据权限', value: '2' },
-  { label: '本部门数据权限', value: '3' },
-  { label: '本部门及以下数据权限', value: '4' },
-  { label: '仅本人数据权限', value: '5' }
-]
-
 const searchFields: SearchFieldConfig[] = [
   {
     name: 'name',
@@ -51,10 +43,7 @@ const searchFields: SearchFieldConfig[] = [
     name: 'status',
     label: '状态',
     type: 'select',
-    options: [
-      { label: '启用', value: 'enabled' },
-      { label: '禁用', value: 'disabled' }
-    ]
+    options: STATUS_OPTIONS
   }
 ]
 
@@ -77,10 +66,7 @@ const formFields: FormFieldConfig[] = [
     label: '状态',
     type: 'select',
     required: true,
-    options: [
-      { label: '启用', value: 'enabled' },
-      { label: '禁用', value: 'disabled' }
-    ]
+    options: STATUS_OPTIONS
   },
 ]
 
@@ -380,7 +366,7 @@ const RoleListPage: React.FC = () => {
             rules={[{ required: true, message: '请选择数据权限范围' }]}
           >
             <Select
-              options={dataScopeOptions}
+              options={DATA_SCOPE_OPTIONS}
               placeholder="请选择数据权限范围"
             />
           </Form.Item>

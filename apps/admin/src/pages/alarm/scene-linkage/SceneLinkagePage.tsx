@@ -72,20 +72,22 @@ const SceneLinkagePage: React.FC = () => {
   }
 
   // 加载事件源选项
-  const loadEventSourceOptions = async () => {
+  const loadEventSourceOptions = async (): Promise<any[]> => {
     try {
       const response = await sceneLinkageApi.getSources()
       if (response.code === 200 && response.data) {
         const dataArray = Array.isArray(response.data) ? response.data : []
-        setEventSourceOptions(
-          dataArray.map((item: any) => ({
-            label: item.name,
-            value: item.id
-          }))
-        )
+        const options = dataArray.map((item: any) => ({
+          label: item.name,
+          value: item.id
+        }))
+        setEventSourceOptions(options)
+        return options
       }
+      return []
     } catch (error) {
       console.error('加载事件源失败:', error)
+      return []
     }
   }
 
@@ -102,15 +104,34 @@ const SceneLinkagePage: React.FC = () => {
       if (response.code === 200 && response.data) {
         const detailData = response.data.data || response.data
         
-        // 根据事件源ID从选项列表中获取名称
-        const eventSource = eventSourceOptions.find(opt => opt.value === detailData.eventSourceId)
-        const eventSourceName = eventSource ? eventSource.label : undefined
+        // 优先使用详情API返回的事件源名称，如果没有则使用列表中的事件源名称
+        let eventSourceName = detailData.eventSourceName || record.eventSourceName
+        
+        // 如果还是没有，从事件源选项中查找
+        if (!eventSourceName && detailData.eventSourceId) {
+          // 获取事件源选项（如果还没加载，则加载）
+          let options = eventSourceOptions
+          if (options.length === 0) {
+            options = await loadEventSourceOptions()
+          }
+          
+          // 从事件源选项中查找（支持字符串和数字类型的ID匹配）
+          const eventSource = options.find(opt => {
+            const optValue = String(opt.value)
+            const sourceId = String(detailData.eventSourceId)
+            return optValue === sourceId
+          })
+          
+          if (eventSource) {
+            eventSourceName = eventSource.label
+          }
+        }
         
         // 合并数据
         const mergedData: SceneLinkage = {
           ...detailData,
-          eventSourceName,
-          userName: record.userName
+          eventSourceName: eventSourceName || detailData.eventSourceName,
+          userName: record.userName || detailData.userName
         }
         
         setSelectedData(mergedData)

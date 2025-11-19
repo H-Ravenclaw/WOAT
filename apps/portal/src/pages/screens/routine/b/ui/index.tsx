@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import { ScreenLayout, useHistoryRecordsController } from '@woat/shared'
 import type { ExtraContentRenderer } from '@woat/shared'
 import { photovoltaicChartConfig } from '../config/chartConfig'
@@ -27,8 +27,8 @@ export default function PhotovoltaicUI() {
     defaultRangeHours: 24,
   })
 
-  // 渲染底部卡片额外内容
-  const renderExtraContent: ExtraContentRenderer = (groupTitle, groupIndex, context) => {
+  // 渲染底部卡片额外内容 - 使用 useCallback 避免每次渲染都创建新函数
+  const renderExtraContent: ExtraContentRenderer = useCallback((groupTitle, groupIndex, context) => {
     const { deviceData, realtimeMap, deviceUpdateTime, statusUpdateTime } = context
     
     switch (groupTitle) {
@@ -49,7 +49,7 @@ export default function PhotovoltaicUI() {
       default:
         return <div>设备状态</div>
     }
-  }
+  }, [])
 
   return (
     <>
@@ -60,13 +60,13 @@ export default function PhotovoltaicUI() {
         realtimeGroupsConfig={realtimeGroupsConfig}
         dataPointsConfig={centerImageDataPoints}
         headerContent={<Header />}
-        onDeviceDataReady={(data, keyPoint) => {
+        onDeviceDataReady={useCallback((data, keyPoint) => {
           setDeviceInfo({
             uid: data?.uid,
             keyPoint: keyPoint
           })
-        }}
-        centerContent={
+        }, [])}
+        centerContent={useMemo(() => (
           <div>
             <div className={styles.buttonBar}>
               <div className={styles.buttonBarLeft}>
@@ -107,13 +107,13 @@ export default function PhotovoltaicUI() {
             </div>
             <div className={styles.imageContainer}>
               <img
-                src="/ui/center-bg.png"
+                src={`${import.meta.env.BASE_URL}ui/center-bg.png`}
                 alt="设备图"
                 style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
               />
             </div>
           </div>
-        }
+        ), [history.actions.open])}
         renderExtraContent={renderExtraContent}
         showHistoryButton={true}
       />

@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react'
-import { 
+import {
   AdminPageWrapper, 
   deviceApi, 
   productApi, 
@@ -18,8 +18,8 @@ import {
 } from '@shared'
 import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
 import { useAuthStore } from '@/services/store/authStore'
-import { hasActionPermission } from '@/config/menuMapping'
-import { 
+import { hasActionPermission } from '@/components/layouts/menuMapping'
+import {
   Card, 
   Row, 
   Col, 
@@ -43,7 +43,7 @@ import {
   TreeSelect,
   Popconfirm
 } from 'antd'
-import { 
+import {
   AppstoreOutlined,
   ClusterOutlined,
   ApiOutlined,
@@ -96,13 +96,21 @@ interface Device {
   userName?: string
   switchTime?: string
   address?: string
+  productId?: string | number  // 产品ID
   productName?: string
+  pid?: string | number  // 网关ID
   gatewayName?: string
   deviceGroupId?: string | number
   deviceGroupName?: string
   deviceTypeId?: string | number
   deviceTypeName?: string
   pname?: string  // 父设备名称（网关名称）
+  remark?: string  // 备注
+  config?: any  // 配置信息
+  ctrlMode?: string  // 控制模式
+  gatewayId?: string | number  // 网关ID（备用）
+  lat?: number | null  // 纬度
+  lon?: number | null  // 经度
 }
 
 const DtuDeviceCardPage: React.FC = () => {
@@ -219,13 +227,21 @@ const DtuDeviceCardPage: React.FC = () => {
             userName: dev.userName,
             switchTime: dev.switchTime,
             address: dev.address,
+            productId: dev.productId,
             productName: childProduct.name,
+            pid: dev.pid,
             gatewayName: gatewayDevice.name,
             deviceGroupId: dev.deviceGroupId,
             deviceGroupName: dev.deviceGroupName,
             deviceTypeId: dev.deviceTypeId,
             deviceTypeName: dev.deviceTypeName,
-            pname: gatewayDevice.name
+            pname: gatewayDevice.name,
+            remark: dev.remark,
+            config: dev.config,
+            ctrlMode: dev.ctrlMode,
+            gatewayId: dev.gatewayId,
+            lat: dev.lat,
+            lon: dev.lon
           }))
         }))
         
@@ -328,34 +344,25 @@ const DtuDeviceCardPage: React.FC = () => {
       id: device.id,
       name: device.name,
       deviceSn: device.deviceSn,
-      productId: device.productName, // 需要从API获取productId
+      productId: device.productId,
       deviceGroupId: device.deviceGroupId,
-      pid: device.gatewayName, // 需要从API获取pid
-      remark: ''
+      pid: device.pid,
+      remark: device.remark || ''
     }
     form.setFieldsValue(deviceData)
-    setSelectedDevice(deviceData as any)
+    // 保存完整的设备信息，用于保存时传入其他字段
+    setSelectedDevice({
+      ...device,
+      ...deviceData
+    } as any)
     setEditMode(true)
     setModalVisible(true)
   }
   
   // 查看详情
   const handleViewDetail = (device: Device) => {
-    const detailDevice: BaseDevice = {
-      id: device.id,
-      name: device.name,
-      deviceSn: device.deviceSn,
-      status: device.status,
-      productName: device.productName,
-      deviceTypeId: device.deviceTypeId,
-      deviceTypeName: device.deviceTypeName,
-      deviceGroupName: device.deviceGroupName,
-      pname: device.pname || device.gatewayName,
-      userName: device.userName,
-      switchTime: device.switchTime,
-      address: device.address
-    }
-    setSelectedDevice(detailDevice)
+    // 保存完整的设备信息，以便在详情抽屉中进行编辑、分配用户等操作时使用
+    setSelectedDevice(device as any)
     setDetailVisible(true)
   }
   
@@ -381,7 +388,7 @@ const DtuDeviceCardPage: React.FC = () => {
       }
       
       if (editMode && selectedDevice) {
-        // 编辑时也使用 DTU 保存接口，携带 id
+        // 编辑时也使用 DTU 保存接口，携带 id 和其他字段信息
         const payload = {
           id: selectedDevice.id,
           // 来自用户输入
@@ -390,14 +397,16 @@ const DtuDeviceCardPage: React.FC = () => {
           productId: values.productId,
           deviceGroupId: values.deviceGroupId,
           pid: values.pid,
-          // 其余按要求写死
-          address: null,
-          config: { dataFormat: 'ABCD' },
-          ctrlMode: 'ON',
-          gatewayId: 11,
-          lat: null,
-          lon: null,
-          uid: null
+          // 保留设备原有的其他字段信息
+          address: selectedDevice.address || null,
+          config: selectedDevice.config || { dataFormat: 'ABCD' },
+          ctrlMode: selectedDevice.ctrlMode || 'ON',
+          gatewayId: selectedDevice.gatewayId || selectedDevice.pid || null,
+          lat: selectedDevice.lat || null,
+          lon: selectedDevice.lon || null,
+          uid: selectedDevice.uid || null,
+          deviceTypeId: selectedDevice.deviceTypeId || null,
+          remark: values.remark || selectedDevice.remark || null
         }
         await dtuApi.saveOrUpdate(payload)
         message.success('更新成功')
@@ -434,19 +443,8 @@ const DtuDeviceCardPage: React.FC = () => {
   
   // 分配用户
   const handleAssignUser = (device: Device) => {
-    const detailDevice: BaseDevice = {
-      id: device.id,
-      name: device.name,
-      deviceSn: device.deviceSn,
-      status: device.status,
-      productName: device.productName,
-      deviceGroupName: device.deviceGroupName,
-      pname: device.gatewayName,
-      userName: device.userName,
-      switchTime: device.switchTime,
-      address: device.address
-    }
-    setSelectedDevice(detailDevice)
+    // 保存完整的设备信息，用于分配用户时传入所有字段
+    setSelectedDevice(device as any)
     setAssignUserVisible(true)
   }
   
@@ -455,11 +453,28 @@ const DtuDeviceCardPage: React.FC = () => {
     if (!selectedDevice) return
     
     try {
-      await deviceApi.update({ 
-        id: selectedDevice.id, 
-        userId, 
-        userAccount 
-      })
+      // 使用 dtuApi.saveOrUpdate 接口，传入设备的完整信息，只更新 createBy 字段
+      const payload = {
+        id: selectedDevice.id,
+        // 保留设备的所有原有字段信息
+        name: selectedDevice.name,
+        deviceSn: selectedDevice.deviceSn,
+        productId: selectedDevice.productId,
+        deviceGroupId: selectedDevice.deviceGroupId,
+        pid: selectedDevice.pid,
+        address: selectedDevice.address || null,
+        config: selectedDevice.config || { dataFormat: 'ABCD' },
+        ctrlMode: selectedDevice.ctrlMode || 'ON',
+        gatewayId: selectedDevice.gatewayId || selectedDevice.pid || null,
+        lat: selectedDevice.lat || null,
+        lon: selectedDevice.lon || null,
+        uid: selectedDevice.uid || null,
+        deviceTypeId: selectedDevice.deviceTypeId || null,
+        remark: selectedDevice.remark || null,
+        // 更新 createBy 字段（分配用户）
+        createBy: userId
+      }
+      await dtuApi.saveOrUpdate(payload)
       message.success('分配用户成功')
       setAssignUserVisible(false)
       loadData() // 重新加载数据
@@ -524,7 +539,7 @@ const DtuDeviceCardPage: React.FC = () => {
           <Tooltip title="查看详情" key="detail">
             <EyeOutlined onClick={() => handleViewDetail(device)} />
           </Tooltip>,
-          hasActionPermission('devices:edit', authMap) ? (
+          hasActionPermission('devices-dtu:edit', authMap) ? (
             <Tooltip title="编辑" key="edit">
               <EditOutlined onClick={() => handleEdit(device)} />
             </Tooltip>
@@ -532,7 +547,7 @@ const DtuDeviceCardPage: React.FC = () => {
           <Tooltip title="历史记录" key="history">
             <HistoryOutlined onClick={() => handleViewHistory(device)} />
           </Tooltip>,
-          hasActionPermission('devices:delete', authMap) ? (
+          hasActionPermission('devices-dtu:delete', authMap) ? (
             <Popconfirm
               key="delete"
               title="确定删除此设备吗？"
@@ -726,7 +741,7 @@ const DtuDeviceCardPage: React.FC = () => {
   const headerActions = (
     <Space>
       <PermissionButton
-        permission="devices:add"
+        permission="devices-dtu:add"
         type="primary" 
         icon={<PlusOutlined />} 
         onClick={handleAdd}

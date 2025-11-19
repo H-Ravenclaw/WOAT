@@ -108,7 +108,7 @@ export const SceneLinkageDetailDrawer: React.FC<SceneLinkageDetailDrawerProps> =
           <div className="info-actions">
             <Space direction="vertical" style={{ width: '100%' }}>
               <PermissionButton
-                permission="alarm-scene-linkage:edit"
+                permission="alarm-scene-linkage:config"
                 block 
                 type="primary"
                 icon={<SettingOutlined />}
@@ -119,7 +119,7 @@ export const SceneLinkageDetailDrawer: React.FC<SceneLinkageDetailDrawerProps> =
               
               {onAssignUser && (
                 <PermissionButton
-                  permission="alarm-scene-linkage:assignUser"
+                  permission="alarm-scene-linkage:assign"
                   block
                   icon={<UserOutlined />}
                   onClick={() => onAssignUser(data)}

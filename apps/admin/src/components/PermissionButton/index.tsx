@@ -7,7 +7,7 @@ import React from 'react'
 import { Button } from 'antd'
 import type { ButtonProps } from 'antd'
 import { useAuthStore } from '@/services/store/authStore'
-import { hasActionPermission } from '@/config/menuMapping'
+import { hasActionPermission } from '@/components/layouts/menuMapping'
 
 interface PermissionButtonProps extends ButtonProps {
   permission: string  // 权限标识，如 'users:add', 'roles:edit' 等

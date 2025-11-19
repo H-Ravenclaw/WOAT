@@ -45,7 +45,7 @@ export interface EventSourceSearchParams extends PaginationParams {
   current?: number
   size?: number
   name?: string
-  type?: string
+  status?: 'enabled' | 'disabled'
   productId?: string | number
   deviceGroupId?: string | number
 }

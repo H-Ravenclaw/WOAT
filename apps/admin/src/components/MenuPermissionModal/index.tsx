@@ -12,7 +12,7 @@ import {
   menuActionsMap, 
   convertKeysToMenuIds, 
   convertIdsToKeys 
-} from '@/config/menuMapping'
+} from '@/components/layouts/menuMapping'
 import { roleApi } from '@shared'
 
 interface MenuPermissionModalProps {

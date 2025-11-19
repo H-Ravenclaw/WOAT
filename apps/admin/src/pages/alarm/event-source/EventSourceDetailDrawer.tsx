@@ -150,7 +150,7 @@ export const EventSourceDetailDrawer: React.FC<EventSourceDetailDrawerProps> = (
           <Space direction="vertical" style={{ width: '100%' }}>
             {onAssignUser && (
               <PermissionButton
-                permission="alarm-event-source:assignUser"
+                permission="alarm-event-source:assign"
                 block
                 icon={<UserOutlined />}
                 onClick={() => onAssignUser(data)}

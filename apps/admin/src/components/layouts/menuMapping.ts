@@ -47,12 +47,11 @@ export const backendPermToFrontendKeyMap: Record<string, string> = {
   'iot:product:assign': 'products:assign',
   
   // 设备管理
-  'iot:device:view': 'devices:view',
-  'iot:dtu:child': 'devices-dtu:view',
-  'iot:device:add': 'devices:add',
-  'iot:device:edit': 'devices:edit',
-  'iot:device:del': 'devices:delete',
-  'iot:device:control': 'devices:control',
+  'iot:dtuchild:view': 'devices-dtu:view',
+  'iot:dtuchild:add': 'devices-dtu:add',
+  'iot:dtuchild:edit': 'devices-dtu:edit',
+  'iot:dtuchild:del': 'devices-dtu:delete',
+  'iot:dtuchild:assign': 'devices-dtu:assign',
   
   // 网关管理
   'iot:gateway:view': 'gateways:view',
@@ -70,6 +69,9 @@ export const backendPermToFrontendKeyMap: Record<string, string> = {
   
   // 大屏管理
   'iot:dashboard:view': 'dashboards:view',
+  'iot:dashboard:add': 'dashboards:add',
+  'iot:dashboard:edit': 'dashboards:edit',
+  'iot:dashboard:delete': 'dashboards:delete',
   
   // 告警管理
   'iot:eventSource:view': 'alarm-event-source:view',
@@ -78,13 +80,14 @@ export const backendPermToFrontendKeyMap: Record<string, string> = {
   'iot:eventSource:del': 'alarm-event-source:delete',
   'iot:eventSource:config': 'alarm-event-source:config',
   'iot:eventSource:switch': 'alarm-event-source:switch',
-  'iot:eventSource:assignUser': 'alarm-event-source:assignUser',
-  'iot:sceneLinkage:view': 'alarm-scene-linkage:view',
-  'iot:sceneLinkage:add': 'alarm-scene-linkage:add',
-  'iot:sceneLinkage:edit': 'alarm-scene-linkage:edit',
-  'iot:sceneLinkage:del': 'alarm-scene-linkage:delete',
-  'iot:sceneLinkage:switch': 'alarm-scene-linkage:switch',
-  'iot:sceneLinkage:assignUser': 'alarm-scene-linkage:assignUser',
+  'iot:eventSource:assign': 'alarm-event-source:assign',
+  'iot:linkage:view': 'alarm-scene-linkage:view',
+  'iot:linkage:add': 'alarm-scene-linkage:add',
+  'iot:linkage:edit': 'alarm-scene-linkage:edit',
+  'iot:linkage:del': 'alarm-scene-linkage:delete',
+  'iot:linkage:switch': 'alarm-scene-linkage:switch',
+  'iot:linkage:assign': 'alarm-scene-linkage:assign',
+  'iot:linkage:rule': 'alarm-scene-linkage:config',
   'iot:warnRecord:view': 'alarm-records:view',
   'iot:alarm:add': 'alarm-config:add',
   'iot:alarm:edit': 'alarm-config:edit',
@@ -142,6 +145,7 @@ export const menuIdMapping: Record<string, number> = {
   'gateways': 1441,
   'device-groups': 1367,  // 设备分组菜单ID
   'devices': 1446,
+  'dashboards': 1483, // 大屏菜单ID
   'alarm': 1373,
   'alarm-config': 1391,
   'alarm-event-source': 1379,  // 事件源菜单ID
@@ -199,13 +203,13 @@ export const actionIdMapping: Record<string, number> = {
   'orgs:delete': 1114,
   
   // 产品配置（菜单ID: 1266）
-  'products:view': 1069,
-  'products:add': 1142,
-  'products:edit': 1143,
-  'products:delete': 1144,
-  'products:config': 1145,
+  'products:view': 1267,
+  'products:add': 1268,
+  'products:edit': 1269,
+  'products:delete': 1270,
+  'products:config': 1355,
   'products:assign': 1516,
-  'products:status': 1149,
+  'products:status': 1372,
   
   // 设备管理 id: 1402
   // 工业网关设备 id: 1468
@@ -217,17 +221,23 @@ export const actionIdMapping: Record<string, number> = {
   'gateways:delete': 1445,
   'gateways:switch': 1444,
   // 子设备 id: 1446
-  'devices:view': 1446,
-  'devices:add': 1514,
-  'devices:edit': 1514,
-  'devices:delete': 1515,
-  'devices:control': 1150, // 未使用，未验证
+  'devices-dtu:view': 1446,
+  'devices-dtu:add': 1514,
+  'devices-dtu:edit': 1514,
+  'devices-dtu:delete': 1515,
+  'devices-dtu:assign': 1524,
   
   // 设备分组 id: 1367
   'device-groups:view': 1368,
   'device-groups:add': 1369,
   'device-groups:edit': 1370,
   'device-groups:delete': 1371,
+  
+  // 大屏管理 id: 1483
+  'dashboards:view': 1520,
+  'dashboards:add': 1521,
+  'dashboards:edit': 1522,
+  'dashboards:delete': 1523,
   
   // 事件规则 id: 1373
   // 事件源 id: 1379
@@ -236,7 +246,7 @@ export const actionIdMapping: Record<string, number> = {
   'alarm-event-source:edit': 1382,
   'alarm-event-source:delete': 1383,
   'alarm-event-source:switch': 1405, // 状态切换
-  'alarm-event-source:assignUser': 1518, // 分配用户
+  'alarm-event-source:assign': 1518, // 分配用户
   'alarm-event-source:config': 1401, // 未使用，已验证
   
   // 场景联动 id: 1384
@@ -245,7 +255,8 @@ export const actionIdMapping: Record<string, number> = {
   'alarm-scene-linkage:edit': 1397,
   'alarm-scene-linkage:delete': 1398,
   'alarm-scene-linkage:switch': 1400,
-  'alarm-scene-linkage:assignUser': 1519, // 分配用户
+  'alarm-scene-linkage:assign': 1519, // 分配用户
+  'alarm-scene-linkage:config': 1399, // 规则配置
   
   
   // 告警中心 id: 1385
@@ -468,12 +479,12 @@ export const menuActionsMap: Record<string, Array<{ key: string; label: string }
     { key: 'products:assign', label: '分配用户' },
     { key: 'products:status', label: '启用/停用' },
   ],
-  'devices': [
-    { key: 'devices:view', label: '查看' },
-    { key: 'devices:add', label: '新增' },
-    { key: 'devices:edit', label: '编辑' },
-    { key: 'devices:delete', label: '删除' },
-    { key: 'devices:control', label: '控制' },
+  'devices-dtu': [
+    { key: 'devices-dtu:view', label: '查看' },
+    { key: 'devices-dtu:add', label: '新增' },
+    { key: 'devices-dtu:edit', label: '编辑' },
+    { key: 'devices-dtu:delete', label: '删除' },
+    { key: 'devices-dtu:assign', label: '分配用户' },
   ],
   'gateways': [
     { key: 'gateways:view', label: '查看' },
@@ -487,6 +498,12 @@ export const menuActionsMap: Record<string, Array<{ key: string; label: string }
     { key: 'device-groups:add', label: '新增' },
     { key: 'device-groups:edit', label: '编辑' },
     { key: 'device-groups:delete', label: '删除' },
+  ],
+  'dashboards': [
+    { key: 'dashboards:view', label: '查看' },
+    { key: 'dashboards:add', label: '新增' },
+    { key: 'dashboards:edit', label: '编辑' },
+    { key: 'dashboards:delete', label: '删除' },
   ],
   'alarm-config': [
     { key: 'alarm-config:view', label: '查看' },
@@ -517,7 +534,7 @@ export const menuActionsMap: Record<string, Array<{ key: string; label: string }
     { key: 'alarm-event-source:edit', label: '编辑' },
     { key: 'alarm-event-source:delete', label: '删除' },
     { key: 'alarm-event-source:switch', label: '启用/停用' },
-    { key: 'alarm-event-source:assignUser', label: '分配用户' },
+    { key: 'alarm-event-source:assign', label: '分配用户' },
   ],
   'alarm-scene-linkage': [
     { key: 'alarm-scene-linkage:view', label: '查看' },
@@ -525,7 +542,8 @@ export const menuActionsMap: Record<string, Array<{ key: string; label: string }
     { key: 'alarm-scene-linkage:edit', label: '编辑' },
     { key: 'alarm-scene-linkage:delete', label: '删除' },
     { key: 'alarm-scene-linkage:switch', label: '启用/停用' },
-    { key: 'alarm-scene-linkage:assignUser', label: '分配用户' },
+    { key: 'alarm-scene-linkage:assign', label: '分配用户' },
+    { key: 'alarm-scene-linkage:config', label: '配置联动规则' },
   ],
   'alarm-records': [
     { key: 'alarm-records:view', label: '查看' },

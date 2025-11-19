@@ -388,15 +388,14 @@ const getFormFields = (roleList: Role[]): FormFieldConfig[] => [
     name: 'roleIds',
     label: '用户角色',
     type: 'select',
-    mode: 'multiple',
     required: true,
-    placeholder: '请选择角色（可多选）',
+    placeholder: '请选择角色',
     options: roleList.map(role => ({
       label: role.name,
       value: String(role.id)
     })),
     rules: [
-      { required: true, message: '请至少选择一个角色' }
+      { required: true, message: '请选择用户角色' }
     ]
   },
   {
@@ -533,9 +532,10 @@ const UserListPage: React.FC = () => {
   const handleAssignRole = (user: User) => {
     setEditingUser(user)
     setRoleModal(true)
-    // 将 roleIds 转换为字符串数组，以匹配 Select 组件的 value 类型
+    // 单选模式：取第一个角色ID
+    const roleId = user.roleIds && user.roleIds.length > 0 ? String(user.roleIds[0]) : undefined
     roleForm.setFieldsValue({ 
-      roleIds: user.roleIds?.map(id => String(id)) 
+      roleIds: roleId
     })
   }
 
@@ -592,7 +592,9 @@ const UserListPage: React.FC = () => {
   const handleRoleSubmit = async () => {
     try {
       const values = await roleForm.validateFields()
-      await userApi.update({ id: editingUser!.id, roleIds: values.roleIds })
+      // 将单个角色ID转换为数组
+      const roleIds = values.roleIds ? [values.roleIds] : []
+      await userApi.update({ id: editingUser!.id, roleIds })
       message.success('角色分配成功')
       setRoleModal(false)
       roleForm.resetFields()
@@ -601,7 +603,7 @@ const UserListPage: React.FC = () => {
       if (selectedUser && selectedUser.id === editingUser!.id) {
         setSelectedUser({ 
           ...selectedUser, 
-          roleIds: values.roleIds
+          roleIds
         })
       }
       setRefreshKey(prev => prev + 1)
@@ -631,9 +633,12 @@ const UserListPage: React.FC = () => {
   const handleCreateSubmit = async () => {
     try {
       const values = await createForm.validateFields()
+      // 将单个角色ID转换为数组
+      const roleIds = values.roleIds ? [values.roleIds] : []
       // 确保邮箱和备注字段存在，未填写时为 null
       const submitData = {
         ...values,
+        roleIds,
         email: values.email || null,
         remark: values.remark || null
       }
@@ -651,10 +656,11 @@ const UserListPage: React.FC = () => {
   // 打开编辑用户弹窗
   const handleEdit = (user: User) => {
     setCurrentUser(user)
-    // 填充表单数据
+    // 填充表单数据，单选模式：取第一个角色ID
+    const roleId = user.roleIds && user.roleIds.length > 0 ? String(user.roleIds[0]) : undefined
     editForm.setFieldsValue({
       ...user,
-      roleIds: user.roleIds?.map(id => String(id))
+      roleIds: roleId
     })
     setEditModalVisible(true)
   }
@@ -663,7 +669,9 @@ const UserListPage: React.FC = () => {
   const handleEditSubmit = async () => {
     try {
       const values = await editForm.validateFields()
-      await userApi.update({ ...values, id: currentUser!.id })
+      // 将单个角色ID转换为数组
+      const roleIds = values.roleIds ? [values.roleIds] : []
+      await userApi.update({ ...values, roleIds, id: currentUser!.id })
       message.success('编辑用户成功')
       setEditModalVisible(false)
       setCurrentUser(null)
@@ -854,8 +862,7 @@ const UserListPage: React.FC = () => {
             ]}
           >
             <Select
-              mode="multiple"
-              placeholder="请选择角色（可多选）"
+              placeholder="请选择角色"
               allowClear
             >
               {roleList.map(role => (
@@ -897,20 +904,13 @@ const UserListPage: React.FC = () => {
               {field.type === 'input' && <Input placeholder={field.placeholder} />}
               {field.type === 'password' && <Input.Password placeholder={field.placeholder} />}
               {field.type === 'textarea' && <Input.TextArea placeholder={field.placeholder} rows={4} />}
-              {field.type === 'select' && field.mode === 'multiple' ? (
-                <Select
-                  mode="multiple"
-                  placeholder={field.placeholder}
-                  options={field.options}
-                  allowClear
-                />
-              ) : field.type === 'select' ? (
+              {field.type === 'select' && (
                 <Select
                   placeholder={field.placeholder}
                   options={field.options}
                   allowClear
                 />
-              ) : null}
+              )}
               {field.type === 'treeSelect' && (
                 <TreeSelect
                   placeholder={field.placeholder}
@@ -955,20 +955,13 @@ const UserListPage: React.FC = () => {
               {field.type === 'input' && <Input placeholder={field.placeholder} disabled={field.name === 'account'} />}
               {field.type === 'password' && <Input.Password placeholder={field.placeholder} />}
               {field.type === 'textarea' && <Input.TextArea placeholder={field.placeholder} rows={4} />}
-              {field.type === 'select' && field.mode === 'multiple' ? (
-                <Select
-                  mode="multiple"
-                  placeholder={field.placeholder}
-                  options={field.options}
-                  allowClear
-                />
-              ) : field.type === 'select' ? (
+              {field.type === 'select' && (
                 <Select
                   placeholder={field.placeholder}
                   options={field.options}
                   allowClear
                 />
-              ) : null}
+              )}
               {field.type === 'treeSelect' && (
                 <TreeSelect
                   placeholder={field.placeholder}

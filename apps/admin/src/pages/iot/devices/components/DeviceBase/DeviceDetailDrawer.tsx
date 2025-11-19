@@ -173,7 +173,7 @@ export function DeviceDetailDrawer<T extends BaseDevice = BaseDevice>({
               <Space split={<Divider type="vertical" />}>
                 {onEdit && (
                   <PermissionButton
-                    permission="devices:edit"
+                    permission="devices-dtu:edit"
                     type="primary" 
                     icon={<EditOutlined />}
                     onClick={() => onEdit(device)}
@@ -182,15 +182,16 @@ export function DeviceDetailDrawer<T extends BaseDevice = BaseDevice>({
                   </PermissionButton>
                 )}
                 {onAssignUser && (
-                  <Button 
+                  <PermissionButton 
+                    permission="devices-dtu:assign"
                     icon={<UserOutlined />}
                     onClick={() => onAssignUser(device)}
                   >
                     分配用户
-                  </Button>
+                  </PermissionButton>
                 )}
                 {onDelete && (
-                  <PermissionWrapper permissions="devices:delete">
+                  <PermissionWrapper permissions="devices-dtu:delete">
                     <Popconfirm
                       title="确定要删除该设备吗？"
                       description="删除后将无法恢复"

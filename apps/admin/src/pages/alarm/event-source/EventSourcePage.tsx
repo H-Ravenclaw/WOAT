@@ -34,6 +34,7 @@ import { PermissionButton } from '@/components/PermissionButton'
 import { EventSourceDetailDrawer } from './EventSourceDetailDrawer'
 import { EventSourceFormModal } from './EventSourceFormModal'
 import { getCronLabel } from '../utils/cronUtils'
+import { STATUS_OPTIONS } from '@/shared/fieldOptions'
 
 const EventSourcePage: React.FC = () => {
   const { message } = App.useApp()
@@ -55,7 +56,9 @@ const EventSourcePage: React.FC = () => {
   // 选项数据
   const [productOptions, setProductOptions] = useState<any[]>([])
   const [deviceGroupOptions, setDeviceGroupOptions] = useState<any[]>([])
-  const [typeOptions, setTypeOptions] = useState<any[]>([])
+  
+  // 状态选项
+  const statusOptions = STATUS_OPTIONS
 
   // 加载数据
   const loadData = async () => {
@@ -86,12 +89,6 @@ const EventSourcePage: React.FC = () => {
             value: p.id
           }))
         )
-      }
-
-      // 加载事件源类型
-      const typeRes = await eventSourceApi.getTypes()
-      if (typeRes.code === 200 && typeRes.data) {
-        setTypeOptions(Array.isArray(typeRes.data) ? typeRes.data : [])
       }
 
       // 加载设备组
@@ -488,14 +485,6 @@ const EventSourcePage: React.FC = () => {
               style={{ width: 200 }}
             />
           </Form.Item>
-          <Form.Item name="type">
-            <Select
-              placeholder="事件源类型"
-              style={{ width: 150 }}
-              allowClear
-              options={typeOptions}
-            />
-          </Form.Item>
           <Form.Item name="productId">
             <Select
               placeholder="所属产品"
@@ -508,6 +497,14 @@ const EventSourcePage: React.FC = () => {
               options={productOptions}
             />
           </Form.Item>
+          {/* <Form.Item name="status">
+            <Select
+              placeholder="状态"
+              style={{ width: 120 }}
+              allowClear
+              options={statusOptions}
+            />
+          </Form.Item> */}
           <Form.Item>
             <Button type="primary" htmlType="submit" icon={<SearchOutlined />}>
               搜索

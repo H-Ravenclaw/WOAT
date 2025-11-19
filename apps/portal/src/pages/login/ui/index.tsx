@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChangeEvent } from "react";
+import { ChangeEvent, KeyboardEvent } from "react";
 import { useAuthStore } from "@/stores/authStore";
 import { login as loginApi, config } from "@woat/shared";
 import SpotLight from "./spotlight";
@@ -55,6 +55,12 @@ export default function UI({ onSuccess }: UIProps) {
       .finally(() => setLoading(false));
   }
 
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter" && !loading) {
+      login();
+    }
+  }
+
   return (
     <>
       <div className="login_ui">
@@ -77,6 +83,7 @@ export default function UI({ onSuccess }: UIProps) {
                         placeholder=" "
                         value={username}
                         onChange={changeUsername}
+                        onKeyDown={handleKeyDown}
                       />
                       <div className="underline"></div>
                       <label>账号</label>
@@ -87,6 +94,7 @@ export default function UI({ onSuccess }: UIProps) {
                         placeholder=" "
                         value={password}
                         onChange={changePassword}
+                        onKeyDown={handleKeyDown}
                       />
                       <div className="underline"></div>
                       <label>密码</label>

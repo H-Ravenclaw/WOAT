@@ -20,7 +20,7 @@ export const userApi = {
   updateProfile: (data: Partial<User>) => apiClient.post<User>('/core/admin/modUserInfo', data),
   changePassword: (data: { id?: string | number; oldPwd: string; password: string }) => 
     apiClient.post<void>('/core/admin/updateCurrentPwd', data),
-  getCurrentUser: () => apiClient.get<User>('/core/admin/current')
+  getCurrentUser: () => apiClient.get<User>('/core/admin/detail')
 }
 
 // ========================================
