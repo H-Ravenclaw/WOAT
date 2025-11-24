@@ -269,6 +269,17 @@ export const FunctionModal: React.FC<FunctionModalProps> = ({
       key: 'value', 
       width: 280,
       render: (text: string, record: DirectiveConfig, index: number) => {
+        // 特殊行：寄存器地址始终允许手动输入
+        if (record.protocolAttrName === '寄存器地址') {
+          return (
+            <Input
+              value={text}
+              onChange={(e) => handleDownConfigValueChange(e.target.value, index, record)}
+              placeholder="请输入配置值"
+            />
+          )
+        }
+
         // 1. 有options：显示Select
         if (record.options && record.options.length > 0) {
           return (
@@ -472,7 +483,14 @@ export const FunctionModal: React.FC<FunctionModalProps> = ({
             </Form.Item>
           </Col>
           <Col span={8}>
-            <Form.Item name="code" label="接口代码" rules={[{ required: true, message: '请输入接口代码' }]}>
+            <Form.Item 
+              name="code" 
+              label="接口代码" 
+              rules={[
+                { required: true, message: '请输入接口代码' },
+                { pattern: /^[A-Za-z][A-Za-z0-9-_]{5,}$/, message: '需以字母开头，至少6位，仅限字母/数字/-/_' }
+              ]}
+            >
               <Input placeholder="请输入接口代码" maxLength={64} disabled={!!editData?.id} />
             </Form.Item>
           </Col>

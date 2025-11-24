@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { createAuthBaseSlice, bindAuthTokenSync, type AuthBaseState, type AuthBaseActions } from '@woat/shared'
+import { createAuthBaseSlice, bindAuthTokenSync, type AuthBaseState, type AuthBaseActions } from '@shared'
 
 export interface User {
   id: string

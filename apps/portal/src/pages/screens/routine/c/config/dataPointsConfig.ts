@@ -1,0 +1,41 @@
+import type { DataPoint } from '@shared'
+
+// 中间图片上的数据点配置
+// 请根据控制台输出的实际字段名更新 field 值
+export const centerImageDataPoints: DataPoint[] = [
+  {
+    id: 'data-point-1',
+    field: 'zy003', // 替换为实际字段名
+    x: 24.7,
+    y: 12,
+    label: '大气压力',
+    theme: 'blue'
+  },
+  {
+    id: 'data-point-2',
+    field: 'zy010', // 替换为实际字段名
+    x: 51.3,
+    y: 12,
+    label: '总辐射日累计',
+    theme: 'cyan'
+  },
+  {
+    id: 'data-point-3',
+    field: 'zy011', // 替换为实际字段名
+    x: 78,
+    y: 12,
+    label: '日照时数',
+    theme: 'green'
+  },
+  {
+    id: 'data-point-4',
+    field: 'zy009', // 替换为实际字段名
+    x: 51.4,
+    y: 61,
+    label: '总辐射',
+    theme: 'yellow'
+  },
+]
+
+// 可以根据实际的图片内容和设备位置调整坐标
+// x, y 坐标是相对于图片容器的百分比位置

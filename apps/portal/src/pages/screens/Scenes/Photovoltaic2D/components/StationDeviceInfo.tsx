@@ -1,4 +1,4 @@
-import type { DeviceAttr } from '@woat/shared'
+import type { DeviceAttr } from '@shared'
 import styles from './styles.module.scss'
 
 interface StationDeviceInfoProps {

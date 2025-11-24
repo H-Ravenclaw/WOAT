@@ -1,0 +1,1 @@
+import{j as r}from"./index-CcImYpjw.js";import{L as i}from"./router-CTRlYPIN.js";import"./vendor-CTHwbxv5.js";function s(){return r.jsxs("div",{style:{padding:24},children:[r.jsx("h1",{children:"404 - 页面不存在"}),r.jsx("p",{children:"你访问的页面不存在。"}),r.jsx(i,{to:"/",children:"返回首页"})]})}export{s as default};

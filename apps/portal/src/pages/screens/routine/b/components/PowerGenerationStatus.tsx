@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { DeviceData } from '@woat/shared'
+import type { DeviceData } from '@shared'
 import styles from './styles.module.scss'
 
 interface PowerGenerationStatusProps {

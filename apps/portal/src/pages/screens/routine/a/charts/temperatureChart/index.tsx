@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LineChart } from "@woat/shared";
+import { LineChart } from "@shared";
 import "./style.scss";
 
 import { RecordEntry, ChartData, GetChartData } from "../types";

@@ -1,7 +1,7 @@
 import { useEffect, useState, Fragment, useMemo } from "react";
-import { useIotDeviceManager, useIotChartsData, useWeatherData, useRealtimeCompareDataInjector } from "@woat/shared";
-import { useHistoryRecordsController } from "@woat/shared";
-import { IotChart } from "@woat/shared";
+import { useIotDeviceManager, useIotChartsData, useWeatherData, useRealtimeCompareDataInjector } from "@shared";
+import { useHistoryRecordsController } from "@shared";
+import { IotChart } from "@shared";
 import HistoryRecordsModal from "@/components/HistoryRecordsModal";
 import Header from "@/pages/screens/Routine/a/ui/header";
 import SVGDeviceStatus from "./left/svg/deviceStatus";
@@ -74,7 +74,7 @@ export default function UI() {
 
   // 使用可复用的注入器，得到各图表的最终数据（包含实时数据注入）
   const { effectiveDataMap } = useRealtimeCompareDataInjector({
-    chartConfigs: { left: [], right: chartConfigs }, // 适配配置结构
+    chartConfigs: chartConfigs, // 适配配置结构
     chartsData,
     deviceData,
     realtimeMap,

@@ -1,10 +1,10 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { Suspense, lazy, useEffect, useRef } from 'react'
-import { PageLoading } from '@woat/shared'
-import { ProtectedRoute } from '@woat/shared'
+import { PageLoading } from '@shared'
+import { ProtectedRoute } from '@shared'
 import { useAuthStore } from '@/stores/authStore'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { getAdminHomeUrl } from '@woat/shared'
+import { getAdminHomeUrl } from '@shared'
 
 // Lazy load pages for better code-splitting
 const Home = lazy(() => import('@/pages/Home'))
@@ -21,7 +21,9 @@ const Login = lazy(() => import('@/pages/login'))
 const Photovoltaic2D = lazy(() => import('@/pages/screens/Scenes/Photovoltaic2D'))
 const RoutineA = lazy(() => import('@/pages/screens/Routine/a'))
 const RoutineB = lazy(() => import('@/pages/screens/Routine/b'))
-const Demo = lazy(() => import('@woat/shared').then(module => ({ default: module.PageLoadingDemo })))
+const RoutineC = lazy(() => import('@/pages/screens/Routine/c'))
+const RoutineD = lazy(() => import('@/pages/screens/Routine/da'))
+const Demo = lazy(() => import('@shared').then(module => ({ default: module.PageLoadingDemo })))
 
 // Component for external redirect
 function ExternalRedirect({ to }: { to: string }) {
@@ -82,6 +84,8 @@ export function AppRouter() {
             <Route path="photovoltaic2d" element={<Photovoltaic2D />} />
             <Route path="a" element={<RoutineA />} />
             <Route path="b" element={<RoutineB />} />
+            <Route path="c" element={<RoutineC />} />
+            <Route path="d" element={<RoutineD />} />
           </Route>
           <Route path="/demo" element={<Demo />} />
         </Route>

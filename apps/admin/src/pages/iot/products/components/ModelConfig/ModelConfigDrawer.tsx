@@ -96,7 +96,7 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
 
   const handleDeleteAttr = async (id: string | number) => {
     try {
-      await modelAttrApi.delete(id)
+      await modelAttrApi.delete([id])
       message.success('删除成功')
       if (product) {
         await loadAttrList(product.id)
@@ -122,7 +122,7 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
     try {
       const data = attrEditData?.id 
         ? { ...attrEditData, ...values }
-        : { ...values, productId: product?.id }
+        : { ...values, productId: product?.id, origin: 'Model' }
       
       const response = await (attrEditData?.id ? modelAttrApi.update(data) : modelAttrApi.create(data))
       message.success('保存成功')
@@ -164,14 +164,27 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
     setFuncModalVisible(true)
   }
 
-  const handleEditFunc = (record: ModelApi) => {
-    setFuncEditData(record)
+  const handleEditFunc = async (record: ModelApi) => {
     setFuncModalVisible(true)
+
+    if (!record.id) {
+      setFuncEditData(record)
+      return
+    }
+
+    try {
+      const response = await modelApiConfig.detail(record.id)
+      const data = (response as any).data || response
+      setFuncEditData({ ...record, ...data })
+    } catch (error) {
+      message.error('加载功能详情失败')
+      setFuncEditData(record)
+    }
   }
 
   const handleDeleteFunc = async (id: string | number) => {
     try {
-      await modelApiConfig.delete(id)
+      await modelApiConfig.delete([id])
       message.success('删除成功')
       if (product) {
         await loadFuncList(product.id)
@@ -229,14 +242,27 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
     setEventModalVisible(true)
   }
 
-  const handleEditEvent = (record: ModelApi) => {
-    setEventEditData(record)
+  const handleEditEvent = async (record: ModelApi) => {
     setEventModalVisible(true)
+
+    if (!record.id) {
+      setEventEditData(record)
+      return
+    }
+
+    try {
+      const response = await modelApiConfig.detail(record.id)
+      const data = (response as any).data || response
+      setEventEditData({ ...record, ...data })
+    } catch (error) {
+      message.error('加载事件详情失败')
+      setEventEditData(record)
+    }
   }
 
   const handleDeleteEvent = async (id: string | number) => {
     try {
-      await modelApiConfig.delete(id)
+      await modelApiConfig.delete([id])
       message.success('删除成功')
       if (product) {
         await loadEventList(product.id)

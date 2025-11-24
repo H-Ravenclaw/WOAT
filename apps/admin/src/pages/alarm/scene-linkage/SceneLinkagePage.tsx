@@ -77,17 +77,34 @@ const SceneLinkagePage: React.FC = () => {
       const response = await sceneLinkageApi.getSources()
       if (response.code === 200 && response.data) {
         const dataArray = Array.isArray(response.data) ? response.data : []
-        const options = dataArray.map((item: any) => ({
-          label: item.name,
-          value: item.id
-        }))
-        setEventSourceOptions(options)
-        return options
+        const options = dataArray
+          .map((item: any) => {
+            const value = item?.id ?? item?.eventSourceId ?? item?.sourceId ?? item?.value
+            if (value === undefined || value === null) return null
+            const label = item?.name 
+              || item?.eventSourceName 
+              || item?.sourceName 
+              || item?.label 
+              || `事件源(${value})`
+            return {
+              label,
+              value
+            }
+          })
+          .filter(Boolean)
+        setEventSourceOptions(options as any[])
+        return options as any[]
       }
       return []
     } catch (error) {
       console.error('加载事件源失败:', error)
       return []
+    }
+  }
+
+  const ensureEventSourceOptionsReady = async () => {
+    if (eventSourceOptions.length === 0) {
+      await loadEventSourceOptions()
     }
   }
 
@@ -145,12 +162,14 @@ const SceneLinkagePage: React.FC = () => {
     }
   }
 
-  const handleEdit = (record: SceneLinkage) => {
+  const handleEdit = async (record: SceneLinkage) => {
+    await ensureEventSourceOptionsReady()
     setEditingData(record)
     setModalVisible(true)
   }
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
+    await ensureEventSourceOptionsReady()
     setEditingData(null)
     setModalVisible(true)
   }

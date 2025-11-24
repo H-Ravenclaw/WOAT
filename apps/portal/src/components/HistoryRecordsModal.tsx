@@ -1,10 +1,12 @@
-import React, { useMemo } from 'react'
-import { Modal, DatePicker, Table, Pagination, Button, Space, ConfigProvider, theme } from 'antd'
+import React, { useMemo, useState, useEffect } from 'react'
+import { Modal, DatePicker, Table, Pagination, Button, Space, ConfigProvider, theme, Tabs, Checkbox, Empty, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
+import type { CheckboxChangeEvent } from 'antd/es/checkbox'
 import dayjs from 'dayjs'
 
 // 定义与 useHistoryRecordsController 返回结构兼容的 Controller 类型（结构化约束，避免强耦合）
-import { RecordEntry, createModalTitle } from '@woat/shared'
+import { RecordEntry, createModalTitle, BaseChart, ChartType } from '@shared'
+import type { SeriesData } from '@shared'
 import './HistoryRecordsModal.css'
 
 export type HistoryController = {
@@ -37,6 +39,9 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
   const { state, actions } = controller
   const topScrollRef = React.useRef<HTMLDivElement>(null)
   const tableRef = React.useRef<HTMLDivElement>(null)
+  const [activeTab, setActiveTab] = useState<'table' | 'chart'>('table')
+  const [selectedFields, setSelectedFields] = useState<string[]>([])
+  const [messageApi, contextHolder] = message.useMessage()
 
   // 同步顶部滚动条
   React.useEffect(() => {
@@ -75,8 +80,8 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
   }, [state.records])
 
   // 动态列：对所有记录做字段并集，key 使用 address 或 fieldName，title 使用 fieldName(+unit)
-  const { columns, dataSource } = useMemo(() => {
-    type Col = { key: string; title: string }
+  const { columns, dataSource, fieldOptions } = useMemo(() => {
+    type Col = { key: string; title: string; unit?: string }
     const colMap = new Map<string, Col>()
 
     // 1) 收集字段并集
@@ -87,7 +92,7 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
         if (!key) continue
         if (!colMap.has(key)) {
           const title = `${it.fieldName || it.fileName || it.address || it.field || ''}${it.unit ? `(${it.unit})` : ''}`
-          colMap.set(key, { key, title })
+          colMap.set(key, { key, title, unit: it.unit })
         }
       }
     }
@@ -113,100 +118,233 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
       return row
     })
 
-    return { columns: tableCols, dataSource: rows }
+    const fieldOptions = Array.from(colMap.values()).map((col) => ({
+      value: col.key,
+      label: col.title,
+      unit: col.unit,
+    }))
+
+    return { columns: tableCols, dataSource: rows, fieldOptions }
   }, [state.records])
 
-  return (
-    <ConfigProvider
-      theme={{
-        algorithm: theme.defaultAlgorithm, // 明确使用 light 主题，覆盖全局暗色
-      }}
-    >
-      <Modal
-        open={state.visible}
-        onCancel={actions.close}
-        footer={null}
-        centered
-        maskClosable={false}
-        width="calc(100vw - 140px)"
-        style={{ height: '90vh', maxWidth: 'none' }}
-        styles={{
-          content: {
-            background: 'rgba(255, 255, 255, 0.5)',
-            backdropFilter: 'blur(10px)',
-          },
-          header: {
-            background: 'transparent',
-            borderBottom: '1px solid rgba(0, 0, 0, 0.1)',
-          },
-          body: {
-            background: 'transparent',
-          },
-        }}
-        title={
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          {createModalTitle('历史记录查询', 'barchart')}
-          <Space size={12}>
-          <DatePicker.RangePicker
-            showTime
-            value={[
-              state.start ? dayjs(state.start) : null,
-              state.end ? dayjs(state.end) : null,
-            ] as any}
-            onChange={(vals) => {
-              const [s, e] = vals || []
-              actions.setRange(
-                s ? s.format('YYYY-MM-DD HH:mm:ss') : '',
-                e ? e.format('YYYY-MM-DD HH:mm:ss') : ''
-              )
-            }}
-            format="YYYY-MM-DD HH:mm:ss"
-            allowClear={false}
-          />
-          <Button type="primary" onClick={actions.query} loading={state.loading}>
-            查询
-          </Button>
-          <Button onClick={actions.export} disabled={state.loading}>
-            导出
-          </Button>
-        </Space>
-        </div>
+  useEffect(() => {
+    if (!fieldOptions.length) {
+      setSelectedFields([])
+      return
+    }
+    setSelectedFields((prev) => {
+      const filtered = prev.filter((field) => fieldOptions.some((opt) => opt.value === field)).slice(0, 3)
+      if (filtered.length > 0) {
+        return filtered
       }
-    >
-      <div style={{ height: 'calc(90vh - 120px)', display: 'flex', flexDirection: 'column' }}>
-        {/* 顶部横向滚动条 */}
-        <div ref={topScrollRef} className="top-scrollbar-wrapper">
-          <div className="top-scrollbar-content" />
-        </div>
-        
-        <div ref={tableRef} style={{ flex: 1, minHeight: 0 }} className="transparent-table">
-          <Table
-            size="small"
-            columns={columns}
-            dataSource={dataSource}
-            loading={state.loading}
-            pagination={false}
-            scroll={{ x: 'max-content', y: 'calc(90vh - 250px)' }}
-            bordered
-          />
-        </div>
+      return fieldOptions.slice(0, 3).map((opt) => opt.value)
+    })
+  }, [fieldOptions])
 
-        <div className="pagination-wrapper">
-          <Pagination
-            size="small"
-            current={state.pagination.current}
-            pageSize={state.pageSize}
-            total={state.pagination.total}
-            showSizeChanger
-            pageSizeOptions={['10', '20', '50']}
-            onChange={(page) => actions.changePage(page)}
-            onShowSizeChange={(_, size) => actions.changePageSize(size)}
-            showTotal={(total) => `共 ${total} 条`}
+  const chartSeries = useMemo<SeriesData[]>(() => {
+    if (!selectedFields.length || !state.records.length) return []
+    return selectedFields.map((fieldKey) => {
+      const option = fieldOptions.find((opt) => opt.value === fieldKey)
+      return {
+        name: option?.label || fieldKey,
+        data: state.records.map((entry) => {
+          const items = entry.record || entry.records || []
+          const matched = items.find(
+            (it) => String(it.address ?? it.fieldName ?? it.field ?? '') === fieldKey
+          )
+          const raw = matched?.value ?? matched?.averValue ?? matched?.currentValue
+          return {
+            name: entry.collectTime,
+            value: raw === undefined || raw === null || raw === '' ? Number.NaN : Number(raw)
+          }
+        })
+      }
+    })
+  }, [selectedFields, state.records, fieldOptions])
+
+  const toggleField = (checked: boolean, fieldValue: string) => {
+    setSelectedFields((prev) => {
+      if (checked) {
+        if (prev.includes(fieldValue)) {
+          return prev
+        }
+        const next = [...prev, fieldValue]
+        if (next.length > 3) {
+          messageApi.warning('最多仅可选择 3 个字段进行对比')
+          return next.slice(0, 3)
+        }
+        return next
+      }
+      return prev.filter((value) => value !== fieldValue)
+    })
+  }
+
+  const tabsItems = [
+    {
+      key: 'table',
+      label: '表格数据',
+      children: (
+        <div className="history-tab-pane history-table-pane">
+          {/* 顶部横向滚动条 */}
+          <div ref={topScrollRef} className="top-scrollbar-wrapper">
+            <div className="top-scrollbar-content" />
+          </div>
+          <div ref={tableRef} style={{ flex: 1, minHeight: 0 }} className="transparent-table">
+            <Table
+              size="small"
+              columns={columns}
+              dataSource={dataSource}
+              loading={state.loading}
+              pagination={false}
+              scroll={{ x: 'max-content', y: 'calc(90vh - 250px)' }}
+              bordered
+            />
+          </div>
+          <div className="pagination-wrapper">
+            <Pagination
+              size="small"
+              current={state.pagination.current}
+              pageSize={state.pageSize}
+              total={state.pagination.total}
+              showSizeChanger
+              pageSizeOptions={['10', '20', '50']}
+              onChange={(page) => actions.changePage(page)}
+              onShowSizeChange={(_, size) => actions.changePageSize(size)}
+              showTotal={(total) => `共 ${total} 条`}
+            />
+          </div>
+        </div>
+      )
+    },
+    {
+      key: 'chart',
+      label: '曲线图',
+      children: (
+        <div className="history-tab-pane">
+          <div className="history-chart-panel">
+            <div className="history-chart-controls">
+              <div className="history-chart-title">选择要查看的字段（最多 3 项）</div>
+              {fieldOptions.length ? (
+                <div className="history-chart-fields">
+                  <div className="history-field-grid">
+                    {fieldOptions.map((opt) => (
+                      <label
+                        key={opt.value}
+                        className={`history-field-option ${selectedFields.includes(opt.value) ? 'is-active' : ''}`}
+                      >
+                        <Checkbox
+                          value={opt.value}
+                          checked={selectedFields.includes(opt.value)}
+                          onChange={(event: CheckboxChangeEvent) => toggleField(event.target.checked, String(opt.value))}
+                        >
+                          {opt.label}
+                        </Checkbox>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <Empty description="暂无可用字段" />
+              )}
+            </div>
+            <div className="history-chart-body">
+              {chartSeries.length ? (
+                <BaseChart
+                  type={ChartType.LINE}
+                  data={chartSeries}
+                  config={{
+                    grid: { left: 40, right: 20, top: 60, bottom: 40 },
+                    displayOptions: { smooth: true, showSymbol: false },
+                    tooltip: { trigger: 'axis' },
+                    legend: { show: true, top: 12 },
+                    xAxis: {
+                      type: 'category',
+                      boundaryGap: false,
+                    },
+                    yAxis: { type: 'value', splitLine: { lineStyle: { color: 'rgba(255,255,255,0.08)' } } },
+                  }}
+                  height="100%"
+                />
+              ) : (
+                <Empty description="请选择字段或暂无数据" />
+              )}
+            </div>
+          </div>
+        </div>
+      )
+    }
+  ]
+
+  return (
+    <>
+      {contextHolder}
+      <ConfigProvider
+        theme={{
+          algorithm: theme.defaultAlgorithm, // 明确使用 light 主题，覆盖全局暗色
+        }}
+      >
+        <Modal
+          open={state.visible}
+          onCancel={actions.close}
+          footer={null}
+          centered
+          maskClosable={false}
+          width="calc(100vw - 140px)"
+          style={{ height: '90vh', maxWidth: 'none' }}
+          styles={{
+            content: {
+              background: 'rgba(255, 255, 255, 0.5)',
+              backdropFilter: 'blur(10px)',
+            },
+            header: {
+              background: 'transparent',
+              borderBottom: '1px solid rgba(0, 0, 0, 0.1)',
+            },
+            body: {
+              background: 'transparent',
+            },
+          }}
+          title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            {createModalTitle('历史记录查询', 'barchart')}
+            <Space size={12}>
+            <DatePicker.RangePicker
+              showTime
+              value={[
+                state.start ? dayjs(state.start) : null,
+                state.end ? dayjs(state.end) : null,
+              ] as any}
+              onChange={(vals) => {
+                const [s, e] = vals || []
+                actions.setRange(
+                  s ? s.format('YYYY-MM-DD HH:mm:ss') : '',
+                  e ? e.format('YYYY-MM-DD HH:mm:ss') : ''
+                )
+              }}
+              format="YYYY-MM-DD HH:mm:ss"
+              allowClear={false}
+            />
+            <Button type="primary" onClick={actions.query} loading={state.loading}>
+              查询
+            </Button>
+            <Button onClick={actions.export} disabled={state.loading}>
+              导出
+            </Button>
+          </Space>
+          </div>
+        }
+      >
+        <div className="history-tabs-container">
+          <Tabs
+            className="history-tabs"
+            activeKey={activeTab}
+            onChange={(key) => setActiveTab(key as 'table' | 'chart')}
+            items={tabsItems}
           />
         </div>
-      </div>
-    </Modal>
-    </ConfigProvider>
+      </Modal>
+      </ConfigProvider>
+    </>
   )
 }
 

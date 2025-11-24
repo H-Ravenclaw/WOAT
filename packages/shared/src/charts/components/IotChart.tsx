@@ -226,7 +226,7 @@ export const IotChart: React.FC<IotChartProps> = ({
 
   return (
     <div style={style}>
-      {showTitle && <h4>{uiTitle}</h4>}
+      {showTitle && <h4 className={ Styles.title}>{uiTitle}</h4>}
       <div className={ Styles.chart}>
         <BaseChart 
           type={getChartType(chartType)} 

@@ -171,7 +171,6 @@ export const AttributeModal: React.FC<AttributeModalProps> = ({
           attrType: 'R',
           dataType: 'string',
           resolver: 'DEFAULT',
-          accuracy: 2
         }}
       >
         <Row gutter={16}>
@@ -199,7 +198,11 @@ export const AttributeModal: React.FC<AttributeModalProps> = ({
             </Form.Item>
           </Col>
           <Col span={8}>
-            <Form.Item name="unit" label="属性单位">
+            <Form.Item
+              name="unit"
+              label="属性单位"
+              rules={[{ required: true, message: '请输入属性单位' }]}
+            >
               <Input placeholder="如：℃、%RH" maxLength={18} />
             </Form.Item>
           </Col>

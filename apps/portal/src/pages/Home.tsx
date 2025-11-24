@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { logout as apiLogout, config } from '@woat/shared'
+import { logout as apiLogout, config } from '@shared'
 import { useAuthStore } from '@/stores/authStore'
 
 export default function Home() {

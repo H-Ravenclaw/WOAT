@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChangeEvent, KeyboardEvent } from "react";
 import { useAuthStore } from "@/stores/authStore";
-import { login as loginApi, config } from "@woat/shared";
+import { login as loginApi, config } from "@shared";
 import SpotLight from "./spotlight";
 import "./style.scss";
 

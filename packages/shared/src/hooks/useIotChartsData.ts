@@ -241,7 +241,7 @@ export function useIotChartsData(options: UseIotChartsDataOptions): UseIotCharts
 
 // 复用型：从 realtimeMap 注入 compareData，适用于多字段条形/玫瑰/饼图；混合图保留历史 compareData
 export function useRealtimeCompareDataInjector(params: {
-  chartConfigs: { left: ChartFieldConfig[]; right: ChartFieldConfig[] }
+  chartConfigs: ChartFieldConfig[]
   chartsData: Record<string, ProcessedChartData>
   deviceData?: DeviceData | null
   realtimeMap: Record<string, DeviceAttr>
@@ -274,7 +274,7 @@ export function useRealtimeCompareDataInjector(params: {
     return dict
   }
 
-  const all = [...(chartConfigs?.left || []), ...(chartConfigs?.right || [])]
+  const all = [...(chartConfigs)]
 
   const effectiveDataMap: Record<string, ProcessedChartData> = {}
   for (const cfg of all) {

@@ -1,4 +1,4 @@
-import type { DataPoint } from '@woat/shared'
+import type { DataPoint } from '@shared'
 
 // 中间图片上的数据点配置
 // 请根据控制台输出的实际字段名更新 field 值
@@ -7,7 +7,7 @@ export const centerImageDataPoints: DataPoint[] = [
     id: 'data-point-1',
     field: 'bs012', // 替换为实际字段名
     x: 24.7,
-    y: 20,
+    y: 12,
     label: '紫外辐射',
     theme: 'blue'
   },
@@ -15,7 +15,7 @@ export const centerImageDataPoints: DataPoint[] = [
     id: 'data-point-2',
     field: 'bs011', // 替换为实际字段名
     x: 51.3,
-    y: 20,
+    y: 12,
     label: '日照时数',
     theme: 'cyan'
   },
@@ -23,7 +23,7 @@ export const centerImageDataPoints: DataPoint[] = [
     id: 'data-point-3',
     field: 'bs003', // 替换为实际字段名
     x: 78,
-    y: 20,
+    y: 12,
     label: '气压',
     theme: 'green'
   },

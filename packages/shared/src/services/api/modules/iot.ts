@@ -106,7 +106,7 @@ export const modelAttrApi = {
   detail: (id: string | number) => apiClient.get<any>(`/iot/modelAttr/detail/${id}`),
   create: (data: any) => apiClient.post<any>('/iot/modelAttr/saveOrUpdate', data),
   update: (data: any) => apiClient.post<any>('/iot/modelAttr/saveOrUpdate', data),
-  delete: (id: string | number) => apiClient.post<void>('/iot/modelAttr/del', { id }),
+  delete: (ids: (string | number)[]) => apiClient.post<void>('/iot/modelAttr/del', ids),
   
   // 控制属性状态
   setCtrlStatus: (id: string | number, status: boolean) => 
@@ -126,10 +126,10 @@ export const modelAttrApi = {
 export const modelApiConfig = {
   list: (params: { productId: string | number, type: 'func' | 'event', protocol?: boolean, name?: string, code?: string }) => 
     apiClient.get<PaginatedData<any>>('/iot/modelApi/view', { params }),
-  detail: (id: string | number) => apiClient.get<any>(`/iot/modelApi/detail/${id}`),
+  detail: (id: string | number) => apiClient.get<any>('/iot/modelApi/edit', { params: { id } }),
   create: (data: any) => apiClient.post<any>('/iot/modelApi/saveOrUpdate', data),
   update: (data: any) => apiClient.post<any>('/iot/modelApi/saveOrUpdate', data),
-  delete: (id: string | number) => apiClient.post<void>('/iot/modelApi/del', { id }),
+  delete: (ids: (string | number)[]) => apiClient.post<void>('/iot/modelApi/del', ids),
   
   // 设置为状态接口（控制状态/在线状态）
   setAsStatus: (productId: string | number, code: string) => 
@@ -438,7 +438,7 @@ export const iotService = {
         try {
           // 解码设备名：decodeURIComponent -> atob (Base64解码)
           const deviceName = atob(decodeURIComponent(params))
-          console.log('解析到的设备名:', deviceName)
+          // console.log('解析到的设备名:', deviceName)
           
           // 在设备列表中查找匹配的设备
           const targetDevice = devices.find(device => 
@@ -446,7 +446,7 @@ export const iotService = {
           )
           
           if (targetDevice) {
-            console.log('找到目标设备:', targetDevice.name)
+            // console.log('找到目标设备:', targetDevice.name)
             return { ...response, data: targetDevice }
           } else {
             console.warn('未找到匹配的设备，使用第一个设备作为默认值')

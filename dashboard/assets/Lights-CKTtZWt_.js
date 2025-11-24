@@ -1,0 +1,1 @@
+import{j as t}from"./index-CcImYpjw.js";function n(){return t.jsxs(t.Fragment,{children:[t.jsx("color",{attach:"background",args:[.02,.02,.03]}),t.jsx("ambientLight",{intensity:.4}),t.jsx("directionalLight",{position:[2,3,2],intensity:1.2})]})}export{n as L};

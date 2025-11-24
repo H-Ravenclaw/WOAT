@@ -4,11 +4,13 @@
  */
 
 import React, { useMemo, useRef, useEffect } from 'react'
-import { Modal, DatePicker, Table, Pagination, Button, Space } from 'antd'
+import { Modal, DatePicker, Table, Pagination, Button, Space, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 import type { RecordEntry } from '../../services'
 import './style.scss'
+
+const MAX_RANGE_DAYS = 31
 
 export type HistoryController = {
   state: {
@@ -44,6 +46,23 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({
   const { state, actions } = controller
   const topScrollRef = useRef<HTMLDivElement>(null)
   const tableRef = useRef<HTMLDivElement>(null)
+
+  const isRangeExceedLimit = (startValue: dayjs.Dayjs | null, endValue: dayjs.Dayjs | null) => {
+    if (!startValue || !endValue) return false
+    return endValue.diff(startValue, 'day', true) > MAX_RANGE_DAYS
+  }
+
+  const isRangeExceedLimitByString = (startStr: string, endStr: string) => {
+    if (!startStr || !endStr) return false
+    const startDayjs = dayjs(startStr)
+    const endDayjs = dayjs(endStr)
+    if (!startDayjs.isValid() || !endDayjs.isValid()) return false
+    return isRangeExceedLimit(startDayjs, endDayjs)
+  }
+
+  const warnRangeLimit = () => {
+    message.warning(`查询/导出的时间范围不能超过 ${MAX_RANGE_DAYS} 天`)
+  }
 
   // 同步顶部滚动条
   useEffect(() => {
@@ -145,6 +164,9 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({
               ] as any}
               onChange={(vals) => {
                 const [s, e] = vals || []
+                if (isRangeExceedLimit(s ?? null, e ?? null)) {
+                  warnRangeLimit()
+                }
                 actions.setRange(
                   s ? s.format('YYYY-MM-DD HH:mm:ss') : '',
                   e ? e.format('YYYY-MM-DD HH:mm:ss') : ''
@@ -153,10 +175,29 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({
               format="YYYY-MM-DD HH:mm:ss"
               allowClear={false}
             />
-            <Button type="primary" onClick={actions.query} loading={state.loading}>
+            <Button
+              type="primary"
+              onClick={() => {
+                if (isRangeExceedLimitByString(state.start, state.end)) {
+                  warnRangeLimit()
+                  return
+                }
+                actions.query()
+              }}
+              loading={state.loading}
+            >
               查询
             </Button>
-            <Button onClick={actions.export} disabled={state.loading}>
+            <Button
+              onClick={() => {
+                if (isRangeExceedLimitByString(state.start, state.end)) {
+                  warnRangeLimit()
+                  return
+                }
+                actions.export()
+              }}
+              disabled={state.loading}
+            >
               导出
             </Button>
           </Space>

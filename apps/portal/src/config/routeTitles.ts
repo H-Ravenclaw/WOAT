@@ -11,6 +11,8 @@ export const routeTitles: Record<string, string> = {
   '/screens/photovoltaic2d': '光伏智慧气象可视化大屏',
   '/screens/a': '光伏智慧气象可视化大屏',
   '/screens/b': '光伏智慧气象可视化大屏',
+  '/screens/c': '智慧气象可视化大屏',
+  '/screens/d': '智慧气象可视化大屏',
   
   // Moonscape 示例页面
   '/moonscape/wave-scene': '波浪场景',

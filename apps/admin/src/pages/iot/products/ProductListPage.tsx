@@ -3,7 +3,7 @@
  * 对应demo项目的 iot/product 功能
  */
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { SmartCrudPage, AdminPageWrapper, productApi, AssignUserModal } from '@shared'
 import { Button, Space, Tag, Divider, App } from 'antd'
 import { PlusOutlined, ReloadOutlined, EditOutlined, MoreOutlined, UserOutlined } from '@ant-design/icons'
@@ -109,6 +109,13 @@ export function ProductListPage() {
   const [assignUserVisible, setAssignUserVisible] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
   const [triggerCreate, setTriggerCreate] = useState(0)
+
+  // 解决 triggerCreate 在刷新列表后被重复消费导致误打开新增窗口的问题
+  useEffect(() => {
+    if (triggerCreate === 0) return
+    const timer = window.setTimeout(() => setTriggerCreate(0), 0)
+    return () => window.clearTimeout(timer)
+  }, [triggerCreate])
 
   // ==================== 产品详情相关 ====================
   

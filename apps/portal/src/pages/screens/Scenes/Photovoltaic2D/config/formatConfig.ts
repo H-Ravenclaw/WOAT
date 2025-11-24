@@ -1,4 +1,4 @@
-import { IotDataFormatConfig } from '@woat/shared'
+import { IotDataFormatConfig } from '@shared'
 
 /**
  * Photovoltaic2D 页面的字段格式化配置

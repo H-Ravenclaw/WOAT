@@ -17,11 +17,12 @@ export default defineConfig(({ mode }) => {
         '@': path.resolve(__dirname, 'src'),
         '@r3f': path.resolve(__dirname, 'src/ArcaneKit'),
         '@scenes': path.resolve(__dirname, 'src/ArcaneKit/scenes'),
-        '@assets': path.resolve(__dirname, 'src/assets')
+        '@assets': path.resolve(__dirname, 'src/assets'),
+        '@shared': path.resolve(__dirname, '../../packages/shared/src')
       }
     },
-    // 🔥 设置基础路径为 /dashboard/（匹配 Nginx 配置）
-    base: '/dashboard/',
+    // 🔥 开发环境使用根路径，生产构建再切换到 /dashboard/
+    base: mode === 'development' ? '/' : '/dashboard/',
     build: {
       outDir: path.resolve(__dirname, '../../dashboard'),
       emptyOutDir: true,
@@ -45,7 +46,7 @@ export default defineConfig(({ mode }) => {
           additionalData: (content: string, filePath: string) => {
             const abstractsPath = filePath.includes('packages/shared/src')
               ? path.relative(path.dirname(filePath), path.resolve(__dirname, '../../packages/shared/src/styles/abstracts')).replace(/\\/g, '/')
-              : '@woat/shared/styles/abstracts';
+              : '@shared/styles/abstracts';
             
             return `
             @use "${abstractsPath}" as *;

@@ -1,11 +1,16 @@
-import { useState, useCallback, useMemo } from 'react'
-import { ScreenLayout, useHistoryRecordsController } from '@woat/shared'
-import type { ExtraContentRenderer } from '@woat/shared'
-import { photovoltaicChartConfig } from '../config/chartConfig'
+import { useState, useEffect, useCallback, useMemo } from 'react'
+import type { ReactNode } from 'react'
+import Photovoltaic2DLayout from '@/components/layout/Photovoltaic2D'
+import Photovoltaic2DHeader from '@/components/header/Photovoltaic2D'
+import { IotChart, useHistoryRecordsController } from '@shared'
+import { temperatureLine, humilityArea, rose, relevant, contrast } from '../config/chartConfig'
 import { photovoltaicFormatConfig } from '../config/formatConfig'
 import { realtimeGroupsConfig } from '../config/realtimeGroupsConfig'
 import { centerImageDataPoints } from '../config/dataPointsConfig'
-import Header from './header'
+import { useIotDeviceManager, useIotChartsData, useRealtimeCompareDataInjector } from '@shared'
+import { DataOverlay  } from '@shared/components/Screen/DataOverlay'
+import { SurroundFrame  } from '@shared/components/Screen/SurroundFrame'
+import GlobalDataSphere from '@/ArcaneKit/scenes/GlobalData'
 // 复用 Routine/b 的组件
 import {
   PowerGenerationStatus,
@@ -16,16 +21,128 @@ import HistoryRecordsModal from '../../../../../components/HistoryRecordsModal'
 import { Popover } from 'antd'
 import styles from './style.module.scss'
 
-export default function PhotovoltaicUI() {
-  // 用于存储从 ScreenLayout 获取的设备数据
-  const [deviceInfo, setDeviceInfo] = useState<{ uid?: string; keyPoint?: string }>({})
+type DeviceAttr = import('@shared/services/api/modules/iot').DeviceAttr
 
+type ExtraContentContext = {
+  deviceData: any
+  realtimeMap: Record<string, DeviceAttr>
+  deviceUpdateTime: Date | null
+  statusUpdateTime: Date | null
+}
+
+type ExtraContentRenderer = (
+  groupTitle: string,
+  groupIndex: number,
+  context: ExtraContentContext
+) => ReactNode
+
+export default function PhotovoltaicUI() {
+
+  const [deviceUpdateTime, setDeviceUpdateTime] = useState<Date | null>(null)
+  const [statusUpdateTime, setStatusUpdateTime] = useState<Date | null>(null)
+
+  const onDeviceDataReady = useCallback((data: any, keyPoint: string) => {
+    setDeviceUpdateTime(new Date())
+  }, [])
+
+  const onError = useCallback((error: Error) => {
+    console.error('IoT device error:', error)
+  }, [])
+
+    // ========================================
+  // 设备数据管理
+  // ========================================
+  const {
+    deviceData,
+    keyPoint,
+    loading: deviceLoading,
+    error: deviceError,
+    isConnected,
+    realtimeMap,
+  } = useIotDeviceManager({
+    autoConnect: true,
+    formatConfig: photovoltaicFormatConfig,
+    onStatusChange: () => {
+      setStatusUpdateTime(new Date())
+    },
+    onError: onError
+  })
+
+  // 设备数据就绪回调（等待 deviceData 和 keyPoint 都准备好）
+  useEffect(() => {
+    if (deviceData && keyPoint && !deviceUpdateTime) {
+      setDeviceUpdateTime(new Date())
+      onDeviceDataReady?.(deviceData, keyPoint)
+    }
+  }, [deviceData, deviceUpdateTime, keyPoint, onDeviceDataReady])
+
+  // ========================================
+  // 图表数据管理
+  // ========================================
+  
+  // 合并所有字段配置
+  const allFields = useMemo(() => [
+    temperatureLine, humilityArea, rose, relevant, contrast
+  ], [temperatureLine, humilityArea, rose, relevant, contrast])
+
+  // 统一获取所有图表数据
+  const {
+    chartsData,
+    loading: chartsLoading,
+    error: chartsError,
+    refetch
+  } = useIotChartsData({
+    deviceData,
+    fields: allFields,
+    autoFetch: true,
+    onError: (error) => {
+      console.error('Charts data error:', error)
+      onError?.(error)
+    }
+  })
+
+  // 实时数据注入
+  const { effectiveDataMap } = useRealtimeCompareDataInjector({
+    chartConfigs: allFields,
+    chartsData,
+    deviceData,
+    realtimeMap,
+  })
+
+  // ========================================
+  // 实时数据分组
+  // ========================================
+  const realtimeGroups = useMemo(() => {
+    if (!realtimeMap) return []
+    
+    return realtimeGroupsConfig.map((groupConfig) => {
+      const groupData: Record<string, DeviceAttr> = {}
+      
+      groupConfig.fields.forEach((field) => {
+        if (realtimeMap[field]) {
+          groupData[field] = realtimeMap[field]
+        }
+      })
+      
+      return {
+        title: groupConfig.title,
+        data: groupData
+      }
+    }).filter((group) => Object.keys(group.data).length > 0)
+  }, [realtimeMap, realtimeGroupsConfig])
+
+  // 用于存储从 ScreenLayout 获取的设备数据
   // 历史记录控制器
   const history = useHistoryRecordsController({
-    uid: deviceInfo.uid,
-    keyPoint: deviceInfo.keyPoint,
+    uid: deviceData?.uid,
+    keyPoint: keyPoint,
     defaultRangeHours: 24,
   })
+
+  // ========================================
+  // 主题色配置
+  // ========================================
+  const THEMES = ["blue", "cyan", "yellow", "orange", "green", "purple"] as const
 
   // 渲染底部卡片额外内容 - 使用 useCallback 避免每次渲染都创建新函数
   const renderExtraContent: ExtraContentRenderer = useCallback((groupTitle, groupIndex, context) => {
@@ -45,7 +162,7 @@ export default function PhotovoltaicUI() {
       case 'GPS报警信息':
         return <GPSAlarmInfo realtimeMap={realtimeMap} />
       case '天气信息':
-        return <WeatherDisplay />
+        return <WeatherDisplay city='重庆' />
       default:
         return <div>设备状态</div>
     }
@@ -53,56 +170,43 @@ export default function PhotovoltaicUI() {
 
   return (
     <>
-      <ScreenLayout
-        title="光伏智慧气象可视化大屏"
-        formatConfig={photovoltaicFormatConfig}
-        chartConfig={photovoltaicChartConfig}
-        realtimeGroupsConfig={realtimeGroupsConfig}
-        dataPointsConfig={centerImageDataPoints}
-        headerContent={<Header />}
-        onDeviceDataReady={useCallback((data, keyPoint) => {
-          setDeviceInfo({
-            uid: data?.uid,
-            keyPoint: keyPoint
-          })
-        }, [])}
-        centerContent={useMemo(() => (
+      <Photovoltaic2DLayout
+        header={<Photovoltaic2DHeader title="光伏智慧气象可视化大屏" />}
+        leftSection={
+          <div className={styles.columnSection}>
+            <div className={styles.columnItem1}>
+              <IotChart
+                config={ temperatureLine }
+                data={ effectiveDataMap?.[temperatureLine.field] }
+              />
+            </div>
+            <div className={styles.columnItem2}>
+              <IotChart
+                config={ humilityArea }
+                data={ effectiveDataMap?.[humilityArea.field] }
+              />
+            </div>
+            <div className={styles.columnItem3}>
+              <IotChart
+                config={ rose }
+                data={ effectiveDataMap?.[rose.field] }
+              />
+            </div>
+          </div>
+        }
+        centerSection={
           <div>
             <div className={styles.buttonBar}>
               <div className={styles.buttonBarLeft}>
                 <Popover 
-                  content={
-                    <span style={{ 
-                      fontWeight: 'bolder', 
-                      letterSpacing: '2px', 
-                      color: '#0fab2f', 
-                      textShadow: '0px 0px #13c69e'
-                    }}>
-                      无报警信息
-                    </span>
-                  }
-                  styles={{
-                    body: {
-                      backgroundColor: '#e5e7e9',
-                      padding: '8px 12px',
-                      borderRadius: '2px'
-                    }
-                  }}
-                  overlayClassName="custom-popover"
-                  overlayStyle={{
-                    backgroundColor: '#f5f5f5',
-                    borderRadius: '2px',
-                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-                    border: '1px solid rgb(164, 164, 164)'
-                  }}
+                  content={ <span style={{ fontWeight: 'bolder', letterSpacing: '2px', color: '#0fab2f', textShadow: '0px 0px #13c69e' }}>无报警信息</span> }
+                  styles={{ body: { backgroundColor: '#e5e7e9', padding: '8px 12px', borderRadius: '2px' } }}
                 >
                   <button>报警信息</button>
                 </Popover>
               </div>
               <div className={styles.buttonBarRight}>
-                <button onClick={history.actions.open}>
-                  历史数据
-                </button>
+                <button onClick={history.actions.open}>历史数据</button>
               </div>
             </div>
             <div className={styles.imageContainer}>
@@ -111,13 +215,62 @@ export default function PhotovoltaicUI() {
                 alt="设备图"
                 style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
               />
+              {
+                centerImageDataPoints && (
+                  <DataOverlay
+                    realtimeMap={ realtimeMap }
+                    dataPoints={ centerImageDataPoints }
+                  />
+                )
+              }
+            </div>
+
+          </div>
+        }
+        rightSection={
+          <div className={styles.rightSection}>
+            <div className={styles.columnSection}>
+              <div className={styles.columnItem1}>
+                <GlobalDataSphere autoRotateSpeed={0.6} />
+              </div>
+              <div className={styles.columnItem2}>
+                <IotChart
+                  config={ relevant }
+                  data={ effectiveDataMap?.[relevant.field] }
+                />
+              </div>
+              <div className={styles.columnItem3}>
+                <IotChart
+                  config={ contrast }
+                  data={ effectiveDataMap?.[contrast.field] }
+                />
+              </div>
             </div>
           </div>
-        ), [history.actions.open])}
-        renderExtraContent={renderExtraContent}
-        showHistoryButton={true}
+        }
+        bottomSection={
+          realtimeGroups.map((group, index) => {
+            const theme = THEMES[index % THEMES.length]
+            
+            return (
+              <SurroundFrame
+                key={index}
+                data={group.data}
+                title={group.title}
+                theme={theme}
+              >
+                {renderExtraContent?.(group.title, index, {
+                  deviceData,
+                  realtimeMap: realtimeMap || {},
+                  deviceUpdateTime,
+                  statusUpdateTime
+                })}
+              </SurroundFrame>
+            )
+          })
+        }
       />
-      
+
       <HistoryRecordsModal controller={history} />
     </>
   )

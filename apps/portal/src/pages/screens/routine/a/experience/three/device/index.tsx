@@ -1,10 +1,15 @@
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { useFrame, useLoader } from "@react-three/fiber";
 
 export default function Device() {
-  const deviceModel = useLoader(GLTFLoader, "/models/device/device.gltf");
+  const modelPath = useMemo(() => {
+    const base = import.meta.env.BASE_URL || "/";
+    return `${base.endsWith("/") ? base : `${base}/`}models/device/device.gltf`;
+  }, []);
+
+  const deviceModel = useLoader(GLTFLoader, modelPath);
   const meshRef = useRef<THREE.Group | null>(null);
 
   const uniforms = useRef({

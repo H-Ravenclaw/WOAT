@@ -237,6 +237,17 @@ export const EventModal: React.FC<EventModalProps> = ({
       key: 'value', 
       width: 280,
       render: (text: string, record: DirectiveConfig, index: number) => {
+        // 寄存器地址/数量强制为输入框
+        if (record.protocolAttrName === '寄存器地址' || record.protocolAttrName === '寄存器数量') {
+          return (
+            <Input
+              value={text}
+              onChange={(e) => handleDownConfigValueChange(e.target.value, index, record)}
+              placeholder="请输入配置值"
+            />
+          )
+        }
+
         if (record.options && record.options.length > 0) {
           return (
             <Select
@@ -429,7 +440,14 @@ export const EventModal: React.FC<EventModalProps> = ({
             </Form.Item>
           </Col>
           <Col span={8}>
-            <Form.Item name="code" label="接口代码" rules={[{ required: true, message: '请输入接口代码' }]}>
+            <Form.Item
+              name="code"
+              label="接口代码"
+              rules={[
+                { required: true, message: '请输入接口代码' },
+                { pattern: /^[A-Za-z][A-Za-z0-9-_]{5,}$/, message: '需以字母开头，至少6位，仅限字母/数字/-/_' }
+              ]}
+            >
               <Input placeholder="请输入接口代码" maxLength={64} disabled={!!editData?.id} />
             </Form.Item>
           </Col>

@@ -18,18 +18,13 @@ export { AdminPageWrapper, ModalTitle, createModalTitle } from './AdminPageWrapp
 export type { AdminPageWrapperProps, ModalTitleProps, ModalIconType } from './AdminPageWrapper'
 
 // 大屏组件
-export { SurroundFrame, DataOverlay, ScreenLayout } from './Screen'
+export { SurroundFrame, DataOverlay } from './Screen'
 export type { 
   SurroundFrameProps, 
   ThemeColor,
   DataOverlayProps, 
   DataPoint, 
-  DataPointTheme,
-  ScreenLayoutProps,
-  RealtimeGroupConfig,
-  ChartConfigItem,
-  PageChartLayout,
-  ExtraContentRenderer
+  DataPointTheme
 } from './Screen'
 // DeviceAttr 类型从 services 模块导出
 

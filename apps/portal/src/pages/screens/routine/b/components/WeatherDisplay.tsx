@@ -1,11 +1,11 @@
-import { useWeatherData } from '@woat/shared'
+import { useWeatherData } from '@shared'
 import styles from './styles.module.scss'
 
 /**
  * 天气信息组件
  */
-export function WeatherDisplay() {
-  const { weatherData, loading, error } = useWeatherData()
+export function WeatherDisplay({ city = "北京" }: { city: string }) {
+  const { weatherData, loading, error } = useWeatherData({ city })
 
   const getWeatherIcon = (wea: string) => {
     if (wea === '晴') return '☀️'
