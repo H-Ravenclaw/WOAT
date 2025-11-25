@@ -66,7 +66,8 @@ const renderSearchField = (field: SearchFieldConfig) => {
           <Select
             placeholder={field.placeholder}
             options={field.options}
-            allowClear
+            allowClear={field.allowClear !== false}
+            mode={field.mode}
             style={{ width: 180 }}
           />
         </Form.Item>

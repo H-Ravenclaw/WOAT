@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react'
 import { Drawer, Descriptions, Tabs, App } from 'antd'
 import { modelAttrApi, modelApiConfig, productApi } from '@shared'
+import { showErrorMessage } from '@/shared'
 import { AttributeTab } from './AttributeTab'
 import { FunctionTab } from './FunctionTab'
 import { EventTab } from './EventTab'
@@ -102,7 +103,7 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
         await loadAttrList(product.id)
       }
     } catch (error) {
-      message.error('删除失败')
+      showErrorMessage(message, error, '删除失败')
     }
   }
 
@@ -114,7 +115,7 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
         await loadAttrList(product.id)
       }
     } catch (error) {
-      message.error('操作失败')
+      showErrorMessage(message, error, '操作失败')
     }
   }
 
@@ -143,7 +144,7 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
         await loadAttrList(product.id)
       }
     } catch (error) {
-      message.error('保存失败')
+      showErrorMessage(message, error, '保存失败')
     }
   }
 
@@ -177,7 +178,7 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
       const data = (response as any).data || response
       setFuncEditData({ ...record, ...data })
     } catch (error) {
-      message.error('加载功能详情失败')
+      showErrorMessage(message, error, '加载功能详情失败')
       setFuncEditData(record)
     }
   }
@@ -190,7 +191,7 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
         await loadFuncList(product.id)
       }
     } catch (error) {
-      message.error('删除失败')
+      showErrorMessage(message, error, '删除失败')
     }
   }
 
@@ -202,7 +203,7 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
         await loadFuncList(product.id)
       }
     } catch (error) {
-      message.error('设置失败')
+      showErrorMessage(message, error, '设置失败')
     }
   }
 
@@ -221,7 +222,7 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
         await loadFuncList(product.id)
       }
     } catch (error) {
-      message.error('保存失败')
+      showErrorMessage(message, error, '保存失败')
     }
   }
 
@@ -255,7 +256,7 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
       const data = (response as any).data || response
       setEventEditData({ ...record, ...data })
     } catch (error) {
-      message.error('加载事件详情失败')
+      showErrorMessage(message, error, '加载事件详情失败')
       setEventEditData(record)
     }
   }
@@ -268,7 +269,7 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
         await loadEventList(product.id)
       }
     } catch (error) {
-      message.error('删除失败')
+      showErrorMessage(message, error, '删除失败')
     }
   }
 
@@ -281,7 +282,7 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
       message.success('设置成功')
       await loadEventList(product.id)
     } catch (error) {
-      message.error('设置失败')
+      showErrorMessage(message, error, '设置失败')
     }
   }
 
@@ -300,7 +301,7 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
         await loadEventList(product.id)
       }
     } catch (error) {
-      message.error('保存失败')
+      showErrorMessage(message, error, '保存失败')
     }
   }
 

@@ -25,6 +25,7 @@ import {
   CodeOutlined
 } from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
+import { showErrorMessage } from '@/shared'
 
 interface Protocol extends BaseEntity {
   name: string
@@ -259,7 +260,7 @@ const ProtocolListPage: React.FC = () => {
     if (info.file.status === 'done') {
       message.success(`${info.file.name} 上传成功`)
     } else if (info.file.status === 'error') {
-      message.error(`${info.file.name} 上传失败`)
+      showErrorMessage(message, info.file.error || null, `${info.file.name} 上传失败`)
     }
   }
 

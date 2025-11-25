@@ -27,6 +27,7 @@ import {
   DatabaseOutlined
 } from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
+import { showErrorMessage } from '@/shared'
 
 interface CollectTask extends BaseEntity {
   name: string
@@ -192,7 +193,7 @@ const CollectTaskListPage: React.FC = () => {
           // 调用API切换状态
           message.success(`任务已${action}`)
         } catch (error) {
-          message.error(`${action}失败`)
+          showErrorMessage(message, error, `${action}失败`)
         }
       }
     })

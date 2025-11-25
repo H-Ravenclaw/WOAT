@@ -36,20 +36,31 @@ export const deviceApi = {
 // ========================================
 
 export const productApi = {
-  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/product/view', { 
-    params: {
+  list: (params?: SearchParams & { deviceTypes?: string | string[] }) => {
+    const { deviceTypes, ...restParams } = params || {}
+    const deviceTypeArray = deviceTypes
+      ? (Array.isArray(deviceTypes) ? deviceTypes : [deviceTypes])
+      : ['Child', 'Direct', 'Gateway']
+
+    const finalParams: Record<string, any> = {
       name: "",
       code: "",
       status: "",
       productTypeId: "",
-      ...params,
-      'deviceTypes[0]': 'Child',
-      'deviceTypes[1]': 'Direct',
-    },
-    paramsSerializer: {
-      encode: (value: string) => encodeURIComponent(value) // 完整编码，包括方括号
+      ...restParams
     }
-  }),
+
+    deviceTypeArray.forEach((type, index) => {
+      finalParams[`deviceTypes[${index}]`] = type
+    })
+
+    return apiClient.get<PaginatedData<any>>('/iot/product/view', { 
+      params: finalParams,
+      paramsSerializer: {
+        encode: (value: string) => encodeURIComponent(value) // 完整编码，包括方括号
+      }
+    })
+  },
   getAll: () => apiClient.get<any[]>('/iot/product/list'),
   listByType: (deviceType?: string) => 
     apiClient.get<any[]>('/iot/product/listByType', { params: { deviceType } }),

@@ -15,6 +15,7 @@ import {
   dtuApi,
   apiClient
 } from '@shared'
+import { showErrorMessage } from '@/shared'
 import type { TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 import type { DtuGateway } from './types'
 
@@ -128,7 +129,7 @@ const DtuGatewayPage: React.FC = () => {
       setRefreshKey(prev => prev + 1)
     } catch (error) {
       console.error('分配用户失败:', error)
-      message.error('分配用户失败')
+      showErrorMessage(message, error, '分配用户失败')
     }
   }
 
@@ -142,7 +143,7 @@ const DtuGatewayPage: React.FC = () => {
       setRefreshKey(prev => prev + 1)
     } catch (error) {
       console.error('删除网关失败:', error)
-      message.error('删除失败')
+      showErrorMessage(message, error, '删除失败')
     }
   }
 

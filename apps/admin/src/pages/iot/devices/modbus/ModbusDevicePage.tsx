@@ -8,6 +8,7 @@ import { EyeOutlined, UserOutlined } from '@ant-design/icons'
 import { deviceApi, AssignUserModal, useProductOptions, useDeviceGroupOptions } from '@shared'
 import type { TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 import { BaseDeviceList, DeviceDetailDrawer, DeviceType } from '../components/DeviceBase'
+import { showErrorMessage } from '@/shared'
 import type { ModbusDevice } from './types'
 
 const ModbusDevicePage: React.FC = () => {
@@ -215,7 +216,7 @@ const ModbusDevicePage: React.FC = () => {
       setAssignUserVisible(false)
       // 刷新列表
     } catch (error) {
-      message.error('分配用户失败')
+      showErrorMessage(message, error, '分配用户失败')
     }
   }
 
@@ -227,7 +228,7 @@ const ModbusDevicePage: React.FC = () => {
       setDetailVisible(false)
       // 刷新列表
     } catch (error) {
-      message.error('设备删除失败')
+      showErrorMessage(message, error, '设备删除失败')
     }
   }
 

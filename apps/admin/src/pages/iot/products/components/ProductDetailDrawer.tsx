@@ -22,6 +22,7 @@ interface ProductDetailDrawerProps {
   onSwitchStatus: (product: Product) => void
   onAssignUser: (product: Product) => void
   onDelete: (id: string | number) => void
+  canManageActions?: boolean
 }
 
 export const ProductDetailDrawer: React.FC<ProductDetailDrawerProps> = ({
@@ -31,7 +32,8 @@ export const ProductDetailDrawer: React.FC<ProductDetailDrawerProps> = ({
   onConfigModel,
   onSwitchStatus,
   onAssignUser,
-  onDelete
+  onDelete,
+  canManageActions = true
 }) => {
   if (!product) return null
 
@@ -72,7 +74,9 @@ export const ProductDetailDrawer: React.FC<ProductDetailDrawerProps> = ({
           <div className="info-item">
             <span className="label">所属用户:</span>
             <span className="value">
-              {product.userName ? (
+              {product.createBy === 0 || product.createBy === '0' ? (
+                <Tag icon={<UserOutlined />}>系统默认</Tag>
+              ) : product.userName ? (
                 <Tag color="blue" icon={<UserOutlined />}>{product.userName}</Tag>
               ) : (
                 <span style={{ color: '#999' }}>未分配</span>
@@ -110,57 +114,59 @@ export const ProductDetailDrawer: React.FC<ProductDetailDrawerProps> = ({
             <span className="value">{product.remark || '无'}</span>
           </div>
           
-          <div className="info-actions" style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid #f0f0f0' }}>
-            <Space direction="vertical" style={{ width: '100%' }}>
-              <Space split={<Divider type="vertical" />}>
-                <PermissionButton
-                  permission="products:status"
-                  type="primary"
-                  danger={product.status === 'enabled'}
-                  icon={<PoweroffOutlined />}
-                  style={product.status === 'disabled' ? { 
-                    backgroundColor: '#52c41a', 
-                    borderColor: '#52c41a'
-                  } : undefined}
-                  onClick={() => onSwitchStatus(product)}
-                >
-                  {product.status === 'enabled' ? '停用产品' : '启用产品'}
-                </PermissionButton>
-                <PermissionButton
-                  permission="products:config"
-                  type="primary"
-                  icon={<SettingOutlined />}
-                  onClick={() => onConfigModel(product)}
-                >
-                  配置物模型
-                </PermissionButton>
-              </Space>
-              <Space split={<Divider type="vertical" />}>
-                <PermissionButton
-                  permission="products:assign"
-                  icon={<UserOutlined />}
-                  onClick={() => onAssignUser(product)}
-                >
-                  分配用户
-                </PermissionButton>
-                <PermissionWrapper permissions="products:delete">
-                  <Popconfirm
-                    title="确定要删除这个产品吗？"
-                    onConfirm={() => onDelete(product.id)}
-                    okText="确定"
-                    cancelText="取消"
+          {canManageActions && (
+            <div className="info-actions" style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid #f0f0f0' }}>
+              <Space direction="vertical" style={{ width: '100%' }}>
+                <Space split={<Divider type="vertical" />}>
+                  <PermissionButton
+                    permission="products:status"
+                    type="primary"
+                    danger={product.status === 'enabled'}
+                    icon={<PoweroffOutlined />}
+                    style={product.status === 'disabled' ? { 
+                      backgroundColor: '#52c41a', 
+                      borderColor: '#52c41a'
+                    } : undefined}
+                    onClick={() => onSwitchStatus(product)}
                   >
-                    <Button
-                      danger
-                      icon={<DeleteOutlined />}
+                    {product.status === 'enabled' ? '停用产品' : '启用产品'}
+                  </PermissionButton>
+                  <PermissionButton
+                    permission="products:config"
+                    type="primary"
+                    icon={<SettingOutlined />}
+                    onClick={() => onConfigModel(product)}
+                  >
+                    配置物模型
+                  </PermissionButton>
+                </Space>
+                <Space split={<Divider type="vertical" />}>
+                  <PermissionButton
+                    permission="products:assign"
+                    icon={<UserOutlined />}
+                    onClick={() => onAssignUser(product)}
+                  >
+                    分配用户
+                  </PermissionButton>
+                  <PermissionWrapper permissions="products:delete">
+                    <Popconfirm
+                      title="确定要删除这个产品吗？"
+                      onConfirm={() => onDelete(product.id)}
+                      okText="确定"
+                      cancelText="取消"
                     >
-                      删除产品
-                    </Button>
-                  </Popconfirm>
-                </PermissionWrapper>
+                      <Button
+                        danger
+                        icon={<DeleteOutlined />}
+                      >
+                        删除产品
+                      </Button>
+                    </Popconfirm>
+                  </PermissionWrapper>
+                </Space>
               </Space>
-            </Space>
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </Drawer>

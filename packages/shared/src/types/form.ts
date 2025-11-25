@@ -139,6 +139,7 @@ export interface FormFieldConfig {
   extra?: string
   allowClear?: boolean
   showSearch?: boolean
+  width?: number
   
   // 事件处理
   onChange?: (value: any, form?: any) => void
@@ -212,6 +213,7 @@ export interface SearchFieldConfig extends Omit<FormFieldConfig, 'rules' | 'requ
   // 搜索特有属性
   operator?: 'eq' | 'ne' | 'gt' | 'ge' | 'lt' | 'le' | 'like' | 'in' | 'between'
   quickSearch?: boolean // 是否为快捷搜索字段
+  mode?: 'multiple' | 'tags'
 }
 
 export interface SearchFormConfig {

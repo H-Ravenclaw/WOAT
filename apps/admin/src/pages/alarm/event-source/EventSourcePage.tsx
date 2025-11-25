@@ -35,6 +35,7 @@ import { EventSourceDetailDrawer } from './EventSourceDetailDrawer'
 import { EventSourceFormModal } from './EventSourceFormModal'
 import { getCronLabel } from '../utils/cronUtils'
 import { STATUS_OPTIONS } from '@/shared/fieldOptions'
+import { showErrorMessage } from '@/shared'
 
 const EventSourcePage: React.FC = () => {
   const { message } = App.useApp()
@@ -213,11 +214,11 @@ const EventSourcePage: React.FC = () => {
         setSelectedData(mergedData)
         setDrawerVisible(true)
       } else {
-        message.error('获取详情失败')
+        showErrorMessage(message, null, '获取详情失败')
       }
     } catch (error) {
       console.error('获取事件源详情失败:', error)
-      message.error('获取详情失败')
+      showErrorMessage(message, error, '获取详情失败')
     }
   }
 
@@ -245,10 +246,10 @@ const EventSourcePage: React.FC = () => {
         
         loadData()
       } else {
-        message.error(response.message || '删除失败')
+        showErrorMessage(message, null, response.message || '删除失败')
       }
     } catch (error) {
-      message.error('删除失败')
+      showErrorMessage(message, error, '删除失败')
     }
   }
 
@@ -272,10 +273,10 @@ const EventSourcePage: React.FC = () => {
         
         loadData()
       } else {
-        message.error(response.message || '操作失败')
+        showErrorMessage(message, null, response.message || '操作失败')
       }
     } catch (error) {
-      message.error('操作失败')
+      showErrorMessage(message, error, '操作失败')
     }
   }
 
@@ -295,10 +296,10 @@ const EventSourcePage: React.FC = () => {
         setModalVisible(false)
         loadData()
       } else {
-        message.error(response.message || '操作失败')
+        showErrorMessage(message, null, response.message || '操作失败')
       }
     } catch (error) {
-      message.error('操作失败')
+      showErrorMessage(message, error, '操作失败')
     }
   }
   
@@ -326,7 +327,7 @@ const EventSourcePage: React.FC = () => {
       loadData()
     } catch (error) {
       console.error('分配用户失败:', error)
-      message.error('分配用户失败')
+      showErrorMessage(message, error, '分配用户失败')
     }
   }
 

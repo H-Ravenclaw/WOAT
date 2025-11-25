@@ -22,6 +22,7 @@ export interface User {
   remark?: string
   avatar?: string
   roleNames?: string
+  roleIds?: (string | number)[]
   orgName?: string
   postName?: string
   roleId?: string | number  // 用户的角色ID

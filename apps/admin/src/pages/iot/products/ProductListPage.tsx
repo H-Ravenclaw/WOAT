@@ -3,7 +3,7 @@
  * 对应demo项目的 iot/product 功能
  */
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { SmartCrudPage, AdminPageWrapper, productApi, AssignUserModal } from '@shared'
 import { Button, Space, Tag, Divider, App } from 'antd'
 import { PlusOutlined, ReloadOutlined, EditOutlined, MoreOutlined, UserOutlined } from '@ant-design/icons'
@@ -11,7 +11,9 @@ import type { TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 import { ProductDetailDrawer, ModelConfigDrawer } from './components'
 import type { Product } from './types'
 import { PermissionButton } from '@/components/PermissionButton'
+import { useAuthStore } from '@/services/store/authStore'
 import './style.scss'
+import { showErrorMessage } from '@/shared'
 
 // 表格列配置
 const columns: TableColumn<Product>[] = [
@@ -46,13 +48,19 @@ const columns: TableColumn<Product>[] = [
     key: 'userName',
     title: '所属用户',
     dataIndex: 'userName',
-    render: (userName: string) => (
-      userName ? (
-        <Tag color="blue" icon={<UserOutlined />}>{userName}</Tag>
-      ) : (
-        <span style={{ color: '#999' }}>未分配</span>
-      )
-    )
+    render: (userName: string, record: Product) => {
+      const isSystemDefault = record.createBy === 0 || record.createBy === '0'
+
+      if (isSystemDefault) {
+        return <Tag icon={<UserOutlined />}>系统默认</Tag>
+      }
+
+      if (userName) {
+        return <Tag color="blue" icon={<UserOutlined />}>{userName}</Tag>
+      }
+
+      return <span style={{ color: '#999' }}>未分配</span>
+    }
   }
 ]
 
@@ -72,6 +80,20 @@ const searchFields: SearchFieldConfig[] = [
       { label: '启用', value: 'enabled' },
       { label: '停用', value: 'disabled' }
     ]
+  },
+  {
+    name: 'deviceTypes',
+    label: '绑定设备类型',
+    type: 'select',
+    mode: 'multiple',
+    width: 350,
+    options: [
+      { label: '网关子设备', value: 'Child' },
+      { label: '直连设备', value: 'Direct' },
+      { label: '边缘网关设备', value: 'Gateway' }
+    ],
+    allowClear: true,
+    placeholder: '请选择绑定设备类型'
   }
 ]
 
@@ -103,6 +125,7 @@ const formFields: FormFieldConfig[] = [
 
 export function ProductListPage() {
   const { modal, message } = App.useApp()
+  const userRoleIds = useAuthStore(state => state.user?.roleIds)
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
   const [modelVisible, setModelVisible] = useState(false)
   const [drawerVisible, setDrawerVisible] = useState(false)
@@ -116,6 +139,24 @@ export function ProductListPage() {
     const timer = window.setTimeout(() => setTriggerCreate(0), 0)
     return () => window.clearTimeout(timer)
   }, [triggerCreate])
+
+  const hasGatewayManagePermission = useMemo(() => {
+    if (!userRoleIds || !userRoleIds.length) return false
+    return userRoleIds.some(id => String(id) === '2')
+  }, [userRoleIds])
+
+  const isGatewayProduct = (product?: Product | null) => {
+    if (!product) return false
+    if (Array.isArray(product.deviceTypes) && product.deviceTypes.length > 0) {
+      return product.deviceTypes.includes('Gateway')
+    }
+    return product.deviceType === 'Gateway'
+  }
+
+  const canManageProduct = (product?: Product | null) => {
+    if (!product) return true
+    return !isGatewayProduct(product) || hasGatewayManagePermission
+  }
 
   // ==================== 产品详情相关 ====================
   
@@ -152,7 +193,7 @@ export function ProductListPage() {
           
           setRefreshKey(prev => prev + 1)
         } catch (error) {
-          message.error(`${action}失败`)
+          showErrorMessage(message, error, `${action}失败`)
         }
       }
     })
@@ -166,7 +207,7 @@ export function ProductListPage() {
       setSelectedProduct(null)
       setRefreshKey(prev => prev + 1)
     } catch (error) {
-      message.error('删除失败')
+      showErrorMessage(message, error, '删除失败')
     }
   }
 
@@ -205,7 +246,7 @@ export function ProductListPage() {
       setAssignUserVisible(false)
       setRefreshKey(prev => prev + 1)
     } catch (error) {
-      message.error('分配用户失败')
+      showErrorMessage(message, error, '分配用户失败')
     }
   }
 
@@ -243,15 +284,17 @@ export function ProductListPage() {
 
   const renderActions = (record: Product, { onEdit }: { onEdit: (record: Product) => void }) => (
     <Space split={<Divider type="vertical" />}>
-      <PermissionButton
-        permission="products:edit"
-        type="link"
-        size="small"
-        icon={<EditOutlined />}
-        onClick={() => onEdit(record)}
-      >
-        编辑
-      </PermissionButton>
+      {canManageProduct(record) && (
+        <PermissionButton
+          permission="products:edit"
+          type="link"
+          size="small"
+          icon={<EditOutlined />}
+          onClick={() => onEdit(record)}
+        >
+          编辑
+        </PermissionButton>
+      )}
       <Button
         type="link"
         size="small"
@@ -316,6 +359,7 @@ export function ProductListPage() {
         onSwitchStatus={handleSwitchStatus}
         onAssignUser={handleAssignUser}
         onDelete={handleDelete}
+        canManageActions={canManageProduct(selectedProduct)}
       />
 
       {/* 物模型配置抽屉 */}

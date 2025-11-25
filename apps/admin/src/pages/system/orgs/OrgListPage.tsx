@@ -18,6 +18,7 @@ import {
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 import type { DataNode } from 'antd/es/tree'
 import { PermissionButton } from '@/components/PermissionButton'
+import { showErrorMessage } from '@/shared'
 
 interface Organization extends BaseEntity {
   name: string
@@ -208,7 +209,7 @@ const OrgListPage: React.FC = () => {
       // 从原始数据中查找该机构
       const org = findOrgInTree(orgRawData, id)
       if (!org) {
-        message.error('未找到该机构')
+        showErrorMessage(message, null, '未找到该机构')
         return
       }
       
@@ -221,7 +222,7 @@ const OrgListPage: React.FC = () => {
       // 触发 SmartCrudPage 刷新
       setRefreshKey(prev => prev + 1)
     } catch (error) {
-      message.error('删除失败')
+      showErrorMessage(message, error, '删除失败')
     }
   }
 

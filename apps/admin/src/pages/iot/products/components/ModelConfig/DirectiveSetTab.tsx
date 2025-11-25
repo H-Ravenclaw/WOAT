@@ -8,6 +8,7 @@ import { Table, Tag, Typography, Button, App } from 'antd'
 import { ReloadOutlined } from '@ant-design/icons'
 import { productApi } from '@shared'
 import type { CommandItem } from '../../types'
+import { showErrorMessage } from '@/shared'
 
 interface DirectiveSetTabProps {
   productId: string | number
@@ -36,7 +37,7 @@ export const DirectiveSetTab: React.FC<DirectiveSetTabProps> = ({
       setAllCommands(Array.isArray(data) ? data : [])
     } catch (error) {
       console.error('加载指令集失败:', error)
-      message.error('加载指令集失败')
+      showErrorMessage(message, error, '加载指令集失败')
       setAllCommands([])
     } finally {
       setLoading(false)

@@ -44,6 +44,7 @@ import type { SmartCrudPageProps } from '../../types/components'
 import type { BaseEntity } from '../../types/base'
 import type { SearchFieldConfig, FormFieldConfig } from '../../types/form'
 import type { TableRowSelection } from 'antd/es/table/interface'
+import type { SelectProps } from 'antd'
 
 const { RangePicker } = DatePicker
 
@@ -217,7 +218,7 @@ function SmartCrudPageComponent<T extends BaseEntity = any>(props: SmartCrudPage
             if (field.type === 'input') {
               return (
                 <Form.Item key={field.name} name={field.name} label={field.label}>
-                  <Input placeholder={field.placeholder} style={{ width: 200 }} />
+                  <Input placeholder={field.placeholder} style={{ width: field.width ?? 200 }} />
                 </Form.Item>
               )
             }
@@ -228,8 +229,9 @@ function SmartCrudPageComponent<T extends BaseEntity = any>(props: SmartCrudPage
                   <Select
                     placeholder={field.placeholder}
                     options={field.options}
-                    allowClear
-                    style={{ width: 180 }}
+                    allowClear={field.allowClear !== false}
+                    mode={field.mode as SelectProps['mode']}
+                    style={{ width: field.width ?? 180 }}
                   />
                 </Form.Item>
               )
@@ -248,7 +250,7 @@ function SmartCrudPageComponent<T extends BaseEntity = any>(props: SmartCrudPage
                     }}
                     allowClear
                     treeDefaultExpandAll
-                    style={{ width: 200 }}
+                    style={{ width: field.width ?? 200 }}
                   />
                 </Form.Item>
               )

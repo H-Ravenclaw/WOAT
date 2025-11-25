@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react'
 import { Modal, Form, Input, InputNumber, Select, Row, Col, Radio, Divider, Button, Space, Table, message, Popconfirm } from 'antd'
 import { QuestionCircleOutlined, PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
 import { modelAttrApi } from '@shared'
+import { showErrorMessage } from '@/shared'
 import { DATA_TYPE_OPTIONS, ATTR_TYPE_OPTIONS } from '../../constants'
 import type { ModelAttribute } from '../../types'
 
@@ -101,7 +102,7 @@ export const AttributeModal: React.FC<AttributeModalProps> = ({
         await loadDictList(editData.id)
       }
     } catch (error) {
-      message.error('保存失败')
+      showErrorMessage(message, error, '保存失败')
     }
   }
 
@@ -114,7 +115,7 @@ export const AttributeModal: React.FC<AttributeModalProps> = ({
         await loadDictList(editData.id)
       }
     } catch (error) {
-      message.error('删除失败')
+      showErrorMessage(message, error, '删除失败')
     }
   }
 

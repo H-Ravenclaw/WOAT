@@ -8,7 +8,7 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { SmartCrudPage, AdminPageWrapper, roleApi } from '@shared'
 import { Modal, Form, Select, Button, Space, message, Input, InputNumber, Popconfirm, Divider } from 'antd'
 import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
-import { STATUS_OPTIONS, DATA_SCOPE_OPTIONS } from '@/shared'
+import { STATUS_OPTIONS, DATA_SCOPE_OPTIONS, showErrorMessage } from '@/shared'
 import { 
   SettingOutlined, 
   SafetyCertificateOutlined, 
@@ -107,7 +107,7 @@ const RoleListPage: React.FC = () => {
       setDataModal(false)
       setRefreshKey(prev => prev + 1)
     } catch (error) {
-      message.error('数据权限设置失败')
+      showErrorMessage(message, error, '数据权限设置失败')
     }
   }
 
@@ -152,7 +152,7 @@ const RoleListPage: React.FC = () => {
       setRefreshKey(prev => prev + 1)
     } catch (error) {
       console.error('保存失败:', error)
-      message.error('保存失败')
+      showErrorMessage(message, error, '保存失败')
     }
   }
 
@@ -163,7 +163,7 @@ const RoleListPage: React.FC = () => {
       message.success('删除成功')
       setRefreshKey(prev => prev + 1)
     } catch (error) {
-      message.error('删除失败')
+      showErrorMessage(message, error, '删除失败')
     }
   }
 

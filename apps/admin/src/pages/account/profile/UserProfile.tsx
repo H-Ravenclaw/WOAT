@@ -20,6 +20,7 @@ import {
   Space,
   Tag
 } from 'antd'
+import { showErrorMessage } from '@/shared'
 import {
   UserOutlined, 
   PhoneOutlined, 
@@ -62,7 +63,7 @@ const UserProfile: React.FC = () => {
       await refreshUserInfo()
     } catch (error) {
       console.error('更新失败:', error)
-      message.error('个人信息更新失败')
+      showErrorMessage(message, error, '个人信息更新失败')
     } finally {
       setLoading(false)
     }

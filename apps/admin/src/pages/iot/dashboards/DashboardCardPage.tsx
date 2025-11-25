@@ -9,6 +9,7 @@ import {
   dashboardApi,
   AssignUserModal,
 } from '@shared'
+import { showErrorMessage } from '@/shared'
 import { PermissionButton } from '@/components/PermissionButton'
 import { useAuthStore } from '@/services/store/authStore'
 import { hasActionPermission } from '@/components/layouts/menuMapping'
@@ -140,7 +141,7 @@ const DashboardCardPage: React.FC = () => {
       setTotalCount(transformedData.length)
     } catch (error) {
       console.error('加载大屏列表失败:', error)
-      message.error('加载数据失败')
+      showErrorMessage(message, error, '加载数据失败')
     } finally {
       setLoading(false)
     }
@@ -214,7 +215,7 @@ const DashboardCardPage: React.FC = () => {
       loadData()
     } catch (error) {
       console.error('删除失败:', error)
-      message.error('删除失败')
+      showErrorMessage(message, error, '删除失败')
     }
   }
 
@@ -246,7 +247,7 @@ const DashboardCardPage: React.FC = () => {
       loadData()
     } catch (error) {
       console.error('保存失败:', error)
-      message.error('保存失败')
+      showErrorMessage(message, error, '保存失败')
     }
   }
 
@@ -306,7 +307,7 @@ const DashboardCardPage: React.FC = () => {
       loadData()
     } catch (error) {
       console.error('分配用户失败:', error)
-      message.error('分配用户失败')
+      showErrorMessage(message, error, '分配用户失败')
     }
   }
 

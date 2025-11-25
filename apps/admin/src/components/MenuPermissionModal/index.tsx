@@ -14,6 +14,7 @@ import {
   convertIdsToKeys 
 } from '@/components/layouts/menuMapping'
 import { roleApi } from '@shared'
+import { showErrorMessage } from '@/shared'
 
 interface MenuPermissionModalProps {
   visible: boolean
@@ -112,7 +113,7 @@ export const MenuPermissionModal: React.FC<MenuPermissionModalProps> = ({
       })
       setExpandedKeys(parentKeys)
     } catch (error) {
-      message.error('加载菜单权限失败')
+      showErrorMessage(message, error, '加载菜单权限失败')
     } finally {
       setLoading(false)
     }
@@ -139,7 +140,7 @@ export const MenuPermissionModal: React.FC<MenuPermissionModalProps> = ({
       onSuccess?.()
       onClose()
     } catch (error) {
-      message.error('菜单权限分配失败')
+      showErrorMessage(message, error, '菜单权限分配失败')
     } finally {
       setLoading(false)
     }

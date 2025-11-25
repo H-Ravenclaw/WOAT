@@ -20,6 +20,7 @@ import {
 } from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
+import { showErrorMessage } from '@/shared'
 import './style.scss'
 
 // ===================================
@@ -547,7 +548,7 @@ const UserListPage: React.FC = () => {
       handleCloseDrawer()
       setRefreshKey(prev => prev + 1)
     } catch (error) {
-      message.error('删除失败')
+      showErrorMessage(message, error, '删除失败')
     }
   }
 
@@ -560,7 +561,7 @@ const UserListPage: React.FC = () => {
       setPasswordModal(false)
       passwordForm.resetFields()
     } catch (error) {
-      message.error('密码重置失败')
+      showErrorMessage(message, error, '密码重置失败')
     }
   }
 
@@ -584,7 +585,7 @@ const UserListPage: React.FC = () => {
       }
       setRefreshKey(prev => prev + 1)
     } catch (error) {
-      message.error('机构分配失败')
+      showErrorMessage(message, error, '机构分配失败')
     }
   }
 
@@ -608,7 +609,7 @@ const UserListPage: React.FC = () => {
       }
       setRefreshKey(prev => prev + 1)
     } catch (error) {
-      message.error('角色分配失败')
+      showErrorMessage(message, error, '角色分配失败')
     }
   }
 
@@ -649,7 +650,7 @@ const UserListPage: React.FC = () => {
       setRefreshKey(prev => prev + 1)
     } catch (error) {
       console.error('新增用户失败:', error)
-      message.error('新增用户失败')
+      showErrorMessage(message, error, '新增用户失败')
     }
   }
 
@@ -679,7 +680,7 @@ const UserListPage: React.FC = () => {
       setRefreshKey(prev => prev + 1)
     } catch (error) {
       console.error('编辑用户失败:', error)
-      message.error('编辑用户失败')
+      showErrorMessage(message, error, '编辑用户失败')
     }
   }
 

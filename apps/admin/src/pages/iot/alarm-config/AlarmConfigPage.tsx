@@ -6,6 +6,7 @@
 import React, { useState } from 'react'
 import { SmartCrudPage, AdminPageWrapper, alarmConfigApi } from '@shared'
 import { Button, Space, Tag, Switch, Modal, message, Tooltip } from 'antd'
+import { showErrorMessage } from '@/shared'
 import { 
   ALARM_LEVEL_OPTIONS, 
   ALARM_LEVEL_CONFIG,
@@ -126,7 +127,7 @@ const columns: TableColumn<AlarmConfig>[] = [
               message.success('规则已禁用')
             }
           } catch (error) {
-            message.error('操作失败')
+            showErrorMessage(message, error, '操作失败')
           }
         }}
       />
@@ -277,7 +278,7 @@ const AlarmConfigPage: React.FC = () => {
           message.success(`批量${enable ? '启用' : '禁用'}成功`)
           setSelectedConfigs([])
         } catch (error) {
-          message.error('批量操作失败')
+          showErrorMessage(message, error, '批量操作失败')
         }
       }
     })

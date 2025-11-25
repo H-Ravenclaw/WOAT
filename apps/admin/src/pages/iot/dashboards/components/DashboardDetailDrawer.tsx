@@ -12,6 +12,7 @@ import {
   ClockCircleOutlined
 } from '@ant-design/icons'
 import { dashboardApi, deviceApi } from '@shared'
+import { showErrorMessage } from '@/shared'
 import { useAuthStore } from '@/services/store/authStore'
 import { hasActionPermission } from '@/components/layouts/menuMapping'
 import './drawer-style.scss'
@@ -89,7 +90,7 @@ export const DashboardDetailDrawer: React.FC<DashboardDetailDrawerProps> = ({
       )
     } catch (error) {
       console.error('加载设备列表失败:', error)
-      message.error('加载设备列表失败')
+      showErrorMessage(message, error, '加载设备列表失败')
     } finally {
       setDeviceLoading(false)
     }
@@ -129,7 +130,7 @@ export const DashboardDetailDrawer: React.FC<DashboardDetailDrawerProps> = ({
       onRefresh()
     } catch (error) {
       console.error('修改设备失败:', error)
-      message.error('修改设备失败')
+      showErrorMessage(message, error, '修改设备失败')
     }
   }, [dashboard, form, message, onRefresh])
 

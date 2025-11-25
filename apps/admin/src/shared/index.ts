@@ -4,4 +4,5 @@
  */
 
 export * from './fieldOptions'
+export * from './errorMessage'
 

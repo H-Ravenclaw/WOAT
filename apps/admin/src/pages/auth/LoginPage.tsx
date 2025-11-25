@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../services/store/authStore'
 import { authApi } from '@shared'
 import type { User } from '../../services/store/authStore'
+import { showErrorMessage } from '@/shared'
 
 // ===================================
 // 类型定义
@@ -73,9 +74,9 @@ const LoginPage: React.FC = () => {
       } else {
         throw new Error(loginResponse.message || '登录失败')
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error('登录错误:', error)
-      message.error(error.message || '登录失败，请检查用户名和密码')
+      showErrorMessage(message, error, '登录失败，请检查用户名和密码')
     } finally {
       setLoading(false)
     }

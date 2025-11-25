@@ -8,6 +8,7 @@ import { Table, Button, Space, Tag, App } from 'antd'
 import { ReloadOutlined } from '@ant-design/icons'
 import { protocolApi } from '@shared'
 import type { ModelApi } from '../../types'
+import { showErrorMessage } from '@/shared'
 
 interface ProtocolDirectiveTabProps {
   protocolId: string | number
@@ -37,7 +38,7 @@ export const ProtocolDirectiveTab: React.FC<ProtocolDirectiveTabProps> = ({
       setDataList(Array.isArray(data) ? data : [])
     } catch (error) {
       console.error('加载协议指令失败:', error)
-      message.error('加载协议指令失败')
+      showErrorMessage(message, error, '加载协议指令失败')
       setDataList([])
     } finally {
       setLoading(false)

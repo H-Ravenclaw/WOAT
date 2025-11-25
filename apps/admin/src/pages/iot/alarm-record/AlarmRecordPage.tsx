@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react'
 import { SmartCrudPage, AdminPageWrapper, alarmRecordApi } from '@shared'
+import { showErrorMessage } from '@/shared'
 import { 
   Button, 
   Space, 
@@ -244,7 +245,7 @@ const AlarmRecordPage: React.FC = () => {
       await alarmRecordApi.confirm(record.id)
       message.success('告警已确认')
     } catch (error) {
-      message.error('确认失败')
+      showErrorMessage(message, error, '确认失败')
     }
   }
 

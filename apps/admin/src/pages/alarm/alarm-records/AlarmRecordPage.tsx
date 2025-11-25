@@ -18,6 +18,7 @@ import {
   Popconfirm,
   Card
 } from 'antd'
+import { showErrorMessage } from '@/shared'
 import { 
   ReloadOutlined,
   DeleteOutlined,
@@ -92,10 +93,10 @@ const AlarmRecordPage: React.FC = () => {
         message.success('删除成功')
         loadData()
       } else {
-        message.error(response.message || '删除失败')
+        showErrorMessage(message, null, response.message || '删除失败')
       }
     } catch (error) {
-      message.error('删除失败')
+      showErrorMessage(message, error, '删除失败')
     }
   }
 

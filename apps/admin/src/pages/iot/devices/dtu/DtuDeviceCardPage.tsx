@@ -19,6 +19,7 @@ import {
 import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
 import { useAuthStore } from '@/services/store/authStore'
 import { hasActionPermission } from '@/components/layouts/menuMapping'
+import { showErrorMessage } from '@/shared'
 import {
   Card, 
   Row, 
@@ -160,7 +161,7 @@ const DtuDeviceCardPage: React.FC = () => {
     defaultRangeHours: 24,
     onError: (e) => {
       console.error('历史记录加载失败:', e)
-      message.error('历史记录加载失败')
+      showErrorMessage(message, e, '历史记录加载失败')
     }
   })
   
@@ -274,7 +275,7 @@ const DtuDeviceCardPage: React.FC = () => {
       
     } catch (error) {
       console.error('加载设备数据失败:', error)
-      message.error('加载设备数据失败，请稍后重试')
+      showErrorMessage(message, error, '加载设备数据失败，请稍后重试')
     } finally {
       setLoading(false)
     }
@@ -374,7 +375,7 @@ const DtuDeviceCardPage: React.FC = () => {
       loadData() // 重新加载数据
     } catch (error) {
       console.error('删除设备失败:', error)
-      message.error('删除失败')
+      showErrorMessage(message, error, '删除失败')
     }
   }
   
@@ -437,7 +438,7 @@ const DtuDeviceCardPage: React.FC = () => {
       loadData() // 重新加载数据
     } catch (error) {
       console.error('保存设备失败:', error)
-      message.error('保存失败')
+      showErrorMessage(message, error, '保存失败')
     }
   }
   
@@ -480,7 +481,7 @@ const DtuDeviceCardPage: React.FC = () => {
       loadData() // 重新加载数据
     } catch (error) {
       console.error('分配用户失败:', error)
-      message.error('分配用户失败')
+      showErrorMessage(message, error, '分配用户失败')
     }
   }
   
@@ -506,7 +507,7 @@ const DtuDeviceCardPage: React.FC = () => {
       setShouldOpenHistory(true)
     } catch (error) {
       console.error('获取设备配置失败:', error)
-      message.error('获取设备配置失败')
+      showErrorMessage(message, error, '获取设备配置失败')
     }
   }
 
@@ -595,14 +596,16 @@ const DtuDeviceCardPage: React.FC = () => {
               />
             </div>
             
-            {device.deviceGroupName && (
-              <div className="stat-item">
-                <span className="stat-label">
-                  <FolderOutlined /> 设备分组
-                </span>
+            <div className="stat-item">
+              <span className="stat-label">
+                <FolderOutlined /> 设备分组
+              </span>
+              {device.deviceGroupName ? (
                 <Tag color="cyan" className="stat-value">{device.deviceGroupName}</Tag>
-              </div>
-            )}
+              ) : (
+                <span className="stat-value">-</span>
+              )}
+            </div>
             
             <div className="stat-item">
               <span className="stat-label">
@@ -937,9 +940,10 @@ const DtuDeviceCardPage: React.FC = () => {
           <Form.Item
             label="所属网关"
             name="pid"
+            rules={[{ required: true, message: '请选择所属网关' }]}
           >
             <Select
-              placeholder="请选择网关（选填）"
+              placeholder="请选择网关"
               options={gatewayOptions}
               loading={gatewaysLoading}
               showSearch

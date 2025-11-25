@@ -12,6 +12,7 @@ export interface Product extends BaseEntity {
   productTypeId?: string
   typeName?: string
   deviceType?: 'Gateway' | 'Direct' | 'Child'
+  deviceTypes?: string[]
   deviceTypeName?: string
   protocol: string
   protocolName?: string

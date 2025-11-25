@@ -7,6 +7,7 @@ import React, { useState } from 'react'
 import { AdminPageWrapper, userApi } from '@shared'
 import { useAuthStore } from '@/services/store/authStore'
 import { Card, Form, Input, Button, message, Alert } from 'antd'
+import { showErrorMessage } from '@/shared'
 import { LockOutlined, SaveOutlined } from '@ant-design/icons'
 import './style.scss'
 
@@ -36,9 +37,9 @@ const ChangePassword: React.FC = () => {
       // setTimeout(() => {
       //   window.location.href = '/login'
       // }, 2000)
-    } catch (error: any) {
+    } catch (error) {
       console.error('修改密码失败:', error)
-      message.error(error.message || '修改密码失败')
+      showErrorMessage(message, error, '修改密码失败')
     } finally {
       setLoading(false)
     }

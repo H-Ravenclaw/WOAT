@@ -8,6 +8,7 @@ import { BaseGatewayList, GatewayDetailDrawer, type BaseGateway } from '../compo
 import { Tag, Button, Space, Divider, message } from 'antd'
 import { EditOutlined, MoreOutlined } from '@ant-design/icons'
 import { useProductOptions, useDeviceGroupOptions, useProtocolConfig, AssignUserModal, modbusApi, apiClient } from '@shared'
+import { showErrorMessage } from '@/shared'
 import type { TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 
 interface ModbusGateway extends BaseGateway {
@@ -127,7 +128,7 @@ const ModbusGatewayPage: React.FC = () => {
       setRefreshKey(prev => prev + 1)
     } catch (error) {
       console.error('分配用户失败:', error)
-      message.error('分配用户失败')
+      showErrorMessage(message, error, '分配用户失败')
     }
   }
 
@@ -140,7 +141,7 @@ const ModbusGatewayPage: React.FC = () => {
       setRefreshKey(prev => prev + 1)
     } catch (error) {
       console.error('删除Modbus网关失败:', error)
-      message.error('删除失败')
+      showErrorMessage(message, error, '删除失败')
     }
   }
 

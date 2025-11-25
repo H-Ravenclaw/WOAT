@@ -36,6 +36,7 @@ import {
 import type { DataNode } from 'antd/es/tree'
 import type { Key } from 'react'
 import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
+import { showErrorMessage } from '@/shared'
 import './styles.scss'
 
 interface DeviceGroup {
@@ -96,7 +97,7 @@ const DeviceGroupListPage: React.FC = () => {
       }
     } catch (error) {
       console.error('加载设备分组失败:', error)
-      message.error('加载设备分组失败')
+      showErrorMessage(message, error, '加载设备分组失败')
     } finally {
       setLoading(false)
     }
@@ -180,7 +181,7 @@ const DeviceGroupListPage: React.FC = () => {
         form.resetFields()
         loadGroups() // 重新加载数据
       } else {
-        message.error(response.message || '操作失败')
+        showErrorMessage(message, null, response.message || '操作失败')
       }
     } catch (error: any) {
       if (error.errorFields) {
@@ -188,7 +189,7 @@ const DeviceGroupListPage: React.FC = () => {
         return
       }
       console.error('保存分组失败:', error)
-      message.error('保存失败')
+      showErrorMessage(message, error, '保存失败')
     }
   }
 
@@ -200,11 +201,11 @@ const DeviceGroupListPage: React.FC = () => {
         message.success(`分组 "${group.name}" 已删除`)
         loadGroups()
       } else {
-        message.error(response.message || '删除失败')
+        showErrorMessage(message, null, response.message || '删除失败')
       }
     } catch (error) {
       console.error('删除分组失败:', error)
-      message.error('删除失败')
+      showErrorMessage(message, error, '删除失败')
     }
   }
 

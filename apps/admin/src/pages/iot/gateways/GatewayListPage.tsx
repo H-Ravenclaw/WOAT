@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react'
 import { SmartCrudPage, AdminPageWrapper, gatewayApi } from '@shared'
+import { showErrorMessage } from '@/shared'
 import { Button, Space, Tag, Badge, Modal, message, Tooltip } from 'antd'
 import { 
   PlusOutlined, 
@@ -241,7 +242,7 @@ const GatewayListPage: React.FC = () => {
           await gatewayApi.restart(record.id)
           message.success('网关重启指令已发送')
         } catch (error) {
-          message.error('重启失败')
+          showErrorMessage(message, error, '重启失败')
         }
       }
     })
@@ -313,7 +314,7 @@ const GatewayListPage: React.FC = () => {
         )
       })
     } catch (error) {
-      message.error('获取子设备列表失败')
+      showErrorMessage(message, error, '获取子设备列表失败')
     }
   }
 
