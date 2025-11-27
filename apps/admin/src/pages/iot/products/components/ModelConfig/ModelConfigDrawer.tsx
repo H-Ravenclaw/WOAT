@@ -45,7 +45,7 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
   const [funcList, setFuncList] = useState<ModelApi[]>([])
   const [funcModalVisible, setFuncModalVisible] = useState(false)
   const [funcEditData, setFuncEditData] = useState<ModelApi | null>(null)
-  
+
   // 事件相关状态
   const [eventList, setEventList] = useState<ModelApi[]>([])
   const [eventModalVisible, setEventModalVisible] = useState(false)
@@ -58,6 +58,31 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
       loadResolvers()
     }
   }, [visible, product])
+
+  // 在切换产品或关闭抽屉时重置跨产品共享的状态
+  useEffect(() => {
+    if (!visible || !product?.id) {
+      setFuncList([])
+      setEventList([])
+      setActiveTab('attr')
+      return
+    }
+
+    setFuncList([])
+    setEventList([])
+    setActiveTab('attr')
+  }, [product?.id, visible])
+
+  // 依据当前Tab和产品实时加载功能/事件列表
+  useEffect(() => {
+    if (!visible || !product?.id) return
+
+    if (activeTab === 'func') {
+      loadFuncList(product.id)
+    } else if (activeTab === 'event') {
+      loadEventList(product.id)
+    }
+  }, [activeTab, product?.id, visible])
 
   // ==================== 属性模型 ====================
   
@@ -369,10 +394,9 @@ export const ModelConfigDrawer: React.FC<ModelConfigDrawerProps> = ({
     setActiveTab(key)
     if (!product) return
     
-    if (key === 'func' && funcList.length === 0) {
-      await loadFuncList(product.id)
-    } else if (key === 'event' && eventList.length === 0) {
-      await loadEventList(product.id)
+    if (key === 'func' || key === 'event') {
+      // 数据加载由 useEffect 统一处理
+      return
     }
   }
 

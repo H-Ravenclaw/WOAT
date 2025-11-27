@@ -11,7 +11,7 @@ import {
   DesktopOutlined,
   ClockCircleOutlined
 } from '@ant-design/icons'
-import { dashboardApi, deviceApi } from '@shared'
+import { AssignUserModal, dashboardApi, deviceApi } from '@shared'
 import { showErrorMessage } from '@/shared'
 import { useAuthStore } from '@/services/store/authStore'
 import { hasActionPermission } from '@/components/layouts/menuMapping'
@@ -69,6 +69,8 @@ export const DashboardDetailDrawer: React.FC<DashboardDetailDrawerProps> = ({
   const [deviceModalVisible, setDeviceModalVisible] = useState(false)
   const [deviceOptions, setDeviceOptions] = useState<any[]>([])
   const [deviceLoading, setDeviceLoading] = useState(false)
+
+  const [assignUserVisible, setAssignUserVisible] = useState(false)
 
   // 加载设备列表
   const loadDevices = useCallback(async () => {
@@ -146,6 +148,34 @@ export const DashboardDetailDrawer: React.FC<DashboardDetailDrawerProps> = ({
       onViewDashboard(dashboard)
     }
   }, [dashboard, onViewDashboard])
+
+  // 打开分配用户弹窗
+  const handleOpenAssignUser = useCallback(() => {
+    if (!dashboard) return
+    setAssignUserVisible(true)
+  }, [dashboard])
+
+  // 分配用户提交
+  const handleAssignUserSubmit = useCallback(async (userId: string | number, userAccount: string) => {
+    if (!dashboard) return
+    try {
+      await dashboardApi.update({
+        id: dashboard.id,
+        userId,
+        userAccount,
+      })
+      message.success('分配用户成功')
+      setAssignUserVisible(false)
+      onRefresh()
+    } catch (error) {
+      console.error('分配用户失败:', error)
+      showErrorMessage(message, error, '分配用户失败')
+    }
+  }, [dashboard, message, onRefresh])
+
+  const handleAssignUserCancel = useCallback(() => {
+    setAssignUserVisible(false)
+  }, [])
 
   return (
     <>
@@ -258,19 +288,38 @@ export const DashboardDetailDrawer: React.FC<DashboardDetailDrawerProps> = ({
                   </Button>
                 )}
                 
-                {/* 分配用户 - 暂时禁用 */}
-                <Button 
-                  icon={<UserOutlined />}
-                  disabled
-                  block
-                >
-                  分配用户
-                </Button>
+                {/* 分配用户 */}
+                {hasActionPermission('dashboards:assign', authMap) && (
+                  <Button 
+                    type="primary"
+                    icon={<UserOutlined />}
+                    onClick={handleOpenAssignUser}
+                    block
+                  >
+                    分配用户
+                  </Button>
+                )}
               </Space>
             </div>
           </div>
         )}
       </Drawer>
+
+      {/* 分配用户弹窗 */}
+      {dashboard && (
+        <AssignUserModal
+          visible={assignUserVisible}
+          entity={{ id: dashboard.id, name: dashboard.dashboardName }}
+          entityType="大屏"
+          entityFields={[
+            { label: '访问地址', value: dashboard.url },
+            { label: '关联设备', value: dashboard.deviceName || '-' }
+          ]}
+          currentUser={dashboard.userName}
+          onOk={handleAssignUserSubmit}
+          onCancel={handleAssignUserCancel}
+        />
+      )}
 
       {/* 修改设备弹窗 */}
       <Modal

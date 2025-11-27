@@ -4,19 +4,21 @@
  * 实现机构的树形结构管理、上下级关系维护
  */
 
-import React, { useState } from 'react'
-import { SmartCrudPage, AdminPageWrapper, orgApi } from '@shared'
-import { Button, Space, Tag, TreeSelect, message, Tree, Card, Popconfirm, Divider } from 'antd'
+import React, { useCallback, useMemo, useRef, useState } from 'react'
+import { SmartCrudPage, AdminPageWrapper, orgApi, AssignUserModal } from '@shared'
+import { Button, Space, Tag, TreeSelect, message, Tree, Card, Popconfirm, Divider, Input } from 'antd'
 import { 
   EditOutlined, 
   DeleteOutlined, 
   ApartmentOutlined, 
   TeamOutlined,
   PlusOutlined,
-  ReloadOutlined
+  ReloadOutlined,
+  UserOutlined
 } from '@ant-design/icons'
 import type { BaseEntity, TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 import type { DataNode } from 'antd/es/tree'
+import type { FormInstance } from 'antd/es/form'
 import { PermissionButton } from '@/components/PermissionButton'
 import { showErrorMessage } from '@/shared'
 
@@ -102,7 +104,10 @@ const searchFields: SearchFieldConfig[] = [
   }
 ]
 
-const getFormFields = (treeData: any[]): FormFieldConfig[] => [
+const getFormFields = (
+  treeData: any[],
+  leaderFieldRenderer: (form: FormInstance) => React.ReactNode
+): FormFieldConfig[] => [
   {
     name: 'pid',
     label: '上级机构',
@@ -122,7 +127,8 @@ const getFormFields = (treeData: any[]): FormFieldConfig[] => [
   {
     name: 'leader',
     label: '负责人',
-    type: 'input'
+    type: 'custom',
+    render: (_field, form) => leaderFieldRenderer(form)
   },
   {
     name: 'phone',
@@ -153,6 +159,9 @@ const OrgListPage: React.FC = () => {
   const [refreshKey, setRefreshKey] = useState(0)
   const [addChildParentId, setAddChildParentId] = useState<string | number | null>(null)
   const [createTrigger, setCreateTrigger] = useState(0)
+  const [leaderModalVisible, setLeaderModalVisible] = useState(false)
+  const leaderFormRef = useRef<FormInstance | null>(null)
+  const [leaderModalEntity, setLeaderModalEntity] = useState<{ id: string | number | 'new'; name?: string } | null>(null)
 
   // 转换机构数据为Tree组件需要的格式
   const convertToTreeData = (data: any[]): DataNode[] => {
@@ -267,6 +276,54 @@ const OrgListPage: React.FC = () => {
     )
   }
 
+  const handleOpenLeaderModal = useCallback((form: FormInstance) => {
+    leaderFormRef.current = form
+    const values = form.getFieldsValue()
+    setLeaderModalEntity({
+      id: values.id || 'new',
+      name: values.name || '机构',
+    })
+    setLeaderModalVisible(true)
+  }, [])
+
+  const leaderFieldRenderer = useCallback((form: FormInstance) => {
+    const leaderValue = form.getFieldValue('leader')
+    return (
+      <Space.Compact style={{ width: '100%' }}>
+        <Input
+          readOnly
+          placeholder="请选择负责人"
+          value={leaderValue}
+          onClick={() => handleOpenLeaderModal(form)}
+        />
+        <Button type="primary" icon={<UserOutlined />} onClick={() => handleOpenLeaderModal(form)}>
+          选择
+        </Button>
+        {leaderValue ? (
+          <Button
+            onClick={() => {
+              form.setFieldsValue({ leader: undefined })
+            }}
+          >
+            清除
+          </Button>
+        ) : null}
+      </Space.Compact>
+    )
+  }, [handleOpenLeaderModal])
+
+  const formFields = useMemo(
+    () => getFormFields(orgRawData, leaderFieldRenderer),
+    [orgRawData, leaderFieldRenderer]
+  )
+
+  const handleLeaderAssign = useCallback((userId: string | number, userAccount: string) => {
+    if (leaderFormRef.current) {
+      leaderFormRef.current.setFieldsValue({ leader: userAccount })
+    }
+    setLeaderModalVisible(false)
+  }, [])
+
   // 刷新列表
   const handleRefresh = () => {
     setRefreshKey(prev => prev + 1)
@@ -326,9 +383,12 @@ const OrgListPage: React.FC = () => {
         endpoint="/core/org"
         columns={columns}
         searchFields={searchFields}
-        formFields={getFormFields(orgRawData)}
+        formFields={formFields}
         initialValues={addChildParentId ? { pid: addChildParentId } : undefined}
-        onModalClose={() => setAddChildParentId(null)}
+        onModalClose={() => {
+          setAddChildParentId(null)
+          setCreateTrigger(0)
+        }}
         triggerCreate={createTrigger}
         renderActions={renderActions}
         actionColumnWidth={280}
@@ -336,7 +396,11 @@ const OrgListPage: React.FC = () => {
         crudOptions={{
           // 方案2：直接使用函数式 API
           api: {
-            list: orgApi.tree  // 直接传入 API 函数
+            list: orgApi.tree,  // 直接传入 API 函数
+            create: (data: any) => orgApi.create({
+              ...data,
+              pid: data?.pid ?? 0,
+            })
           },
           buildParams: () => ({}),  // tree 接口不需要分页参数
           transformResponse: {
@@ -359,6 +423,16 @@ const OrgListPage: React.FC = () => {
           update: false,  // 使用自定义编辑
           delete: false   // 使用自定义删除
         }}
+      />
+
+      <AssignUserModal
+        visible={leaderModalVisible}
+        entity={leaderModalEntity ? { id: leaderModalEntity.id, name: leaderModalEntity.name || '机构' } : null}
+        entityType="机构"
+        entityFields={leaderModalEntity ? [{ label: '机构名称', value: leaderModalEntity.name || '-' }] : []}
+        currentUser={leaderFormRef.current?.getFieldValue('leader')}
+        onOk={handleLeaderAssign}
+        onCancel={() => setLeaderModalVisible(false)}
       />
     </AdminPageWrapper>
   )

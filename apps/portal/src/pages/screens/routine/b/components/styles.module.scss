@@ -217,11 +217,12 @@
     }
     
     .weatherDate {
+      width: torem(40);
       font-size: $font-size-xs;
       color: #ffffff !important;
       font-weight: bold;
       text-shadow: 0 0 4px rgba(255, 255, 255, 0.3);
-      text-align: center;
+      text-align: left;
     }
     
     .weatherIcon {
@@ -231,9 +232,11 @@
     }
     
     .weatherDesc {
+      width: torem(60);
       font-size: $font-size-xs;
-      color: #00ff88 !important;
       font-weight: 500;
+      text-align: left;
+      color: #00ff88 !important;
       text-shadow: 0 0 4px rgba(0, 255, 136, 0.4);
     }
     
@@ -262,6 +265,7 @@
     }
     
     .weatherWind {
+      width: torem(100);
       display: flex;
       flex-direction: column;
       align-items: center;

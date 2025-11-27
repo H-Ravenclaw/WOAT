@@ -179,6 +179,8 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
     })
   }
 
+  const hasRecords = dataSource.length > 0
+
   const tabsItems = [
     {
       key: 'table',
@@ -186,33 +188,43 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({ controller })
       children: (
         <div className="history-tab-pane history-table-pane">
           {/* 顶部横向滚动条 */}
-          <div ref={topScrollRef} className="top-scrollbar-wrapper">
-            <div className="top-scrollbar-content" />
-          </div>
+          {hasRecords && (
+            <div ref={topScrollRef} className="top-scrollbar-wrapper">
+              <div className="top-scrollbar-content" />
+            </div>
+          )}
           <div ref={tableRef} style={{ flex: 1, minHeight: 0 }} className="transparent-table">
-            <Table
-              size="small"
-              columns={columns}
-              dataSource={dataSource}
-              loading={state.loading}
-              pagination={false}
-              scroll={{ x: 'max-content', y: 'calc(90vh - 250px)' }}
-              bordered
-            />
+            {hasRecords ? (
+              <Table
+                size="small"
+                columns={columns}
+                dataSource={dataSource}
+                loading={state.loading}
+                pagination={false}
+                scroll={{ x: 'max-content', y: 'calc(90vh - 250px)' }}
+                bordered
+              />
+            ) : (
+              <div className="history-empty-wrapper">
+                <Empty description="暂无历史记录数据" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+              </div>
+            )}
           </div>
-          <div className="pagination-wrapper">
-            <Pagination
-              size="small"
-              current={state.pagination.current}
-              pageSize={state.pageSize}
-              total={state.pagination.total}
-              showSizeChanger
-              pageSizeOptions={['10', '20', '50']}
-              onChange={(page) => actions.changePage(page)}
-              onShowSizeChange={(_, size) => actions.changePageSize(size)}
-              showTotal={(total) => `共 ${total} 条`}
-            />
-          </div>
+          {hasRecords && (
+            <div className="pagination-wrapper">
+              <Pagination
+                size="small"
+                current={state.pagination.current}
+                pageSize={state.pageSize}
+                total={state.pagination.total}
+                showSizeChanger
+                pageSizeOptions={['10', '20', '50']}
+                onChange={(page) => actions.changePage(page)}
+                onShowSizeChange={(_, size) => actions.changePageSize(size)}
+                showTotal={(total) => `共 ${total} 条`}
+              />
+            </div>
+          )}
         </div>
       )
     },

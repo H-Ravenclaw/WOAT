@@ -72,6 +72,7 @@ export const backendPermToFrontendKeyMap: Record<string, string> = {
   'iot:dashboard:add': 'dashboards:add',
   'iot:dashboard:edit': 'dashboards:edit',
   'iot:dashboard:delete': 'dashboards:delete',
+  'iot:dashboard:assign': 'dashboards:assign',
   
   // 告警管理
   'iot:eventSource:view': 'alarm-event-source:view',
@@ -144,7 +145,7 @@ export const menuIdMapping: Record<string, number> = {
   'products': 1266,  // 产品管理菜单ID
   'gateways': 1441,
   'device-groups': 1367,  // 设备分组菜单ID
-  'devices': 1446,
+  'devices': 1446,  // 设备管理菜单ID（对应 DTU 子设备）
   'dashboards': 1483, // 大屏菜单ID
   'alarm': 1373,
   'alarm-config': 1391,
@@ -222,7 +223,7 @@ export const actionIdMapping: Record<string, number> = {
   'gateways:switch': 1444,
   // 子设备 id: 1446
   'devices-dtu:view': 1446,
-  'devices-dtu:add': 1514,
+  'devices-dtu:add': 1525,
   'devices-dtu:edit': 1514,
   'devices-dtu:delete': 1515,
   'devices-dtu:assign': 1524,
@@ -411,9 +412,22 @@ export function convertKeysToIds(keys: string[]): number[] {
  * 将后端 menuId 数组转换为前端菜单 key 数组
  */
 export function convertIdsToKeys(ids: number[]): string[] {
-  return ids
-    .map(id => menuKeyMapping[id] || actionKeyMapping[id])
-    .filter(key => key !== undefined)
+  const keySet = new Set<string>()
+
+  ids.forEach(id => {
+    const actionKey = actionKeyMapping[id]
+    if (actionKey) {
+      keySet.add(actionKey)
+      return
+    }
+
+    const menuKey = menuKeyMapping[id]
+    if (menuKey) {
+      keySet.add(menuKey)
+    }
+  })
+
+  return Array.from(keySet)
 }
 
 /**
@@ -478,6 +492,13 @@ export const menuActionsMap: Record<string, Array<{ key: string; label: string }
     { key: 'products:config', label: '配置物模型' },
     { key: 'products:assign', label: '分配用户' },
     { key: 'products:status', label: '启用/停用' },
+  ],
+  'devices': [
+    { key: 'devices-dtu:view', label: '查看' },
+    { key: 'devices-dtu:add', label: '新增' },
+    { key: 'devices-dtu:edit', label: '编辑' },
+    { key: 'devices-dtu:delete', label: '删除' },
+    { key: 'devices-dtu:assign', label: '分配用户' },
   ],
   'devices-dtu': [
     { key: 'devices-dtu:view', label: '查看' },

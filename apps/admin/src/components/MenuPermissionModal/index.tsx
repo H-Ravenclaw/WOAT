@@ -33,12 +33,15 @@ export const MenuPermissionModal: React.FC<MenuPermissionModalProps> = ({
   const [checkedKeys, setCheckedKeys] = useState<React.Key[]>([])
   const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([])
   const [autoExpandParent, setAutoExpandParent] = useState(true)
+  const [retainedMenuIds, setRetainedMenuIds] = useState<number[]>([])
 
   // 转换前端菜单配置为Tree组件需要的格式，包含操作权限
   const treeData = useMemo(() => {
     // 定义不显示的菜单（已注释掉的菜单）
     const hiddenMenuKeys = ['delivery', 'message-config', 'delivery-target', 'delivery-record']
     
+    const forcedLeafKeys = new Set(['devices'])
+
     const convertMenuToTreeData = (items: any[]): DataNode[] => {
       return items
         .filter(item => {
@@ -53,12 +56,14 @@ export const MenuPermissionModal: React.FC<MenuPermissionModalProps> = ({
           const children: DataNode[] = []
           
           // 如果有子菜单，递归处理
-          if (item.children) {
+          const shouldTreatAsLeaf = forcedLeafKeys.has(item.key)
+
+          if (item.children && !shouldTreatAsLeaf) {
             children.push(...convertMenuToTreeData(item.children))
           }
-          
-          // 如果是叶子菜单（没有children），添加操作权限
-          if (!item.children && menuActionsMap[item.key]) {
+
+          // 如果是叶子菜单（或被强制视为叶子），添加操作权限
+          if ((shouldTreatAsLeaf || !item.children) && menuActionsMap[item.key]) {
             const actions = menuActionsMap[item.key].map(action => ({
               title: action.label,
               key: action.key,
@@ -100,11 +105,15 @@ export const MenuPermissionModal: React.FC<MenuPermissionModalProps> = ({
     setLoading(true)
     try {
       const response = await roleApi.menus({ id: roleId })
-      const menuIds = (response as any)?.data?.menuIds || []
+      const menuIds = ((response as any)?.data?.menuIds || []).map((id: number | string) => Number(id))
       
       // 将后端菜单ID转换为前端菜单key
       const frontendKeys = convertIdsToKeys(menuIds)
       setCheckedKeys(frontendKeys)
+      
+      const mappedIds = new Set(convertKeysToMenuIds(frontendKeys))
+      const extraMenuIds = menuIds.filter((id: number) => !mappedIds.has(id))
+      setRetainedMenuIds(extraMenuIds)
       
       // 展开所有有权限的父节点
       const parentKeys = frontendKeys.filter(key => {
@@ -131,10 +140,11 @@ export const MenuPermissionModal: React.FC<MenuPermissionModalProps> = ({
     setLoading(true)
     try {
       // 将前端 key（包括菜单key和操作key）转换为后端 menuId
-      const backendMenuIds = convertKeysToMenuIds(checkedKeys as string[])
+      const mappedMenuIds = convertKeysToMenuIds(checkedKeys as string[])
+      const backendMenuIds = Array.from(new Set([...(retainedMenuIds || []), ...mappedMenuIds]))
       
       // 调用后端API保存权限
-      await roleApi.assignPermissions(roleId!, backendMenuIds.map(id => String(id)))
+      await roleApi.assignPermissions(roleId!, backendMenuIds)
       
       message.success('菜单权限分配成功')
       onSuccess?.()

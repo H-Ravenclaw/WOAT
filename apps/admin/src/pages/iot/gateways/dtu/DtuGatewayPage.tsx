@@ -119,10 +119,20 @@ const DtuGatewayPage: React.FC = () => {
   // 提交分配用户
   const handleAssignUserSubmit = async (userId: string | number, userAccount: string) => {
     try {
-      await dtuApi.saveOrUpdate({
-        id: selectedGateway!.id,
+      if (!selectedGateway) return
+
+      const payload = {
+        ...selectedGateway,
+        deviceGroupId: selectedGateway.deviceGroupId ?? null,
+        address: selectedGateway.address ?? null,
+        lon: selectedGateway.lon ?? null,
+        lat: selectedGateway.lat ?? null,
+        config: selectedGateway.config || { dataFormat: 'ABCD' },
+        remark: (selectedGateway as any).remark ?? null,
         createBy: userId
-      })
+      }
+
+      await dtuApi.saveOrUpdate(payload)
       message.success('分配用户成功')
       setAssignUserVisible(false)
       setDrawerVisible(false)
