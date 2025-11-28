@@ -53,13 +53,13 @@ export const backendPermToFrontendKeyMap: Record<string, string> = {
   'iot:dtuchild:del': 'devices-dtu:delete',
   'iot:dtuchild:assign': 'devices-dtu:assign',
   
-  // 网关管理
-  'iot:gateway:view': 'gateways:view',
+  // 网关管理（DTU）
   'iot:dtu:view': 'gateways-dtu:view',
-  'iot:gateway:add': 'gateways:add',
-  'iot:gateway:edit': 'gateways:edit',
-  'iot:gateway:del': 'gateways:delete',
-  'iot:gateway:switch': 'gateways:switch',
+  'iot:dtu:add': 'gateways-dtu:add',
+  'iot:dtu:edit': 'gateways-dtu:edit',
+  'iot:dtu:del': 'gateways-dtu:delete',
+  'iot:dtu:assign': 'gateways-dtu:assign',
+  'iot:dtu:child': 'devices',
   
   // 设备分组
   'iot:deviceGroup:view': 'device-groups:view',
@@ -141,6 +141,8 @@ export const frontendKeyToBackendPermMap: Record<string, string> = Object.entrie
  * 仅用于 MenuPermissionModal 组件中的菜单选择
  * TODO: 后续考虑移除此映射，直接使用后端的菜单树
  */
+export const forcedLeafMenuKeys = new Set<string>(['devices', 'gateways'])
+
 export const menuIdMapping: Record<string, number> = {
   'products': 1266,  // 产品管理菜单ID
   'gateways': 1441,
@@ -215,12 +217,12 @@ export const actionIdMapping: Record<string, number> = {
   // 设备管理 id: 1402
   // 工业网关设备 id: 1468
   // DTU网关设备 id: 1441
-  // 网关管理操作
-  'gateways:view': 1442,
-  'gateways:add': 1443,
-  'gateways:edit': 1444,
-  'gateways:delete': 1445,
-  'gateways:switch': 1444,
+  // 网关管理操作（DTU）
+  'gateways-dtu:view': 1442,
+  'gateways-dtu:add': 1443,
+  'gateways-dtu:edit': 1444,
+  'gateways-dtu:delete': 1445,
+  'gateways-dtu:assign': 1527,
   // 子设备 id: 1446
   'devices-dtu:view': 1446,
   'devices-dtu:add': 1525,
@@ -422,7 +424,7 @@ export function convertIdsToKeys(ids: number[]): string[] {
     }
 
     const menuKey = menuKeyMapping[id]
-    if (menuKey) {
+    if (menuKey && !forcedLeafMenuKeys.has(menuKey)) {
       keySet.add(menuKey)
     }
   })
@@ -508,11 +510,11 @@ export const menuActionsMap: Record<string, Array<{ key: string; label: string }
     { key: 'devices-dtu:assign', label: '分配用户' },
   ],
   'gateways': [
-    { key: 'gateways:view', label: '查看' },
-    { key: 'gateways:add', label: '新增' },
-    { key: 'gateways:edit', label: '编辑' },
-    { key: 'gateways:delete', label: '删除' },
-    { key: 'gateways:switch', label: '启停' },
+    { key: 'gateways-dtu:view', label: '查看' },
+    { key: 'gateways-dtu:add', label: '新增' },
+    { key: 'gateways-dtu:edit', label: '编辑' },
+    { key: 'gateways-dtu:delete', label: '删除' },
+    { key: 'gateways-dtu:assign', label: '分配用户' },
   ],
   'device-groups': [
     { key: 'device-groups:view', label: '查看' },

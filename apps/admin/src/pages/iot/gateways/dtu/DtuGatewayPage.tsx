@@ -16,6 +16,7 @@ import {
   apiClient
 } from '@shared'
 import { showErrorMessage } from '@/shared'
+import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
 import type { TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 import type { DtuGateway } from './types'
 
@@ -290,22 +291,25 @@ const DtuGatewayPage: React.FC = () => {
   // 自定义操作列渲染
   const renderActions = (record: DtuGateway, actions: { onEdit: (record: DtuGateway) => void }) => (
     <Space split={<Divider type="vertical" />}>
-      <Button
+      <PermissionButton
         type="link"
         size="small"
         icon={<EditOutlined />}
         onClick={() => actions.onEdit(record)}
+        permission="gateways-dtu:edit"
       >
         编辑
-      </Button>
-      <Button
-        type="link"
-        size="small"
-        icon={<MoreOutlined />}
-        onClick={() => handleShowMore(record)}
-      >
-        更多
-      </Button>
+      </PermissionButton>
+      <PermissionWrapper permissions={['gateways-dtu:view']}>
+        <Button
+          type="link"
+          size="small"
+          icon={<MoreOutlined />}
+          onClick={() => handleShowMore(record)}
+        >
+          更多
+        </Button>
+      </PermissionWrapper>
     </Space>
   )
 

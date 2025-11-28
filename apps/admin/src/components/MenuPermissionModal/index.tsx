@@ -40,7 +40,7 @@ export const MenuPermissionModal: React.FC<MenuPermissionModalProps> = ({
     // 定义不显示的菜单（已注释掉的菜单）
     const hiddenMenuKeys = ['delivery', 'message-config', 'delivery-target', 'delivery-record']
     
-    const forcedLeafKeys = new Set(['devices'])
+    const forcedLeafKeys = new Set(['devices', 'gateways'])
 
     const convertMenuToTreeData = (items: any[]): DataNode[] => {
       return items

@@ -12,6 +12,7 @@ import {
   EnvironmentOutlined,
   UserOutlined
 } from '@ant-design/icons'
+import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
 import type { BaseGateway } from './types'
 import './style.scss'
 
@@ -183,26 +184,29 @@ export function GatewayDetailDrawer<T extends BaseGateway = BaseGateway>({
             <Space direction="vertical" style={{ width: '100%' }}>
               <Space split={<Divider type="vertical" />}>
                 {onAssignUser && (
-                  <Button 
-                    type="primary" 
+                  <PermissionButton
+                    type="primary"
                     icon={<UserOutlined />}
                     onClick={() => onAssignUser(gateway)}
+                    permission="gateways-dtu:assign"
                   >
                     分配用户
-                  </Button>
+                  </PermissionButton>
                 )}
                 {onDelete && (
-                  <Popconfirm
-                    title="确定要删除该网关吗？"
-                    description="删除后将无法恢复"
-                    onConfirm={() => onDelete(gateway.id)}
-                    okText="确定"
-                    cancelText="取消"
-                  >
-                    <Button danger icon={<DeleteOutlined />}>
-                      删除网关
-                    </Button>
-                  </Popconfirm>
+                  <PermissionWrapper permissions="gateways-dtu:delete">
+                    <Popconfirm
+                      title="确定要删除该网关吗？"
+                      description="删除后将无法恢复"
+                      onConfirm={() => onDelete(gateway.id)}
+                      okText="确定"
+                      cancelText="取消"
+                    >
+                      <Button danger icon={<DeleteOutlined />}>
+                        删除网关
+                      </Button>
+                    </Popconfirm>
+                  </PermissionWrapper>
                 )}
                 {extraActions}
               </Space>

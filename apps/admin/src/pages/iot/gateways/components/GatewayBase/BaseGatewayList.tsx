@@ -8,6 +8,7 @@ import { SmartCrudPage, AdminPageWrapper } from '@shared'
 import type { TableColumn, FormFieldConfig, SearchFieldConfig, BaseEntity } from '@shared'
 import { Button, Space, message } from 'antd'
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons'
+import { PermissionButton } from '@/components/PermissionButton'
 
 export interface BaseGatewayListProps<T extends BaseEntity = any> {
   title: string
@@ -53,13 +54,14 @@ export function BaseGatewayList<T extends BaseEntity = any>({
 
   const headerActions = (
     <Space>
-      <Button
+      <PermissionButton
         type="primary"
         icon={<PlusOutlined />}
         onClick={handleCreate}
+        permission="gateways-dtu:add"
       >
         新增
-      </Button>
+      </PermissionButton>
       <Button
         icon={<ReloadOutlined />}
         onClick={handleRefresh}
