@@ -28,6 +28,8 @@ coverage
 dist
 dist-ssr
 *.local
+Archive.zip
+dashboard/
 
 # Environment variables
 .env

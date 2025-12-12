@@ -5,19 +5,19 @@ export interface RealtimeGroupConfig {
 
 export const realtimeGroupsConfig: RealtimeGroupConfig[] = [
   {
-    title: '发电数据',
-    fields: [ 'a1', 'a2' ]
-  },
-  {
-    title: '云量', 
-    fields: [ 'a3', 'a4' ]
+    title: '云量数据',
+    fields: [ 'thinCloudCover', 'thickCloudCover' ]
   },
   {
     title: 'GPS信息',
-    fields: [ 'a7', 'a8' ]
+    fields: [ 'totalCloudCover', 'illuminance' ]
   },
   {
-    title: '天气信息',
-    fields: [ 'a5', 'a6' ]
+    title: '太阳信息',
+    fields: [ 'azimuth', 'altitudeAngle' ]
+  },
+  {
+    title: '环境数据',
+    fields: [ 'sunriseTime', 'sunsetTime' ]
   }
 ]

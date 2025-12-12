@@ -49,17 +49,19 @@ export function useIotDeviceManager(
   const [permissionError, setPermissionError] = useState<Error | null>(null)
 
   // WebSocket 实时数据管理
+  // 使用 useCallback 确保回调函数的引用稳定
+  const handleRealtimeDataUpdate = useCallback((rawData: Record<string, DeviceAttr>) => {
+    const formattedData = formatIotRealtimeMap(rawData, formatConfig)
+    onRealtimeData?.(formattedData)
+  }, [onRealtimeData, formatConfig])
+
   const { isConnected, realtimeMap: rawRealtimeMap, connect, disconnect } = useIotRealtime({
     onStatusChange: (status) => {
       // 不要覆盖设备状态，只通知外部
       console.log('WebSocket 状态变化:', status, '但不覆盖设备状态')
       onStatusChange?.(status)
     },
-    onRealtimeData: (rawData) => {
-      // 在这里统一格式化整合后的数据
-      const formattedData = formatIotRealtimeMap(rawData, formatConfig)
-      onRealtimeData?.(formattedData)
-    },
+    onRealtimeData: handleRealtimeDataUpdate,
   })
 
   // 格式化后的实时数据

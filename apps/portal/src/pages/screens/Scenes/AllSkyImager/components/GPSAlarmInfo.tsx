@@ -69,23 +69,32 @@ export function GPSAlarmInfo({ realtimeMap }: GPSAlarmInfoProps) {
         
         <div className={styles.locationInfo}>
           <div className={styles.locationItem}>
-            <span className={styles.locationLabel}>{realtimeMap.a9?.name}:</span>
-            <span className={styles.locationValue}>{realtimeMap.a9?.value}</span>
+            <span className={styles.locationLabel}>{realtimeMap.longitude?.name}:</span>
+            <span className={styles.locationValue}>
+              {realtimeMap.longitude?.value}
+              {realtimeMap.longitude?.unit}
+            </span>
           </div>
           <div className={styles.locationItem}>
-            <span className={styles.locationLabel}>{realtimeMap.a10?.name}:</span>
-            <span className={styles.locationValue}>{realtimeMap.a10?.value}</span>
+            <span className={styles.locationLabel}>{realtimeMap.latitude?.name}:</span>
+            <span className={styles.locationValue}>
+              {realtimeMap.latitude?.value}
+              {realtimeMap.latitude?.unit}
+            </span>
           </div>
           <div className={styles.locationItem}>
-            <span className={styles.locationLabel}>{realtimeMap.a11?.name}:</span>
-            <span className={styles.locationValue}>{realtimeMap.a11?.value}{realtimeMap.a11?.unit}</span>
+            <span className={styles.locationLabel}>{realtimeMap.altitude?.name}:</span>
+            <span className={styles.locationValue}>
+              {realtimeMap.altitude?.value}
+              {realtimeMap.altitude?.unit}
+            </span>
           </div>
         </div>
 
         <div className={styles.gpsTime}>
           <div className={styles.gpsTimeLabel}>地址：</div>
           <div className={styles.gpsTimeValue}>
-            XXXXXXXXXXXXXXXXXXXX
+            福建省漳州市古雷港经济开发区腾龙路90号
             {/* {`${realtimeMap.hj022?.value}年${realtimeMap.hj023?.value}月${realtimeMap.hj024?.value}日 ${formatTimeUnit(realtimeMap.hj025?.value)}:${formatTimeUnit(realtimeMap.hj026?.value)}:${formatTimeUnit(realtimeMap.hj027?.value)}`} */}
           </div>
         </div>

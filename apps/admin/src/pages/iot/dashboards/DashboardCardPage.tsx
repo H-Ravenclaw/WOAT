@@ -325,6 +325,23 @@ const DashboardCardPage: React.FC = () => {
     }
   }
 
+  const handleThumbnailBeforeUpload = async (file: File) => {
+    try {
+      const res = await dashboardApi.uploadThumbnail(file)
+      const url = res.data?.url
+      if (url) {
+        form.setFieldsValue({ thumbnail: url })
+        message.success('缩略图上传成功')
+      } else {
+        message.error('缩略图上传失败')
+      }
+    } catch (error) {
+      console.error('上传缩略图失败:', error)
+      showErrorMessage(message, error, '上传缩略图失败')
+    }
+    return false
+  }
+
   // 渲染大屏卡片
   const renderDashboardCard = (dashboard: Dashboard) => {
     // 根据权限动态构建操作按钮
@@ -581,7 +598,16 @@ const DashboardCardPage: React.FC = () => {
             name="thumbnail"
             extra="请输入图片地址或上传图片后获取URL"
           >
-            <Input placeholder="请输入缩略图URL" maxLength={360} />
+            <Space direction="vertical" style={{ width: '100%' }}>
+              <Input placeholder="请输入缩略图URL" maxLength={360} />
+              <Upload
+                beforeUpload={handleThumbnailBeforeUpload}
+                showUploadList={false}
+                accept="image/*"
+              >
+                <Button icon={<CloudUploadOutlined />}>上传图片</Button>
+              </Upload>
+            </Space>
           </Form.Item>
         </Form>
       </Modal>

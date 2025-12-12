@@ -49,6 +49,10 @@ export default function PhotovoltaicUI() {
     console.error('IoT device error:', error)
   }, [])
 
+  const onRealtimeData = useCallback((data: Record<string, any>) => {
+    setDeviceUpdateTime(new Date())
+  }, [])
+
     // ========================================
   // 设备数据管理
   // ========================================
@@ -65,6 +69,7 @@ export default function PhotovoltaicUI() {
     onStatusChange: () => {
       setStatusUpdateTime(new Date())
     },
+    onRealtimeData: onRealtimeData,
     onError: onError
   })
 

@@ -188,7 +188,7 @@ export function getAdminHomeUrl(): string {
  * 用于IoT实时数据连接
  */
 export function getWebSocketUrl(): string {
-  const wsUrl = getEnv('VITE_WS_URL')
+  const wsUrl = getEnv('VITE_IOT_WS_URL')
   
   if (wsUrl) {
     return wsUrl
@@ -196,7 +196,7 @@ export function getWebSocketUrl(): string {
   
   // 如果没有配置专门的WebSocket URL，基于API URL生成
   const apiUrl = config.api.baseURL
-  return apiUrl.replace(/^http/, 'ws') + '/ws'
+  return apiUrl.replace(/^http/, 'ws') + '/ws/iot/realtime'
 }
 
 export default config

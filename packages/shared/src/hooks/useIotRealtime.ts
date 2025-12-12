@@ -37,6 +37,7 @@ export function useIotRealtime(options: UseIotRealtimeOptions = {}): UseIotRealt
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const currentUidRef = useRef<string>('')
   const panelDataRef = useRef<Record<string, DeviceAttr>>({})
+  const onRealtimeDataRef = useRef(onRealtimeData)
 
   // WebSocket 事件处理
   const handleStatusOpen = useCallback(() => {
@@ -84,22 +85,25 @@ export function useIotRealtime(options: UseIotRealtimeOptions = {}): UseIotRealt
           )
           
           setRealtimeMap(processedData)
-          onRealtimeData?.(processedData)
+          onRealtimeDataRef.current?.(processedData)
         }
       }
     } catch (error) {
       console.error('Failed to parse WebSocket message:', error)
     }
-  }, [onRealtimeData])
+  }, [])
 
   const handleRealtimeError = useCallback((event: Event) => {
     console.warn('WebSocket realtime connection error:', event)
   }, [])
 
+  // 同步 onRealtimeData ref
+  useEffect(() => {
+    onRealtimeDataRef.current = onRealtimeData
+  }, [onRealtimeData])
+
   // 连接方法
   const connect = useCallback((deviceUid: string, panelData?: Record<string, DeviceAttr>) => {
-    console.log("connect")
-    // 清理之前的连接
     disconnect()
     
     currentUidRef.current = deviceUid
@@ -110,11 +114,12 @@ export function useIotRealtime(options: UseIotRealtimeOptions = {}): UseIotRealt
     }
 
     const baseUrl = getWebSocketUrl()
+    const statusUrl = `${baseUrl}?uid=${deviceUid}&type=2`
+    const realtimeUrl = `${baseUrl}?uid=${deviceUid}&type=3`
     
     try {
       // 状态连接 (type=2)
-      const statusWs = new WebSocket(`${baseUrl}?uid=${deviceUid}&type=2`)
-      console.log("statusWs", statusWs)
+      const statusWs = new WebSocket(statusUrl)
       
       statusWs.addEventListener('open', handleStatusOpen)
       statusWs.addEventListener('close', handleStatusClose)
@@ -124,7 +129,7 @@ export function useIotRealtime(options: UseIotRealtimeOptions = {}): UseIotRealt
       statusWsRef.current = statusWs
 
       // 实时数据连接 (type=3)
-      const realtimeWs = new WebSocket(`${baseUrl}?uid=${deviceUid}&type=3`)
+      const realtimeWs = new WebSocket(realtimeUrl)
       
       realtimeWs.addEventListener('message', handleRealtimeMessage)
       realtimeWs.addEventListener('error', handleRealtimeError)

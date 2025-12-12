@@ -17,8 +17,9 @@ export function PowerGenerationStatus({
   statusUpdateTime 
 }: PowerGenerationStatusProps) {
   const [currentTime, setCurrentTime] = useState(new Date())
+  const [displayUpdateTime, setDisplayUpdateTime] = useState<Date | null>(deviceUpdateTime)
   
-  // 每秒更新时间
+  // 每秒更新当前时间
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date())
@@ -26,6 +27,13 @@ export function PowerGenerationStatus({
     
     return () => clearInterval(timer)
   }, [])
+  
+  // WebSocket 数据更新时，更新展示的更新时间
+  useEffect(() => {
+    if (deviceUpdateTime) {
+      setDisplayUpdateTime(deviceUpdateTime)
+    }
+  }, [deviceUpdateTime])
   
   const isOnline = deviceData?.status === 'online'
   const deviceName = deviceData?.name || '未知设备'
@@ -68,7 +76,7 @@ export function PowerGenerationStatus({
       <div className={styles.timeInfo}>
         <div className={styles.timeItem}>
           <span className={styles.timeLabel}>更新时间:</span>
-          <span className={styles.timeValue}>{deviceUpdateTime ? formatTime(deviceUpdateTime) : '--'}</span>
+          <span className={styles.timeValue}>{displayUpdateTime ? formatTime(displayUpdateTime) : '--'}</span>
         </div>
         <div className={styles.timeItem}>
           <span className={styles.timeLabel}>当前时间:</span>

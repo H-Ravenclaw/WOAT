@@ -16,7 +16,7 @@ export const deviceData: DeviceData & { attrs: DeviceAttrWithMeta[] } = {
     { field: "a1", name: "温度", unit: "℃", value: -10.9, status: "Success", attrType: "R", collectTime: "12-03 11:20:00" },
     { field: "a2", name: "湿度", unit: "%RH", value: 35.9, status: "Success", attrType: "R", collectTime: "12-03 11:20:00" },
     { field: "a3", name: "光照度", unit: "", value: 20, status: "Success", attrType: "R", collectTime: "12-03 11:20:00" },
-    { field: "a4", name: "亮度", unit: "", value: 10, status: "Success", attrType: "R", collectTime: "12-03 11:20:00" },
+    { field: "a4", name: "光照度", unit: "", value: 10, status: "Success", attrType: "R", collectTime: "12-03 11:20:00" },
     { field: "a5", name: "日出时间", unit: "", value: 6, status: "Success", attrType: "R", collectTime: "12-03 11:20:00" },
     { field: "a6", name: "日落时间", unit: "", value: 18, status: "Success", attrType: "R", collectTime: "12-03 11:20:00" },
     { field: "a7", name: "方位角", unit: "", value: 50, status: "Success", attrType: "R", collectTime: "12-03 11:20:00" },
@@ -77,7 +77,7 @@ export const realtimeMap: Record<string, DeviceAttrWithMeta> = {
   a1: { field: "a1", name: "温度", unit: "℃", value: -10.3, attrType: "R", collectTime: "12-03 11:50:00", status: "Success" },
   a2: { field: "a2", name: "湿度", unit: "%RH", value: 35.9, attrType: "R", collectTime: "12-03 11:50:00", status: "Success" },
   a3: { field: "a3", name: "光照度", unit: "cd/m^2", value: 20, status: "Success", attrType: "R", collectTime: "12-03 11:20:00" },
-  a4: { field: "a4", name: "亮度", unit: "cd/m^2", value: 10, status: "Success", attrType: "R", collectTime: "12-03 11:20:00" },
+  a4: { field: "a4", name: "光照度", unit: "cd/m^2", value: 10, status: "Success", attrType: "R", collectTime: "12-03 11:20:00" },
   a5: { field: "a5", name: "日出时间", unit: "", value: "6:00", status: "Success", attrType: "R", collectTime: "12-03 11:20:00" },
   a6: { field: "a6", name: "日落时间", unit: "", value: "18:00", status: "Success", attrType: "R", collectTime: "12-03 11:20:00" },
   a7: { field: "a7", name: "方位角", unit: "°", value: 50, status: "Success", attrType: "R", collectTime: "12-03 11:20:00" },
@@ -113,7 +113,7 @@ const a4Statistics: SeriesData[] = [
       { name: '09:00:00', value: 12 },
       { name: '12:00:00', value: 14 },
     ],
-    name: '亮度'
+    name: '光照度'
   }
 ]
 
@@ -175,14 +175,14 @@ const baseChartsData: Record<string, ProcessedChartData> = {
   },
   a4: {
     field: 'a4',
-    name: '亮度',
+    name: '光照度对比',
     unit: 'cd/m^2',
     currentValue: 10,
     statistics: a4Statistics
   },
   mixed_a3_a4: {
     field: 'mixed_a3_a4',
-    name: '光照度 vs 亮度',
+    name: '光照度 vs 总云量',
     unit: '',
     currentValue: 0,
     statistics: [emptySeries],
@@ -194,7 +194,7 @@ const baseChartsData: Record<string, ProcessedChartData> = {
         statistics: a3Statistics
       },
       a4: {
-        name: '亮度',
+        name: '总云量',
         unit: 'cd/m^2',
         currentValue: 10,
         statistics: a4Statistics

@@ -92,6 +92,15 @@ export default defineConfig(({ mode }) => {
             '*': '/'
           }
         },
+        '/ws': {
+          target: env.VITE_API_PROXY_TARGET,
+          changeOrigin: true,
+          ws: true,
+          rewrite: (p) => p.replace(/^\/ws/, '/ws'),
+          cookieDomainRewrite: {
+            '*': 'localhost'
+          }
+        }
       } : undefined,
     }
   }

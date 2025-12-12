@@ -21,7 +21,7 @@
     .imageStatsCard {
       width: 100%;
       border-radius: 12px;
-      padding: 22px;
+      padding: 24px 20px;
       background: linear-gradient(135deg, rgba(9, 22, 48, 0.72), rgba(5, 14, 30, 0.92));
       border: 1px solid rgba(50, 135, 255, 0.35);
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 0 50px rgba(16, 92, 255, 0.2);
@@ -31,57 +31,61 @@
 
       .imageStatsHeader {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
         gap: 16px;
 
+        .cloudConditionBlock {
+          display: flex;
+          flex-direction: row;
+          align-items: flex-end;
+          gap: 6px;
+
+          .cloudConditionLabel {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            letter-spacing: 1px;
+          }
+
+          .cloudConditionValue {
+            font-size: 22px;
+            font-weight: 600;
+            color: #ffffff;
+            text-shadow: 0 0 12px rgba(92, 211, 255, 0.6);
+            transform: translateY(2px);
+          }
+        }
+
         .imageStatsTitle {
           margin: 0;
-          font-size: 18px;
-          font-weight: 600;
-          color: #5cd3ff;
-          text-shadow: 0 0 12px rgba(92, 211, 255, 0.45);
-        }
-
-        .imageStatsSubTitle {
-          display: block;
-          font-size: 12px;
-          color: rgba(255, 255, 255, 0.65);
-        }
-
-        .historyButton {
-          padding: 8px 18px;
-          border-radius: 999px;
-          border: 1px solid rgba(92, 211, 255, 0.5);
-          background: rgba(92, 211, 255, 0.1);
-          color: #5cd3ff;
-          font-size: 13px;
-          letter-spacing: 2px;
-          cursor: pointer;
-          transition: all 0.2s ease;
-
-          &:hover {
-            background: rgba(92, 211, 255, 0.2);
-            box-shadow: 0 0 12px rgba(92, 211, 255, 0.4);
-          }
+          font-size: 14px;
+          font-weight: 500;
+          color: rgba(255, 255, 255, 0.7);
+          transform: translate(6px, -14px);
         }
       }
 
       .imageStatsBody {
-        margin-top: 20px;
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-top: 28px;
+        display: flex;
+        flex-direction: column;
         gap: 16px;
+
+        .cloudAmountsRow {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 14px;
+        }
 
         .imageStatItem {
           background: rgba(255, 255, 255, 0.03);
           border: 1px solid rgba(92, 211, 255, 0.15);
           border-radius: 6px;
-          padding: 12px;
+          padding: 10px;
           text-align: center;
 
           .imageStatValue {
-            font-size: 28px;
+            font-size: 22px;
             font-weight: 600;
             color: #ffffff;
             display: block;
@@ -95,16 +99,15 @@
           }
 
           .imageStatLabel {
-            margin-top: 6px;
+            margin-top: 4px;
             display: block;
-            font-size: 12px;
+            font-size: 14px;
             color: rgba(255, 255, 255, 0.65);
             letter-spacing: 1px;
           }
         }
 
         .imageStatEmpty {
-          grid-column: 1 / -1;
           text-align: center;
           padding: 20px;
           color: rgba(255, 255, 255, 0.6);

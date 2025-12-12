@@ -9,7 +9,7 @@ export const routeTitles: Record<string, string> = {
   
   // 大屏页面
   '/screens/photovoltaic2d': '光伏智慧气象可视化大屏',
-  '/screens/asi': '全天空成像仪',
+  '/screens/asi': '全天空成像仪智慧大屏',
   '/screens/a': '光伏智慧气象可视化大屏',
   '/screens/b': '光伏智慧气象可视化大屏',
   '/screens/c': '智慧气象可视化大屏',
@@ -27,7 +27,7 @@ export const routeTitles: Record<string, string> = {
   
   // 其他
   '/demo': '演示页面',
-  '/login': '用户登录',
+  '/login': '气象数据监测云平台',
 }
 
 // 页面标题配置

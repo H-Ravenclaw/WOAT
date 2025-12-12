@@ -57,7 +57,7 @@
     margin: 4px;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    // gap: 6px;
 
     .statusDot {
       width: 8px;
@@ -112,11 +112,12 @@
 }
 
 .deviceName {
-  font-size: $font-size-sm;
+  font-size: $font-size-lg;
   font-family: monospace;
-  font-weight: bold;
-  padding: $spacing-xs;
-  color: cyan;
+  letter-spacing: 1px;
+  // font-weight: bold;
+  padding: $spacing-xs 0;
+  color: #00ff88;
 }
 
 .timeInfo {
@@ -279,72 +280,63 @@
 .stationInfo {
   padding: torem(16);
   
-  .alarmGrid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: torem(24);
-    
-    .alarmItem {
-      display: flex;
-      align-items: center;
-      gap: torem(12);
-      padding: torem(14) torem(12);
-      background: linear-gradient(135deg, rgba(0, 170, 255, 0.08) 0%, rgba(0, 170, 255, 0.03) 100%);
-      border: 1px solid rgba(0, 170, 255, 0.2);
-      border-radius: torem(8);
-      transition: all 0.3s ease;
-      
-      &:hover {
-        background: linear-gradient(135deg, rgba(0, 170, 255, 0.15) 0%, rgba(0, 170, 255, 0.08) 100%);
-        border-color: rgba(0, 170, 255, 0.4);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 170, 255, 0.2);
-      }
-      
-      .alarmIcon {
-        width: torem(45);
-        height: torem(45);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, rgb(85 255 245 / 20%) 0%, rgb(22 238 255 / 10%) 100%);
-        border: 1px solid rgba(15, 234, 224, 0.3);
-        border-radius: torem(8);
-        padding: torem(5);
-        
-        .iconPlaceholder {
-          font-size: torem(20);
-          filter: drop-shadow(0 0 4px rgba(15, 234, 224, 0.5));
+  .staffInfo {
+    width: 90%;
+    display: flex;
+    justify-content: space-between;
+    padding: $spacing-lg;
+    margin: auto;
+    margin-bottom: $spacing-md;
 
-          svg {
-            width: 40px;
-            height: 40px;
-          }
-        }
-      }
-      
-      .alarmContent {
-        flex: 1;
-        
-        .alarmTitle {
-          font-size: $font-size-sm;
-          color: #E0E0E0;
-          margin-bottom: torem(4);
-          text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-        }
-        
-        .alarmCount {
-          font-size: $font-size-xl;
-          color: #0feae0;
-          font-weight: bold;
-          text-shadow: 0 0 8px rgba(15, 234, 224, 0.6);
-          filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
-        }
-        
-        .alarmUnit {
-          color: #0feae0;
-          font-size: $font-size-md;
-          margin-left: torem(4);
+    .staffRole {
+      font-size: $font-size-xs;
+      font-weight: 500;
+      color: #0feae0;
+      margin-bottom: $spacing-xs;
+    }
+    .staffName {
+      font-size: $font-size-md;
+      color: #fff;
+      font-weight: 700;
+    }
+  }
+  // .locationInfo {
+  //   display: flex ;
+  //   justify-content: center;
+  //   gap: $spacing-md;
+  //   margin-bottom: $spacing-md;
+
+  //   .locationItem {
+  //     display: flex;
+  //     align-items: baseline;
+
+  //     .locationLabel {
+  //       font-size: $font-size-sm;
+  //       color: #fff;
+  //       margin-right: $spacing-sm;
+  //     }
+  //     .locationValue {
+  //       font-size: $font-size-3xl;
+  //       color: #0feae0;
+  //       font-weight: $font-weight-bold;
+  //     }
+  //   }
+  // }
+  .contactInfo {
+    display: flex;
+    justify-content: space-between;
+    gap: $spacing-md;
+
+    .contactSection {
+      flex: 1;
+
+      .contactTitle {
+        font-size: 11px;
+        color: #ccc;
+        margin-bottom: $spacing-sm;
+
+        .contactValue {
+          font-size: $font-size-xs;
         }
       }
     }

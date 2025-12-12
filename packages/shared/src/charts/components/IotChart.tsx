@@ -106,12 +106,13 @@ export const IotChart: React.FC<IotChartProps> = ({
       return [{ name: name || '对比', data: points }]
     }
 
-    // 玫瑰图的多字段模式：使用 compareData 的当前值作为扇区数据
+    // 玫瑰图的多字段模式：使用 compareData 的当前值作为扇区数据，并在名称中附带单位
     if ((chartType === 'rose' || chartType === 'pie') && Array.isArray(fields) && fields.length) {
       const points = fields.map((f) => {
         const meta = compareData?.[f]
+        const unitSuffix = meta?.unit ? `(${meta.unit})` : ''
         return {
-          name: meta?.name || f,
+          name: `${meta?.name || f}${unitSuffix}`,
           value: Number(meta?.currentValue ?? 0)
         }
       })

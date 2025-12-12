@@ -67,6 +67,15 @@ export default defineConfig(({ mode }) => {
               console.log(`[Admin Proxy] ${req.method} ${req.url} -> ${env.VITE_API_PROXY_TARGET}${req.url}`)
             })
           }
+        },
+        '/ws': {
+          target: env.VITE_API_PROXY_TARGET,
+          changeOrigin: true,
+          ws: true,
+          rewrite: (p) => p.replace(/^\/ws/, '/ws'),
+          cookieDomainRewrite: {
+            '*': 'localhost'
+          }
         }
       } : undefined
     }

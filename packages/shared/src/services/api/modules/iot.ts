@@ -284,7 +284,7 @@ export const dashboardApi = {
   uploadThumbnail: (file: File) => {
     const formData = new FormData()
     formData.append('file', file)
-    return apiClient.post<{ url: string }>('/common/upload', formData, {
+    return apiClient.post<{ url: string }>('/common/upload/dashboard', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     })
   }
@@ -321,13 +321,27 @@ export const collectDataApi = {
 // ========================================
 
 export const allSkyImagerApi = {
+  // 获取最新数据
+  getLatest: (params: any) => apiClient.get<any>('/skydata/getOne', { params }),
+  
+  // 当日数据查询
+  getDayList: (params: any) => apiClient.get<any>('/skydata/dayList', { params }),
+  
   // 历史数据查询 - 使用不同的接口
   getHistoryData: (params: any) => apiClient.get<any>('/skydata/page', { params }),
   
   // 导出数据 - 使用不同的接口
   exportData: (params: any, deviceName?: string) => {
-    const fileName = deviceName ? `${deviceName}历史数据.xlsx` : 'allsky_imager_data.xlsx'
+    const fileName = '全天空成像仪历史数据.xlsx'
+    // const fileName = deviceName ? `${deviceName}历史数据.xlsx` : 'allsky_imager_data.xlsx'
     return apiClient.download('/skydata/export/excel', fileName, { params })
+  },
+
+  // 导出当日图片（打包为压缩文件）
+  exportTodayImages: (params: any, queryDate?: string) => {
+    const suffix = queryDate ? `-${queryDate}` : ''
+    const fileName = `全天空成像仪每日图片${suffix}.zip`
+    return apiClient.download('/skydata/export/today-images', fileName, { params })
   }
 }
 
@@ -507,11 +521,21 @@ export const iotService = {
     collectDataApi.export(params, deviceName),
   
   // AllSkyImager 专用方法
+  getAllSkyImagerLatest: (params: any) =>
+    allSkyImagerApi.getLatest(params),
+  
+  getAllSkyImagerDayList: (params: any) =>
+    allSkyImagerApi.getDayList(params),
+  
   getAllSkyImagerHistoryData: (params: any) =>
     allSkyImagerApi.getHistoryData(params),
   
   exportAllSkyImagerData: (params: any, deviceName?: string) =>
     allSkyImagerApi.exportData(params, deviceName),
+  
+  // 导出 AllSkyImager 当日图片
+  exportAllSkyImagerTodayImages: (params: any, queryDate?: string) =>
+    allSkyImagerApi.exportTodayImages(params, queryDate),
   
   // 获取实时设备列表
   getRealtimeDevices: (params?: SearchParams) => 

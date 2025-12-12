@@ -27,9 +27,6 @@ export function PowerGenerationStatus({
     return () => clearInterval(timer)
   }, [])
   
-  const isOnline = deviceData?.status === 'online'
-  const deviceName = deviceData?.name || '未知设备'
-  
   const formatTime = (date: Date) => {
     return date.toLocaleString('zh-CN', {
       year: 'numeric',
@@ -54,13 +51,10 @@ export function PowerGenerationStatus({
       
       <div className={styles.deviceStatus}>
         <div>
-          <div className={styles.deviceName}>全天空成像仪</div>
           {/* <div className={styles.deviceName}>{deviceName}</div> */}
           <div className={styles.statusIndicator}>
-            <div className={`${styles.statusDot} ${isOnline ? styles.online : styles.offline}`}></div>
-            <span style={{ color: isOnline ? '#00ff88' : '#ff6666' }}>
-              {isOnline ? '设备在线' : '设备离线'}
-            </span>
+            <div className={`${styles.statusDot} ${styles.online}`}></div>
+            <span className={ styles.deviceName }>全天空成像仪</span>
           </div>
         </div>
         <div className={styles.deviceCount}>共 1 台</div>
