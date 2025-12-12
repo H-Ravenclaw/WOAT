@@ -3,7 +3,7 @@ import { iotService, StatisticsData, DeviceAttr, DeviceData } from '../services'
 import { SeriesData } from '../charts/types'
 import dayjs from 'dayjs'
 
-interface ChartFieldConfig {
+export interface ChartFieldConfig {
   field: string
   chartType?: 'line' | 'area' | 'bar' | 'pie' | 'rose' | 'graph' | 'mixed'
   preset?: string
@@ -18,7 +18,7 @@ interface ChartFieldConfig {
   }
 }
 
-interface ProcessedChartData {
+export interface ProcessedChartData {
   field: string
   name: string
   unit?: string

@@ -9,6 +9,7 @@ export const routeTitles: Record<string, string> = {
   
   // 大屏页面
   '/screens/photovoltaic2d': '光伏智慧气象可视化大屏',
+  '/screens/asi': '全天空成像仪',
   '/screens/a': '光伏智慧气象可视化大屏',
   '/screens/b': '光伏智慧气象可视化大屏',
   '/screens/c': '智慧气象可视化大屏',

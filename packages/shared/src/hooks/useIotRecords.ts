@@ -68,13 +68,13 @@ export function useIotRecords(options: UseIotRecordsOptions = {}): UseIotRecords
   }, [onError])
 
   // 导出记录
-  const exportRecords = useCallback(async (params: Omit<RequestRecordsParams, 'current' | 'size'>) => {
+  const exportRecords = useCallback(async (params: Omit<RequestRecordsParams, 'current' | 'size'> & { deviceName?: string }) => {
     try {
       setLoading(true)
       setError(null)
       
-      const response = await iotService.exportCollectData(params)
-      // TODO: 实现下载逻辑，根据实际API返回格式调整
+      const { deviceName, ...apiParams } = params
+      await iotService.exportCollectData(apiParams, deviceName)
     } catch (err) {
       const error = err instanceof Error ? err : new Error('Failed to export records')
       setError(error)
@@ -112,10 +112,11 @@ export function useIotRecords(options: UseIotRecordsOptions = {}): UseIotRecords
 export function useHistoryRecordsController(params: {
   uid?: string
   keyPoint?: string
+  deviceName?: string
   defaultRangeHours?: number
   onError?: (e: Error) => void
 }) {
-  const { uid, keyPoint, defaultRangeHours = 24, onError } = params
+  const { uid, keyPoint, deviceName, defaultRangeHours = 24, onError } = params
   const { records, loading, error, pagination, fetchRecords, exportRecords, clearRecords } = useIotRecords({ onError })
 
   const [visible, setVisible] = useState(false)
@@ -180,8 +181,17 @@ export function useHistoryRecordsController(params: {
 
   const exp = useCallback(() => {
     if (!uid || !keyPoint || !start || !end) return
-    exportRecords({ uid, keyPoint, startTime: start, endTime: end, startTimestamp: start, endTimestamp: end, order: 'desc' })
-  }, [uid, keyPoint, start, end, exportRecords])
+    exportRecords({ 
+      uid, 
+      keyPoint, 
+      startTime: start, 
+      endTime: end, 
+      startTimestamp: start, 
+      endTimestamp: end, 
+      order: 'desc',
+      deviceName 
+    } as any)
+  }, [uid, keyPoint, start, end, deviceName, exportRecords])
 
   const changePage = useCallback((next: number) => {
     if (!start || !end) return

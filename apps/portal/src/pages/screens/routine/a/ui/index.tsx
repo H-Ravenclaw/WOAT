@@ -84,6 +84,7 @@ export default function UI() {
   const historyRecordsController = useHistoryRecordsController({
     uid: deviceData?.uid,
     keyPoint,
+    deviceName: deviceData?.name,
     defaultRangeHours: 24,
     onError: (e) => console.error('Records error:', e)
   });

@@ -310,7 +310,25 @@ export const collectTaskApi = {
 export const collectDataApi = {
   list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/iot/collectData/view', { params }),
   getPageList: (params: any) => apiClient.get<any>('/iot/collectData/pageList', { params }),
-  export: (params: any) => apiClient.download('/iot/collectData/export', 'collect_data.xlsx', { params })
+  export: (params: any, deviceName?: string) => {
+    const fileName = deviceName ? `${deviceName}历史记录.xlsx` : 'collect_data.xlsx'
+    return apiClient.download('/iot/collectData/export', fileName, { params })
+  }
+}
+
+// ========================================
+// AllSkyImager 专用接口
+// ========================================
+
+export const allSkyImagerApi = {
+  // 历史数据查询 - 使用不同的接口
+  getHistoryData: (params: any) => apiClient.get<any>('/skydata/page', { params }),
+  
+  // 导出数据 - 使用不同的接口
+  exportData: (params: any, deviceName?: string) => {
+    const fileName = deviceName ? `${deviceName}历史数据.xlsx` : 'allsky_imager_data.xlsx'
+    return apiClient.download('/skydata/export/excel', fileName, { params })
+  }
 }
 
 // ========================================
@@ -485,8 +503,15 @@ export const iotService = {
     collectDataApi.getPageList(params),
   
   // 导出数据
-  exportCollectData: (params: any) => 
-    collectDataApi.export(params),
+  exportCollectData: (params: any, deviceName?: string) => 
+    collectDataApi.export(params, deviceName),
+  
+  // AllSkyImager 专用方法
+  getAllSkyImagerHistoryData: (params: any) =>
+    allSkyImagerApi.getHistoryData(params),
+  
+  exportAllSkyImagerData: (params: any, deviceName?: string) =>
+    allSkyImagerApi.exportData(params, deviceName),
   
   // 获取实时设备列表
   getRealtimeDevices: (params?: SearchParams) => 
@@ -495,5 +520,3 @@ export const iotService = {
 
 // 别名导出，兼容旧代码
 export const iotApi = iotService
-
-

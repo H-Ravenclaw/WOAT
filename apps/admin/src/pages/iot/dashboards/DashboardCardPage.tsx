@@ -234,10 +234,10 @@ const DashboardCardPage: React.FC = () => {
       if (editMode === 'add') {
         await dashboardApi.create(data)
         message.success('新增成功')
-      } else {
+      } else if (selectedDashboard) {
         await dashboardApi.update({
+          ...selectedDashboard,
           ...data,
-          id: selectedDashboard!.id,
         })
         message.success('修改成功')
       }
@@ -296,12 +296,26 @@ const DashboardCardPage: React.FC = () => {
   }
 
   const handleAssignUserSubmit = async (userId: string | number, userAccount: string) => {
+    if (!selectedDashboard) return
+
+    const existingDeviceNames = selectedDashboard.deviceNames && selectedDashboard.deviceNames.length > 0
+      ? selectedDashboard.deviceNames
+      : (selectedDashboard.deviceName
+          ? selectedDashboard.deviceName.split(',').map(name => name.trim()).filter(Boolean)
+          : [])
+
+    const payload = {
+      ...selectedDashboard,
+      userId,
+      userAccount,
+      createBy: userId,
+      userName: userAccount,
+      deviceNames: existingDeviceNames,
+      deviceName: existingDeviceNames.join(','),
+    }
+
     try {
-      await dashboardApi.update({
-        id: selectedDashboard!.id,
-        userId,
-        userAccount,
-      })
+      await dashboardApi.update(payload)
       message.success('分配用户成功')
       setAssignUserVisible(false)
       loadData()

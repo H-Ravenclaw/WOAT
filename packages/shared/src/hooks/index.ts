@@ -19,6 +19,7 @@ export { useIotRealtime } from './useIotRealtime'
 export { useIotChartsData, useRealtimeCompareDataInjector } from './useIotChartsData'
 export { useIotStatistics } from './useIotStatistics'
 export { useIotRecords, useHistoryRecordsController } from './useIotRecords'
+export { useAllSkyImagerHistoryRecords, useAllSkyImagerHistoryRecordsController } from './useAllSkyImagerHistoryRecords'
 export { useRouteHttp } from './useRouteHttp'
 export { useWeatherData } from './useWeatherData'
 

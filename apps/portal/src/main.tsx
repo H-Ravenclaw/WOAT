@@ -15,6 +15,7 @@ async function bootstrap() {
   await startMswIfNeeded()
   
   const st = useAuthStore.getState()
+  const publicRoutes = ['/login', '/screens/asi', '/dashboard/screens/asi']
   
   // 🔥 Portal 应用逻辑：
   // 1. 验证 Cookie 是否有效（从 Admin 跳转回来时需要保持登录状态）
@@ -31,7 +32,7 @@ async function bootstrap() {
       sessionMode: 'cookie',
       validateOnBoot: config.auth.validateOnBoot,
       // 登录页是公开路由，跳过验证
-      publicRoutes: ['/login'],
+      publicRoutes,
       fetchMe: async () => {
         try {
           const user = await fetchMe()
@@ -51,7 +52,8 @@ async function bootstrap() {
     })
     
     // 如果不在登录页且认证失败，确保状态已清除
-    if (!isLoginPage && !ok) {
+    const isPublicRoute = publicRoutes.some(route => currentPath.startsWith(route))
+    if (!isPublicRoute && !ok) {
       st.logout()
     }
   } catch (error) {

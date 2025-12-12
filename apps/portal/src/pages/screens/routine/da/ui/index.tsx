@@ -136,6 +136,7 @@ export default function PhotovoltaicUI() {
   const history = useHistoryRecordsController({
     uid: deviceData?.uid,
     keyPoint: keyPoint,
+    deviceName: deviceData?.name,
     defaultRangeHours: 24,
   })
 

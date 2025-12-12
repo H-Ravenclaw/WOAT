@@ -5,7 +5,7 @@
  */
 
 import React, { useState, useEffect } from 'react'
-import { AdminPageWrapper, deviceGroupApi, MapSelector } from '@shared'
+import { AdminPageWrapper, deviceGroupApi, MapSelector, AssignUserModal } from '@shared'
 import { 
   Button, 
   Space, 
@@ -31,7 +31,8 @@ import {
   DeleteOutlined,
   AppstoreAddOutlined,
   ReloadOutlined,
-  EnvironmentOutlined
+  EnvironmentOutlined,
+  UserOutlined
 } from '@ant-design/icons'
 import type { DataNode } from 'antd/es/tree'
 import type { Key } from 'react'
@@ -50,6 +51,7 @@ interface DeviceGroup {
   deviceCount?: number           // 设备数量（可选）
   tenantName?: string
   userName?: string
+  createBy?: string | number | null
   createTime?: string
   children?: DeviceGroup[]
 }
@@ -64,7 +66,8 @@ const DeviceGroupListPage: React.FC = () => {
   const [form] = Form.useForm()
   const [editingGroup, setEditingGroup] = useState<DeviceGroup | null>(null)
   const [parentGroup, setParentGroup] = useState<DeviceGroup | null>(null)
-  
+  const [assignUserVisible, setAssignUserVisible] = useState(false)
+
   // 地图选择器状态
   const [mapVisible, setMapVisible] = useState(false)
   const [mapCenter, setMapCenter] = useState<[number, number]>([117.964498, 24.510099])
@@ -338,6 +341,35 @@ const DeviceGroupListPage: React.FC = () => {
     ? findNodeData(selectedKeys[0], treeData)
     : null
 
+  const handleOpenAssignUser = () => {
+    if (!selectedGroup) return
+    setAssignUserVisible(true)
+  }
+
+  const handleAssignUserSubmit = async (userId: string | number, userAccount: string) => {
+    if (!selectedGroup) return
+
+    try {
+      const payload = {
+        ...selectedGroup,
+        createBy: userId,
+        userName: userAccount,
+      }
+
+      const response = await deviceGroupApi.saveOrUpdate(payload)
+      if (response.success) {
+        message.success('分配用户成功')
+        setAssignUserVisible(false)
+        loadGroups()
+      } else {
+        showErrorMessage(message, null, response.message || '分配用户失败')
+      }
+    } catch (error) {
+      console.error('分配用户失败:', error)
+      showErrorMessage(message, error, '分配用户失败')
+    }
+  }
+
   return (
     <AdminPageWrapper
       title="设备分组"
@@ -428,6 +460,14 @@ const DeviceGroupListPage: React.FC = () => {
                         </Button>
                       </Popconfirm>
                     </PermissionWrapper>
+                    <PermissionButton
+                      permission="device-groups:assign"
+                      type="default"
+                      icon={<UserOutlined />}
+                      onClick={handleOpenAssignUser}
+                    >
+                      分配用户
+                    </PermissionButton>
                   </Space>
                 </div>
               </div>
@@ -531,6 +571,20 @@ const DeviceGroupListPage: React.FC = () => {
         onClose={handleCloseMap}
         onSelect={handleMapSelect}
         center={mapCenter}
+      />
+
+      {/* 分配用户弹窗 */}
+      <AssignUserModal
+        visible={assignUserVisible}
+        entity={selectedGroup ? { id: selectedGroup.id, name: selectedGroup.name } : null}
+        entityType="设备分组"
+        entityFields={[
+          { label: '分组ID', value: selectedGroup?.id ?? '-' },
+          { label: '所属租户', value: selectedGroup?.tenantName ?? '-' },
+        ]}
+        currentUser={selectedGroup?.userName}
+        onOk={handleAssignUserSubmit}
+        onCancel={() => setAssignUserVisible(false)}
       />
     </AdminPageWrapper>
   )

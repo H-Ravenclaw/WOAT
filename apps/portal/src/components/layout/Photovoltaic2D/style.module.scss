@@ -8,7 +8,7 @@
   .content {
     display: grid;
     grid-template-columns: 1fr 2fr 1fr;
-    gap: torem(40);
+    gap: torem(24);
     min-height: 0; // 重要：允许子元素滚动
   }
   
@@ -27,7 +27,7 @@
   
   // 中间内容区
   .centerSection {
-    width: 900px;
+    width: 920px;
   }
   
   // 右侧图表区

@@ -19,6 +19,7 @@ const Noise = lazy(() => import('@/pages/moonscape/Noise'))
 const Landscape = lazy(() => import('@/pages/moonscape/Landscape'))
 const Login = lazy(() => import('@/pages/login'))
 const Photovoltaic2D = lazy(() => import('@/pages/screens/Scenes/Photovoltaic2D'))
+const AllSkyImager = lazy(() => import('@/pages/screens/Scenes/AllSkyImager'))
 const RoutineA = lazy(() => import('@/pages/screens/Routine/a'))
 const RoutineB = lazy(() => import('@/pages/screens/Routine/b'))
 const RoutineC = lazy(() => import('@/pages/screens/Routine/c'))
@@ -62,6 +63,7 @@ export function AppRouter() {
       <Routes>
         {/* Public routes */}
         <Route path="/login" element={<Login />} />
+        <Route path="/screens/asi" element={<AppLayout><AllSkyImager /></AppLayout>} />
         
         {/* Root path - redirect to login, never auto-redirect to Admin */}
         {/* 🔥 让 Login 组件在登录成功后手动跳转到 Admin */}
@@ -82,6 +84,7 @@ export function AppRouter() {
           </Route>
           <Route path="/screens">
             <Route path="photovoltaic2d" element={<Photovoltaic2D />} />
+            {/* <Route path="asi" element={<AllSkyImager />} /> */}
             <Route path="a" element={<RoutineA />} />
             <Route path="b" element={<RoutineB />} />
             <Route path="c" element={<RoutineC />} />

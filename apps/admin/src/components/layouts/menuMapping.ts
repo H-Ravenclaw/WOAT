@@ -66,6 +66,7 @@ export const backendPermToFrontendKeyMap: Record<string, string> = {
   'iot:deviceGroup:add': 'device-groups:add',
   'iot:deviceGroup:edit': 'device-groups:edit',
   'iot:deviceGroup:del': 'device-groups:delete',
+  'iot:deviceGroup:assign': 'device-groups:assign',
   
   // 大屏管理
   'iot:dashboard:view': 'dashboards:view',
@@ -235,6 +236,7 @@ export const actionIdMapping: Record<string, number> = {
   'device-groups:add': 1369,
   'device-groups:edit': 1370,
   'device-groups:delete': 1371,
+  'device-groups:assign': 1528,
   
   // 大屏管理 id: 1483
   'dashboards:view': 1520,
@@ -521,6 +523,7 @@ export const menuActionsMap: Record<string, Array<{ key: string; label: string }
     { key: 'device-groups:add', label: '新增' },
     { key: 'device-groups:edit', label: '编辑' },
     { key: 'device-groups:delete', label: '删除' },
+    { key: 'device-groups:assign', label: '分配用户' },
   ],
   'dashboards': [
     { key: 'dashboards:view', label: '查看' },

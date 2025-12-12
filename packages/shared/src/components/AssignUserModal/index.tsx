@@ -116,31 +116,37 @@ export const AssignUserModal: React.FC<AssignUserModalProps> = ({
           column={2} 
           size="small" 
           style={{ marginBottom: '20px' }}
-          items={[
-            {
-              key: 'name',
-              label: `${entityType}名称`,
-              span: entityFields.length > 0 ? 1 : 2,
-              children: <strong>{entity.name}</strong>
-            },
-            // 动态渲染额外字段
-            ...entityFields.map((field, index) => ({
-              key: `field-${index}-${field.label}`,
-              label: field.label,
-              span: 1,
-              children: field.value
-            })),
-            {
-              key: 'currentUser',
-              label: '当前所属用户',
-              span: 2,
-              children: currentUser ? (
-                <Tag color="blue" icon={<UserOutlined />}>{currentUser}</Tag>
-              ) : (
-                <span style={{ color: '#999' }}>未分配</span>
-              )
-            }
-          ]}
+          items={(() => {
+            const extraFieldItems = entityFields.map((field, index) => {
+              const isLastOdd = entityFields.length % 2 === 1 && index === entityFields.length - 1
+              return {
+                key: `field-${index}-${field.label}`,
+                label: field.label,
+                span: isLastOdd ? 2 : 1,
+                children: field.value
+              }
+            })
+
+            return [
+              {
+                key: 'name',
+                label: `${entityType}名称`,
+                span: 2,
+                children: <strong>{entity.name}</strong>
+              },
+              ...extraFieldItems,
+              {
+                key: 'currentUser',
+                label: '当前所属用户',
+                span: 2,
+                children: currentUser ? (
+                  <Tag color="blue" icon={<UserOutlined />}>{currentUser}</Tag>
+                ) : (
+                  <span style={{ color: '#999' }}>未分配</span>
+                )
+              }
+            ]
+          })()}
         />
         
         <Divider style={{ margin: '16px 0' }} />

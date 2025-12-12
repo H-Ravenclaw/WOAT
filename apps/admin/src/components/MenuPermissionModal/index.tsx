@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect, useMemo } from 'react'
-import { Modal, Tree, Checkbox, Space, Button, Spin, message } from 'antd'
+import { Modal, Tree, Checkbox, Space, Button, Spin, App } from 'antd'
 import type { DataNode } from 'antd/es/tree'
 import { menuItems as allMenuItems } from '@/components/layouts/menuConfig'
 import { 
@@ -29,6 +29,7 @@ export const MenuPermissionModal: React.FC<MenuPermissionModalProps> = ({
   onClose,
   onSuccess
 }) => {
+  const { message } = App.useApp()
   const [loading, setLoading] = useState(false)
   const [checkedKeys, setCheckedKeys] = useState<React.Key[]>([])
   const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([])
@@ -37,9 +38,7 @@ export const MenuPermissionModal: React.FC<MenuPermissionModalProps> = ({
 
   // 转换前端菜单配置为Tree组件需要的格式，包含操作权限
   const treeData = useMemo(() => {
-    // 定义不显示的菜单（已注释掉的菜单）
-    const hiddenMenuKeys = ['delivery', 'message-config', 'delivery-target', 'delivery-record']
-    
+    const hiddenMenuKeys: string[] = ['delivery', 'message-config', 'delivery-target', 'delivery-record']
     const forcedLeafKeys = new Set(['devices', 'gateways'])
 
     const convertMenuToTreeData = (items: any[]): DataNode[] => {
@@ -98,6 +97,17 @@ export const MenuPermissionModal: React.FC<MenuPermissionModalProps> = ({
     return keys
   }
 
+  const findNodeInTree = (data: DataNode[], targetKey: React.Key): DataNode | undefined => {
+    for (const node of data) {
+      if (node.key === targetKey) return node
+      if (node.children) {
+        const found = findNodeInTree(node.children, targetKey)
+        if (found) return found
+      }
+    }
+    return undefined
+  }
+
   // 加载角色已有的菜单权限
   const loadRoleMenus = async () => {
     if (!roleId) return
@@ -109,16 +119,18 @@ export const MenuPermissionModal: React.FC<MenuPermissionModalProps> = ({
       
       // 将后端菜单ID转换为前端菜单key
       const frontendKeys = convertIdsToKeys(menuIds)
-      setCheckedKeys(frontendKeys)
+      const treeKeySet = new Set(getAllKeys(treeData))
+      const visibleKeys = frontendKeys.filter(key => treeKeySet.has(key))
+      setCheckedKeys(visibleKeys)
       
-      const mappedIds = new Set(convertKeysToMenuIds(frontendKeys))
+      const mappedIds = new Set(convertKeysToMenuIds(visibleKeys))
       const extraMenuIds = menuIds.filter((id: number) => !mappedIds.has(id))
       setRetainedMenuIds(extraMenuIds)
       
       // 展开所有有权限的父节点
-      const parentKeys = frontendKeys.filter(key => {
-        const item = allMenuItems?.find((menu: any) => menu.key === key)
-        return item && 'children' in item && item.children && item.children.length > 0
+      const parentKeys = visibleKeys.filter(key => {
+        const node = findNodeInTree(treeData, key)
+        return node && node.children && node.children.length > 0
       })
       setExpandedKeys(parentKeys)
     } catch (error) {

@@ -115,13 +115,13 @@ export const DashboardDetailDrawer: React.FC<DashboardDetailDrawerProps> = ({
   // 提交修改设备
   const handleSubmitDevice = useCallback(async () => {
     if (!dashboard) return
-    
+
     try {
       const values = await form.validateFields()
       const deviceNames = Array.isArray(values.deviceNames) ? values.deviceNames : []
-      
+
       await dashboardApi.update({
-        id: dashboard.id,
+        ...dashboard,
         deviceName: deviceNames.join(','),
         deviceNames,
       })
@@ -159,10 +159,18 @@ export const DashboardDetailDrawer: React.FC<DashboardDetailDrawerProps> = ({
   const handleAssignUserSubmit = useCallback(async (userId: string | number, userAccount: string) => {
     if (!dashboard) return
     try {
+      const deviceNames = dashboard.deviceNames && dashboard.deviceNames.length > 0
+        ? dashboard.deviceNames
+        : (dashboard.deviceName ? dashboard.deviceName.split(',').map(name => name.trim()).filter(Boolean) : [])
+
       await dashboardApi.update({
-        id: dashboard.id,
+        ...dashboard,
         userId,
         userAccount,
+        createBy: userId,
+        userName: userAccount,
+        deviceNames,
+        deviceName: deviceNames.join(','),
       })
       message.success('分配用户成功')
       setAssignUserVisible(false)

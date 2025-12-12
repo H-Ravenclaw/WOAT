@@ -98,6 +98,7 @@ export function useIotRealtime(options: UseIotRealtimeOptions = {}): UseIotRealt
 
   // 连接方法
   const connect = useCallback((deviceUid: string, panelData?: Record<string, DeviceAttr>) => {
+    console.log("connect")
     // 清理之前的连接
     disconnect()
     
@@ -113,6 +114,7 @@ export function useIotRealtime(options: UseIotRealtimeOptions = {}): UseIotRealt
     try {
       // 状态连接 (type=2)
       const statusWs = new WebSocket(`${baseUrl}?uid=${deviceUid}&type=2`)
+      console.log("statusWs", statusWs)
       
       statusWs.addEventListener('open', handleStatusOpen)
       statusWs.addEventListener('close', handleStatusClose)
