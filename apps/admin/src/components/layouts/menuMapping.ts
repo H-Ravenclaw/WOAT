@@ -111,6 +111,12 @@ export const backendPermToFrontendKeyMap: Record<string, string> = {
   'iot:deliveryRecord:view': 'delivery-record:view',
   'iot:deliveryRecord:export': 'delivery-record:export',
   'iot:deliveryRecord:detail': 'delivery-record:detail',
+
+  // 密钥管理
+  'core:api-keys:view': 'api-keys:view',
+  'core:api-keys:add': 'api-keys:add',
+  'core:api-keys:edit': 'api-keys:edit',
+  'core:api-keys:del': 'api-keys:delete',
 }
 
 /**
@@ -163,6 +169,7 @@ export const menuIdMapping: Record<string, number> = {
   'users': 1060,  // 用户管理菜单ID
   'roles': 1065,
   'orgs': 1108,
+  'api-keys': 1529,  // 密钥管理菜单ID
 }
 
 export const menuKeyMapping: Record<number, string> = Object.entries(menuIdMapping).reduce(
@@ -205,6 +212,12 @@ export const actionIdMapping: Record<string, number> = {
   'orgs:add': 1113,
   'orgs:edit': 1115,
   'orgs:delete': 1114,
+  
+  // 密钥管理 id: 1529
+  'api-keys:view': 1530,
+  'api-keys:add': 1531,
+  'api-keys:edit': 1532,
+  'api-keys:delete': 1533,
   
   // 产品配置（菜单ID: 1266）
   'products:view': 1267,
@@ -487,6 +500,12 @@ export const menuActionsMap: Record<string, Array<{ key: string; label: string }
     { key: 'orgs:add', label: '新增' },
     { key: 'orgs:edit', label: '编辑' },
     { key: 'orgs:delete', label: '删除' },
+  ],
+  'api-keys': [
+    { key: 'api-keys:view', label: '查询' },
+    { key: 'api-keys:add', label: '新增' },
+    { key: 'api-keys:edit', label: '修改' },
+    { key: 'api-keys:delete', label: '删除' },
   ],
   'products': [
     { key: 'products:view', label: '查看' },

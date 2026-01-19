@@ -71,19 +71,28 @@ export function useIotRealtime(options: UseIotRealtimeOptions = {}): UseIotRealt
   const handleRealtimeMessage = useCallback((event: MessageEvent) => {
     try {
       const response = JSON.parse(event.data)
-      if (typeof response === 'object') {
-        const { type, value: data } = response as {
-          type?: string
-          value?: Record<string, any>
+      if (typeof response === 'object' && response !== null) {
+        let data: Record<string, any> | undefined
+
+        const typed = response as { type?: string; value?: Record<string, any> }
+
+        if (typeof typed.type === 'string') {
+          const { type, value } = typed
+          if (type === 'model' && value) {
+            data = value
+          } else {
+            return
+          }
+        } else {
+          data = response as Record<string, any>
         }
-        
-        if (type === 'model' && data) {
-          // 使用统一的数据处理函数
+
+        if (data) {
           const processedData = processWebSocketRealtimeData(
-            data, 
+            data,
             panelDataRef.current
           )
-          
+
           setRealtimeMap(processedData)
           onRealtimeDataRef.current?.(processedData)
         }

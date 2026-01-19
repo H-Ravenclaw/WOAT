@@ -107,6 +107,22 @@ export const processWebSocketRealtimeData = (
       
       // 4. 格式化数值
       processedData[key] = formatIotValue(deviceAttr, config)
+    } else if (typeof item !== 'undefined' && item !== null) {
+      // 支持简单键值结构，例如 { temperature: '25.3', image1Url: '/file/xxx' }
+      const field = key
+
+      const panelInfo = panelData?.[field]
+      const name = panelInfo?.name || field
+      const unit = panelInfo?.unit || ''
+
+      const deviceAttr: DeviceAttr = {
+        field,
+        name,
+        unit,
+        value: item,
+      } as DeviceAttr
+
+      processedData[key] = formatIotValue(deviceAttr, config)
     }
   }
   

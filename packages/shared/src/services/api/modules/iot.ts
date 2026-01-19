@@ -341,7 +341,10 @@ export const allSkyImagerApi = {
   exportTodayImages: (params: any, queryDate?: string) => {
     const suffix = queryDate ? `-${queryDate}` : ''
     const fileName = `全天空成像仪每日图片${suffix}.zip`
-    return apiClient.download('/skydata/export/today-images', fileName, { params })
+    return apiClient.download('/skydata/export/today-images', fileName, {
+      params,
+      timeout: 300000,
+    })
   }
 }
 

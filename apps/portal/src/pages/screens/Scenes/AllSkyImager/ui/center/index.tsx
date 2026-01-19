@@ -156,7 +156,7 @@ export function Center ({ realtimeMap, onHistoryClick, imageUrls = [] }: CenterP
             setExporting(true)
             const today = exportDate.format('YYYY-MM-DD')
             await iotService.exportAllSkyImagerTodayImages({
-              myId: 'cloud3',
+              sn: 'Hy0251213130535',
               today,
             }, today)
             setExportModalVisible(false)

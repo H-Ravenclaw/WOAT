@@ -6,7 +6,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { SmartCrudPage, AdminPageWrapper, productApi, AssignUserModal } from '@shared'
 import { Button, Space, Tag, Divider, App } from 'antd'
-import { PlusOutlined, ReloadOutlined, EditOutlined, MoreOutlined, UserOutlined } from '@ant-design/icons'
+import { PlusOutlined, ReloadOutlined, EditOutlined, EyeOutlined, UserOutlined } from '@ant-design/icons'
 import type { TableColumn, FormFieldConfig, SearchFieldConfig } from '@shared'
 import { ProductDetailDrawer, ModelConfigDrawer } from './components'
 import type { Product } from './types'
@@ -298,10 +298,10 @@ export function ProductListPage() {
       <Button
         type="link"
         size="small"
-        icon={<MoreOutlined />}
+        icon={<EyeOutlined />}
         onClick={() => handleShowMore(record)}
       >
-        更多
+        详情
       </Button>
     </Space>
   )

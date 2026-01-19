@@ -3,69 +3,66 @@
  * 采用 产品 → 网关 → 设备 的卡片嵌套展示
  */
 
-import React, { useState, useEffect } from 'react'
-import {
-  AdminPageWrapper, 
-  deviceApi, 
-  productApi, 
-  dtuApi,
-  useProductOptions,
-  useDeviceGroupOptions,
-  AssignUserModal,
-  useHistoryRecordsController,
-  HistoryRecordsModal,
-  iotService
-} from '@shared'
-import { PermissionButton, PermissionWrapper } from '@/components/PermissionButton'
-import { useAuthStore } from '@/services/store/authStore'
 import { hasActionPermission } from '@/components/layouts/menuMapping'
+import { PermissionButton } from '@/components/PermissionButton'
+import { useAuthStore } from '@/services/store/authStore'
 import { showErrorMessage } from '@/shared'
 import {
-  Card, 
-  Row, 
-  Col, 
-  Badge, 
-  Tag, 
-  Space, 
-  Button, 
-  Statistic, 
-  Progress,
+  ApiOutlined,
+  AppstoreOutlined,
+  ArrowsAltOutlined,
+  ClockCircleOutlined,
+  ClusterOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  EyeOutlined,
+  FolderOutlined,
+  HistoryOutlined,
+  PlusOutlined,
+  ReloadOutlined,
+  SearchOutlined,
+  ShrinkOutlined,
+  SignalFilled,
+  UpOutlined,
+  UserOutlined
+} from '@ant-design/icons'
+import {
+  AdminPageWrapper,
+  AssignUserModal,
+  deviceApi,
+  dtuApi,
+  HistoryRecordsModal,
+  iotService,
+  productApi,
+  useDeviceGroupOptions,
+  useHistoryRecordsController,
+  useProductOptions
+} from '@shared'
+import {
+  App,
   Avatar,
-  Tooltip,
+  Badge,
+  Button,
+  Card,
+  Col,
+  Collapse,
   Empty,
-  Spin,
+  Form,
   Input,
   InputNumber,
-  Select,
-  Collapse,
-  App,
   Modal,
-  Form,
-  TreeSelect,
-  Popconfirm
+  Popconfirm,
+  Progress,
+  Row,
+  Select,
+  Space,
+  Spin,
+  Statistic,
+  Tag,
+  Tooltip,
+  TreeSelect
 } from 'antd'
-import {
-  AppstoreOutlined,
-  ClusterOutlined,
-  ApiOutlined,
-  ReloadOutlined,
-  UserOutlined,
-  SignalFilled,
-  ThunderboltOutlined,
-  ClockCircleOutlined,
-  SearchOutlined,
-  FilterOutlined,
-  EyeOutlined,
-  MoreOutlined,
-  UpOutlined,
-  ShrinkOutlined,
-  ArrowsAltOutlined,
-  FolderOutlined,
-  PlusOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  HistoryOutlined
-} from '@ant-design/icons'
+import React, { useEffect, useState } from 'react'
 import { DeviceDetailDrawer } from '../components/DeviceBase'
 import type { BaseDevice } from '../components/DeviceBase/types'
 import './card-style.scss'
@@ -158,6 +155,7 @@ const DtuDeviceCardPage: React.FC = () => {
   const historyController = useHistoryRecordsController({
     uid: historyDeviceUid,
     keyPoint: historyDeviceKeyPoint,
+    deviceName: historyDeviceName,
     defaultRangeHours: 24,
     onError: (e) => {
       console.error('历史记录加载失败:', e)

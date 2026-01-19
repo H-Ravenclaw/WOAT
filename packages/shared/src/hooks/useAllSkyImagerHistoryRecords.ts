@@ -297,7 +297,7 @@ export function useAllSkyImagerHistoryRecordsController(params: {
     }
 
     // AllSkyImager 历史接口使用 myId 标识设备，这里固定为 cloud3
-    const allSkyMyId = 'cloud3'
+    const allSkyMyId = 'Hy0251213130535'
 
     return fetchRecords({
       // 仅保留与 AllSkyImager 历史查询相关的参数
@@ -306,7 +306,7 @@ export function useAllSkyImagerHistoryRecordsController(params: {
       current,
       size,
       order: 'desc',
-      myId: allSkyMyId,
+      sn: allSkyMyId,
     } as any)
   }, [fetchRecords, pageSize])
 
@@ -334,14 +334,14 @@ export function useAllSkyImagerHistoryRecordsController(params: {
   const exp = useCallback(() => {
     if (!start || !end) return
 
-    const allSkyMyId = 'cloud3'
+    const allSkyMyId = 'Hy0251213130535'
 
     exportRecords({ 
       // 仅保留与 AllSkyImager 数据导出相关的参数
       beginTime: start, 
       endTime: end, 
       order: 'desc',
-      myId: allSkyMyId,
+      sn: allSkyMyId,
     } as any)
   }, [start, end, exportRecords])
 

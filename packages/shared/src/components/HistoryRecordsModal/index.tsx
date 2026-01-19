@@ -204,7 +204,7 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({
         </div>
       }
     >
-      <div style={{ height: '70vh', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ height: '70vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {/* 顶部横向滚动条 */}
         <div 
           ref={topScrollRef} 
@@ -218,14 +218,17 @@ const HistoryRecordsModal: React.FC<HistoryRecordsModalProps> = ({
           <div className="top-scrollbar-content" style={{ height: 1 }} />
         </div>
         
-        <div ref={tableRef} style={{ flex: 1, minHeight: 0 }}>
+        <div
+          ref={tableRef}
+          style={{ flex: 1, minHeight: 0, overflow: 'auto' }}
+        >
           <Table
             size="small"
             columns={columns}
             dataSource={dataSource}
             loading={state.loading}
             pagination={false}
-            scroll={{ x: 'max-content', y: 'calc(70vh - 100px)' }}
+            scroll={{ x: 'max-content' }}
             bordered
           />
         </div>

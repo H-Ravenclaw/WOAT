@@ -57,10 +57,24 @@ export default function PhotovoltaicUI() {
     const initializeLatestData = async () => {
       try {
         const response = await iotService.getAllSkyImagerLatest({
-          myId: "cloud3"
+          sn: "Hy0251213130535"
         })
         if (response?.data) {
-          setLatestData(response.data)
+          const normalized = { ...response.data }
+
+          // skydata/getOne 接口的薄云量、厚云量、总云量可能自带百分号，这里统一去掉百分号，交给 unit 显示
+          const percentFields = ['thinCloudCover', 'thickCloudCover', 'totalCloudCover']
+          percentFields.forEach((field) => {
+            const value = normalized[field]
+            if (typeof value === 'string' && value.includes('%')) {
+              const num = parseFloat(value.replace('%', ''))
+              if (!Number.isNaN(num)) {
+                normalized[field] = num.toFixed(1)
+              }
+            }
+          })
+
+          setLatestData(normalized)
           // 首次从 /skydata/getOne 获取数据时，记录一次更新时间
           setDeviceUpdateTime(new Date())
         }
@@ -74,10 +88,10 @@ export default function PhotovoltaicUI() {
 
   // 字段定义和中文标签
   const fieldMetadata = [
-    { field: 'thinCloudCover', name: '薄云量', unit: '' },
-    { field: 'thickCloudCover', name: '厚云量', unit: '' },
+    { field: 'thinCloudCover', name: '薄云量', unit: '%' },
+    { field: 'thickCloudCover', name: '厚云量', unit: '%' },
     { field: 'illuminance', name: '光照度', unit: 'cd/m²' },
-    { field: 'totalCloudCover', name: '总云量', unit: '' },
+    { field: 'totalCloudCover', name: '总云量', unit: '%' },
     { field: 'longitude', name: '经度', unit: '°' },
     { field: 'latitude', name: '纬度', unit: '°' },
     { field: 'altitude', name: '海拔', unit: 'm' },
@@ -136,12 +150,12 @@ export default function PhotovoltaicUI() {
         }
       })
 
-      connect('demo1', panelData)
+      connect('Hy0251213130535', panelData)
       connectedRef.current = true
     }
   }, [connect, fieldMetadata, latestData])
 
-  const keyPoint = 'demo1'
+  const keyPoint = 'Hy0251213130535'
 
   // ========================================
   // 当天数据管理 - 使用 AllSkyImager 专用接口
@@ -494,7 +508,7 @@ export default function PhotovoltaicUI() {
         }
       />
 
-      <HistoryRecordsModal controller={history} />
+      <HistoryRecordsModal controller={history} enableImageTab />
     </>
   )
 }

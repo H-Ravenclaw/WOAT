@@ -1,0 +1,23 @@
+// ===================================
+// 密钥管理页面样式
+// 复用 shared 包的通用详情抽屉样式
+// ===================================
+
+// 导入通用详情抽屉样式（使用相对路径）
+@import '../../../../../../packages/shared/src/styles/components/detail-drawer';
+
+// 覆盖本页中 role-tag 标签的间距样式
+.api-keys-page {
+  .role-tag {
+    padding: 2px 14px;
+    margin-top: 2px;
+  }
+}
+
+// 详情抽屉中的标签间距（仅作用于密钥详情）
+.api-key-detail-drawer {
+  .role-tag {
+    padding: 2px 14px;
+    margin-top: 2px;
+  }
+}

@@ -159,7 +159,7 @@ const RoleListPage: React.FC = () => {
   // 删除角色
   const handleDelete = async (id: string | number) => {
     try {
-      await roleApi.delete(id)
+      await roleApi.delete([id])
       message.success('删除成功')
       setRefreshKey(prev => prev + 1)
     } catch (error) {

@@ -6,7 +6,7 @@
 import React, { useMemo, useState } from 'react'
 import { BaseGatewayList, useMapSelector, GatewayDetailDrawer } from '../components/GatewayBase'
 import { Tag, Input, Button, Space, Divider, message } from 'antd'
-import { EnvironmentOutlined, EditOutlined, MoreOutlined } from '@ant-design/icons'
+import { EnvironmentOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons'
 import { 
   useDeviceGroupOptions, 
   useProtocolConfig, 
@@ -304,10 +304,10 @@ const DtuGatewayPage: React.FC = () => {
         <Button
           type="link"
           size="small"
-          icon={<MoreOutlined />}
+          icon={<EyeOutlined />}
           onClick={() => handleShowMore(record)}
         >
-          更多
+          详情
         </Button>
       </PermissionWrapper>
     </Space>

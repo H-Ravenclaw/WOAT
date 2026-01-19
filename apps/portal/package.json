@@ -9,7 +9,8 @@
     "preview": "vite preview --port 5174",
     "type-check": "tsc --noEmit",
     "lint": "eslint src --ext ts,tsx",
-    "lint:fix": "eslint src --ext ts,tsx --fix"
+    "lint:fix": "eslint src --ext ts,tsx --fix",
+    "log-process-argv": "tsx scripts/log-process-argv.ts"
   },
   "dependencies": {
     "@react-three/drei": "^9.111.3",
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.2.0",
+    "tsx": "^4.21.0",
     "typescript": "^5.0.0",
     "vite": "^5.0.0",
     "vite-plugin-glsl": "^1.3.0"

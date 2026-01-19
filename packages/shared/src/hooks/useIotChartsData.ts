@@ -279,48 +279,10 @@ export function useRealtimeCompareDataInjector(params: {
   const effectiveDataMap: Record<string, ProcessedChartData> = {}
   for (const cfg of all) {
     const base = chartsData[cfg.field]
-    
-    // mixed 图表：从 chartsData 中提取 compareFields 的数据（不依赖 base）
-    if (cfg.chartType === 'mixed' && (cfg as any).compareFields) {
-      const compareFields = (cfg as any).compareFields
-      const upperField = compareFields.upper
-      const lowerField = compareFields.lower
-      
-      const compareData: NonNullable<ProcessedChartData['compareData']> = {}
-      
-      // 从 chartsData 中获取上方字段数据
-      if (chartsData[upperField]) {
-        const upperData = chartsData[upperField]
-        compareData[upperField] = {
-          name: upperData.name,
-          unit: upperData.unit,
-          currentValue: upperData.currentValue,
-          statistics: upperData.statistics
-        }
-      }
-      
-      // 从 chartsData 中获取下方字段数据
-      if (chartsData[lowerField]) {
-        const lowerData = chartsData[lowerField]
-        compareData[lowerField] = {
-          name: lowerData.name,
-          unit: lowerData.unit,
-          currentValue: lowerData.currentValue,
-          statistics: lowerData.statistics
-        }
-      }
-      
-      // mixed 图表使用虚拟字段，需要从 compareData 构建基础数据
-      if (Object.keys(compareData).length > 0) {
-        effectiveDataMap[cfg.field] = {
-          field: cfg.field,
-          name: (cfg as any).displayOptions?.title || `${compareData[upperField]?.name || upperField} vs ${compareData[lowerField]?.name || lowerField}`,
-          unit: '',
-          currentValue: 0,
-          statistics: [{ name: '对比数据', data: [] }],
-          compareData
-        }
-      }
+
+    // mixed 图表：直接复用 chartsData 中已有的 compareData（历史统计），不依赖 realtimeMap
+    if (cfg.chartType === 'mixed' && base && base.compareData) {
+      effectiveDataMap[cfg.field] = base
       continue
     }
 

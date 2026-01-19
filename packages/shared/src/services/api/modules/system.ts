@@ -30,9 +30,15 @@ export const userApi = {
 export const roleApi = {
   list: (params?: SearchParams) => apiClient.get<PaginatedData<Role>>('/core/role/view', { params }),
   getAll: () => apiClient.get<Role[]>('/core/role/list'),
-  create: (data: Omit<Role, 'id'>) => apiClient.post<Role>('/core/role/add', data),
+  create: (data: Omit<Role, 'id'>) => {
+    const payload: any = { ...data }
+    if (payload.sort === undefined || payload.sort === null || payload.sort === '') {
+      payload.sort = 10
+    }
+    return apiClient.post<Role>('/core/role/add', payload)
+  },
   update: (data: Partial<Role>) => apiClient.post<Role>('/core/role/edit', data),
-  delete: (id: string | number) => apiClient.post<void>('/core/role/del', { id }),
+  delete: (ids: (string | number)[]) => apiClient.post<void>('/core/role/del', ids),
   assignPermissions: (id: string | number, menuIds: (string | number)[]) => 
     apiClient.post<void>('/core/role/perm', { id, menuIds }),
   menus: (params: { id: string | number }) => 
@@ -113,4 +119,15 @@ export const logApi = {
   list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/core/log/view', { params }),
   delete: (id: string | number) => apiClient.post<void>('/core/log/del', { id }),
   clear: () => apiClient.post<void>('/core/log/clear')
+}
+
+// ========================================
+// 第三方密钥管理（预留 API 封装）
+// ========================================
+
+export const thirdPartyKeyApi = {
+  list: (params?: SearchParams) => apiClient.get<PaginatedData<any>>('/third-party/view', { params }),
+  create: (data: any) => apiClient.post<any>('/third-party/create', data),
+  update: (data: any) => apiClient.post<any>('/third-party/update', data),
+  delete: (ids: (string | number)[]) => apiClient.post<void>('/third-party/del', ids)
 }

@@ -45,6 +45,7 @@ const DashboardPage = React.lazy(() => import('../../pages/dashboard/DashboardPa
 const UserListPage = React.lazy(() => import('../../pages/system/users/UserListPage'))
 const RoleListPage = React.lazy(() => import('../../pages/system/roles/RoleListPage'))
 const OrgListPage = React.lazy(() => import('../../pages/system/orgs/OrgListPage'))
+const ApiKeyListPage = React.lazy(() => import('../../pages/system/api-keys/ApiKeyListPage'))
 const ConfigListPage = React.lazy(() => import('../../pages/system/configs/ConfigListPage'))
 // 设备管理页面
 const DtuDevicePage = React.lazy(() => import('../../pages/iot/devices/dtu/DtuDeviceCardPage'))
@@ -86,6 +87,7 @@ export const AppRouter: React.FC = () => {
             <Route path="system/users" element={<UserListPage />} />
             <Route path="system/roles" element={<RoleListPage />} />
             <Route path="system/orgs" element={<OrgListPage />} />
+            <Route path="system/api-keys" element={<ApiKeyListPage />} />
             <Route path="system/configs" element={<ConfigListPage />} />
             {/* 设备管理子菜单 */}
             <Route path="iot/devices/dtu" element={<DtuDevicePage />} />

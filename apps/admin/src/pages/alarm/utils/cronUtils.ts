@@ -4,7 +4,7 @@
 
 // Cron表达式映射表
 export const CRON_LABEL_MAP: Record<string, string> = {
-  '0 * * * * ?': '每分钟',
+  '0 0/1 * * * ?': '每分钟',
   '0 0/5 * * * ?': '每 5 分钟',
   '0 0/10 * * * ?': '每 10 分钟',
   '0 0/30 * * * ?': '每 30 分钟',
@@ -14,7 +14,7 @@ export const CRON_LABEL_MAP: Record<string, string> = {
 
 // 采集周期选项（用于表单）
 export const CRON_OPTIONS = [
-  { label: '每分钟', value: '0 * * * * ?' },
+  { label: '每分钟', value: '0 0/1 * * * ?' },
   { label: '每 5 分钟', value: '0 */5 * * * ?' },
   { label: '每 10 分钟', value: '0 0/10 * * * ?' },
   { label: '每 30 分钟', value: '0 */30 * * * ?' },

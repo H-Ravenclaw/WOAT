@@ -126,9 +126,6 @@ class PermissionService implements PermissionCheck {
    * 检查角色
    */
   hasRole(role: string): boolean {
-    // 超级管理员角色
-    if (this.isAdmin()) return true
-    
     return this.roles.has(role)
   }
   
@@ -154,7 +151,12 @@ class PermissionService implements PermissionCheck {
    * 是否为超级管理员
    */
   isAdmin(): boolean {
-    return this.hasRole('admin') || this.hasRole('super_admin') || this.hasRole('administrator')
+    // 直接基于角色集合判断，避免与 hasRole 形成递归
+    return (
+      this.roles.has('admin') ||
+      this.roles.has('super_admin') ||
+      this.roles.has('administrator')
+    )
   }
   
   /**

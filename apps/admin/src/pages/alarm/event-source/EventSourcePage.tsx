@@ -15,7 +15,6 @@ import {
   Form,
   Input,
   Select,
-  Popconfirm,
   Card,
   Divider
 } from 'antd'
@@ -23,10 +22,8 @@ import {
   PlusOutlined, 
   ReloadOutlined,
   EditOutlined,
-  DeleteOutlined,
   SearchOutlined,
   EyeOutlined,
-  MoreOutlined,
   UserOutlined
 } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
@@ -442,10 +439,10 @@ const EventSourcePage: React.FC = () => {
           <Button 
             type="link" 
             size="small" 
-            icon={<MoreOutlined />}
+            icon={<EyeOutlined />}
             onClick={() => handleView(record)}
           >
-            更多
+            详情
           </Button>
         </Space>
       )

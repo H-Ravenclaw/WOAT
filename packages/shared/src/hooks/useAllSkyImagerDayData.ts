@@ -109,7 +109,7 @@ export function useAllSkyImagerDayData(options: UseAllSkyImagerDayDataOptions): 
 
       // 获取当天数据，然后为每个字段提取对应的数据
       const response = await iotService.getAllSkyImagerDayList({
-        myId: "cloud3"
+        sn: "Hy0251213130535"
       })
 
       const rawData = Array.isArray(response.data) ? response.data : []

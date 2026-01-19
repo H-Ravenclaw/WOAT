@@ -8,11 +8,10 @@ import { SmartCrudPage, AdminPageWrapper, userApi, roleApi, orgApi } from '@shar
 import type { Role } from '@shared'
 import { Button, Space, Popconfirm, Drawer, Modal, Form, Input, Select, TreeSelect, message, Divider } from 'antd'
 import { 
-  MoreOutlined, 
   EditOutlined, 
   DeleteOutlined, 
   BankOutlined, 
-  PlusOutlined, 
+  EyeOutlined, 
   ReloadOutlined,
   KeyOutlined,
   UserAddOutlined,
@@ -746,10 +745,10 @@ const UserListPage: React.FC = () => {
             <Button
               type="link"
               size="small"
-              icon={<MoreOutlined />}
+              icon={<EyeOutlined />}
               onClick={() => handleShowMore(record)}
             >
-              更多
+              详情
             </Button>
           </Space>
         )}

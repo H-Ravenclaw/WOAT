@@ -25,7 +25,9 @@
     "lint:fix": "eslint . --ext ts,tsx --fix",
     "type-check": "tsc -b --pretty",
     "format": "prettier --write \"**/*.{ts,tsx,scss,css,json,md}\"",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "testdomain": "tsc --pretty --noEmit packages/shared/src/domain/test/*",
+    "tsc:shared": "tsc -p packages/shared/tsconfig.json --pretty"
   },
   "devDependencies": {
     "@testing-library/dom": "^9.3.4",

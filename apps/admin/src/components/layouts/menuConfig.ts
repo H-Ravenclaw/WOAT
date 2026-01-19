@@ -120,6 +120,7 @@ export const menuItems: MenuProps['items'] = [
       { key: 'users', icon: React.createElement(UserOutlined), label: '用户管理' },
       { key: 'roles', icon: React.createElement(SafetyCertificateOutlined), label: '角色管理' },
       { key: 'orgs', icon: React.createElement(ApartmentOutlined), label: '机构管理' },
+      { key: 'api-keys', icon: React.createElement(ApiOutlined), label: '密钥管理' },
       // { key: 'configs', icon: React.createElement(SettingOutlined), label: '系统配置' }
     ]
   },
@@ -169,7 +170,8 @@ export const routeMap: Record<string, string> = {
   'alarm-scene-linkage': '/alarm/scene-linkage',
   'alarm-records': '/alarm/records',
   'video-monitor': '/video/monitor',
-  cameras: '/video/cameras'
+  cameras: '/video/cameras',
+  'api-keys': '/system/api-keys'
 }
 
 // 面包屑映射配置
@@ -178,6 +180,7 @@ export const breadcrumbMap: Record<string, string[]> = {
   '/system/users': ['系统管理', '用户管理'],
   '/system/roles': ['系统管理', '角色管理'],
   '/system/orgs': ['系统管理', '机构管理'],
+  '/system/api-keys': ['系统管理', '密钥管理'],
   '/system/configs': ['系统管理', '系统配置'],
   // 设备管理子菜单
   '/iot/devices/direct': ['设备管理', '直连设备'],
