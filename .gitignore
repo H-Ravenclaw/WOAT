@@ -29,7 +29,8 @@ dist
 dist-ssr
 *.local
 Archive.zip
-dashboard/
+dashboard.zip
+dashboard
 
 # Environment variables
 .env
